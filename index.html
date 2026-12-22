@@ -890,7 +890,7 @@ html[data-theme="dark"] #btn-ai-search{background:var(--brand)!important;color:#
           <button type="button" class="ai-chat-quick shrink-0 text-[11px] font-bold bg-zinc-100 text-zinc-800 px-3 py-1.5 rounded-full" data-q="فين ألبان بلدي؟">ألبان بلدي</button>
         </div>
         <form id="form-ai-chat" class="flex gap-2">
-          <input id="ai-chat-input" type="text" required placeholder="اسألني: محتاج سباك في الصوة، أو أرخص عرض..." class="flex-1 rounded-xl border border-zinc-300 px-3.5 py-2.5 text-xs sm:text-sm font-bold brand-focus">
+          <input id="ai-chat-input" type="text" required placeholder="اسألني: محتاج سباك في الصوة..." class="flex-1 min-w-0 rounded-xl border border-zinc-300 px-3 py-2.5 text-xs sm:text-sm font-bold brand-focus">
           <button type="submit" class="bg-zinc-950 text-[#FFD100] px-4 rounded-xl font-black text-xs flex items-center justify-center gap-1 shrink-0">
             <i data-lucide="send" class="w-4 h-4"></i>
           </button>
@@ -1762,15 +1762,18 @@ html[data-theme="dark"] #btn-ai-search{background:var(--brand)!important;color:#
 
     function switchMode(m) {
       mode = m;
+      const hideAdmin = !!(window.GARAK_CLOUD?.enabled && !window.GARAK_CLOUD.isAdmin);
       document.querySelectorAll(".mode-btn").forEach(b => {
-        b.className = b.dataset.mode === m
+        const isHid = hideAdmin && b.dataset.mode === "admin";
+        b.className = (b.dataset.mode === m
           ? "mode-btn px-3.5 py-1.5 rounded-xl text-sm font-bold flex items-center gap-1.5 transition bg-zinc-950 text-[#FFD100] shadow-sm"
-          : "mode-btn px-3.5 py-1.5 rounded-xl text-sm font-bold flex items-center gap-1.5 transition text-zinc-600 hover:text-zinc-950";
+          : "mode-btn px-3.5 py-1.5 rounded-xl text-sm font-bold flex items-center gap-1.5 transition text-zinc-600 hover:text-zinc-950") + (isHid ? " hidden" : "");
       });
       document.querySelectorAll(".mob-btn").forEach(b => {
-        b.className = b.dataset.mode === m
+        const isHid = hideAdmin && b.dataset.mode === "admin";
+        b.className = (b.dataset.mode === m
           ? "mob-btn flex items-center justify-center gap-1.5 text-xs font-black text-zinc-950 bg-amber-50/80 border-b-2 border-zinc-950"
-          : "mob-btn flex items-center justify-center gap-1.5 text-xs font-bold text-zinc-500";
+          : "mob-btn flex items-center justify-center gap-1.5 text-xs font-bold text-zinc-500") + (isHid ? " hidden" : "");
       });
 
       document.getElementById("view-directory").classList.toggle("hidden", m !== "directory");
@@ -2826,6 +2829,42 @@ html[data-theme="dark"] #btn-ai-search{background:var(--brand)!important;color:#
   const sig = l => JSON.stringify(clean(l));
   const seen = new Map();
 
+  // Always mount the login/account bar immediately so it never disappears if a DB query fails
+  const box = document.createElement("div");
+  box.style.cssText = "padding:8px 12px;text-align:center;font-size:12px;background:#fff;border-bottom:1px solid #DCE2E4;position:relative;z-index:20";
+  box.innerHTML = user
+    ? `متصل: <b id="cl-user-email"></b> ${admin ? '<span style="background:#10213F;color:#F6B21B;padding:2px 8px;border-radius:999px;font-size:10px;font-weight:700;margin-inline:6px">مشرف</span>' : ""} <button id="cl-out" type="button" style="text-decoration:underline;padding:4px 8px;font-weight:700">تسجيل الخروج</button>`
+    : `<button id="cl-in" type="button" style="text-decoration:underline;padding:4px 8px;font-weight:700">دخول التاجر لنشر محلك للجميع</button>
+       <div id="cl-form" hidden style="margin-top:8px;display:flex;flex-wrap:wrap;gap:6px;justify-content:center;align-items:center">
+         <input id="cl-mail" type="email" placeholder="البريد الإلكتروني" style="padding:7px 10px;border:1px solid #ccc;border-radius:8px;max-width:100%">
+         <input id="cl-pass" type="password" placeholder="كلمة المرور (6 أحرف على الأقل)" style="padding:7px 10px;border:1px solid #ccc;border-radius:8px;max-width:100%">
+         <button id="cl-login" type="button" style="padding:7px 14px;background:var(--brand);color:var(--brand-ink);border-radius:8px;font-weight:700">دخول</button>
+         <button id="cl-signup" type="button" style="padding:7px 14px;border:1px solid #10213F;border-radius:8px;font-weight:700">إنشاء حساب جديد</button>
+       </div>`;
+  const bannerWrap = document.getElementById("site-banner-wrap");
+  if (bannerWrap) bannerWrap.after(box); else document.querySelector("main").before(box);
+  const $ = id => box.querySelector("#" + id);
+  if (user) {
+    $("cl-user-email").textContent = user.email;
+    $("cl-out").onclick = async () => { await db.auth.signOut(); location.reload(); };
+  } else {
+    $("cl-in").onclick = () => { $("cl-form").hidden = !$("cl-form").hidden; };
+    $("cl-login").onclick = async () => {
+      const cred = { email: $("cl-mail").value.trim(), password: $("cl-pass").value };
+      const r = await db.auth.signInWithPassword(cred);
+      if (r.error || !r.data.session) return showToast("تعذّر الدخول: تحقق من البريد وكلمة المرور");
+      location.reload();
+    };
+    $("cl-signup").onclick = async () => {
+      const cred = { email: $("cl-mail").value.trim(), password: $("cl-pass").value };
+      if (!cred.email || cred.password.length < 6) return showToast("أدخل بريداً صحيحاً وكلمة مرور من 6 أحرف على الأقل");
+      const r = await db.auth.signUp(cred);
+      if (r.error) return showToast("تعذّر إنشاء الحساب: قد يكون البريد مسجلاً مسبقاً");
+      if (!r.data.session) return showToast("تم إنشاء الحساب! افحص بريدك الإلكتروني لتأكيد التسجيل ثم سجّل الدخول");
+      location.reload();
+    };
+  }
+
   const { data: rows, error } = await db.from("listings").select("id,owner,data,approved,views,clicks");
   if (error) return showToast("تعذّر الاتصال بقاعدة البيانات، تعرض النسخة المحفوظة على جهازك");
 
@@ -2920,40 +2959,6 @@ html[data-theme="dark"] #btn-ai-search{background:var(--brand)!important;color:#
   const localSave = saveState;
   saveState = () => { localSave(); queue = queue.then(push); };
 
-  const box = document.createElement("div");
-  box.style.cssText = "padding:8px 12px;text-align:center;font-size:12px;background:#fff;border-bottom:1px solid #DCE2E4";
-  box.innerHTML = user
-    ? `متصل: <b id="cl-user-email"></b> ${admin ? '<span style="background:#10213F;color:#F6B21B;padding:2px 8px;border-radius:999px;font-size:10px;font-weight:700;margin-inline:6px">مشرف</span>' : ""} <button id="cl-out" type="button" style="text-decoration:underline;padding:4px 8px;font-weight:700">تسجيل الخروج</button>`
-    : `<button id="cl-in" type="button" style="text-decoration:underline;padding:4px 8px;font-weight:700">دخول التاجر لنشر محلك للجميع</button>
-       <div id="cl-form" hidden style="margin-top:8px;display:flex;flex-wrap:wrap;gap:6px;justify-content:center;align-items:center">
-         <input id="cl-mail" type="email" placeholder="البريد الإلكتروني" style="padding:7px 10px;border:1px solid #ccc;border-radius:8px">
-         <input id="cl-pass" type="password" placeholder="كلمة المرور (6 أحرف على الأقل)" style="padding:7px 10px;border:1px solid #ccc;border-radius:8px">
-         <button id="cl-login" type="button" style="padding:7px 14px;background:var(--brand);color:var(--brand-ink);border-radius:8px;font-weight:700">دخول</button>
-         <button id="cl-signup" type="button" style="padding:7px 14px;border:1px solid #10213F;border-radius:8px;font-weight:700">إنشاء حساب جديد</button>
-       </div>`;
-  const bannerWrap = document.getElementById("site-banner-wrap");
-  if (bannerWrap) bannerWrap.after(box); else document.querySelector("main").before(box);
-  const $ = id => box.querySelector("#" + id);
-  if (user) {
-    $("cl-user-email").textContent = user.email;
-    $("cl-out").onclick = async () => { await db.auth.signOut(); location.reload(); };
-  } else {
-    $("cl-in").onclick = () => { $("cl-form").hidden = !$("cl-form").hidden; };
-    $("cl-login").onclick = async () => {
-      const cred = { email: $("cl-mail").value.trim(), password: $("cl-pass").value };
-      const r = await db.auth.signInWithPassword(cred);
-      if (r.error || !r.data.session) return showToast("تعذّر الدخول: تحقق من البريد وكلمة المرور");
-      location.reload();
-    };
-    $("cl-signup").onclick = async () => {
-      const cred = { email: $("cl-mail").value.trim(), password: $("cl-pass").value };
-      if (!cred.email || cred.password.length < 6) return showToast("أدخل بريداً صحيحاً وكلمة مرور من 6 أحرف على الأقل");
-      const r = await db.auth.signUp(cred);
-      if (r.error) return showToast("تعذّر إنشاء الحساب: قد يكون البريد مسجلاً مسبقاً");
-      if (!r.data.session) return showToast("تم إنشاء الحساب! افحص بريدك الإلكتروني لتأكيد التسجيل ثم سجّل الدخول");
-      location.reload();
-    };
-  }
   renderDirectory(); populateDropdowns(); lucide.createIcons();
   queue = queue.then(push);
 })();
