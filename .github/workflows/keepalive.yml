@@ -1,0 +1,25 @@
+name: keep-supabase-awake
+on:
+  schedule:
+    - cron: "17 5 * * *"
+  workflow_dispatch:
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Ping Supabase
+        env:
+          SECRET_URL: ${{ secrets.SUPABASE_URL }}
+          SECRET_KEY: ${{ secrets.SUPABASE_KEY }}
+        run: |
+          URL="${SECRET_URL:-$(grep -oP 'url:\s*"\K[^"]+' config.js || true)}"
+          KEY="${SECRET_KEY:-$(grep -oP 'key:\s*"\K[^"]+' config.js || true)}"
+          if [ -z "$URL" ] || [ -z "$KEY" ]; then
+            echo "Supabase URL/KEY غير مضبوطة بعد — تم تخطي الفحص."
+            exit 0
+          fi
+          URL="${URL%/}"
+          curl -fsS "$URL/rest/v1/listings?select=id&limit=1" \
+            -H "apikey: $KEY" \
+            -H "Authorization: Bearer $KEY"
