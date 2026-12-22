@@ -1,0 +1,2949 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>جارك | Garak — دليل منطقتك الذكي</title>
+  <meta name="description" content="الدليل الذكي لمحلات وخدمات وحرفيي قرى الصوة ومركز أبوحماد والشرقية — تواصل واتساب واتصال مباشر بدون عمولة.">
+  <meta name="theme-color" content="#164A8A">
+  <meta property="og:title" content="جارك | Garak — دليل منطقتك الذكي">
+  <meta property="og:description" content="اكتشف محلات وخدمات وحرفيي الصوة وأبوحماد وتواصل معهم مباشرة عبر واتساب بدون عمولة.">
+  <meta property="og:type" content="website">
+  <meta property="og:image" content="images/a5635623.webp">
+  <link rel="manifest" href="manifest.json">
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@700;900&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Reem+Kufi:wght@600;700&display=swap" rel="stylesheet">
+  <style>
+    * { font-family: 'Cairo', system-ui, -apple-system, sans-serif; -webkit-tap-highlight-color: transparent; }
+    html, body { overflow-x: hidden; max-width: 100vw; scroll-behavior: smooth; }
+    :root {
+      --brand: #FFD100;
+      --brand-dark: #EAB800;
+      --brand-ink: #111113;
+      --brand-soft: #FFF8D6;
+      --brand-ring: rgba(255, 209, 0, 0.45);
+    }
+    body { background-color: #F6F7F9; color: #18181B; padding-bottom: 32px; }
+    .keeta-yellow { background-color: var(--brand); color: var(--brand-ink); }
+    .keeta-yellow-hover:hover { background-color: var(--brand-dark); }
+    .brand-border { border-color: var(--brand); }
+    .brand-soft-bg { background-color: var(--brand-soft); }
+    .brand-text-accent { color: var(--brand); }
+    .brand-focus:focus { outline: none; box-shadow: 0 0 0 3px var(--brand-ring); border-color: var(--brand); }
+
+    .hero-surface {
+      background:
+        radial-gradient(circle at 8% 12%, rgba(255,255,255,0.48) 0%, transparent 40%),
+        radial-gradient(circle at 92% 88%, rgba(0,0,0,0.12) 0%, transparent 48%),
+        linear-gradient(135deg, var(--brand) 0%, var(--brand-dark) 100%);
+      color: var(--brand-ink);
+    }
+    .hero-dots {
+      background-image: radial-gradient(rgba(17,17,19,0.1) 1.1px, transparent 1.1px);
+      background-size: 18px 18px;
+    }
+    .hero-search-dock {
+      box-shadow: 0 18px 40px -14px rgba(17,17,19,0.28), 0 2px 6px rgba(17,17,19,0.06);
+    }
+    .glass-header {
+      background: rgba(255,255,255,0.9);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+    }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+    .card-lift {
+      transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.25s ease, border-color 0.25s ease;
+    }
+    .card-lift:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 20px 38px -18px rgba(17,17,19,0.22);
+    }
+    .card-img-zoom img { transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1); }
+    .card-lift:hover .card-img-zoom img { transform: scale(1.06); }
+
+    button:active { transform: scale(0.97); }
+    .modal-backdrop { background-color: rgba(17, 17, 19, 0.62); backdrop-filter: blur(5px); -webkit-backdrop-filter: blur(5px); }
+    .modal-pop { animation: modalPop 0.24s cubic-bezier(0.16, 1, 0.3, 1); }
+    @keyframes modalPop { from { opacity: 0; transform: translateY(16px) scale(0.96); } to { opacity: 1; transform: translateY(0) scale(1); } }
+    .fade-in { animation: fadeIn 0.24s ease-out; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+    .pulse-ring { animation: pulseRing 2s infinite; }
+    @keyframes pulseRing {
+      0% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.55); }
+      70% { box-shadow: 0 0 0 8px rgba(16, 185, 129, 0); }
+      100% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0); }
+    }
+    .voice-active { animation: pulseVoice 1.1s infinite; background-color: #EF4444 !important; color: #FFFFFF !important; }
+    @keyframes pulseVoice {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.08); }
+    }
+    .ai-chat-bubble { animation: fadeIn 0.2s ease-out; }
+    .notif-pulse { animation: notifPulse 1.8s infinite; }
+    @keyframes notifPulse {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.16); }
+    }
+    html[data-theme="dark"] body { background-color: #0B1218; color: #E8EFF4; }
+    html[data-theme="dark"] .glass-header,
+    html[data-theme="dark"] nav.md\:hidden,
+    html[data-theme="dark"] footer { background-color: rgba(16, 26, 35, 0.94); border-color: #1F3242; color: #E8EFF4; }
+    html[data-theme="dark"] .bg-white,
+    html[data-theme="dark"] .bg-white\/95,
+    html[data-theme="dark"] .bg-white\/90 { background-color: #121E28 !important; color: #E8EFF4; }
+    html[data-theme="dark"] .bg-zinc-50,
+    html[data-theme="dark"] .bg-zinc-50\/70,
+    html[data-theme="dark"] .bg-zinc-50\/60,
+    html[data-theme="dark"] .bg-zinc-100,
+    html[data-theme="dark"] .bg-zinc-100\/90 { background-color: #172734 !important; }
+    html[data-theme="dark"] .border-zinc-200,
+    html[data-theme="dark"] .border-zinc-200\/80,
+    html[data-theme="dark"] .border-zinc-200\/90,
+    html[data-theme="dark"] .border-zinc-300,
+    html[data-theme="dark"] .border-zinc-100 { border-color: #24394B !important; }
+    html[data-theme="dark"] .text-zinc-950,
+    html[data-theme="dark"] .text-zinc-900,
+    html[data-theme="dark"] .text-zinc-800 { color: #F1F6FA !important; }
+    html[data-theme="dark"] .text-zinc-700,
+    html[data-theme="dark"] .text-zinc-600 { color: #B4C6D5 !important; }
+    html[data-theme="dark"] .text-zinc-500,
+    html[data-theme="dark"] .text-zinc-400 { color: #839CB0 !important; }
+    html[data-theme="dark"] input,
+    html[data-theme="dark"] select,
+    html[data-theme="dark"] textarea { background-color: #0E1922 !important; color: #F1F6FA !important; border-color: #2A4154 !important; }
+    html[data-theme="dark"] #site-banner-wrap { background-color: #1B2412 !important; border-color: #36471E !important; color: #F5E6A3 !important; }
+    html[data-theme="dark"] #ai-search-input { background-color: transparent !important; color: #18181B !important; }
+    html[data-theme="dark"] .hero-search-dock { background-color: #FFFFFF !important; }
+    html[data-theme="dark"] .hero-surface .bg-white\/90,
+    html[data-theme="dark"] .hero-surface .bg-white\/95 { background-color: rgba(255,255,255,0.92) !important; color: #111113 !important; }
+    html[data-theme="dark"] .hero-surface .bg-white\/90 .text-zinc-950,
+    html[data-theme="dark"] .hero-surface .bg-white\/90 .text-zinc-700 { color: #111113 !important; }
+  </style>
+<style id="garak-redesign">
+:root{--ink:#10213F;--sign:#164A8A;--sign-deep:#0F3666;--wall:#F3F5F4;--line:#DCE2E4;--brand:#F6B21B;--brand-ink:#10213F}
+*{font-family:'IBM Plex Sans Arabic','Cairo',system-ui,sans-serif}
+h1,h2,h3,#site-brand-name,#hero-stat-listings,#hero-stat-views{font-family:'Reem Kufi','Cairo',sans-serif!important;letter-spacing:0!important}
+body{background:var(--wall);color:var(--ink);padding-bottom:calc(32px + env(safe-area-inset-bottom,0px))}
+body .text-\[10px\]{font-size:11px}
+body .bg-zinc-950{background-color:var(--ink)}
+body .text-zinc-950,body .text-zinc-900{color:var(--ink)}
+body .border-zinc-200,body .border-zinc-200\/80,body .border-zinc-200\/90{border-color:var(--line)}
+:focus-visible{outline:3px solid var(--brand);outline-offset:2px}
+body>header{box-shadow:none;border-bottom:3px solid var(--sign)}
+/* The hero is an enamel street sign */
+body .hero-surface{background:var(--sign);color:#fff;border:0;border-radius:18px;padding:28px 22px 18px;box-shadow:0 0 0 1px var(--sign-deep),inset 0 0 0 5px var(--sign),inset 0 0 0 7px #fff,0 14px 30px -18px rgba(16,33,63,.6)}
+.hero-surface>.absolute{display:none}
+.hero-surface>.relative{display:block}
+#site-hero-title{font-size:clamp(28px,7.4vw,48px);line-height:1.45;color:#fff;max-width:18ch}
+@media(max-width:639px){#site-hero-title{margin-inline:auto}}
+.hero-surface .hero-search-dock{border-radius:12px;box-shadow:0 4px 0 var(--sign-deep)}
+body #btn-ai-search{background:var(--brand);color:var(--brand-ink);border-radius:9px}
+.hero-surface .ai-chip{background:transparent!important;color:#fff!important;border:1px solid rgba(255,255,255,.45)!important;border-radius:9px;box-shadow:none}
+.hero-surface .ai-chip:hover{background:rgba(255,255,255,.14)!important}
+.hero-surface .ai-chip[data-prompt="عروض اليوم"]{background:var(--brand)!important;color:var(--ink)!important;border-color:var(--brand)!important}
+.hero-surface .lg\:col-span-4{margin-top:20px;border-top:1px solid rgba(255,255,255,.3);padding-top:12px}
+.hero-surface .lg\:col-span-4>.grid{grid-template-columns:repeat(3,1fr);gap:0}
+.hero-surface .lg\:col-span-4>.grid>div{background:transparent!important;border:0;border-radius:0;backdrop-filter:none;padding:4px 8px;flex-direction:column;align-items:center;justify-content:center;text-align:center}
+.hero-surface .lg\:col-span-4>.grid>div+div{border-inline-start:1px solid rgba(255,255,255,.25)}
+.hero-surface .lg\:col-span-4 :is(p,span,div){color:#fff!important}
+.hero-surface .lg\:col-span-4 .w-9{display:none}
+/* Shop cards */
+body .listing-card{border-radius:14px;border:1px solid var(--line);box-shadow:none}
+body .listing-card.ring-1{--tw-ring-shadow:0 0 #0000;border-top:4px solid var(--brand)}
+.listing-card .h-44{height:160px}
+body .card-lift:hover{transform:translateY(-2px);box-shadow:0 12px 24px -18px rgba(16,33,63,.5)}
+.listing-card .card-wa-btn,.listing-card .card-call-btn,.listing-card .card-wa-btn~button{height:44px;border-radius:10px;display:flex;align-items:center;justify-content:center}
+.listing-card .card-call-btn{width:44px}
+body .card-wa-btn{background:#12785A}
+/* Mobile: dialogs become bottom sheets */
+@media(max-width:639px){
+ body .modal-backdrop{align-items:flex-end;padding:0}
+ .modal-backdrop>*{width:100%;max-width:100%!important;border-radius:22px 22px 0 0!important;max-height:92dvh;padding-bottom:env(safe-area-inset-bottom,0px)}
+ input,select,textarea{font-size:16px!important}
+}
+html[data-theme="dark"]{--line:#24394B;--sign:#123B6E;--sign-deep:#0A2443}
+html[data-theme="dark"] body{background:#0B1420;color:#E8EFF4}
+html[data-theme="dark"] body>header{border-bottom-color:var(--sign)}
+html[data-theme="dark"] #btn-ai-search{background:var(--brand)!important;color:#10213F}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- Top Glass Header (Safe left padding for mobile close button) -->
+  <header class="sticky top-0 z-40 glass-header border-b border-zinc-200/80 shadow-[0_1px_12px_rgba(0,0,0,0.03)]">
+    <div class="max-w-7xl mx-auto pr-3 pl-16 md:px-6 h-16 flex items-center justify-between gap-2">
+      <div class="flex items-center gap-2.5 shrink-0 cursor-pointer" id="brand-home-btn">
+        <div class="w-10 h-10 rounded-2xl keeta-yellow flex items-center justify-center shadow-sm border border-black/10 relative">
+          <i data-lucide="sparkles" class="w-5 h-5"></i>
+          <span class="absolute -bottom-0.5 -right-0.5 w-3 h-3 rounded-full bg-emerald-500 border-2 border-white"></span>
+        </div>
+        <div class="leading-tight">
+          <div class="flex items-center gap-1.5">
+            <span id="site-brand-name" class="font-black text-base sm:text-lg text-zinc-950 tracking-tight">جارك</span>
+            <span class="text-[10px] font-black bg-zinc-950 text-[#FFD100] px-1.5 py-0.5 rounded-md tracking-wide">AI</span>
+          </div>
+          <p id="site-brand-sub" class="text-[10px] sm:text-[11px] text-zinc-500 font-semibold">قرى الصوة • مركز أبوحماد • الشرقية</p>
+        </div>
+      </div>
+
+      <!-- Desktop Nav -->
+      <nav class="hidden md:flex items-center bg-zinc-100/90 p-1 rounded-2xl gap-1 border border-zinc-200/60">
+        <button data-mode="directory" class="mode-btn px-3.5 py-1.5 rounded-xl text-sm font-bold flex items-center gap-1.5 transition">
+          <i data-lucide="compass" class="w-4 h-4"></i><span>الدليل والبحث</span>
+        </button>
+        <button data-mode="provider" class="mode-btn px-3.5 py-1.5 rounded-xl text-sm font-bold flex items-center gap-1.5 transition">
+          <i data-lucide="store" class="w-4 h-4"></i><span>أضف نشاطك / خدمتك</span>
+        </button>
+        <button data-mode="admin" class="mode-btn px-3.5 py-1.5 rounded-xl text-sm font-bold flex items-center gap-1.5 transition">
+          <i data-lucide="layout-dashboard" class="w-4 h-4"></i><span>الإدارة والأرباح</span>
+        </button>
+      </nav>
+
+      <div class="flex items-center gap-1.5 shrink-0">
+        <button id="btn-toggle-theme" type="button" title="تبديل الوضع الليلي" aria-label="تبديل الوضع الليلي" class="w-9 h-9 rounded-xl border border-zinc-200 bg-white hover:bg-zinc-50 text-zinc-700 flex items-center justify-center transition">
+          <i data-lucide="moon" id="icon-theme" class="w-4 h-4"></i>
+        </button>
+        <button id="btn-open-notifs" type="button" title="مركز إشعارات الإدارة" aria-label="مركز إشعارات الإدارة" class="relative w-9 h-9 rounded-xl border border-zinc-200 bg-white hover:bg-zinc-50 text-zinc-800 flex items-center justify-center transition">
+          <i data-lucide="bell" class="w-4 h-4"></i>
+          <span id="notif-badge-header" class="hidden absolute -top-1.5 -right-1.5 min-w-[18px] h-[18px] px-1 rounded-full bg-red-600 text-white text-[10px] font-black flex items-center justify-center shadow notif-pulse">0</span>
+        </button>
+        <button id="btn-open-ai-concierge-desk" class="hidden md:flex px-3.5 py-2 rounded-xl bg-zinc-950 hover:bg-zinc-800 text-[#FFD100] text-xs font-black items-center gap-1.5 shadow-sm transition">
+          <i data-lucide="bot" class="w-4 h-4"></i>
+          <span>اسأل جارك الذكي</span>
+        </button>
+        <button id="btn-open-profile-desk" class="hidden md:flex px-3.5 py-2 rounded-xl border border-zinc-200 bg-white hover:bg-zinc-50 text-xs font-bold text-zinc-800 items-center gap-1.5 transition">
+          <i data-lucide="user-check" class="w-4 h-4 text-amber-600"></i>
+          <span id="profile-label-desk">حسابي السريع</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Mobile Sticky Sub-Navigation (Avoids bottom floating icon overlap) -->
+  <nav class="md:hidden sticky top-16 z-30 bg-white/95 backdrop-blur border-b border-zinc-200 grid grid-cols-3 h-12 shadow-sm" aria-label="التنقل الرئيسي">
+    <button data-mode="directory" class="mob-btn flex items-center justify-center gap-1.5 text-xs font-bold"><i data-lucide="compass" class="w-4 h-4"></i><span>الدليل</span></button>
+    <button data-mode="provider" class="mob-btn flex items-center justify-center gap-1.5 text-xs font-bold"><i data-lucide="store" class="w-4 h-4"></i><span>أضف نشاطك</span></button>
+    <button data-mode="admin" class="mob-btn flex items-center justify-center gap-1.5 text-xs font-bold"><i data-lucide="layout-dashboard" class="w-4 h-4"></i><span>الإدارة</span></button>
+  </nav>
+
+  <!-- Editable Announcement Banner -->
+  <div id="site-banner-wrap" class="bg-amber-50 border-b border-amber-200/80 px-4 py-1.5 text-center text-[11px] sm:text-xs text-amber-950 font-semibold leading-snug">
+    <span id="site-banner-text">بيانات حقيقية لمحلات وخدمات مركز أبوحماد وقراه من أدلة عامة رسمية • تواصل واتساب واتصال مباشر بدون عمولة</span>
+  </div>
+
+  <!-- Main Container -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-3 sm:px-6 py-4 sm:py-6">
+
+    <!-- ==================== 1. DIRECTORY VIEW ==================== -->
+    <section id="view-directory" class="space-y-6 sm:space-y-7 fade-in">
+      <!-- AI Smart Search Hero -->
+      <div class="hero-surface rounded-[28px] p-5 sm:p-8 lg:p-10 border border-black/10 shadow-lg relative overflow-hidden">
+        <div class="hero-dots absolute inset-0 opacity-65 pointer-events-none"></div>
+        <div class="absolute -left-20 -top-20 w-64 h-64 rounded-full bg-white/30 blur-3xl pointer-events-none"></div>
+        <div class="absolute -right-16 -bottom-24 w-64 h-64 rounded-full bg-black/10 blur-3xl pointer-events-none"></div>
+
+        <div class="relative z-10 grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
+          <div class="lg:col-span-8 text-center sm:text-right space-y-4">
+            <!-- Live Status Pill + Mobile AI Chat Trigger -->
+            <div class="flex flex-wrap items-center justify-center sm:justify-start gap-2">
+              <div class="inline-flex items-center gap-2 bg-zinc-950/95 text-[#FFD100] text-[11px] sm:text-xs font-black px-3.5 py-1.5 rounded-full shadow-sm">
+                <span class="relative flex h-2 w-2 shrink-0 rounded-full bg-emerald-400 pulse-ring"></span>
+                <span class="whitespace-nowrap">وحدة الصوة • مركز أبوحماد • 34 قرية</span>
+              </div>
+              <button id="btn-open-ai-concierge-mob" type="button" class="inline-flex md:hidden items-center gap-1.5 bg-white/95 text-zinc-950 text-[11px] font-black px-3 py-1.5 rounded-full shadow-sm border border-black/5">
+                <i data-lucide="bot" class="w-3.5 h-3.5 text-amber-600"></i>
+                <span>اسأل المساعد الذكي</span>
+              </button>
+            </div>
+
+            <!-- Balanced Editorial Headline -->
+            <div class="space-y-2">
+              <h1 id="site-hero-title" class="text-[25px] sm:text-4xl lg:text-[42px] font-black leading-[1.3] tracking-tight" style="text-wrap: balance;">كل محلات وخدمات منطقتك في مكان واحد</h1>
+              <p class="text-xs sm:text-sm opacity-90 font-semibold max-w-2xl leading-relaxed mx-auto sm:mx-0">
+                اكتب أو تكلّم بما تحتاجه بالعامية أو الفصحى — مساعد <strong>جارك الذكي</strong> يفهم طلبك ويعرض لك أقرب المتاحين للتواصل المباشر عبر واتساب أو الاتصال بدون عمولة.
+              </p>
+            </div>
+
+            <!-- Unified Elevated AI Search Capsule (with Voice Search!) -->
+            <div class="hero-search-dock bg-white rounded-2xl p-1.5 border border-black/5 flex flex-col sm:flex-row gap-1.5">
+              <div class="relative flex-1 flex items-center">
+                <i data-lucide="sparkles" class="w-4 h-4 text-amber-500 absolute right-3.5 pointer-events-none"></i>
+                <input id="ai-search-input" type="text" placeholder="مثال: صيدلية 24 ساعة في الصوة، أو كهربائي..." class="w-full bg-transparent rounded-xl pr-10 pl-11 py-3 text-xs sm:text-sm font-bold text-zinc-900 placeholder:text-zinc-400 focus:outline-none">
+                <button id="btn-voice-search" type="button" title="بحث بالصوت" aria-label="بحث بالصوت" class="absolute left-2 w-8 h-8 rounded-xl bg-zinc-100 hover:bg-zinc-200 text-zinc-700 flex items-center justify-center transition">
+                  <i data-lucide="mic" class="w-4 h-4"></i>
+                </button>
+              </div>
+              <button id="btn-ai-search" class="bg-zinc-950 hover:bg-zinc-800 text-[#FFD100] font-black px-6 py-3 rounded-xl text-xs sm:text-sm flex items-center justify-center gap-2 transition shrink-0 shadow-sm">
+                <i data-lucide="search" class="w-4 h-4"></i>
+                <span>بحث ذكي</span>
+              </button>
+            </div>
+
+            <!-- Symmetrical Quick Prompts (2x2 + Featured on Mobile) -->
+            <div class="grid grid-cols-2 sm:flex sm:flex-wrap items-center gap-2 pt-0.5">
+              <button data-prompt="عروض اليوم" class="ai-chip col-span-2 sm:col-span-1 bg-zinc-950 hover:bg-zinc-800 text-[#FFD100] text-xs font-black px-4 py-2 rounded-full shadow-sm transition flex items-center justify-center gap-1.5">🔥 عروض اليوم الحصرية</button>
+              <button data-prompt="صيدلية 24 ساعة" class="ai-chip bg-white/95 hover:bg-white text-zinc-900 text-[11px] font-bold px-3.5 py-2 rounded-full shadow-sm border border-black/5 transition whitespace-nowrap">💊 صيدلية 24 ساعة</button>
+              <button data-prompt="كهربائي أو سباك" class="ai-chip bg-white/95 hover:bg-white text-zinc-900 text-[11px] font-bold px-3.5 py-2 rounded-full shadow-sm border border-black/5 transition whitespace-nowrap">🔧 حرفيون وصيانة</button>
+              <button data-prompt="السناجرة صفط الحنة" class="ai-chip bg-white/95 hover:bg-white text-zinc-900 text-[11px] font-bold px-3.5 py-2 rounded-full shadow-sm border border-black/5 transition whitespace-nowrap">📍 قرى الصوة</button>
+              <button data-prompt="ألبان ومستلزمات زراعية" class="ai-chip bg-white/95 hover:bg-white text-zinc-900 text-[11px] font-bold px-3.5 py-2 rounded-full shadow-sm border border-black/5 transition whitespace-nowrap">🥛 ألبان وزراعة</button>
+            </div>
+          </div>
+
+          <!-- Right/End Live Trust Panel (Desktop Vertical / Mobile 3-Col Strip) -->
+          <div class="lg:col-span-4">
+            <div class="grid grid-cols-3 lg:grid-cols-1 gap-2 sm:gap-2.5">
+              <div class="bg-white/90 backdrop-blur rounded-2xl px-2.5 py-3 lg:px-4 lg:py-3.5 border border-white/80 flex flex-col lg:flex-row lg:items-center lg:justify-between text-center lg:text-right shadow-sm">
+                <div class="lg:flex lg:items-center lg:gap-2.5">
+                  <div class="hidden lg:flex w-9 h-9 rounded-xl bg-zinc-950 text-[#FFD100] items-center justify-center shrink-0"><i data-lucide="store" class="w-4 h-4"></i></div>
+                  <p class="text-[10px] sm:text-xs font-bold text-zinc-700 whitespace-nowrap">نشاط مسجل</p>
+                </div>
+                <p id="hero-stat-listings" class="text-lg sm:text-2xl font-black text-zinc-950 leading-none mt-1 lg:mt-0">18</p>
+              </div>
+              <div class="bg-white/90 backdrop-blur rounded-2xl px-2.5 py-3 lg:px-4 lg:py-3.5 border border-white/80 flex flex-col lg:flex-row lg:items-center lg:justify-between text-center lg:text-right shadow-sm">
+                <div class="lg:flex lg:items-center lg:gap-2.5">
+                  <div class="hidden lg:flex w-9 h-9 rounded-xl bg-zinc-950 text-[#FFD100] items-center justify-center shrink-0"><i data-lucide="eye" class="w-4 h-4"></i></div>
+                  <p class="text-[10px] sm:text-xs font-bold text-zinc-700 whitespace-nowrap">مشاهدة</p>
+                </div>
+                <p id="hero-stat-views" class="text-lg sm:text-2xl font-black text-zinc-950 leading-none mt-1 lg:mt-0">0</p>
+              </div>
+              <div class="bg-white/90 backdrop-blur rounded-2xl px-2.5 py-3 lg:px-4 lg:py-3.5 border border-white/80 flex flex-col lg:flex-row lg:items-center lg:justify-between text-center lg:text-right shadow-sm">
+                <div class="lg:flex lg:items-center lg:gap-2.5">
+                  <div class="hidden lg:flex w-9 h-9 rounded-xl bg-emerald-600 text-white items-center justify-center shrink-0"><i data-lucide="percent" class="w-4 h-4"></i></div>
+                  <p class="text-[10px] sm:text-xs font-bold text-zinc-700 whitespace-nowrap">عمولة توصيل</p>
+                </div>
+                <p class="text-lg sm:text-2xl font-black text-emerald-700 leading-none mt-1 lg:mt-0">0%</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- AI Result Insight Banner -->
+      <div id="ai-insight-banner" class="hidden bg-zinc-950 text-white rounded-2xl px-4 py-3.5 flex flex-wrap items-center justify-between gap-2 text-xs shadow-md border border-zinc-800">
+        <div class="flex items-center gap-2.5">
+          <div class="w-7 h-7 rounded-lg bg-[#FFD100]/15 text-[#FFD100] flex items-center justify-center shrink-0"><i data-lucide="bot" class="w-4 h-4"></i></div>
+          <span id="ai-insight-text" class="font-semibold leading-relaxed"></span>
+        </div>
+        <button id="btn-clear-ai" class="text-[#FFD100] font-black underline whitespace-nowrap">إلغاء الفلترة</button>
+      </div>
+
+      <!-- Quick Filter & Sort Toolbar -->
+      <div class="space-y-3 bg-white rounded-2xl p-3 sm:p-4 border border-zinc-200/80 shadow-sm">
+        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-2.5">
+          <div class="grid grid-cols-2 sm:flex sm:flex-wrap sm:items-center gap-2 w-full lg:w-auto">
+            <select id="dir-village-filter" class="col-span-2 sm:col-span-1 w-full sm:w-52 rounded-xl border border-zinc-300 bg-zinc-50 px-3 py-2.5 text-xs font-bold text-zinc-900 brand-focus"></select>
+            <select id="dir-sort-select" aria-label="ترتيب النتائج" class="col-span-2 sm:col-span-1 w-full sm:w-44 rounded-xl border border-zinc-300 bg-zinc-50 px-3 py-2.5 text-xs font-bold text-zinc-900 brand-focus">
+              <option value="featured">ترتيب: المميزة والأكثر تفاعلاً</option>
+              <option value="rating">ترتيب: الأعلى تقييماً ★</option>
+              <option value="clicks">ترتيب: الأكثر طلباً (تواصل)</option>
+              <option value="newest">ترتيب: الأحدث إضافةً</option>
+            </select>
+            <button id="btn-toggle-24h" type="button" class="px-3 py-2.5 rounded-xl border border-zinc-200 bg-white text-xs font-bold text-zinc-700 hover:bg-emerald-50 hover:border-emerald-200 flex items-center justify-center gap-1.5 whitespace-nowrap transition">
+              <i data-lucide="clock" class="w-3.5 h-3.5 text-emerald-600"></i>
+              <span>24 ساعة</span>
+            </button>
+            <button id="btn-toggle-favs-only" class="px-3 py-2.5 rounded-xl border border-zinc-200 bg-white text-xs font-bold text-zinc-700 hover:bg-rose-50 hover:border-rose-200 flex items-center justify-center gap-1.5 whitespace-nowrap transition">
+              <i data-lucide="heart" class="w-3.5 h-3.5 text-rose-500"></i>
+              <span>المفضلة (<span id="favs-count">0</span>)</span>
+            </button>
+            <button id="btn-open-profile-mob" class="md:hidden col-span-2 px-3 py-2.5 rounded-xl border border-zinc-200 bg-zinc-50 text-xs font-bold text-zinc-800 flex items-center justify-center gap-1.5 whitespace-nowrap">
+              <i data-lucide="user-check" class="w-3.5 h-3.5 text-amber-600"></i>
+              <span>حسابي السريع</span>
+            </button>
+          </div>
+          <div class="flex items-center justify-between sm:justify-end gap-2">
+            <span id="dir-results-count" class="text-xs font-black text-zinc-600 bg-zinc-100 px-3 py-1.5 rounded-full whitespace-nowrap">0 نشاط متاح</span>
+            <button id="btn-share-platform" type="button" class="px-3 py-1.5 rounded-full bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 text-emerald-800 text-[11px] font-black flex items-center gap-1 whitespace-nowrap transition">
+              <i data-lucide="share-2" class="w-3.5 h-3.5"></i>
+              <span>شارك جارك</span>
+            </button>
+          </div>
+        </div>
+
+        <div id="dir-category-pills" class="flex items-center gap-2 overflow-x-auto no-scrollbar pt-1"></div>
+      </div>
+
+      <!-- Daily Deals Strip -->
+      <div id="deals-section" class="space-y-3">
+        <div class="flex items-center justify-between">
+          <h2 class="font-black text-base sm:text-lg text-zinc-950 flex items-center gap-2">
+            <span class="w-7 h-7 rounded-xl bg-orange-100 text-orange-600 flex items-center justify-center"><i data-lucide="flame" class="w-4 h-4"></i></span>
+            عروض اليوم الحصرية في الصوة وأبوحماد
+          </h2>
+          <span class="text-[11px] font-bold text-orange-700 bg-orange-50 px-2.5 py-1 rounded-full border border-orange-200/70">تواصل مباشر</span>
+        </div>
+        <div id="deals-row" class="flex gap-3 overflow-x-auto no-scrollbar pb-1.5"></div>
+      </div>
+
+      <!-- Directory Grid -->
+      <div class="space-y-3">
+        <div class="flex items-center justify-between">
+          <h2 class="font-black text-base sm:text-lg text-zinc-950 flex items-center gap-2">
+            <span class="w-7 h-7 rounded-xl bg-zinc-950 text-[#FFD100] flex items-center justify-center"><i data-lucide="compass" class="w-4 h-4"></i></span>
+            الأنشطة والخدمات المتاحة
+          </h2>
+        </div>
+        <div id="listings-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-5"></div>
+      </div>
+
+      <div id="listings-empty" class="hidden bg-white rounded-3xl border border-zinc-200 p-10 text-center space-y-3 shadow-sm">
+        <div class="w-14 h-14 rounded-2xl bg-zinc-100 flex items-center justify-center mx-auto">
+          <i data-lucide="search-x" class="w-7 h-7 text-zinc-400"></i>
+        </div>
+        <p class="font-black text-zinc-800">لا توجد أنشطة مطابقة لبحثك حالياً</p>
+        <p class="text-xs text-zinc-500 max-w-sm mx-auto">جرّب مسح الفلاتر أو ساهم في نمو دليل منطقتك بإضافة هذا النشاط أو المجال مجاناً.</p>
+        <div class="flex flex-wrap items-center justify-center gap-2 pt-1">
+          <button id="btn-reset-dir-filters" class="px-4 py-2.5 rounded-xl bg-zinc-950 text-[#FFD100] text-xs font-black">عرض كل الأنشطة</button>
+          <button id="btn-empty-add-biz" type="button" class="px-4 py-2.5 rounded-xl border border-zinc-300 bg-white hover:bg-zinc-50 text-zinc-800 text-xs font-black">➕ أضف هذا النشاط مجاناً</button>
+        </div>
+      </div>
+
+      <!-- Viral Growth Value Strip (Why Garak?) -->
+      <div class="bg-zinc-950 text-white rounded-[28px] p-6 sm:p-8 shadow-lg border border-zinc-800 overflow-hidden relative">
+        <div class="absolute -left-16 -bottom-16 w-48 h-48 rounded-full bg-[#FFD100]/15 blur-3xl pointer-events-none"></div>
+        <div class="relative z-10 grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
+          <div class="lg:col-span-5 space-y-2.5 text-center lg:text-right">
+            <span class="inline-flex items-center gap-1.5 text-[11px] font-black bg-[#FFD100] text-zinc-950 px-3 py-1 rounded-full">
+              <i data-lucide="zap" class="w-3.5 h-3.5"></i> لماذا يحب الأهالي والتجار جارك؟
+            </span>
+            <h3 class="text-xl sm:text-2xl font-black leading-snug">عندك محل، ورشة، أو خدمة في قريتك؟</h3>
+            <p class="text-xs sm:text-sm text-zinc-400 leading-relaxed">سجّل مجاناً في دقيقة، ارفع صور منتجاتك الحقيقية، واحصل على رسائل عملاء منطقتك مباشرة على واتساب بدون أي عمولة.</p>
+            <div class="pt-1 flex flex-wrap gap-2 justify-center lg:justify-start">
+              <button id="btn-cta-register-now" type="button" class="bg-[#FFD100] hover:bg-[#eab800] text-zinc-950 font-black px-5 py-2.5 rounded-xl text-xs sm:text-sm shadow transition">سجّل نشاطك مجاناً ←</button>
+              <button id="btn-cta-ask-ai" type="button" class="border border-zinc-700 hover:bg-zinc-900 text-white font-bold px-4 py-2.5 rounded-xl text-xs sm:text-sm transition">جرّب المساعد الذكي</button>
+            </div>
+          </div>
+          <div class="lg:col-span-7 grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <div class="bg-white/5 border border-white/10 rounded-2xl p-4 space-y-1.5">
+              <div class="w-8 h-8 rounded-xl bg-[#FFD100]/15 text-[#FFD100] flex items-center justify-center font-black text-sm">1</div>
+              <p class="font-black text-sm">ابحث بالذكاء الاصطناعي</p>
+              <p class="text-[11px] text-zinc-400 leading-relaxed">اكتب أو تكلّم بلهجة منطقتك لتصل فوراً لما تحتاجه.</p>
+            </div>
+            <div class="bg-white/5 border border-white/10 rounded-2xl p-4 space-y-1.5">
+              <div class="w-8 h-8 rounded-xl bg-emerald-500/15 text-emerald-400 flex items-center justify-center font-black text-sm">2</div>
+              <p class="font-black text-sm">قارن العروض والأسعار</p>
+              <p class="text-[11px] text-zinc-400 leading-relaxed">شاهد صور حقيقية وتقييمات أهالي القرية قبل التواصل.</p>
+            </div>
+            <div class="bg-white/5 border border-white/10 rounded-2xl p-4 space-y-1.5">
+              <div class="w-8 h-8 rounded-xl bg-blue-500/15 text-blue-400 flex items-center justify-center font-black text-sm">3</div>
+              <p class="font-black text-sm">تواصل واتساب مباشر</p>
+              <p class="text-[11px] text-zinc-400 leading-relaxed">بدون وسطاء أو عمولة — العلاقة مباشرة بين الجار وجاره.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 2. PROVIDER / MERCHANT VIEW ==================== -->
+    <section id="view-provider" class="hidden space-y-5 fade-in">
+      <div class="bg-white rounded-3xl p-5 sm:p-6 border border-zinc-200 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div>
+          <h2 class="text-xl sm:text-2xl font-black text-zinc-950">بوابة التجار ومقدمي الخدمات</h2>
+          <p class="text-xs sm:text-sm text-zinc-500 mt-1">اعرض محلك أو مهنتك بدون أي عمولة توصيل — وتابع الزيارات ونقرات واتساب وانشر إعلانك في جروبات القرية.</p>
+        </div>
+        <div class="grid grid-cols-2 sm:flex gap-1.5 bg-zinc-100 p-1 rounded-2xl w-full sm:w-auto border border-zinc-200/70">
+          <button id="prov-tab-manage" class="px-3 py-2 rounded-xl text-xs sm:text-sm font-bold bg-zinc-950 text-[#FFD100] whitespace-nowrap">إحصائياتي ومنتجاتي</button>
+          <button id="prov-tab-register" class="px-3 py-2 rounded-xl text-xs sm:text-sm font-bold text-zinc-700 whitespace-nowrap">سجّل نشاطاً جديداً +</button>
+        </div>
+      </div>
+
+      <!-- Manage My Listing (Protected by Owner Phone Verification) -->
+      <div id="prov-panel-manage" class="space-y-5">
+        <div id="prov-auth-gate" class="bg-white rounded-3xl p-6 sm:p-8 border border-zinc-200 shadow-sm max-w-xl mx-auto space-y-5">
+          <div class="text-center space-y-2">
+            <div class="w-12 h-12 rounded-2xl bg-zinc-950 text-[#FFD100] flex items-center justify-center mx-auto shadow">
+              <i data-lucide="shield-check" class="w-6 h-6"></i>
+            </div>
+            <h3 class="text-lg sm:text-xl font-black text-zinc-950">بوابة توثيق ودخول أصحاب الأنشطة</h3>
+            <p class="text-xs text-zinc-500 leading-relaxed max-w-md mx-auto">
+              لحماية صفحات التجار من أي تعديل غير مصرح به: أدخل <strong>رقم الهاتف المسجل</strong> للنشاط لتوثيق ملكيتك لأول مرة وتعيين رقم سري خاص بك، لتتمكن من التحكم في صفحتك فقط.
+            </p>
+          </div>
+
+          <form id="form-owner-lookup" class="space-y-3">
+            <label for="owner-login-phone" class="block text-xs font-black text-zinc-700">رقم الهاتف المسجل في الدليل</label>
+            <div class="flex flex-col sm:flex-row gap-2">
+              <input id="owner-login-phone" type="tel" required placeholder="مثال: 01028383549 أو 0553405880" class="flex-1 rounded-xl border border-zinc-300 px-3.5 py-2.5 text-sm font-bold text-left brand-focus" dir="ltr">
+              <button type="submit" class="bg-zinc-950 hover:bg-zinc-800 text-[#FFD100] font-black px-5 py-2.5 rounded-xl text-xs sm:text-sm shrink-0">تحقق والمتابعة</button>
+            </div>
+          </form>
+
+          <div id="owner-auth-step2" class="hidden border-t border-zinc-200 pt-4 space-y-3">
+            <div id="owner-matched-box" class="bg-emerald-50 border border-emerald-200 rounded-2xl p-3 text-xs text-emerald-900 font-bold"></div>
+            <div id="owner-lock-banner" class="hidden bg-red-50 border border-red-200 rounded-2xl p-3 text-xs text-red-700 font-bold"></div>
+
+            <form id="form-owner-claim" class="hidden space-y-3">
+              <div class="bg-amber-50 border border-amber-200 rounded-2xl p-3 text-[11px] text-amber-950 leading-relaxed space-y-1">
+                <p class="font-black">تنويه أمان (وضع المعاينة):</p>
+                <p>في النسخة المنشورة على خادم حي يُرسَل كود التحقق تلقائياً عبر <strong>SMS / واتساب</strong> للرقم المسجل فقط. رمز التحقق التجريبي لهذه الجلسة: <strong id="owner-demo-otp" class="text-zinc-950 bg-white px-2 py-0.5 rounded border border-amber-300 tracking-widest">------</strong></p>
+              </div>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                <div>
+                  <label class="block text-xs font-bold text-zinc-700 mb-1">رمز التحقق (6 أرقام)</label>
+                  <input id="owner-otp-input" type="text" maxlength="6" required placeholder="أدخل الرمز" class="w-full rounded-xl border border-zinc-300 px-3 py-2 text-sm font-black tracking-widest text-center brand-focus" dir="ltr">
+                </div>
+                <div>
+                  <label class="block text-xs font-bold text-zinc-700 mb-1">أنشئ رقمك السري (4-8 أرقام)</label>
+                  <input id="owner-new-pin" type="password" minlength="4" maxlength="8" required placeholder="••••" class="w-full rounded-xl border border-zinc-300 px-3 py-2 text-sm font-black text-center brand-focus" dir="ltr">
+                </div>
+              </div>
+              <button type="submit" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-black py-2.5 rounded-xl text-sm shadow-sm">توثيق الملكية والدخول لصفحتي ✓</button>
+            </form>
+
+            <form id="form-owner-pin-login" class="hidden space-y-3">
+              <div>
+                <label class="block text-xs font-bold text-zinc-700 mb-1">أدخل رقمك السري الخاص</label>
+                <input id="owner-pin-input" type="password" minlength="4" maxlength="8" required placeholder="••••" class="w-full rounded-xl border border-zinc-300 px-3 py-2.5 text-sm font-black text-center brand-focus" dir="ltr">
+              </div>
+              <button type="submit" class="w-full bg-zinc-950 hover:bg-zinc-800 text-[#FFD100] font-black py-2.5 rounded-xl text-sm shadow-sm">تسجيل الدخول لصفحتي</button>
+              <p class="text-[11px] text-zinc-500 text-center">نسيت الرقم السري؟ تواصل مع إدارة المنصة لإعادة ضبط ملكية الصفحة.</p>
+            </form>
+
+            <button type="button" id="btn-owner-auth-reset" class="text-xs font-bold text-zinc-500 hover:text-zinc-900 underline block mx-auto">تجربة رقم هاتف آخر</button>
+          </div>
+          <p class="text-[11px] text-zinc-400 text-center border-t border-zinc-100 pt-3">يتم تشفير الرقم السري محلياً بخوارزمية SHA-256 + Salt ولا يُحفظ كنص صريح. جرّب مثلاً رقم <strong>01028383549</strong>.</p>
+        </div>
+
+        <div id="prov-authed-workspace" class="hidden space-y-5">
+          <div id="prov-session-bar" class="bg-emerald-50 border border-emerald-200 rounded-2xl px-4 py-2.5 flex flex-wrap items-center justify-between gap-2 text-xs">
+            <div class="flex items-center gap-2 font-bold text-emerald-900">
+              <i data-lucide="shield-check" class="w-4 h-4 text-emerald-600 shrink-0"></i>
+              <span id="prov-session-label">وضع المالك الموثّق</span>
+            </div>
+            <button type="button" id="btn-owner-logout" class="px-3 py-1 rounded-lg bg-white border border-emerald-300 text-emerald-900 font-black hover:bg-emerald-100">تسجيل الخروج</button>
+          </div>
+
+          <div class="bg-white rounded-2xl p-4 border border-zinc-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-sm">
+          <div class="flex flex-col sm:flex-row sm:items-center gap-2 w-full sm:w-auto min-w-0">
+            <label for="prov-listing-select" class="text-xs sm:text-sm font-bold text-zinc-700 shrink-0">اختر نشاطك:</label>
+            <select id="prov-listing-select" class="w-full max-w-full min-w-0 sm:w-80 rounded-xl border border-zinc-300 px-3 py-2.5 text-xs sm:text-sm font-bold bg-white brand-focus"></select>
+          </div>
+          <div class="flex items-center gap-2 flex-wrap justify-between sm:justify-end">
+            <span id="prov-plan-badge" class="text-xs font-black bg-amber-100 text-amber-900 px-3 py-1.5 rounded-xl whitespace-nowrap text-center">باقة مجانية</span>
+            <button id="btn-copy-ai-promo" type="button" class="px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-black flex items-center gap-1.5 whitespace-nowrap shadow-sm transition">
+              <i data-lucide="sparkles" class="w-3.5 h-3.5"></i>
+              <span>نسخ إعلان ذكي للجروبات</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Value Proof KPIs -->
+        <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
+          <div class="bg-white rounded-2xl p-4 border border-zinc-200 shadow-sm">
+            <p class="text-xs font-bold text-zinc-500">مشاهدات الصفحة</p>
+            <p id="prov-kpi-views" class="text-2xl font-black text-zinc-950 mt-1">0</p>
+          </div>
+          <div class="bg-emerald-50/70 rounded-2xl p-4 border border-emerald-200 shadow-sm">
+            <p class="text-xs font-bold text-emerald-800">نقرات واتساب / اتصال</p>
+            <p id="prov-kpi-clicks" class="text-2xl font-black text-emerald-700 mt-1">0</p>
+          </div>
+          <div class="bg-white rounded-2xl p-4 border border-zinc-200 shadow-sm">
+            <p class="text-xs font-bold text-zinc-500">نسبة التفاعل</p>
+            <p id="prov-kpi-ctr" class="text-2xl font-black text-amber-600 mt-1">0%</p>
+          </div>
+          <div class="bg-white rounded-2xl p-4 border border-zinc-200 shadow-sm">
+            <p class="text-xs font-bold text-zinc-500">عدد المنتجات / الخدمات</p>
+            <p id="prov-kpi-items" class="text-2xl font-black text-zinc-950 mt-1">0</p>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+          <!-- Add / Edit Item with Real Photo Upload -->
+          <div class="bg-white rounded-2xl p-5 border border-zinc-200 shadow-sm space-y-4">
+            <div class="flex items-center justify-between gap-2">
+              <h3 id="item-form-title" class="font-black text-base text-zinc-950">إضافة منتج أو خدمة أو عرض</h3>
+              <button type="button" id="btn-cancel-item-edit" class="hidden text-xs font-bold text-red-600 underline">إلغاء التعديل</button>
+            </div>
+            <form id="form-add-item" class="space-y-3">
+              <input id="item-name" type="text" required placeholder="اسم المنتج أو الخدمة" class="w-full rounded-xl border border-zinc-300 px-3 py-2.5 text-sm brand-focus">
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                <input id="item-price" type="text" required placeholder="السعر (مثال: 150 ج.م)" class="w-full rounded-xl border border-zinc-300 px-3 py-2.5 text-sm brand-focus">
+                <input id="item-desc" type="text" placeholder="وصف مختصر (اختياري)" class="w-full rounded-xl border border-zinc-300 px-3 py-2.5 text-sm brand-focus">
+              </div>
+              <div class="flex items-center gap-3 p-2.5 rounded-xl border border-dashed border-zinc-300 bg-zinc-50">
+                <div id="item-photo-preview-wrap" class="w-14 h-14 rounded-xl bg-zinc-200 overflow-hidden shrink-0 flex items-center justify-center">
+                  <i data-lucide="image-plus" class="w-5 h-5 text-zinc-400"></i>
+                </div>
+                <div class="flex-1 min-w-0 space-y-1">
+                  <label class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-zinc-950 text-[#FFD100] text-xs font-black cursor-pointer hover:bg-zinc-800">
+                    <i data-lucide="camera" class="w-3.5 h-3.5"></i>
+                    <span>رفع صورة حقيقية</span>
+                    <input id="item-photo-input" type="file" accept="image/*" class="hidden">
+                  </label>
+                  <button type="button" id="btn-clear-item-photo" class="hidden mr-2 text-[11px] font-bold text-red-600 underline">إزالة</button>
+                  <p class="text-[10px] text-zinc-500">تُضغط الصورة تلقائياً لتعمل بسرعة على الجوال</p>
+                </div>
+              </div>
+              <button id="btn-submit-item" type="submit" class="w-full keeta-yellow keeta-yellow-hover font-black py-2.5 rounded-xl text-sm shadow-sm">إضافة لصفحتي</button>
+            </form>
+            <ul id="prov-items-list" class="divide-y divide-zinc-100 text-xs max-h-72 overflow-y-auto"></ul>
+          </div>
+
+          <!-- Update Cover Photo, Business Info & Daily Deal -->
+          <div class="space-y-4 h-fit">
+            <div class="bg-white rounded-2xl p-5 border border-zinc-200 shadow-sm space-y-3">
+              <h3 class="font-black text-base text-zinc-950">تحديث العرض اليومي</h3>
+              <form id="form-update-deal" class="space-y-3">
+                <input id="prov-deal-input" type="text" placeholder="مثال: خصم 15% لأهالي الصوة اليوم" class="w-full rounded-xl border border-zinc-300 px-3 py-2.5 text-sm brand-focus">
+                <button type="submit" class="w-full bg-zinc-950 text-[#FFD100] font-black py-2.5 rounded-xl text-sm hover:bg-zinc-800">نشر العرض في الرئيسية</button>
+              </form>
+            </div>
+
+            <div class="bg-white rounded-2xl p-5 border border-zinc-200 shadow-sm space-y-3">
+              <h3 class="font-black text-base text-zinc-950">تحديث صورة النشاط وبياناته</h3>
+              <div class="flex items-center gap-3">
+                <img id="prov-cover-preview" src="" alt="" class="w-20 h-16 rounded-xl object-cover border border-zinc-200 shrink-0 bg-zinc-100">
+                <label class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-zinc-300 bg-zinc-50 hover:bg-zinc-100 text-xs font-black text-zinc-800 cursor-pointer">
+                  <i data-lucide="upload" class="w-3.5 h-3.5 text-amber-600"></i>
+                  <span>تغيير صورة الغلاف</span>
+                  <input id="prov-cover-input" type="file" accept="image/*" class="hidden">
+                </label>
+              </div>
+              <form id="form-edit-biz" class="space-y-2.5 pt-2 border-t border-zinc-100">
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                  <input id="edit-biz-phone" type="tel" placeholder="رقم الهاتف / واتساب" class="w-full rounded-xl border border-zinc-300 px-3 py-2 text-xs font-bold brand-focus">
+                  <input id="edit-biz-hours" type="text" placeholder="مواعيد العمل" class="w-full rounded-xl border border-zinc-300 px-3 py-2 text-xs font-bold brand-focus">
+                </div>
+                <input id="edit-biz-address" type="text" placeholder="العنوان أو العلامة المميزة" class="w-full rounded-xl border border-zinc-300 px-3 py-2 text-xs font-bold brand-focus">
+                <button type="submit" class="w-full border border-zinc-950 text-zinc-950 hover:bg-zinc-950 hover:text-[#FFD100] font-black py-2 rounded-xl text-xs transition">حفظ تحديثات النشاط</button>
+              </form>
+            </div>
+          </div>
+        </div>
+        </div>
+      </div>
+
+      <!-- Register New Business / Service -->
+      <div id="prov-panel-register" class="hidden">
+        <div class="bg-white rounded-3xl p-6 border border-zinc-200 max-w-2xl mx-auto space-y-4 shadow-sm">
+          <div class="space-y-1">
+            <h3 class="text-xl font-black text-zinc-950">سجّل محلك أو خدمتك مجاناً</h3>
+            <p class="text-xs text-zinc-500">اكتب بياناتك ليظهر نشاطك فوراً في دليل جارك الذكي ويكون قابلاً للبحث والمشاركة على واتساب.</p>
+          </div>
+          <form id="form-reg-listing" class="space-y-4">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label class="block text-xs font-bold text-zinc-700 mb-1">اسم النشاط / صاحب المهنة *</label>
+                <input id="reg-name" type="text" required placeholder="مثال: ورشة النور للكهرباء" class="w-full rounded-xl border border-zinc-300 px-3 py-2.5 text-sm brand-focus">
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-zinc-700 mb-1">المجال / التصنيف *</label>
+                <select id="reg-cat" class="w-full rounded-xl border border-zinc-300 px-3 py-2.5 text-sm bg-white brand-focus"></select>
+                <input id="reg-cat-custom" type="text" placeholder="اكتب المجال الجديد..." class="hidden mt-2 w-full rounded-xl border border-amber-400 bg-amber-50/40 px-3 py-2 text-xs font-bold">
+              </div>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label class="block text-xs font-bold text-zinc-700 mb-1">القرية / البلد *</label>
+                <select id="reg-village" class="w-full rounded-xl border border-zinc-300 px-3 py-2.5 text-sm bg-white brand-focus"></select>
+                <input id="reg-village-custom" type="text" placeholder="اكتب اسم القرية أو البلد..." class="hidden mt-2 w-full rounded-xl border border-amber-400 bg-amber-50/40 px-3 py-2 text-xs font-bold">
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-zinc-700 mb-1">رقم الهاتف / واتساب *</label>
+                <input id="reg-phone" type="tel" required placeholder="010XXXXXXXX" class="w-full rounded-xl border border-zinc-300 px-3 py-2.5 text-sm brand-focus">
+              </div>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label class="block text-xs font-bold text-zinc-700 mb-1">العنوان أو العلامة المميزة *</label>
+                <input id="reg-address" type="text" required placeholder="بجوار المسجد الكبير / طريق أبوحماد" class="w-full rounded-xl border border-zinc-300 px-3 py-2.5 text-sm brand-focus">
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-zinc-700 mb-1">مواعيد العمل</label>
+                <input id="reg-hours" type="text" value="يومياً 9 ص - 11 م" class="w-full rounded-xl border border-zinc-300 px-3 py-2.5 text-sm brand-focus">
+              </div>
+            </div>
+            <input id="reg-offer" type="text" placeholder="عرض ترحيبي أو خصم حالي (اختياري)" class="w-full rounded-xl border border-zinc-300 px-3 py-2.5 text-sm brand-focus">
+            <div class="flex items-center gap-3 p-3 rounded-2xl border border-dashed border-zinc-300 bg-zinc-50">
+              <div id="reg-photo-preview-wrap" class="w-16 h-14 rounded-xl bg-zinc-200 overflow-hidden shrink-0 flex items-center justify-center">
+                <i data-lucide="image-plus" class="w-5 h-5 text-zinc-400"></i>
+              </div>
+              <div class="space-y-1">
+                <label class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-zinc-950 text-[#FFD100] text-xs font-black cursor-pointer hover:bg-zinc-800">
+                  <i data-lucide="camera" class="w-3.5 h-3.5"></i>
+                  <span>صورة حقيقية للمحل أو العمل (اختياري)</span>
+                  <input id="reg-photo-input" type="file" accept="image/*" class="hidden">
+                </label>
+                <p class="text-[10px] text-zinc-500">إن لم ترفع صورة، سيتم اختيار صورة احترافية لمجالك تلقائياً</p>
+              </div>
+            </div>
+            <label class="flex items-center gap-2 text-sm font-bold text-zinc-700 cursor-pointer">
+              <input id="reg-24h" type="checkbox" class="w-4 h-4 accent-zinc-950">
+              <span>متاح 24 ساعة / خدمة طوارئ</span>
+            </label>
+            <button type="submit" class="w-full bg-zinc-950 hover:bg-zinc-800 text-[#FFD100] font-black py-3 rounded-xl text-sm shadow">
+              نشر النشاط في الدليل فوراً
+            </button>
+          </form>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 3. ADMIN & REVENUE VIEW ==================== -->
+    <section id="view-admin" class="hidden space-y-5 fade-in">
+      <div class="bg-zinc-950 text-white rounded-3xl p-5 sm:p-6 shadow-md flex flex-col lg:flex-row lg:items-center justify-between gap-4 border border-zinc-800">
+        <div class="space-y-1">
+          <div class="inline-flex items-center gap-1.5 bg-[#FFD100] text-zinc-950 text-[11px] font-black px-2.5 py-0.5 rounded-full">
+            <i data-lucide="crown" class="w-3.5 h-3.5"></i>
+            نموذج الربح بدون توصيل
+          </div>
+          <h2 class="text-xl sm:text-2xl font-black">لوحة الإدارة، الاشتراكات، وخطة توسع الشرقية</h2>
+          <p class="text-xs sm:text-sm text-zinc-400">تابع الدخل الشهري المتكرر (MRR) من الباقات المميزة والتوثيق، ونسبة تغطية الوحدات الـ 9 الرسمية لمركز أبوحماد.</p>
+        </div>
+        <div class="bg-zinc-900 border border-zinc-800 rounded-2xl p-4 text-center shrink-0 min-w-[210px]">
+          <p class="text-[11px] text-zinc-400 font-bold">الدخل الشهري المتوقع (MRR)</p>
+          <p id="adm-kpi-mrr" class="text-2xl font-black text-[#FFD100] mt-1">0 ج.م</p>
+          <p id="adm-plan-prices-hint" class="text-[10px] text-emerald-400 font-bold mt-0.5">مميز: 100 ج.م • موثق: 150 ج.م</p>
+        </div>
+      </div>
+
+      <!-- KPIs -->
+      <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
+        <div class="bg-white rounded-2xl p-4 border border-zinc-200 shadow-sm"><p class="text-xs font-bold text-zinc-500">إجمالي الأنشطة</p><p id="adm-kpi-listings" class="text-2xl font-black text-zinc-950 mt-1">0</p></div>
+        <div class="bg-white rounded-2xl p-4 border border-zinc-200 shadow-sm"><p class="text-xs font-bold text-zinc-500">إجمالي المشاهدات</p><p id="adm-kpi-views" class="text-2xl font-black text-zinc-950 mt-1">0</p></div>
+        <div class="bg-emerald-50/70 rounded-2xl p-4 border border-emerald-200 shadow-sm"><p class="text-xs font-bold text-emerald-800">عملاء تواصلوا (Leads)</p><p id="adm-kpi-clicks" class="text-2xl font-black text-emerald-700 mt-1">0</p></div>
+        <div class="bg-amber-50/70 rounded-2xl p-4 border border-amber-200 shadow-sm"><p class="text-xs font-bold text-amber-800">تغطية وحدات أبوحماد</p><p id="adm-kpi-coverage" class="text-2xl font-black text-amber-700 mt-1">0 / 9</p></div>
+      </div>
+
+      <!-- Charts -->
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+        <div class="bg-white rounded-2xl p-5 border border-zinc-200 shadow-sm">
+          <h3 class="font-black text-sm text-zinc-950 mb-3">التفاعل (مشاهدات + نقرات) حسب القرية</h3>
+          <div class="relative h-64"><canvas id="chart-villages"></canvas></div>
+        </div>
+        <div class="bg-white rounded-2xl p-5 border border-zinc-200 shadow-sm">
+          <h3 class="font-black text-sm text-zinc-950 mb-3">توزيع الأنشطة حسب المجال</h3>
+          <div class="relative h-64"><canvas id="chart-cats"></canvas></div>
+        </div>
+      </div>
+
+      <!-- Interactive Database Tabs -->
+      <div class="bg-white rounded-2xl border border-zinc-200 shadow-sm overflow-hidden">
+        <div class="p-4 border-b border-zinc-200 flex flex-col xl:flex-row xl:items-center justify-between gap-3">
+          <div class="grid grid-cols-2 sm:flex sm:flex-wrap gap-1.5">
+            <button data-atab="listings" class="adm-tab-btn px-3 py-2 rounded-xl text-xs font-bold bg-zinc-950 text-[#FFD100] whitespace-nowrap">الأنشطة والباقات</button>
+            <button data-atab="notifs" class="adm-tab-btn px-3 py-2 rounded-xl text-xs font-bold text-zinc-600 bg-zinc-100 sm:bg-transparent whitespace-nowrap">🔔 الإشعارات <span id="adm-notif-count" class="inline-block mr-1 text-[10px] font-black bg-red-600 text-white px-1.5 rounded-full hidden">0</span></button>
+            <button data-atab="units" class="adm-tab-btn px-3 py-2 rounded-xl text-xs font-bold text-zinc-600 bg-zinc-100 sm:bg-transparent whitespace-nowrap">خطة الوحدات (9)</button>
+            <button data-atab="reviews" class="adm-tab-btn px-3 py-2 rounded-xl text-xs font-bold text-zinc-600 bg-zinc-100 sm:bg-transparent whitespace-nowrap">التقييمات</button>
+            <button data-atab="settings" class="adm-tab-btn px-3 py-2 rounded-xl text-xs font-bold text-zinc-600 bg-zinc-100 sm:bg-transparent whitespace-nowrap">⚙️ إعدادات الموقع</button>
+          </div>
+          <div class="flex items-center gap-2 flex-wrap">
+            <input id="adm-search" type="text" placeholder="بحث داخل الجدول..." class="rounded-xl border border-zinc-300 px-3 py-1.5 text-xs w-40 brand-focus">
+            <button id="btn-export-csv" class="px-2.5 py-1.5 rounded-xl border border-zinc-300 text-xs font-bold text-zinc-700 hover:bg-zinc-50">تصدير CSV</button>
+            <button id="btn-backup-json" class="px-2.5 py-1.5 rounded-xl border border-emerald-300 bg-emerald-50 text-xs font-bold text-emerald-800">نسخ JSON</button>
+            <label class="px-2.5 py-1.5 rounded-xl border border-blue-300 bg-blue-50 text-xs font-bold text-blue-800 cursor-pointer">
+              استعادة JSON
+              <input id="input-restore-json" type="file" accept="application/json" class="hidden">
+            </label>
+          </div>
+        </div>
+
+        <p class="md:hidden text-[11px] font-bold text-zinc-500 bg-zinc-50 border-b border-zinc-200 px-4 py-1.5 text-center">← مرّر الجدول أفقياً لعرض كامل الأعمدة</p>
+        <div class="overflow-x-auto">
+          <table id="tbl-listings" class="w-full min-w-[780px] text-right text-xs whitespace-nowrap">
+            <thead class="bg-zinc-50 text-zinc-600 font-bold border-b border-zinc-200 select-none">
+              <tr>
+                <th class="px-4 py-3 cursor-pointer adm-sort" data-key="name">النشاط ↕</th>
+                <th class="px-4 py-3 cursor-pointer adm-sort" data-key="category">المجال ↕</th>
+                <th class="px-4 py-3 cursor-pointer adm-sort" data-key="village">القرية / البلد ↕</th>
+                <th class="px-4 py-3 cursor-pointer adm-sort" data-key="views">مشاهدات ↕</th>
+                <th class="px-4 py-3 cursor-pointer adm-sort" data-key="clicks">واتساب/اتصال ↕</th>
+                <th class="px-4 py-3">الباقة (تعديل فوري)</th>
+                <th class="px-4 py-3">توثيق ✓</th>
+                <th class="px-4 py-3">ملكية المالك</th>
+                <th class="px-4 py-3">الحالة</th>
+                <th class="px-4 py-3">تحكم</th>
+              </tr>
+            </thead>
+            <tbody id="tbody-listings" class="divide-y divide-zinc-100"></tbody>
+            <tfoot id="tfoot-listings" class="bg-amber-50/70 border-t-2 border-amber-200 font-black"></tfoot>
+          </table>
+
+          <div id="panel-notifs" class="hidden p-4 space-y-3"></div>
+          <div id="panel-units" class="hidden p-4 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3"></div>
+          <div id="panel-reviews" class="hidden p-4 space-y-2.5"></div>
+          <div id="panel-settings" class="hidden p-5 space-y-5">
+            <form id="form-site-settings" class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+              <div class="space-y-3 bg-zinc-50 p-4 rounded-2xl border border-zinc-200">
+                <h4 class="font-black text-sm text-zinc-950">الهوية والواجهة الرئيسية</h4>
+                <div>
+                  <label class="block text-xs font-bold text-zinc-600 mb-1">اسم الموقع</label>
+                  <input id="set-brand-name" type="text" class="w-full rounded-xl border border-zinc-300 px-3 py-2 text-xs font-bold bg-white brand-focus">
+                </div>
+                <div>
+                  <label class="block text-xs font-bold text-zinc-600 mb-1">الوصف أسفل الاسم</label>
+                  <input id="set-brand-sub" type="text" class="w-full rounded-xl border border-zinc-300 px-3 py-2 text-xs font-bold bg-white brand-focus">
+                </div>
+                <div>
+                  <label class="block text-xs font-bold text-zinc-600 mb-1">العنوان الرئيسي في الصفحة الأولى</label>
+                  <input id="set-hero-title" type="text" class="w-full rounded-xl border border-zinc-300 px-3 py-2 text-xs font-bold bg-white brand-focus">
+                </div>
+                <div>
+                  <label class="block text-xs font-bold text-zinc-600 mb-1">شريط الإعلان العلوي</label>
+                  <input id="set-banner-text" type="text" class="w-full rounded-xl border border-zinc-300 px-3 py-2 text-xs bg-white brand-focus">
+                </div>
+                <label class="flex items-center gap-2 text-xs font-bold text-zinc-700 cursor-pointer">
+                  <input id="set-banner-show" type="checkbox" class="w-4 h-4 accent-zinc-950">
+                  <span>إظهار شريط الإعلان العلوي</span>
+                </label>
+              </div>
+
+              <div class="space-y-3 bg-zinc-50 p-4 rounded-2xl border border-zinc-200">
+                <h4 class="font-black text-sm text-zinc-950">الأسعار ولون الهوية والتحكم</h4>
+                <div class="grid grid-cols-2 gap-2.5">
+                  <div>
+                    <label class="block text-xs font-bold text-zinc-600 mb-1">سعر باقة مميز (ج.م)</label>
+                    <input id="set-price-featured" type="number" min="0" class="w-full rounded-xl border border-zinc-300 px-3 py-2 text-xs font-bold bg-white brand-focus">
+                  </div>
+                  <div>
+                    <label class="block text-xs font-bold text-zinc-600 mb-1">سعر باقة موثق (ج.م)</label>
+                    <input id="set-price-verified" type="number" min="0" class="w-full rounded-xl border border-zinc-300 px-3 py-2 text-xs font-bold bg-white brand-focus">
+                  </div>
+                </div>
+                <div>
+                  <label class="block text-xs font-bold text-zinc-600 mb-2">لون هوية الموقع</label>
+                  <div class="grid grid-cols-4 gap-2">
+                    <button type="button" data-theme="yellow" class="theme-btn py-2 rounded-xl border-2 border-zinc-950 bg-[#FFD100] text-zinc-950 text-[11px] font-black">أصفر كيتا</button>
+                    <button type="button" data-theme="emerald" class="theme-btn py-2 rounded-xl border border-zinc-200 bg-emerald-500 text-white text-[11px] font-black">زمردي</button>
+                    <button type="button" data-theme="blue" class="theme-btn py-2 rounded-xl border border-zinc-200 bg-blue-600 text-white text-[11px] font-black">أزرق</button>
+                    <button type="button" data-theme="orange" class="theme-btn py-2 rounded-xl border border-zinc-200 bg-orange-500 text-white text-[11px] font-black">برتقالي</button>
+                  </div>
+                </div>
+                <div class="pt-3 border-t border-zinc-200 space-y-2.5">
+                  <h5 class="font-black text-xs text-zinc-950 flex items-center gap-1.5"><i data-lucide="bell-ring" class="w-3.5 h-3.5 text-red-600"></i> إعدادات إشعارات المالك الفورية</h5>
+                  <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                    <input id="set-owner-wa" type="tel" placeholder="واتساب الإشعارات (مثال: 201126630356)" class="w-full rounded-xl border border-zinc-300 px-3 py-2 text-xs font-bold bg-white brand-focus">
+                    <input id="set-owner-email" type="email" placeholder="بريد الإشعارات" class="w-full rounded-xl border border-zinc-300 px-3 py-2 text-xs font-bold bg-white brand-focus">
+                  </div>
+                  <div class="flex flex-wrap items-center justify-between gap-2">
+                    <label class="flex items-center gap-2 text-[11px] font-bold text-zinc-700 cursor-pointer">
+                      <input id="set-notif-sound" type="checkbox" class="w-4 h-4 accent-zinc-950">
+                      <span>تنبيه صوتي عند أي تسجيل جديد</span>
+                    </label>
+                    <button type="button" id="btn-test-notif-cms" class="px-3 py-1 rounded-lg bg-emerald-50 border border-emerald-200 text-emerald-800 text-[11px] font-black hover:bg-emerald-100">تجربة إشعار الآن 🔔</button>
+                  </div>
+                </div>
+                <button type="submit" class="w-full bg-zinc-950 text-[#FFD100] font-black py-2.5 rounded-xl text-xs hover:bg-zinc-800">حفظ وتطبيق إعدادات الموقع فوراً ✓</button>
+                <div class="pt-2 border-t border-zinc-200 flex items-center justify-between">
+                  <span class="text-[11px] font-bold text-zinc-500">إعادة ضبط كل البيانات إلى النموذج الأصلي</span>
+                  <button type="button" id="btn-open-reset-cms" class="px-3 py-1.5 rounded-lg border border-red-200 text-red-600 text-xs font-bold hover:bg-red-50">إعادة ضبط</button>
+                </div>
+              </div>
+            </form>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div class="bg-white border border-zinc-200 rounded-2xl p-4 space-y-2">
+                <h4 class="font-black text-xs text-zinc-950">المجالات المخصصة المضافة يدوياً</h4>
+                <div id="cms-custom-cats" class="flex flex-wrap gap-1.5 text-[11px]"></div>
+              </div>
+              <div class="bg-white border border-zinc-200 rounded-2xl p-4 space-y-2">
+                <h4 class="font-black text-xs text-zinc-950">القرى المخصصة المضافة يدوياً</h4>
+                <div id="cms-custom-vills" class="flex flex-wrap gap-1.5 text-[11px]"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ==================== CONVERSATIONAL AI CONCIERGE MODAL ==================== -->
+  <div id="modal-ai-concierge" class="hidden fixed inset-0 z-50 modal-backdrop flex items-center justify-center p-3 sm:p-4">
+    <div class="bg-white rounded-3xl w-full max-w-lg max-h-[88vh] flex flex-col overflow-hidden shadow-2xl modal-pop border border-zinc-200">
+      <div class="bg-zinc-950 text-white px-5 py-4 flex items-center justify-between shrink-0">
+        <div class="flex items-center gap-2.5">
+          <div class="w-9 h-9 rounded-xl bg-[#FFD100] text-zinc-950 flex items-center justify-center font-black">
+            <i data-lucide="bot" class="w-5 h-5"></i>
+          </div>
+          <div>
+            <h3 class="font-black text-sm sm:text-base">مساعد جارك الذكي</h3>
+            <p class="text-[10px] text-emerald-400 font-bold flex items-center gap-1"><span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span> يفهم لهجة منطقتك ويرشّح لك الأفضل</p>
+          </div>
+        </div>
+        <button id="btn-close-ai-concierge" class="w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center"><i data-lucide="x" class="w-4 h-4"></i></button>
+      </div>
+
+      <div id="ai-chat-messages" class="flex-1 overflow-y-auto p-4 space-y-3 bg-zinc-50 min-h-[260px]"></div>
+
+      <div class="p-3 bg-white border-t border-zinc-200 space-y-2.5 shrink-0">
+        <div class="flex gap-1.5 overflow-x-auto no-scrollbar pb-0.5">
+          <button type="button" class="ai-chat-quick shrink-0 text-[11px] font-bold bg-amber-50 text-amber-900 border border-amber-200 px-3 py-1.5 rounded-full" data-q="عايز صيدلية فاتحة 24 ساعة">صيدلية 24 ساعة</button>
+          <button type="button" class="ai-chat-quick shrink-0 text-[11px] font-bold bg-zinc-100 text-zinc-800 px-3 py-1.5 rounded-full" data-q="إيه عروض اليوم؟">عروض اليوم 🔥</button>
+          <button type="button" class="ai-chat-quick shrink-0 text-[11px] font-bold bg-zinc-100 text-zinc-800 px-3 py-1.5 rounded-full" data-q="عايز كهربائي أو سباك">كهربائي/سباك</button>
+          <button type="button" class="ai-chat-quick shrink-0 text-[11px] font-bold bg-zinc-100 text-zinc-800 px-3 py-1.5 rounded-full" data-q="فين ألبان بلدي؟">ألبان بلدي</button>
+        </div>
+        <form id="form-ai-chat" class="flex gap-2">
+          <input id="ai-chat-input" type="text" required placeholder="اسألني: محتاج سباك في الصوة، أو أرخص عرض..." class="flex-1 rounded-xl border border-zinc-300 px-3.5 py-2.5 text-xs sm:text-sm font-bold brand-focus">
+          <button type="submit" class="bg-zinc-950 text-[#FFD100] px-4 rounded-xl font-black text-xs flex items-center justify-center gap-1 shrink-0">
+            <i data-lucide="send" class="w-4 h-4"></i>
+          </button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- Business Details Modal -->
+  <div id="modal-detail" class="hidden fixed inset-0 z-50 modal-backdrop flex items-center justify-center p-3 sm:p-4">
+    <div class="bg-white rounded-3xl w-full max-w-2xl max-h-[90vh] flex flex-col overflow-hidden shadow-2xl modal-pop">
+      <div class="relative h-48 sm:h-56 bg-zinc-200 shrink-0">
+        <img id="det-img" src="" alt="" class="w-full h-full object-cover">
+        <button id="btn-close-detail" class="absolute top-3 left-3 w-9 h-9 rounded-full bg-white/95 text-zinc-900 flex items-center justify-center shadow hover:bg-white">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+        <button id="btn-share-detail" type="button" title="نسخ ومشاركة تفاصيل النشاط" class="absolute top-3 right-3 px-3 h-9 rounded-full bg-white/95 text-zinc-900 text-[11px] font-black flex items-center gap-1.5 shadow hover:bg-white">
+          <i data-lucide="share-2" class="w-3.5 h-3.5 text-emerald-600"></i>
+          <span>مشاركة</span>
+        </button>
+        <div class="absolute bottom-0 inset-x-0 bg-gradient-to-t from-black/85 via-black/45 to-transparent p-4 text-white">
+          <div class="flex items-center gap-1.5 flex-wrap mb-1">
+            <span id="det-village" class="text-[11px] font-black bg-[#FFD100] text-zinc-950 px-2.5 py-0.5 rounded-full"></span>
+            <span id="det-verified" class="hidden text-[11px] font-bold bg-blue-500 text-white px-2 py-0.5 rounded-full">موثق ✓</span>
+            <span id="det-24h" class="hidden text-[11px] font-bold bg-emerald-500 text-white px-2 py-0.5 rounded-full">24 ساعة</span>
+          </div>
+          <h3 id="det-name" class="text-xl font-black"></h3>
+          <p id="det-meta" class="text-xs text-zinc-200"></p>
+        </div>
+      </div>
+
+      <div class="p-4 sm:p-5 overflow-y-auto flex-1 space-y-4">
+        <!-- Quick Trust Bar -->
+        <div id="det-stats-bar" class="grid grid-cols-3 gap-2 text-center">
+          <div class="bg-zinc-50 border border-zinc-200/70 rounded-xl py-2"><p id="det-stat-views" class="text-sm font-black text-zinc-950">0</p><p class="text-[10px] text-zinc-500 font-bold">مشاهدة</p></div>
+          <div class="bg-emerald-50/70 border border-emerald-200/70 rounded-xl py-2"><p id="det-stat-clicks" class="text-sm font-black text-emerald-700">0</p><p class="text-[10px] text-emerald-800 font-bold">تواصل مباشر</p></div>
+          <div class="bg-amber-50/70 border border-amber-200/70 rounded-xl py-2"><p id="det-stat-rating" class="text-sm font-black text-amber-700">جديد</p><p class="text-[10px] text-amber-800 font-bold">التقييم</p></div>
+        </div>
+
+        <div id="det-offer-box" class="hidden bg-orange-50 border border-orange-200 text-orange-950 rounded-2xl p-3 text-xs font-bold leading-relaxed"></div>
+        <div id="det-claim-bar" class="hidden bg-amber-50/80 border border-amber-200 rounded-2xl p-3 flex flex-wrap items-center justify-between gap-2 text-[11px]">
+          <span id="det-source-text" class="text-amber-950 font-semibold"></span>
+          <button type="button" id="btn-det-claim-owner" class="px-3 py-1.5 rounded-lg bg-zinc-950 text-[#FFD100] font-black whitespace-nowrap">هل أنت المالك؟ وثّق صفحتك ←</button>
+        </div>
+
+        <!-- Direct Contact Buttons (Track Leads!) -->
+        <div class="grid grid-cols-2 sm:grid-cols-3 gap-2">
+          <a id="det-wa-btn" href="#" target="_blank" rel="noopener" class="bg-emerald-600 hover:bg-emerald-700 text-white font-black py-2.5 rounded-xl text-xs sm:text-sm flex items-center justify-center gap-1.5 shadow-sm">
+            <i data-lucide="message-circle" class="w-4 h-4"></i> واتساب مباشر
+          </a>
+          <a id="det-call-btn" href="#" class="bg-zinc-950 hover:bg-zinc-800 text-[#FFD100] font-black py-2.5 rounded-xl text-xs sm:text-sm flex items-center justify-center gap-1.5 shadow-sm">
+            <i data-lucide="phone" class="w-4 h-4"></i> اتصال الآن
+          </a>
+          <a id="det-wa-share-btn" href="#" target="_blank" rel="noopener" class="col-span-2 sm:col-span-1 border border-zinc-300 hover:bg-zinc-50 text-zinc-800 font-black py-2.5 rounded-xl text-xs flex items-center justify-center gap-1.5">
+            <i data-lucide="send" class="w-3.5 h-3.5 text-emerald-600"></i> أرسل لصديق
+          </a>
+        </div>
+
+        <div class="space-y-2.5">
+          <div class="flex items-center justify-between gap-2">
+            <h4 class="font-black text-sm text-zinc-950">المنتجات / الخدمات والأسعار</h4>
+            <input id="det-item-search" type="text" placeholder="ابحث داخل الأصناف..." class="hidden w-40 rounded-lg border border-zinc-300 px-2.5 py-1 text-[11px] font-bold brand-focus">
+          </div>
+          <div id="det-items" class="space-y-2"></div>
+        </div>
+
+        <!-- Reviews -->
+        <div class="border-t border-zinc-200 pt-4 space-y-3">
+          <h4 class="font-black text-sm text-zinc-950">تقييمات أهالي المنطقة</h4>
+          <div id="det-reviews" class="space-y-2"></div>
+          <form id="form-add-review" class="flex flex-col sm:flex-row gap-2 bg-zinc-50 p-3 rounded-2xl border border-zinc-200">
+            <select id="rev-stars" class="rounded-xl border border-zinc-300 px-2.5 py-2 text-xs font-bold bg-white">
+              <option value="5">5 ★ ممتاز</option>
+              <option value="4">4 ★ جيد جداً</option>
+              <option value="3">3 ★ جيد</option>
+              <option value="2">2 ★ مقبول</option>
+            </select>
+            <input id="rev-comment" type="text" required placeholder="اكتب تجربتك مع هذا المحل أو الخدمة..." class="flex-1 rounded-xl border border-zinc-300 px-3 py-2 text-xs brand-focus">
+            <button type="submit" class="keeta-yellow font-black px-4 py-2 rounded-xl text-xs shrink-0">إرسال</button>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Profile Modal -->
+  <div id="modal-profile" class="hidden fixed inset-0 z-50 modal-backdrop flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl p-6 max-w-sm w-full space-y-4 shadow-2xl modal-pop">
+      <div class="flex items-center justify-between">
+        <h3 class="font-black text-base text-zinc-950">حسابي السريع</h3>
+        <button id="btn-close-profile" class="w-8 h-8 rounded-full hover:bg-zinc-100 flex items-center justify-center"><i data-lucide="x" class="w-5 h-5"></i></button>
+      </div>
+      <form id="form-profile" class="space-y-3">
+        <input id="prof-name" type="text" required placeholder="الاسم بالكامل" class="w-full rounded-xl border border-zinc-300 px-3 py-2 text-sm brand-focus">
+        <input id="prof-phone" type="tel" required placeholder="رقم الهاتف (010...)" class="w-full rounded-xl border border-zinc-300 px-3 py-2 text-sm brand-focus">
+        <select id="prof-village" class="w-full rounded-xl border border-zinc-300 px-3 py-2 text-sm font-bold bg-white brand-focus"></select>
+        <input id="prof-village-custom" type="text" placeholder="اكتب اسم القرية أو البلد..." class="hidden w-full rounded-xl border border-amber-400 bg-amber-50/40 px-3 py-2 text-xs font-bold">
+        <button type="submit" class="w-full keeta-yellow font-black py-2.5 rounded-xl text-sm">حفظ</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Notification Center Modal (Owner Real-Time Alerts) -->
+  <div id="modal-notifications" class="hidden fixed inset-0 z-50 modal-backdrop flex items-center justify-center p-3 sm:p-4">
+    <div class="bg-white rounded-3xl w-full max-w-xl max-h-[88vh] flex flex-col overflow-hidden shadow-2xl modal-pop border border-zinc-200">
+      <div class="bg-zinc-950 text-white px-5 py-4 flex items-center justify-between shrink-0">
+        <div class="flex items-center gap-2.5">
+          <div class="w-9 h-9 rounded-xl bg-red-600 text-white flex items-center justify-center shadow">
+            <i data-lucide="bell-ring" class="w-4 h-4"></i>
+          </div>
+          <div>
+            <h3 class="font-black text-sm sm:text-base">مركز إشعارات الإدارة الفورية</h3>
+            <p class="text-[10px] text-zinc-400 font-bold">يسجّل كل مستخدم، نشاط، منتج، عرض، أو تقييم جديد لحظياً</p>
+          </div>
+        </div>
+        <button id="btn-close-notifs" class="w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center"><i data-lucide="x" class="w-4 h-4"></i></button>
+      </div>
+
+      <div class="px-4 py-2.5 border-b border-zinc-200 bg-zinc-50 flex flex-wrap items-center justify-between gap-2 shrink-0">
+        <div class="flex items-center gap-1.5 flex-wrap">
+          <button type="button" data-nf="all" class="nf-btn px-2.5 py-1 rounded-full text-[11px] font-black bg-zinc-950 text-[#FFD100]">الكل</button>
+          <button type="button" data-nf="signup" class="nf-btn px-2.5 py-1 rounded-full text-[11px] font-bold bg-white border border-zinc-200 text-zinc-700">تسجيلات</button>
+          <button type="button" data-nf="activity" class="nf-btn px-2.5 py-1 rounded-full text-[11px] font-bold bg-white border border-zinc-200 text-zinc-700">أنشطة ومنتجات</button>
+          <button type="button" data-nf="engage" class="nf-btn px-2.5 py-1 rounded-full text-[11px] font-bold bg-white border border-zinc-200 text-zinc-700">تقييمات وتواصل</button>
+        </div>
+        <div class="flex items-center gap-1.5">
+          <button type="button" id="btn-enable-browser-notif" class="px-2.5 py-1 rounded-lg bg-blue-50 border border-blue-200 text-blue-800 text-[10px] font-black">تفعيل إشعار المتصفح</button>
+          <button type="button" id="btn-mark-all-read" class="px-2.5 py-1 rounded-lg border border-zinc-300 bg-white text-zinc-700 text-[10px] font-bold">قراءة الكل</button>
+          <button type="button" id="btn-clear-notifs" class="px-2 py-1 rounded-lg text-red-600 text-[10px] font-bold hover:underline">مسح</button>
+        </div>
+      </div>
+
+      <div id="notif-list" class="flex-1 overflow-y-auto p-4 space-y-2.5 min-h-[240px]"></div>
+
+      <div class="p-3 bg-amber-50/80 border-t border-amber-200 text-[11px] text-amber-950 flex flex-wrap items-center justify-between gap-2 shrink-0">
+        <span class="font-bold">تنبيهاتك موجهة إلى: <strong id="notif-owner-target">+20 1126630356</strong></span>
+        <button type="button" id="btn-test-notif-modal" class="px-3 py-1.5 rounded-xl bg-zinc-950 text-[#FFD100] font-black text-[11px]">تجربة إشعار + صوت</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Reset Confirmation Modal -->
+  <div id="modal-reset-cms" class="hidden fixed inset-0 z-50 modal-backdrop flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl p-6 max-w-sm w-full space-y-4 shadow-2xl modal-pop">
+      <h3 class="font-black text-base text-zinc-950">تأكيد إعادة الضبط؟</h3>
+      <p class="text-xs text-zinc-600">سيتم مسح التعديلات واستعادة الأنشطة والإعدادات الافتراضية.</p>
+      <div class="flex gap-2 justify-end">
+        <button id="btn-cancel-reset-cms" class="px-4 py-2 rounded-xl border border-zinc-300 text-xs font-bold">إلغاء</button>
+        <button id="btn-confirm-reset-cms" class="px-4 py-2 rounded-xl bg-red-600 text-white text-xs font-black">تأكيد</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div id="toast" class="hidden fixed bottom-20 md:bottom-5 left-1/2 -translate-x-1/2 z-50 bg-zinc-950 text-white px-5 py-3 rounded-2xl shadow-2xl text-xs sm:text-sm font-bold flex items-center gap-2 max-w-[90vw] border border-white/10">
+    <i data-lucide="check-circle" class="w-4 h-4 text-[#FFD100] shrink-0"></i>
+    <span id="toast-msg"></span>
+  </div>
+
+  <footer class="mt-10 border-t border-zinc-200 bg-white py-6 px-4 text-center text-xs text-zinc-500 space-y-3">
+    <div class="max-w-4xl mx-auto flex flex-wrap items-center justify-center gap-2 sm:gap-3 text-[11px] font-bold">
+      <a href="https://wa.me/201126630356" target="_blank" rel="noopener" class="px-3 py-1.5 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-800 hover:bg-emerald-100">واتساب الإدارة: +20 1126630356</a>
+      <a href="mailto:tarek500500@gmail.com" class="px-3 py-1.5 rounded-full bg-zinc-100 border border-zinc-200 text-zinc-800 hover:bg-zinc-200">tarek500500@gmail.com</a>
+      <a href="https://maps.app.goo.gl/AYcYJXjYipwdSgRQA" target="_blank" rel="noopener" class="px-3 py-1.5 rounded-full bg-amber-50 border border-amber-200 text-amber-900 hover:bg-amber-100">أمام سنترال الصوة - بالمجمع</a>
+      <a href="https://www.facebook.com/share/18bfjxRbHH" target="_blank" rel="noopener" class="px-3 py-1.5 rounded-full bg-blue-50 border border-blue-200 text-blue-800 hover:bg-blue-100">فيسبوك</a>
+      <a href="https://www.instagram.com/tarekyahiaalmoghrapy?igsh=MW5teXV6NGg5aTk1aQ==" target="_blank" rel="noopener" class="px-3 py-1.5 rounded-full bg-pink-50 border border-pink-200 text-pink-800 hover:bg-pink-100">إنستغرام</a>
+    </div>
+    <p class="font-bold text-zinc-700">جارك (Garak) — دليلك الذكي للتواصل المباشر في الصوة وأبوحماد والشرقية</p>
+    <p class="text-[11px] text-zinc-400">منصة بدون توصيل • التقسيم الإداري للوحدات الـ 9 والـ 34 قرية وفق بيانات محافظة الشرقية الرسمية • بإشراف مكتبة الرواد - الصوة</p>
+  </footer>
+
+  <script>
+    const IMAGES = {
+      restaurant: "images/dbe08933.webp",
+      grocery: "images/c9c926a8.webp",
+      bakery: "images/3717eaf2.webp",
+      pharmacy: "images/f93942d9.webp",
+      craftsmen: "images/5c382521.webp",
+      dairy: "images/1ea71d17.webp",
+      building: "images/4c682b11.webp",
+      bookstore: "images/a5635623.webp"
+    };
+
+    // Official Sharqia Governorate Local Units for Abu Hammad (sharkia.gov.eg)
+    const ABU_HAMMAD_UNITS = [
+      { unit: "وحدة الصوة", villages: ["الصوة", "السناجرة", "صفط الحنة", "العمارة", "الخيس", "عمريط", "عليم", "كشيك"] },
+      { unit: "طويحر", villages: ["طويحر", "كفر حافظ", "كفر زيدان منديل", "ميت ردين", "بني جري"] },
+      { unit: "العباسة", villages: ["العباسة", "كفر أبو نجم", "السعدية", "منشأة العباسة", "العراقي"] },
+      { unit: "النصر بوادي الملاك", villages: ["الحرية", "النصر بوادي الملاك"] },
+      { unit: "القطاوية", villages: ["القطاوية"] },
+      { unit: "الأسدية", villages: ["الأسدية", "تل مفتاح", "الشيخ جبيل", "بني أيوب"] },
+      { unit: "بحطيط", villages: ["بحطيط", "كفر أبومسلم", "كفر عياد"] },
+      { unit: "الحلمية", villages: ["الحلمية", "المسيد", "الجعفرية", "شنبارة الطنانات"] },
+      { unit: "كفر العزازي", villages: ["كفر العزازي", "عرب الفدان"] }
+    ];
+
+    const DEFAULT_CATEGORIES = [
+      "مكتبات وقرطاسية وطباعة",
+      "مطاعم ومأكولات",
+      "صيدليات وعيادات",
+      "سوبر ماركت وتموين",
+      "حرفيون وصيانة",
+      "ألبان ومستلزمات زراعية",
+      "مخبوزات وحلويات",
+      "ملابس جاهزة",
+      "مواد بناء وتشطيبات",
+      "خدمات حكومية ورسمية"
+    ];
+
+    const THEMES = {
+      yellow: { brand: "#F6B21B", dark: "#DC9A06", ink: "#10213F", soft: "#FEF3D7", ring: "rgba(246,178,27,0.45)" },
+      emerald: { brand: "#10B981", dark: "#059669", ink: "#FFFFFF", soft: "#ECFDF5", ring: "rgba(16,185,129,0.35)" },
+      blue: { brand: "#2563EB", dark: "#1D4ED8", ink: "#FFFFFF", soft: "#EFF6FF", ring: "rgba(37,99,235,0.35)" },
+      orange: { brand: "#F97316", dark: "#EA580C", ink: "#FFFFFF", soft: "#FFF7ED", ring: "rgba(249,115,22,0.35)" }
+    };
+    const DEFAULT_SETTINGS = {
+      brandName: "جارك",
+      brandSub: "قرى الصوة • مركز أبوحماد • الشرقية",
+      heroTitle: "كل محلات وخدمات منطقتك في مكان واحد",
+      bannerText: "بيانات حقيقية لمحلات وخدمات مركز أبوحماد وقراه من أدلة عامة رسمية • تواصل واتساب واتصال مباشر بدون عمولة",
+      showBanner: true,
+      theme: "yellow",
+      priceFeatured: 100,
+      priceVerified: 150,
+      ownerWhatsApp: "201126630356",
+      ownerEmail: "tarek500500@gmail.com",
+      notifSound: true,
+      darkMode: false
+    };
+    let PLAN_PRICES = { "مجاني": 0, "مميز": 100, "موثق": 150 };
+    const CUSTOM_VAL = "__custom__";
+    const STORAGE_KEY = "garak_state_v2";
+
+    function esc(s) {
+      return String(s ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;");
+    }
+
+    function safeUrl(u, fallback = "images/a5635623.webp") {
+      const s = String(u || "").trim();
+      if (!s) return fallback;
+      if (s.startsWith("images/") || s.startsWith("https://") || s.startsWith("http://") || s.startsWith("data:image/")) return s;
+      return fallback;
+    }
+
+    function cleanDigits(p) {
+      const arabicMap = { "٠":"0","١":"1","٢":"2","٣":"3","٤":"4","٥":"5","٦":"6","٧":"7","٨":"8","٩":"9" };
+      return String(p || "").replace(/[٠-٩]/g, d => arabicMap[d]).replace(/\D/g, "");
+    }
+
+    function hasValidPhone(phone) {
+      return cleanDigits(phone).length >= 5;
+    }
+
+    function supportsWhatsApp(phone) {
+      return cleanDigits(phone).length >= 10;
+    }
+
+    function waLink(phone, text) {
+      const clean = cleanDigits(phone);
+      if (clean.length < 10) return "";
+      const intl = clean.startsWith("0") ? "2" + clean : clean;
+      return `https://wa.me/${intl}?text=${encodeURIComponent(text || "")}`;
+    }
+
+
+    function normalizePhone(p) {
+      const arabicMap = { "٠":"0","١":"1","٢":"2","٣":"3","٤":"4","٥":"5","٦":"6","٧":"7","٨":"8","٩":"9" };
+      let clean = String(p || "").replace(/[٠-٩]/g, d => arabicMap[d]).replace(/\D/g, "");
+      if (clean.startsWith("0020")) clean = clean.slice(3);
+      else if (clean.startsWith("20") && clean.length === 12) clean = clean.slice(1);
+      return clean;
+    }
+
+    async function hashPin(pin, salt) {
+      const data = new TextEncoder().encode(`${salt}:${pin}`);
+      if (window.crypto && crypto.subtle) {
+        const buf = await crypto.subtle.digest("SHA-256", data);
+        return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, "0")).join("");
+      }
+      let h = 2166136261;
+      for (const byte of data) { h ^= byte; h = Math.imul(h, 16777619); }
+      return (h >>> 0).toString(16);
+    }
+
+    function genSalt() { return Math.random().toString(36).slice(2) + Date.now().toString(36); }
+    function genOTP() { return String(Math.floor(100000 + Math.random() * 900000)); }
+
+    let ownerSession = null;
+    let pendingAuthPhoneNorm = null;
+    let pendingAuthListingIds = [];
+    let pendingAuthOTP = null;
+    let pendingAuthOTPExpires = 0;
+    const authAttempts = {};
+
+    function copyText(text, successMsg) {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(() => showToast(successMsg)).catch(() => fallbackCopy(text, successMsg));
+      } else {
+        fallbackCopy(text, successMsg);
+      }
+    }
+    function fallbackCopy(text, successMsg) {
+      try {
+        const ta = document.createElement("textarea");
+        ta.value = text;
+        ta.style.position = "fixed"; ta.style.opacity = "0";
+        document.body.appendChild(ta); ta.select();
+        document.execCommand("copy");
+        document.body.removeChild(ta);
+        showToast(successMsg);
+      } catch (e) { showToast("تعذر النسخ التلقائي"); }
+    }
+
+    function catImg(cat) {
+      if (cat.includes("مكتب") || cat.includes("كتاب") || cat.includes("قرطاس") || cat.includes("طباع")) return IMAGES.bookstore;
+      if (cat.includes("صيدل") || cat.includes("عياد")) return IMAGES.pharmacy;
+      if (cat.includes("مخبز") || cat.includes("حلو")) return IMAGES.bakery;
+      if (cat.includes("حرف") || cat.includes("صيان") || cat.includes("كهرب") || cat.includes("سباك")) return IMAGES.craftsmen;
+      if (cat.includes("ألبان") || cat.includes("لبن") || cat.includes("زراع")) return IMAGES.dairy;
+      if (cat.includes("بناء") || cat.includes("تشطيب") || cat.includes("دهان")) return IMAGES.building;
+      if (cat.includes("سوبر") || cat.includes("تموين")) return IMAGES.grocery;
+      return IMAGES.restaurant;
+    }
+
+    function avgRating(l) {
+      return l.reviews && l.reviews.length ? (l.reviews.reduce((a, r) => a + r.stars, 0) / l.reviews.length) : 0;
+    }
+
+    function createInitialState() {
+      return {
+        settings: { ...DEFAULT_SETTINGS },
+        profile: null,
+        favorites: ["ab1", "ab10"],
+        customCategories: [],
+        customVillages: [],
+        listings: [
+          {
+            id: "ab1", name: "صيدلية د. عماد", category: "صيدليات وعيادات", village: "مركز أبوحماد",
+            address: "شارع التحرير، مركز أبوحماد، الشرقية", phone: "0553405880", hours: "مفتوح 24 ساعة يومياً",
+            open24h: true, verified: true, plan: "موثق", active: true, views: 0, clicks: 0,
+            source: "خرائط Google / يلوبيدجز", ownerClaimed: false, ownerPinHash: null, ownerSalt: null,
+            offer: "", image: IMAGES.pharmacy,
+            items: [{ name: "صرف روشتات وأدوية", price: "متاح 24 ساعة", desc: "خدمة ليلية ومناوبة يومية" }],
+            reviews: [{ author: "تقييم عام (Google)", stars: 5, text: "مفتوحة 24 ساعة بشارع التحرير." }]
+          },
+          {
+            id: "ab2", name: "صيدلية د. أميرة الأعصر", category: "صيدليات وعيادات", village: "مركز أبوحماد",
+            address: "شارع المركز، بجوار المزلقان الجديد، مركز أبوحماد", phone: "01028383549", hours: "9 ص - 12 م (الجمعة 12:30 م - 12 م)",
+            open24h: false, verified: true, plan: "مميز", active: true, views: 0, clicks: 0,
+            source: "خرائط Google", ownerClaimed: false, ownerPinHash: null, ownerSalt: null,
+            offer: "", image: IMAGES.pharmacy,
+            items: [{ name: "أدوية ومستحضرات تجميل وعناية", price: "حسب الصنف", desc: "تقييم 4.3/5 من 14 مراجعة" }],
+            reviews: [{ author: "مراجعة موثّقة (Google)", stars: 4, text: "تقييم 4.3/5 — موقع مميز بجوار المزلقان الجديد." }]
+          },
+          {
+            id: "ab3", name: "صيدلية د. عاطف محمد", category: "صيدليات وعيادات", village: "الصوة",
+            address: "54 مساكن طابا، قرية الصوة، مركز أبوحماد", phone: "", hours: "يومياً — يُرجى التحديث من المالك",
+            open24h: false, verified: false, plan: "مجاني", active: true, views: 0, clicks: 0,
+            source: "يلوبيدجز مصر", ownerClaimed: false, ownerPinHash: null, ownerSalt: null,
+            offer: "", image: IMAGES.pharmacy,
+            items: [{ name: "خدمات صيدلانية وأدوية", price: "بالصيدلية", desc: "يمكن للمالك إضافة الرقم والأصناف بعد التوثيق" }],
+            reviews: []
+          },
+          {
+            id: "ab4", name: "صيدلية د. سالي", category: "صيدليات وعيادات", village: "كفر عياد",
+            address: "بجوار مدرسة عبد الجواد موسى للتعليم الأساسي، كفر عياد، أبوحماد", phone: "01271713399", hours: "مفتوح 24 ساعة يومياً",
+            open24h: true, verified: true, plan: "مميز", active: true, views: 0, clicks: 0,
+            source: "سمارت ميديكال / Google", ownerClaimed: false, ownerPinHash: null, ownerSalt: null,
+            offer: "", image: IMAGES.pharmacy,
+            items: [{ name: "صرف أدوية وخدمة مناوبة", price: "متاح 24 ساعة", desc: "ضمن شبكة سمارت للخدمات الطبية" }],
+            reviews: [{ author: "مراجعة عامة (Google)", stars: 4, text: "مفتوحة 24 ساعة وتخدم القرية والمنطقة." }]
+          },
+          {
+            id: "ab5", name: "صيدلية د. أشرف محمد عبد القادر", category: "صيدليات وعيادات", village: "مركز أبوحماد",
+            address: "شارع الجلاء، أمام موقف الزقازيق، مركز أبوحماد", phone: "01092288288", hours: "يومياً",
+            open24h: false, verified: true, plan: "مجاني", active: true, views: 0, clicks: 0,
+            source: "سمارت للخدمات الطبية", ownerClaimed: false, ownerPinHash: null, ownerSalt: null,
+            offer: "", image: IMAGES.pharmacy,
+            items: [{ name: "صرف روشتات وتأمين طبي", price: "حسب الصنف", desc: "فرع آخر بجوار مدرسة الصنايع" }],
+            reviews: []
+          },
+          {
+            id: "ab6", name: "صيدلية يونس", category: "صيدليات وعيادات", village: "مركز أبوحماد",
+            address: "كوبري المركز، أبوحماد، الشرقية", phone: "0553407776", hours: "يومياً",
+            open24h: false, verified: false, plan: "مجاني", active: true, views: 0, clicks: 0,
+            source: "دكتور يونيو", ownerClaimed: false, ownerPinHash: null, ownerSalt: null,
+            offer: "", image: IMAGES.pharmacy,
+            items: [{ name: "أدوية واستشارات صيدلانية", price: "حسب الصنف" }],
+            reviews: []
+          },
+          {
+            id: "ab7", name: "صيدلية الجمال", category: "صيدليات وعيادات", village: "عرب الفدان",
+            address: "شارع عليوة، قرية عرب الفدان، مركز أبوحماد", phone: "01280253244", hours: "يومياً",
+            open24h: false, verified: false, plan: "مجاني", active: true, views: 0, clicks: 0,
+            source: "خرائط Google", ownerClaimed: false, ownerPinHash: null, ownerSalt: null,
+            offer: "", image: IMAGES.pharmacy,
+            items: [{ name: "خدمات صيدلانية متكاملة", price: "حسب الصنف" }],
+            reviews: [{ author: "مراجعة عامة (Google)", stars: 5, text: "خدمة ممتازة في عرب الفدان." }]
+          },
+          {
+            id: "ab8", name: "صيدلية د. أحمد محمد الناجي", category: "صيدليات وعيادات", village: "عرب الفدان",
+            address: "شارع السلام، قرية عرب الفدان، مركز أبوحماد", phone: "01020487630", hours: "يومياً",
+            open24h: false, verified: false, plan: "مجاني", active: true, views: 0, clicks: 0,
+            source: "سمارت للخدمات الطبية", ownerClaimed: false, ownerPinHash: null, ownerSalt: null,
+            offer: "", image: IMAGES.pharmacy,
+            items: [{ name: "صرف روشتات وتأمين طبي", price: "حسب الصنف" }],
+            reviews: []
+          },
+          {
+            id: "ab9", name: "مستشفى منارة الطب التخصصي (المنارة)", category: "صيدليات وعيادات", village: "القطاوية",
+            address: "طريق خلف ميس الضباط، القطاوية، مركز أبوحماد", phone: "01067142105", hours: "مفتوح 24 ساعة يومياً",
+            open24h: true, verified: true, plan: "موثق", active: true, views: 0, clicks: 0,
+            source: "خرائط Google", ownerClaimed: false, ownerPinHash: null, ownerSalt: null,
+            offer: "", image: IMAGES.pharmacy,
+            items: [{ name: "طوارئ ورعاية طبية تخصصية", price: "متاح 24 ساعة", desc: "استقبال وعيادات خارجية" }],
+            reviews: []
+          },
+          {
+            id: "ab10", name: "كشري الطيب", category: "مطاعم ومأكولات", village: "القطاوية",
+            address: "شارع الجيش، القطاوية، مركز أبوحماد", phone: "01202777815", hours: "يومياً",
+            open24h: false, verified: true, plan: "مميز", active: true, views: 0, clicks: 0,
+            source: "خرائط Google / يلوبيدجز", ownerClaimed: false, ownerPinHash: null, ownerSalt: null,
+            offer: "", image: IMAGES.restaurant,
+            items: [{ name: "أطباق كشري ومأكولات شعبية", price: "حسب الحجم", desc: "تقييم 4.1/5 من 88 مراجعة على Google" }],
+            reviews: [{ author: "مراجعة عامة (Google)", stars: 4, text: "أشهر مطاعم الكشري بشارع الجيش (88 تقييم)." }]
+          },
+          {
+            id: "ab11", name: "مشويات أولاد أبو عوف", category: "مطاعم ومأكولات", village: "مركز أبوحماد",
+            address: "شارع الجيش، أبوحماد، الشرقية", phone: "01228881496", hours: "يومياً",
+            open24h: false, verified: false, plan: "مميز", active: true, views: 0, clicks: 0,
+            source: "دليل إداريا", ownerClaimed: false, ownerPinHash: null, ownerSalt: null,
+            offer: "", image: IMAGES.restaurant,
+            items: [{ name: "مشويات على الفحم وطلبات عائلية", price: "حسب الطلب" }],
+            reviews: []
+          },
+          {
+            id: "ab12", name: "قصر الدسوقي للحلويات الشرقية", category: "مخبوزات وحلويات", village: "القطاوية",
+            address: "طريق الإسماعيلية - الزقازيق، القطاوية، مركز أبوحماد", phone: "", hours: "يومياً",
+            open24h: false, verified: false, plan: "مجاني", active: true, views: 0, clicks: 0,
+            source: "يلوبيدجز / خرائط Google", ownerClaimed: false, ownerPinHash: null, ownerSalt: null,
+            offer: "", image: IMAGES.bakery,
+            items: [{ name: "حلويات شرقية ومخبوزات ومعجنات", price: "بالمحل" }],
+            reviews: []
+          },
+          {
+            id: "ab13", name: "مونجيني (فرع أبوحماد)", category: "مخبوزات وحلويات", village: "مركز أبوحماد",
+            address: "53 شارع سعد زغلول / كوبري السمك بجوار بنزينة أبو المجد، أبوحماد", phone: "", hours: "يومياً",
+            open24h: false, verified: true, plan: "مجاني", active: true, views: 0, clicks: 0,
+            source: "يلوبيدجز / خرائط Google", ownerClaimed: false, ownerPinHash: null, ownerSalt: null,
+            offer: "", image: IMAGES.bakery,
+            items: [{ name: "تورت وجاتوهات ومخبوزات", price: "حسب الصنف" }],
+            reviews: []
+          },
+          {
+            id: "ab14", name: "مركز صيانة شاشات وريسيفر (العراقي)", category: "حرفيون وصيانة", village: "العراقي",
+            address: "قرية العراقي، مركز أبوحماد، الشرقية", phone: "01229222975", hours: "يومياً — بالتواصل الهاتفي",
+            open24h: false, verified: false, plan: "مجاني", active: true, views: 0, clicks: 0,
+            source: "دليل مراكز الصيانة (سوفتاوي)", ownerClaimed: false, ownerPinHash: null, ownerSalt: null,
+            offer: "", image: IMAGES.craftsmen,
+            items: [{ name: "صيانة شاشات وأجهزة ريسيفر", price: "حسب العطل" }],
+            reviews: []
+          },
+          {
+            id: "ab15", name: "صيدليات أورنج (فرع بحطيط)", category: "صيدليات وعيادات", village: "بحطيط",
+            address: "قرية بحطيط، مركز أبوحماد، الشرقية", phone: "19001", hours: "يومياً",
+            open24h: false, verified: true, plan: "مجاني", active: true, views: 0, clicks: 0,
+            source: "سمارت للخدمات الطبية", ownerClaimed: false, ownerPinHash: null, ownerSalt: null,
+            offer: "", image: IMAGES.pharmacy,
+            items: [{ name: "الخط الساخن وصرف الأدوية", price: "19001" }],
+            reviews: []
+          },
+          {
+            id: "ab16", name: "صيدلية العزبي (فرع أبوحماد)", category: "صيدليات وعيادات", village: "مركز أبوحماد",
+            address: "شارع الجيش، أمام مسجد النصر، مركز أبوحماد", phone: "19600", hours: "يومياً",
+            open24h: false, verified: true, plan: "مجاني", active: true, views: 0, clicks: 0,
+            source: "سمارت للخدمات الطبية", ownerClaimed: false, ownerPinHash: null, ownerSalt: null,
+            offer: "", image: IMAGES.pharmacy,
+            items: [{ name: "الخط الساخن والروشتات الطبية", price: "19600" }],
+            reviews: []
+          },
+          {
+            id: "ab17", name: "أزياء الأصل للملابس الجاهزة", category: "ملابس جاهزة", village: "مركز أبوحماد",
+            address: "2 شارع الجيش، مركز أبوحماد، الشرقية", phone: "", hours: "يومياً",
+            open24h: false, verified: false, plan: "مجاني", active: true, views: 0, clicks: 0,
+            source: "يلوبيدجز مصر", ownerClaimed: false, ownerPinHash: null, ownerSalt: null,
+            offer: "", image: IMAGES.building,
+            items: [{ name: "ملابس جاهزة", price: "بالمحل" }],
+            reviews: []
+          },
+          {
+            id: "ab18", name: "رئاسة مركز ومدينة أبوحماد", category: "خدمات حكومية ورسمية", village: "مركز أبوحماد",
+            address: "شارع الجلاء، أمام مركز الشرطة، أبوحماد", phone: "0553407740", hours: "مواعيد العمل الرسمية",
+            open24h: false, verified: true, plan: "مجاني", active: true, views: 0, clicks: 0,
+            source: "بوابة محافظة الشرقية الرسمية", ownerClaimed: false, ownerPinHash: null, ownerSalt: null,
+            offer: "", image: IMAGES.building,
+            items: [{ name: "الاستعلامات والخدمات المحلية", price: "0553407740 / 0553400073" }],
+            reviews: []
+          }
+        ]
+      };
+    }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const p = JSON.parse(raw);
+          if (p && Array.isArray(p.listings)) {
+            if (!Array.isArray(p.notifications)) p.notifications = [];
+            // Clean legacy duplicate ab1 entries if previously created by older bug
+            const seenAb = new Set();
+            p.listings = p.listings.filter(l => {
+              if (!l || !l.id) return false;
+              if (seenAb.has(l.id)) return false;
+              seenAb.add(l.id);
+              return true;
+            });
+            return p;
+          }
+        }
+      } catch (e) {}
+      return createInitialState();
+    }
+
+    function saveState() {
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); }
+      catch (e) { showToast("تنبيه: مساحة المتصفح ممتلئة — يُنصح بحذف بعض الصور الكبيرة أو عمل نسخة JSON."); }
+    }
+
+    function compressImageFile(file, maxWidth, quality, cb) {
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = ev => {
+        const img = new Image();
+        img.onload = () => {
+          const scale = Math.min(1, maxWidth / img.width);
+          const canvas = document.createElement("canvas");
+          canvas.width = Math.round(img.width * scale);
+          canvas.height = Math.round(img.height * scale);
+          canvas.getContext("2d").drawImage(img, 0, 0, canvas.width, canvas.height);
+          const webp = canvas.toDataURL("image/webp", quality);
+          cb(webp.startsWith("data:image/webp") ? webp : canvas.toDataURL("image/jpeg", quality));
+        };
+        img.src = ev.target.result;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    let editingItemIdx = null;
+    let pendingItemPhoto = null;
+    let pendingRegPhoto = null;
+
+    let state = loadState();
+    if (!state.settings) state.settings = { ...DEFAULT_SETTINGS };
+    if (!Array.isArray(state.notifications)) state.notifications = [];
+    let notifFilter = "all";
+
+    function playNotifChime() {
+      const s = { ...DEFAULT_SETTINGS, ...(state.settings || {}) };
+      if (!s.notifSound) return;
+      try {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtx) return;
+        const ctx = new AudioCtx();
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = "sine";
+        osc.frequency.setValueAtTime(660, ctx.currentTime);
+        osc.frequency.exponentialRampToValueAtTime(990, ctx.currentTime + 0.14);
+        gain.gain.setValueAtTime(0.08, ctx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.35);
+        osc.connect(gain); gain.connect(ctx.destination);
+        osc.start(); osc.stop(ctx.currentTime + 0.36);
+      } catch (e) {}
+    }
+
+    function updateNotifBadges() {
+      const unread = (state.notifications || []).filter(n => !n.read).length;
+      const hBadge = document.getElementById("notif-badge-header");
+      const aBadge = document.getElementById("adm-notif-count");
+      if (hBadge) { hBadge.textContent = unread; hBadge.classList.toggle("hidden", unread === 0); }
+      if (aBadge) { aBadge.textContent = unread; aBadge.classList.toggle("hidden", unread === 0); }
+      const s = { ...DEFAULT_SETTINGS, ...(state.settings || {}) };
+      const tgt = document.getElementById("notif-owner-target");
+      if (tgt) tgt.textContent = s.ownerWhatsApp || "201126630356";
+    }
+
+    function pushNotification(type, title, detail) {
+      const n = {
+        id: `n-${Date.now()}-${Math.floor(Math.random()*999)}`,
+        type, title, detail,
+        ts: new Date().toISOString(),
+        read: false
+      };
+      state.notifications.unshift(n);
+      if (state.notifications.length > 80) state.notifications = state.notifications.slice(0, 80);
+      saveState();
+      updateNotifBadges();
+      playNotifChime();
+      // Browser Push Notification if permitted
+      try {
+        if ("Notification" in window && Notification.permission === "granted") {
+          new Notification(`🔔 ${title}`, { body: detail });
+        }
+      } catch (e) {}
+      if (activeAdminTab === "notifs" && mode === "admin") renderAdminContent();
+      if (!document.getElementById("modal-notifications").classList.contains("hidden")) renderNotificationsModal();
+    }
+
+    function notifCardHtml(n) {
+      const s = { ...DEFAULT_SETTINGS, ...(state.settings || {}) };
+      const waTarget = String(s.ownerWhatsApp || "201126630356").replace(/\D/g, "");
+      const emailTarget = s.ownerEmail || "tarek500500@gmail.com";
+      const timeStr = new Date(n.ts).toLocaleString("ar-EG", { dateStyle: "short", timeStyle: "short" });
+      const msg = `🔔 إشعار من موقع ${s.brandName || "جارك"}\n📌 ${n.title}\n📝 ${n.detail}\n🕒 ${timeStr}`;
+      const typeColors = {
+        signup: "bg-blue-50 text-blue-800 border-blue-200",
+        activity: "bg-amber-50 text-amber-900 border-amber-200",
+        engage: "bg-emerald-50 text-emerald-800 border-emerald-200"
+      };
+      const typeLabels = { signup: "تسجيل مستخدم/نشاط", activity: "منتج/عرض", engage: "تقييم/تواصل" };
+      return `
+        <div class="p-3 rounded-2xl border ${n.read ? 'border-zinc-200 bg-white' : 'border-red-200 bg-red-50/40'} space-y-2">
+          <div class="flex items-start justify-between gap-2">
+            <div class="space-y-0.5">
+              <div class="flex items-center gap-1.5 flex-wrap">
+                <span class="text-[10px] font-black px-2 py-0.5 rounded-full border ${typeColors[n.type] || typeColors.activity}">${typeLabels[n.type] || "إشعار"}</span>
+                ${!n.read ? '<span class="w-2 h-2 rounded-full bg-red-600 inline-block"></span>' : ''}
+                <span class="text-[10px] text-zinc-400 font-bold">${timeStr}</span>
+              </div>
+              <p class="font-black text-xs text-zinc-950">${esc(n.title)}</p>
+              <p class="text-[11px] text-zinc-600 leading-relaxed">${esc(n.detail)}</p>
+            </div>
+          </div>
+          <div class="flex items-center gap-2 pt-1">
+            <a href="https://wa.me/${waTarget}?text=${encodeURIComponent(msg)}" target="_blank" rel="noopener" class="px-2.5 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-[10px] font-black flex items-center gap-1">
+              <i data-lucide="message-circle" class="w-3 h-3"></i> إرسال لواتسابي
+            </a>
+            <a href="mailto:${encodeURIComponent(emailTarget)}?subject=${encodeURIComponent('إشعار جارك: ' + n.title)}&body=${encodeURIComponent(msg)}" class="px-2.5 py-1 rounded-lg border border-zinc-300 bg-white text-zinc-800 text-[10px] font-black flex items-center gap-1">
+              <i data-lucide="mail" class="w-3 h-3"></i> إرسال لبريدي
+            </a>
+          </div>
+        </div>`;
+    }
+
+    function renderNotificationsModal() {
+      const list = (state.notifications || []).filter(n => notifFilter === "all" || n.type === notifFilter);
+      const box = document.getElementById("notif-list");
+      box.innerHTML = list.length
+        ? list.map(notifCardHtml).join("")
+        : `<div class="text-center py-10 text-xs text-zinc-400 font-bold">لا توجد إشعارات في هذا التصنيف حالياً.</div>`;
+      lucide.createIcons();
+    }
+
+    function applySiteSettings() {
+      const s = { ...DEFAULT_SETTINGS, ...(state.settings || {}) };
+      PLAN_PRICES = { "مجاني": 0, "مميز": Number(s.priceFeatured) || 0, "موثق": Number(s.priceVerified) || 0 };
+      const t = THEMES[s.theme] || THEMES.yellow;
+      document.documentElement.style.setProperty("--brand", t.brand);
+      document.documentElement.style.setProperty("--brand-dark", t.dark);
+      document.documentElement.style.setProperty("--brand-ink", t.ink);
+      document.documentElement.style.setProperty("--brand-soft", t.soft);
+      document.documentElement.style.setProperty("--brand-ring", t.ring);
+
+      document.getElementById("site-brand-name").textContent = s.brandName;
+      document.getElementById("site-brand-sub").textContent = s.brandSub;
+      document.getElementById("site-hero-title").textContent = s.heroTitle;
+      document.getElementById("site-banner-text").textContent = s.bannerText;
+      document.getElementById("site-banner-wrap").classList.toggle("hidden", !s.showBanner);
+      document.getElementById("adm-plan-prices-hint").textContent = `مميز: ${PLAN_PRICES["مميز"]} ج.م • موثق: ${PLAN_PRICES["موثق"]} ج.م`;
+      document.documentElement.setAttribute("data-theme", s.darkMode ? "dark" : "light");
+      const ti = document.getElementById("icon-theme");
+      if (ti) ti.setAttribute("data-lucide", s.darkMode ? "sun" : "moon");
+      updateNotifBadges();
+    }
+
+    let mode = "directory";
+    let selCategory = "الكل";
+    let selVillage = "all";
+    let sortMode = "featured";
+    let favsOnly = false;
+    let only24hBtn = false;
+    let aiOnly24h = false;
+    let aiOnlyOffers = false;
+    let aiKeyword = "";
+    let activeDetailId = null;
+    let detItemFilter = "";
+    let selectedProvId = state.listings[0] ? state.listings[0].id : null;
+    let activeAdminTab = "listings";
+    let admSearch = "";
+    let admSort = { key: "views", dir: "desc" };
+    let chartVillages = null;
+    let chartCats = null;
+    let toastTimer = null;
+    let aiChatHistory = [];
+
+    function showToast(msg) {
+      const el = document.getElementById("toast");
+      document.getElementById("toast-msg").textContent = msg;
+      el.classList.remove("hidden");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.add("hidden"), 2800);
+    }
+
+    function getAllCategories() {
+      return [...new Set([...DEFAULT_CATEGORIES, ...(state.customCategories || []), ...state.listings.map(l => l.category)])].filter(Boolean);
+    }
+
+    function getAllVillages() {
+      const official = ["مركز أبوحماد", ...ABU_HAMMAD_UNITS.flatMap(u => u.villages)];
+      return [...new Set([...official, ...(state.customVillages || []), ...state.listings.map(l => l.village)])].filter(Boolean);
+    }
+
+    function populateDropdowns() {
+      const cats = getAllCategories();
+      const vills = getAllVillages();
+
+      const catOpts = cats.map(c => `<option value="${esc(c)}">${esc(c)}</option>`).join("") + `<option value="${CUSTOM_VAL}">➕ مجال آخر (اكتب يدوياً...)</option>`;
+      const villOpts = vills.map(v => `<option value="${esc(v)}">${esc(v)}</option>`).join("") + `<option value="${CUSTOM_VAL}">➕ قرية / بلد أخرى (اكتب يدوياً...)</option>`;
+
+      const regCat = document.getElementById("reg-cat");
+      if (regCat) regCat.innerHTML = catOpts;
+      ["reg-village", "prof-village"].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.innerHTML = villOpts;
+      });
+      const dirV = document.getElementById("dir-village-filter");
+      if (dirV) {
+        dirV.innerHTML = `<option value="all">كل القرى والمناطق (${vills.length})</option>` + vills.map(v => `<option value="${esc(v)}">${esc(v)}</option>`).join("");
+        dirV.value = selVillage;
+      }
+    }
+
+    // Smart Arabic AI Intent Matcher (reused by both Hero Search & Conversational Concierge!)
+    function analyzeArabicIntent(query) {
+      const q = (query || "").trim().toLowerCase();
+      const result = { only24h: false, onlyOffers: false, category: "الكل", village: "all", keyword: "", reasons: [] };
+      if (!q) return result;
+
+      if (q.includes("24") || q.includes("ليل") || q.includes("سهران") || q.includes("طوارئ") || q.includes("مناوب") || q.includes("دلوقتي")) {
+        result.only24h = true; result.reasons.push("المتاحة 24 ساعة");
+      }
+      if (q.includes("عرض") || q.includes("عروض") || q.includes("خصم") || q.includes("تخفيض") || q.includes("ارخص") || q.includes("أرخص")) {
+        result.onlyOffers = true; result.reasons.push("التي لديها عروض حالية");
+      }
+
+      const catHints = [
+        { k: ["صيدل", "دواء", "علاج", "عياد", "دكتور", "ضغط", "سكر"], cat: "صيدليات وعيادات" },
+        { k: ["كهرب", "سباك", "نجار", "صيان", "حرف", "تكييف", "فني", "عطل"], cat: "حرفيون وصيانة" },
+        { k: ["مطعم", "شاورما", "مشوي", "أكل", "اكل", "فراخ", "بيتزا", "عشا", "غدا"], cat: "مطاعم ومأكولات" },
+        { k: ["ألبان", "البان", "لبن", "جبن", "زراع", "علف", "فلاح", "زبد", "سمن"], cat: "ألبان ومستلزمات زراعية" },
+        { k: ["فطير", "بقلاو", "مخبز", "حلو", "عيش", "كيك"], cat: "مخبوزات وحلويات" },
+        { k: ["بناء", "تشطيب", "دهان", "جبس", "اسمنت", "سيراميك"], cat: "مواد بناء وتشطيبات" },
+        { k: ["ملابس", "هدوم", "جاهز"], cat: "ملابس جاهزة" },
+        { k: ["سوبر", "ماركت", "تموين", "بقال"], cat: "سوبر ماركت وتموين" }
+      ];
+      for (const h of catHints) {
+        if (h.k.some(w => q.includes(w))) { result.category = h.cat; result.reasons.push(`مجال: ${h.cat}`); break; }
+      }
+
+      const matchedVill = getAllVillages().find(v => q.includes(v.toLowerCase()));
+      if (matchedVill) { result.village = matchedVill; result.reasons.push(`في ${matchedVill}`); }
+
+      if (result.reasons.length === 0) {
+        result.keyword = q;
+        result.reasons.push(`مطابقة النص "${query}"`);
+      }
+      return result;
+    }
+
+    function runAISearch(query) {
+      const intent = analyzeArabicIntent(query);
+      aiOnly24h = intent.only24h;
+      aiOnlyOffers = intent.onlyOffers;
+      aiKeyword = intent.keyword;
+      selCategory = intent.category;
+      selVillage = intent.village;
+
+      if (!query || !query.trim()) {
+        document.getElementById("ai-insight-banner").classList.add("hidden");
+        renderDirectory();
+        return;
+      }
+
+      document.getElementById("ai-insight-banner").classList.remove("hidden");
+      document.getElementById("ai-insight-text").textContent = `تحليل جارك الذكي لطلبك: عرض الأنشطة ${intent.reasons.join(" • ")}`;
+      document.getElementById("dir-village-filter").value = selVillage;
+      renderDirectory();
+    }
+
+    // Build Conversational AI Concierge Reply grounded in live state
+    function openAIConcierge() {
+      if (aiChatHistory.length === 0) {
+        aiChatHistory.push({
+          role: "ai",
+          text: `أهلاً بك في مساعد **${state.settings.brandName || "جارك"} الذكي**! اسألني بأي طريقة عن محل، حرفي، صيدلية 24 ساعة، أو عروض اليوم في الصوة وأبوحماد.`,
+          matches: []
+        });
+      }
+      renderAIChat();
+      document.getElementById("modal-ai-concierge").classList.remove("hidden");
+      lucide.createIcons();
+    }
+
+    function renderAIChat() {
+      const box = document.getElementById("ai-chat-messages");
+      box.innerHTML = aiChatHistory.map(msg => {
+        if (msg.role === "user") {
+          return `<div class="ai-chat-bubble flex justify-start"><div class="bg-zinc-950 text-[#FFD100] px-3.5 py-2.5 rounded-2xl rounded-tr-sm text-xs font-bold max-w-[85%] shadow-sm">${esc(msg.text)}</div></div>`;
+        }
+        const cards = (msg.matches || []).map(l => {
+          const wa = waLink(l.phone, `مرحباً، وصلت لكم عبر مساعد جارك الذكي بخصوص: ${l.name}`);
+          return `
+          <div class="ai-match-card bg-white border border-zinc-200 rounded-xl p-2.5 flex items-center gap-2.5 cursor-pointer hover:border-amber-400 transition shadow-sm" data-id="${esc(l.id)}">
+            <img src="${esc(safeUrl(l.image))}" alt="${esc(l.name)}" loading="lazy" decoding="async" class="w-12 h-12 rounded-lg object-cover shrink-0">
+            <div class="min-w-0 flex-1">
+              <p class="font-black text-xs text-zinc-950 truncate">${esc(l.name.replace(" (تجريبي)", ""))}</p>
+              <p class="text-[10px] font-bold text-zinc-500 truncate">${esc(l.village)} • ${esc(l.hours)}</p>
+            </div>
+            ${wa ? `<a href="${esc(wa)}" target="_blank" rel="noopener" class="ai-match-wa bg-emerald-600 text-white text-[10px] font-black px-2.5 py-1.5 rounded-lg shrink-0">واتساب</a>` : (hasValidPhone(l.phone) ? `<a href="tel:${esc(cleanDigits(l.phone))}" class="ai-match-wa bg-zinc-950 text-[#FFD100] text-[10px] font-black px-2.5 py-1.5 rounded-lg shrink-0">اتصال</a>` : "")}
+          </div>`;
+        }).join("");
+        return `
+          <div class="ai-chat-bubble flex justify-end">
+            <div class="bg-white border border-zinc-200 px-3.5 py-2.5 rounded-2xl rounded-tl-sm text-xs text-zinc-800 font-semibold max-w-[92%] space-y-2 shadow-sm leading-relaxed">
+              <p>${esc(msg.text).replace(/\*\*(.*?)\*\*/g, '<strong class="font-black text-zinc-950">$1</strong>')}</p>
+              ${cards ? `<div class="space-y-1.5 pt-1">${cards}</div>` : ""}
+            </div>
+          </div>`;
+      }).join("");
+
+      box.querySelectorAll(".ai-match-card").forEach(c => c.addEventListener("click", e => {
+        if (e.target.closest(".ai-match-wa")) return;
+        document.getElementById("modal-ai-concierge").classList.add("hidden");
+        openDetail(c.dataset.id);
+      }));
+      box.scrollTop = box.scrollHeight;
+    }
+
+    function sendAIChat(text) {
+      const clean = (text || "").trim();
+      if (!clean) return;
+      aiChatHistory.push({ role: "user", text: clean });
+
+      const intent = analyzeArabicIntent(clean);
+      const matches = state.listings.filter(l => {
+        if (!l.active) return false;
+        if (intent.only24h && !l.open24h) return false;
+        if (intent.onlyOffers && !l.offer) return false;
+        if (intent.category !== "الكل" && l.category !== intent.category) return false;
+        if (intent.village !== "all" && l.village !== intent.village) return false;
+        if (intent.keyword && !`${l.name} ${l.category} ${l.village} ${l.address} ${l.offer || ""} ${l.items.map(i => i.name).join(" ")}`.toLowerCase().includes(intent.keyword)) return false;
+        return true;
+      }).sort((a, b) => (PLAN_PRICES[b.plan] || 0) - (PLAN_PRICES[a.plan] || 0) || b.clicks - a.clicks).slice(0, 3);
+
+      let reply;
+      if (clean.includes("سجل") || clean.includes("سجّل") || clean.includes("اضيف") || clean.includes("أضف")) {
+        reply = "تقدر تسجّل محلك أو خدمتك مجاناً في أقل من دقيقة من تبويب **«أضف نشاطك»** وترفع صور منتجاتك الحقيقية!";
+      } else if (matches.length > 0) {
+        reply = `فهمت طلبك (${intent.reasons.join(" • ")}). دي أفضل **${matches.length} خيارات** متاحة حالياً للتواصل المباشر:`;
+      } else {
+        reply = "ملقتش نتيجة مطابقة تماماً حالياً، لكن تقدر تتصفح كل الأنشطة أو تسجّل النشاط المطلوب مجاناً لخدمة أهالي منطقتك.";
+      }
+
+      aiChatHistory.push({ role: "ai", text: reply, matches });
+      renderAIChat();
+      lucide.createIcons();
+    }
+
+    function switchMode(m) {
+      mode = m;
+      document.querySelectorAll(".mode-btn").forEach(b => {
+        b.className = b.dataset.mode === m
+          ? "mode-btn px-3.5 py-1.5 rounded-xl text-sm font-bold flex items-center gap-1.5 transition bg-zinc-950 text-[#FFD100] shadow-sm"
+          : "mode-btn px-3.5 py-1.5 rounded-xl text-sm font-bold flex items-center gap-1.5 transition text-zinc-600 hover:text-zinc-950";
+      });
+      document.querySelectorAll(".mob-btn").forEach(b => {
+        b.className = b.dataset.mode === m
+          ? "mob-btn flex items-center justify-center gap-1.5 text-xs font-black text-zinc-950 bg-amber-50/80 border-b-2 border-zinc-950"
+          : "mob-btn flex items-center justify-center gap-1.5 text-xs font-bold text-zinc-500";
+      });
+
+      document.getElementById("view-directory").classList.toggle("hidden", m !== "directory");
+      document.getElementById("view-provider").classList.toggle("hidden", m !== "provider");
+      document.getElementById("view-admin").classList.toggle("hidden", m !== "admin");
+
+      populateDropdowns();
+      if (m === "directory") renderDirectory();
+      if (m === "provider") renderProvider();
+      if (m === "admin") {
+        if (window.GARAK_CLOUD?.enabled && !window.GARAK_CLOUD.isAdmin) {
+          showToast("لوحة الإدارة متاحة لحساب المشرف فقط");
+          return switchMode("directory");
+        }
+        renderAdmin();
+      }
+      lucide.createIcons();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function renderDirectory() {
+      // Category Pills
+      const pills = document.getElementById("dir-category-pills");
+      const allCats = ["الكل", ...getAllCategories()];
+      pills.innerHTML = allCats.map(c => `
+        <button data-cat="${esc(c)}" class="cat-btn shrink-0 px-3.5 py-2 rounded-full text-xs font-bold border transition whitespace-nowrap ${
+          selCategory === c ? "bg-zinc-950 text-[#FFD100] border-zinc-950 shadow-sm" : "bg-zinc-50 text-zinc-700 border-zinc-200 hover:border-amber-400 hover:bg-white"
+        }">${esc(c)}</button>
+      `).join("");
+      pills.querySelectorAll(".cat-btn").forEach(b => b.addEventListener("click", () => { selCategory = b.dataset.cat; renderDirectory(); }));
+
+      // Daily Deals Strip
+      const deals = state.listings.filter(l => l.active && l.offer);
+      document.getElementById("deals-section").classList.toggle("hidden", deals.length === 0);
+      document.getElementById("deals-row").innerHTML = deals.map(l => `
+        <div class="deal-card shrink-0 w-72 sm:w-80 bg-white rounded-2xl p-3 border border-orange-200/90 shadow-sm cursor-pointer card-lift flex gap-3 items-center" data-id="${esc(l.id)}">
+          <div class="w-16 h-16 rounded-xl overflow-hidden shrink-0 card-img-zoom">
+            <img src="${esc(safeUrl(l.image))}" alt="${esc(l.name)}" loading="lazy" decoding="async" class="w-full h-full object-cover">
+          </div>
+          <div class="min-w-0 flex-1 space-y-0.5">
+            <div class="flex items-center gap-1.5">
+              <span class="inline-block text-[10px] font-black bg-orange-100 text-orange-800 px-2 py-0.5 rounded-full">${esc(l.village)}</span>
+              ${l.open24h ? '<span class="text-[9px] font-black text-emerald-700 bg-emerald-50 px-1.5 py-0.5 rounded-full">24س</span>' : ''}
+            </div>
+            <p class="font-black text-xs text-zinc-950 truncate">${esc(l.name.replace(" (تجريبي)", ""))}</p>
+            <p class="text-[11px] font-semibold text-orange-700 truncate">🔥 ${esc(l.offer)}</p>
+          </div>
+        </div>
+      `).join("");
+      document.querySelectorAll(".deal-card").forEach(c => c.addEventListener("click", () => openDetail(c.dataset.id)));
+
+      // Filter Listings
+      const filtered = state.listings.filter(l => {
+        if (!l.active) return false;
+        if (favsOnly && !state.favorites.includes(l.id)) return false;
+        if (selVillage !== "all" && l.village !== selVillage) return false;
+        if (selCategory !== "الكل" && l.category !== selCategory) return false;
+        if ((aiOnly24h || only24hBtn) && !l.open24h) return false;
+        if (aiOnlyOffers && !l.offer) return false;
+        if (aiKeyword && !`${l.name} ${l.category} ${l.village} ${l.address} ${l.offer || ""} ${l.items.map(i => i.name).join(" ")}`.toLowerCase().includes(aiKeyword)) return false;
+        return true;
+      }).sort((a, b) => {
+        if (sortMode === "rating") return avgRating(b) - avgRating(a) || b.views - a.views;
+        if (sortMode === "clicks") return b.clicks - a.clicks;
+        if (sortMode === "newest") {
+          const score = id => {
+            const s = String(id || "");
+            if (s.startsWith("l-")) return Number(s.slice(2)) || 0;
+            if (s.startsWith("ab")) return Number(s.slice(2)) || 0;
+            return 0;
+          };
+          return score(b.id) - score(a.id);
+        }
+        return (PLAN_PRICES[b.plan] || 0) - (PLAN_PRICES[a.plan] || 0) || b.views - a.views;
+      });
+
+      document.getElementById("favs-count").textContent = state.favorites.length;
+      document.getElementById("dir-results-count").textContent = `${filtered.length} نشاط متاح`;
+      document.getElementById("btn-toggle-24h").classList.toggle("bg-emerald-50", only24hBtn);
+      document.getElementById("btn-toggle-24h").classList.toggle("border-emerald-400", only24hBtn);
+      document.getElementById("btn-toggle-24h").classList.toggle("text-emerald-900", only24hBtn);
+
+      const hList = document.getElementById("hero-stat-listings");
+      const hViews = document.getElementById("hero-stat-views");
+      if (hList) hList.textContent = state.listings.filter(x => x.active).length.toLocaleString("ar-EG");
+      if (hViews) hViews.textContent = state.listings.reduce((a, x) => a + (Number(x.views) || 0), 0).toLocaleString("ar-EG");
+
+      const grid = document.getElementById("listings-grid");
+      const empty = document.getElementById("listings-empty");
+      if (filtered.length === 0) {
+        grid.innerHTML = "";
+        empty.classList.remove("hidden");
+        return;
+      }
+      empty.classList.add("hidden");
+
+      grid.innerHTML = filtered.map(l => {
+        const isFav = state.favorites.includes(l.id);
+        const avg = avgRating(l) ? avgRating(l).toFixed(1) : "جديد";
+        const isPopular = l.clicks >= 60;
+        const canCall = hasValidPhone(l.phone);
+        const canWa = supportsWhatsApp(l.phone);
+        const waHref = canWa ? waLink(l.phone, `مرحباً، وصلت لكم عبر منصة ${state.settings.brandName || "جارك"} بخصوص: ${l.name}`) : "";
+        return `
+          <article class="listing-card bg-white rounded-3xl border ${l.plan !== 'مجاني' ? 'border-amber-300/90 ring-1 ring-amber-200/40' : 'border-zinc-200/90'} overflow-hidden shadow-sm card-lift flex flex-col cursor-pointer" data-id="${esc(l.id)}">
+            <div class="relative h-44 bg-zinc-100 card-img-zoom overflow-hidden">
+              <img src="${esc(safeUrl(l.image))}" alt="${esc(l.name)}" loading="lazy" decoding="async" class="w-full h-full object-cover">
+              <div class="absolute inset-0 bg-gradient-to-t from-black/45 via-transparent to-black/15 pointer-events-none"></div>
+              <div class="absolute top-3 right-3 flex gap-1.5 flex-wrap max-w-[78%]">
+                <span class="bg-white/95 backdrop-blur text-zinc-950 text-[11px] font-black px-2.5 py-0.5 rounded-full shadow-sm">${esc(l.village)}</span>
+                ${l.verified ? '<span class="bg-blue-600 text-white text-[10px] font-black px-2 py-0.5 rounded-full shadow-sm">موثق ✓</span>' : ''}
+                ${l.open24h ? '<span class="bg-emerald-600 text-white text-[10px] font-black px-2 py-0.5 rounded-full shadow-sm">24 ساعة</span>' : ''}
+              </div>
+              <button class="btn-fav absolute top-3 left-3 w-8 h-8 rounded-full bg-white/95 backdrop-blur shadow flex items-center justify-center hover:scale-105 transition" data-id="${esc(l.id)}" aria-label="حفظ في المفضلة">
+                <i data-lucide="heart" class="w-4 h-4 ${isFav ? 'text-rose-500 fill-rose-500' : 'text-zinc-600'}"></i>
+              </button>
+              <div class="absolute bottom-2.5 right-3 flex items-center gap-1.5">
+                ${isPopular ? '<span class="bg-[#FFD100] text-zinc-950 text-[10px] font-black px-2 py-0.5 rounded-md shadow-sm">الأكثر طلباً 🔥</span>' : ''}
+              </div>
+              <div class="absolute bottom-2.5 left-3 bg-zinc-950/90 backdrop-blur text-[#FFD100] text-[11px] font-black px-2.5 py-0.5 rounded-lg">★ ${avg}</div>
+            </div>
+            <div class="p-4 flex-1 flex flex-col justify-between gap-3">
+              <div class="space-y-1">
+                <h3 class="font-black text-base text-zinc-950 leading-snug">${esc(l.name)}</h3>
+                <p class="text-[11px] font-bold text-zinc-500">${esc(l.category)} • ${esc(l.hours)}</p>
+                ${l.offer ? `<p class="text-[11px] font-bold text-orange-900 bg-orange-50 border border-orange-200/70 rounded-xl px-2.5 py-1.5 mt-2 truncate">🔥 ${esc(l.offer)}</p>` : ''}
+              </div>
+              <div class="space-y-2.5 pt-2 border-t border-zinc-100">
+                <div class="flex items-center justify-between text-[11px] font-bold text-zinc-500">
+                  <span>👁 ${Number(l.views) || 0} مشاهدة</span>
+                  <span class="card-clicks-count">💬 ${Number(l.clicks) || 0} تواصل مباشر</span>
+                </div>
+                <div class="flex items-center gap-1.5">
+                  ${canWa ? `<a href="${esc(waHref)}" target="_blank" rel="noopener" class="card-wa-btn flex-1 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-black py-2 rounded-xl flex items-center justify-center gap-1.5 transition" data-id="${esc(l.id)}"><i data-lucide="message-circle" class="w-3.5 h-3.5"></i> واتساب</a>` : ""}
+                  ${canCall ? `<a href="tel:${esc(cleanDigits(l.phone))}" class="card-call-btn ${canWa ? 'w-10' : 'flex-1 gap-1.5 text-xs font-black'} h-9 rounded-xl bg-zinc-950 hover:bg-zinc-800 text-[#FFD100] flex items-center justify-center transition" data-id="${esc(l.id)}" aria-label="اتصال مباشر"><i data-lucide="phone" class="w-3.5 h-3.5"></i>${canWa ? '' : ` اتصال (${esc(l.phone)})`}</a>` : `<span class="flex-1 h-9 rounded-xl bg-zinc-100 text-zinc-500 text-[11px] font-bold flex items-center justify-center">الهاتف غير متوفر</span>`}
+                  <button type="button" class="px-3 h-9 rounded-xl border border-zinc-200 bg-zinc-50 hover:bg-zinc-100 text-zinc-800 text-[11px] font-black transition">التفاصيل</button>
+                </div>
+              </div>
+            </div>
+          </article>
+        `;
+      }).join("");
+
+      grid.querySelectorAll(".btn-fav").forEach(b => b.addEventListener("click", e => {
+        e.stopPropagation();
+        const id = b.dataset.id;
+        const i = state.favorites.indexOf(id);
+        if (i === -1) { state.favorites.push(id); showToast("تم الحفظ في المفضلة"); }
+        else { state.favorites.splice(i, 1); showToast("تمت الإزالة من المفضلة"); }
+        saveState(); renderDirectory();
+      }));
+      grid.querySelectorAll(".card-wa-btn, .card-call-btn").forEach(a => a.addEventListener("click", e => {
+        e.stopPropagation();
+        const l = state.listings.find(x => x.id === a.dataset.id);
+        if (l) {
+          l.clicks = (Number(l.clicks) || 0) + 1;
+          const cnt = a.closest(".listing-card")?.querySelector(".card-clicks-count");
+          if (cnt) cnt.textContent = `💬 ${l.clicks} تواصل مباشر`;
+          if (window.GARAK_CLOUD?.bumpMetric) window.GARAK_CLOUD.bumpMetric(l.id, "click");
+          pushNotification("engage", `نقرة تواصل جديدة على ${l.name}`, `قناة: ${a.classList.contains("card-wa-btn") ? "واتساب" : "اتصال"} • إجمالي التواصل: ${l.clicks}`);
+          saveState();
+        }
+      }));
+      grid.querySelectorAll(".listing-card").forEach(c => c.addEventListener("click", () => openDetail(c.dataset.id)));
+      lucide.createIcons();
+    }
+
+    function buildShareMessage(l) {
+      const itemsText = l.items.slice(0, 3).map(it => `• ${it.name} (${it.price})`).join("\n");
+      return `✨ شوف النشاط ده على منصة *${state.settings.brandName || "جارك"}*\n🏪 *${l.name}*\n📍 ${l.village} — ${l.address}\n⏰ ${l.hours}\n${l.offer ? `🔥 عرض حالي: ${l.offer}\n` : ""}${itemsText ? `\nأبرز المنتجات/الخدمات:\n${itemsText}\n` : ""}\n📞 للتواصل: ${l.phone}`;
+    }
+
+    function renderDetailItems(l) {
+      const q = detItemFilter.trim().toLowerCase();
+      const items = (l.items || []).filter(it => !q || `${it.name} ${it.desc || ""} ${it.price}`.toLowerCase().includes(q));
+      document.getElementById("det-items").innerHTML = items.length
+        ? items.map(it => `
+          <div class="flex items-center gap-3 p-2.5 rounded-2xl border border-zinc-200 bg-zinc-50/70">
+            ${it.image ? `<img src="${esc(safeUrl(it.image))}" alt="${esc(it.name)}" loading="lazy" decoding="async" class="w-14 h-14 rounded-xl object-cover shrink-0 border border-zinc-200">` : `<div class="w-12 h-12 rounded-xl brand-soft-bg flex items-center justify-center shrink-0 text-amber-700 font-black text-xs">★</div>`}
+            <div class="flex-1 min-w-0">
+              <p class="font-bold text-xs sm:text-sm text-zinc-950">${esc(it.name)}</p>
+              ${it.desc ? `<p class="text-[11px] text-zinc-500 mt-0.5">${esc(it.desc)}</p>` : ''}
+              <p class="text-amber-700 font-black text-xs mt-0.5">${esc(it.price)}</p>
+            </div>
+            ${supportsWhatsApp(l.phone) ? `<a href="${esc(waLink(l.phone, `مرحباً، أستفسر عبر ${state.settings.brandName || "جارك"} عن: ${it.name} (${it.price}) لدى ${l.name}`))}" target="_blank" rel="noopener" class="det-item-wa px-2.5 py-1.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 text-emerald-800 text-[10px] font-black shrink-0">اسأل واتساب</a>` : ""}
+          </div>`).join("")
+        : `<p class="text-xs text-zinc-400">لا توجد منتجات مطابقة — يمكنك التواصل مباشرة للاستفسار.</p>`;
+      document.querySelectorAll(".det-item-wa").forEach(a => a.addEventListener("click", () => { l.clicks += 1; saveState(); renderDirectory(); }));
+    }
+
+    function openDetail(id) {
+      const l = state.listings.find(x => x.id === id);
+      if (!l) return;
+      activeDetailId = id;
+      detItemFilter = "";
+      l.views = (Number(l.views) || 0) + 1;
+      if (window.GARAK_CLOUD?.bumpMetric) window.GARAK_CLOUD.bumpMetric(l.id, "view");
+      saveState();
+
+      document.getElementById("det-img").src = safeUrl(l.image);
+      document.getElementById("det-name").textContent = l.name;
+      document.getElementById("det-village").textContent = l.village;
+      document.getElementById("det-verified").classList.toggle("hidden", !l.verified);
+      document.getElementById("det-24h").classList.toggle("hidden", !l.open24h);
+      document.getElementById("det-meta").textContent = `${l.category} • ${l.address} • ${l.hours}`;
+
+      document.getElementById("det-stat-views").textContent = l.views;
+      document.getElementById("det-stat-clicks").textContent = l.clicks;
+      document.getElementById("det-stat-rating").textContent = avgRating(l) ? `★ ${avgRating(l).toFixed(1)}` : "جديد";
+
+      const offerBox = document.getElementById("det-offer-box");
+      offerBox.classList.toggle("hidden", !l.offer);
+      offerBox.textContent = l.offer ? `🔥 عرض حالي: ${l.offer}` : "";
+
+      const claimBar = document.getElementById("det-claim-bar");
+      const sourceText = document.getElementById("det-source-text");
+      const claimBtn = document.getElementById("btn-det-claim-owner");
+      if (l.ownerClaimed) {
+        claimBar.classList.remove("hidden");
+        sourceText.textContent = "✓ تم توثيق ملكية هذه الصفحة برقم هاتف المالك";
+        claimBtn.classList.add("hidden");
+      } else {
+        claimBar.classList.remove("hidden");
+        sourceText.textContent = l.source ? `المصدر: ${l.source}${l.phone ? "" : " (الهاتف بانتظار استكماله)"}` : "بيانات قابلة للتوثيق من المالك";
+        claimBtn.classList.toggle("hidden", !l.phone);
+        claimBtn.onclick = () => {
+          document.getElementById("modal-detail").classList.add("hidden");
+          switchMode("provider");
+          document.getElementById("prov-tab-manage").click();
+          document.getElementById("owner-login-phone").value = l.phone || "";
+          document.getElementById("form-owner-lookup").dispatchEvent(new Event("submit"));
+        };
+      }
+
+      const wa = document.getElementById("det-wa-btn");
+      const call = document.getElementById("det-call-btn");
+      const canWaDet = supportsWhatsApp(l.phone);
+      const canCallDet = hasValidPhone(l.phone);
+      wa.classList.toggle("hidden", !canWaDet);
+      call.classList.toggle("hidden", !canCallDet);
+      wa.href = canWaDet ? waLink(l.phone, `مرحباً، وصلت لكم عبر منصة ${state.settings.brandName || "جارك"} بخصوص: ${l.name}`) : "#";
+      call.href = canCallDet ? `tel:${cleanDigits(l.phone)}` : "#";
+      wa.onclick = () => { l.clicks = (Number(l.clicks) || 0) + 1; if (window.GARAK_CLOUD?.bumpMetric) window.GARAK_CLOUD.bumpMetric(l.id, "click"); saveState(); document.getElementById("det-stat-clicks").textContent = l.clicks; };
+      call.onclick = () => { l.clicks = (Number(l.clicks) || 0) + 1; if (window.GARAK_CLOUD?.bumpMetric) window.GARAK_CLOUD.bumpMetric(l.id, "click"); saveState(); document.getElementById("det-stat-clicks").textContent = l.clicks; };
+
+      const shareMsg = buildShareMessage(l);
+      document.getElementById("det-wa-share-btn").href = `https://wa.me/?text=${encodeURIComponent(shareMsg)}`;
+      document.getElementById("btn-share-detail").onclick = () => copyText(shareMsg, "تم نسخ بطاقة النشاط للمشاركة ✓");
+
+      const itemSearch = document.getElementById("det-item-search");
+      itemSearch.value = "";
+      itemSearch.classList.toggle("hidden", l.items.length < 3);
+      renderDetailItems(l);
+
+      document.getElementById("det-reviews").innerHTML = l.reviews.length
+        ? l.reviews.map(r => `<div class="bg-white border border-zinc-200 rounded-xl p-2.5 text-xs"><div class="flex justify-between font-bold"><span>${esc(r.author)}</span><span class="text-amber-500">${"★".repeat(r.stars)}</span></div><p class="text-zinc-600 mt-0.5">${esc(r.text)}</p></div>`).join("")
+        : `<p class="text-xs text-zinc-400">كن أول من يقيّم هذا النشاط!</p>`;
+
+      document.getElementById("modal-detail").classList.remove("hidden");
+      lucide.createIcons();
+    }
+
+    function renderProvider() {
+      const gate = document.getElementById("prov-auth-gate");
+      const ws = document.getElementById("prov-authed-workspace");
+      if (!ownerSession) {
+        gate.classList.remove("hidden");
+        ws.classList.add("hidden");
+        lucide.createIcons();
+        return;
+      }
+      gate.classList.add("hidden");
+      ws.classList.remove("hidden");
+
+      const allowed = ownerSession.isAdmin
+        ? state.listings
+        : state.listings.filter(x => ownerSession.listingIds.includes(x.id));
+      document.getElementById("prov-session-label").textContent = ownerSession.isAdmin
+        ? "وضع الإدارة الكاملة — يمكنك التحكم في جميع الصفحات"
+        : `مالك موثّق (${ownerSession.phoneRaw}) — تحكّم حصري في صفحتك فقط`;
+
+      const sel = document.getElementById("prov-listing-select");
+      if (!selectedProvId || !allowed.some(l => l.id === selectedProvId)) selectedProvId = allowed[0] ? allowed[0].id : null;
+      sel.innerHTML = allowed.map(l => `<option value="${l.id}" ${l.id === selectedProvId ? "selected" : ""}>${esc(l.name)} (${esc(l.village)})</option>`).join("");
+      sel.parentElement.classList.toggle("hidden", allowed.length <= 1 && !ownerSession.isAdmin);
+      const l = allowed.find(x => x.id === selectedProvId);
+      if (!l) return;
+
+      document.getElementById("prov-plan-badge").textContent = `باقة: ${l.plan}${l.verified ? " • موثق ✓" : ""}`;
+      document.getElementById("prov-kpi-views").textContent = l.views;
+      document.getElementById("prov-kpi-clicks").textContent = l.clicks;
+      document.getElementById("prov-kpi-ctr").textContent = l.views ? `${Math.round((l.clicks / l.views) * 100)}%` : "0%";
+      document.getElementById("prov-kpi-items").textContent = l.items.length;
+      document.getElementById("prov-deal-input").value = l.offer || "";
+      document.getElementById("prov-cover-preview").src = safeUrl(l.image);
+      document.getElementById("edit-biz-phone").value = l.phone || "";
+      document.getElementById("edit-biz-hours").value = l.hours || "";
+      document.getElementById("edit-biz-address").value = l.address || "";
+
+      document.getElementById("prov-items-list").innerHTML = l.items.map((it, idx) => `
+        <li class="flex items-center justify-between py-2.5 gap-2">
+          <div class="flex items-center gap-2.5 min-w-0">
+            ${it.image ? `<img src="${esc(safeUrl(it.image))}" alt="${esc(it.name)}" loading="lazy" class="w-10 h-10 rounded-lg object-cover border border-zinc-200 shrink-0">` : `<div class="w-10 h-10 rounded-lg bg-zinc-100 flex items-center justify-center text-zinc-400 shrink-0 text-[10px] font-bold">صورة</div>`}
+            <div class="min-w-0">
+              <p class="font-bold text-zinc-950 truncate">${esc(it.name)}</p>
+              <p class="text-[11px] font-black text-amber-700">${esc(it.price)}${it.desc ? ` <span class="font-normal text-zinc-500">• ${esc(it.desc)}</span>` : ''}</p>
+            </div>
+          </div>
+          <div class="flex items-center gap-2 shrink-0">
+            <button type="button" class="btn-edit-item px-2.5 py-1 rounded-lg bg-amber-50 border border-amber-200 text-amber-800 text-[11px] font-black hover:bg-amber-100" data-idx="${idx}">تعديل</button>
+            <button type="button" class="btn-del-item w-7 h-7 rounded-lg bg-red-50 text-red-600 font-black hover:bg-red-100" data-idx="${idx}" title="حذف">×</button>
+          </div>
+        </li>
+      `).join("");
+
+      document.querySelectorAll(".btn-edit-item").forEach(b => b.addEventListener("click", () => {
+        const idx = Number(b.dataset.idx);
+        const it = l.items[idx]; if (!it) return;
+        editingItemIdx = idx;
+        pendingItemPhoto = it.image || null;
+        document.getElementById("item-name").value = it.name || "";
+        document.getElementById("item-price").value = it.price || "";
+        document.getElementById("item-desc").value = it.desc || "";
+        document.getElementById("item-form-title").textContent = `تعديل: ${it.name}`;
+        document.getElementById("btn-submit-item").textContent = "حفظ التعديلات ✓";
+        document.getElementById("btn-cancel-item-edit").classList.remove("hidden");
+        updateItemPhotoPreview(pendingItemPhoto);
+        document.getElementById("item-name").focus();
+      }));
+
+      document.querySelectorAll(".btn-del-item").forEach(b => b.addEventListener("click", () => {
+        const idx = Number(b.dataset.idx);
+        l.items.splice(idx, 1);
+        if (editingItemIdx === idx) resetItemForm();
+        saveState(); renderProvider(); showToast("تم حذف الصنف");
+      }));
+      lucide.createIcons();
+    }
+
+    function renderAdmin() {
+      const mrr = state.listings.reduce((a, l) => a + (PLAN_PRICES[l.plan] || 0), 0);
+      const views = state.listings.reduce((a, l) => a + l.views, 0);
+      const clicks = state.listings.reduce((a, l) => a + l.clicks, 0);
+      const coveredUnits = ABU_HAMMAD_UNITS.filter(u => state.listings.some(l => u.villages.includes(l.village))).length;
+
+      document.getElementById("adm-kpi-mrr").textContent = `${mrr.toLocaleString("ar-EG")} ج.م`;
+      document.getElementById("adm-kpi-listings").textContent = state.listings.length;
+      document.getElementById("adm-kpi-views").textContent = views.toLocaleString("ar-EG");
+      document.getElementById("adm-kpi-clicks").textContent = clicks.toLocaleString("ar-EG");
+      document.getElementById("adm-kpi-coverage").textContent = `${coveredUnits} / ${ABU_HAMMAD_UNITS.length}`;
+
+      const vills = [...new Set(state.listings.map(l => l.village))];
+      const vViews = vills.map(v => state.listings.filter(l => l.village === v).reduce((a, x) => a + x.views, 0));
+      const vClicks = vills.map(v => state.listings.filter(l => l.village === v).reduce((a, x) => a + x.clicks, 0));
+
+      if (chartVillages) chartVillages.destroy();
+      chartVillages = new Chart(document.getElementById("chart-villages"), {
+        type: "bar",
+        data: { labels: vills, datasets: [{ label: "مشاهدات", data: vViews, backgroundColor: "#18181B", borderRadius: 8 }, { label: "نقرات واتساب/اتصال", data: vClicks, backgroundColor: "#FFD100", borderRadius: 8 }] },
+        options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: "bottom" } } }
+      });
+
+      const cats = [...new Set(state.listings.map(l => l.category))];
+      if (chartCats) chartCats.destroy();
+      chartCats = new Chart(document.getElementById("chart-cats"), {
+        type: "doughnut",
+        data: { labels: cats, datasets: [{ data: cats.map(c => state.listings.filter(l => l.category === c).length), backgroundColor: ["#FFD100", "#18181B", "#10B981", "#F59E0B", "#3B82F6", "#8B5CF6", "#EC4899"] }] },
+        options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: "bottom" } } }
+      });
+
+      renderAdminContent();
+    }
+
+    function renderAdminContent() {
+      const q = admSearch.trim().toLowerCase();
+      let list = state.listings.filter(l => !q || `${l.name} ${l.category} ${l.village} ${l.plan}`.toLowerCase().includes(q));
+      list = [...list].sort((a, b) => {
+        const av = a[admSort.key] ?? ""; const bv = b[admSort.key] ?? "";
+        if (typeof av === "number") return admSort.dir === "asc" ? av - bv : bv - av;
+        return admSort.dir === "asc" ? String(av).localeCompare(String(bv), "ar") : String(bv).localeCompare(String(av), "ar");
+      });
+
+      document.getElementById("tbody-listings").innerHTML = list.map(l => `
+        <tr class="hover:bg-amber-50/40">
+          <td class="px-4 py-3 font-bold text-zinc-950">${esc(l.name)}</td>
+          <td class="px-4 py-3"><span class="inline-block bg-amber-50 text-amber-900 px-2 py-0.5 rounded-lg font-bold">${esc(l.category)}</span></td>
+          <td class="px-4 py-3"><span class="inline-block bg-zinc-100 text-zinc-800 px-2.5 py-0.5 rounded-full font-bold">${esc(l.village)}</span></td>
+          <td class="px-4 py-3 font-black">${l.views}</td>
+          <td class="px-4 py-3 font-black text-emerald-700">${l.clicks}</td>
+          <td class="px-4 py-3">
+            <select class="sel-plan rounded-lg border border-zinc-300 px-2 py-1 font-bold bg-white" data-id="${l.id}">
+              ${Object.keys(PLAN_PRICES).map(p => `<option value="${p}" ${l.plan === p ? "selected" : ""}>${p} (${PLAN_PRICES[p]} ج.م)</option>`).join("")}
+            </select>
+          </td>
+          <td class="px-4 py-3"><button class="btn-verify px-2.5 py-1 rounded-lg border text-xs font-bold ${l.verified ? 'bg-blue-50 border-blue-200 text-blue-700' : 'border-zinc-300 text-zinc-500'}" data-id="${l.id}">${l.verified ? "موثق ✓" : "توثيق"}</button></td>
+          <td class="px-4 py-3">${l.ownerClaimed ? `<button class="btn-reset-claim px-2 py-1 rounded-lg bg-emerald-50 border border-emerald-200 text-emerald-800 text-[11px] font-bold" data-id="${l.id}" title="اضغط لفك القفل وإعادة ضبط الملكية">مُطالب به ✓ (فك)</button>` : `<span class="text-[11px] text-zinc-400 font-bold">غير مُطالب</span>`}</td>
+          <td class="px-4 py-3">${l._cloud && l._approved === false ? `<button class="btn-approve px-2.5 py-1 rounded-lg border text-xs font-bold bg-amber-50 border-amber-300 text-amber-900" data-id="${esc(l.id)}">بانتظار الموافقة</button>` : `<button class="btn-active px-2.5 py-1 rounded-lg border text-xs font-bold ${l.active ? 'bg-emerald-50 border-emerald-200 text-emerald-700' : 'bg-red-50 border-red-200 text-red-700'}" data-id="${esc(l.id)}">${l.active ? "نشط" : "موقوف"}</button>`}</td>
+          <td class="px-4 py-3 flex items-center gap-1.5">
+            <button class="btn-adm-edit-biz px-2 py-1 rounded-lg bg-zinc-950 text-[#FFD100] text-[11px] font-bold" data-id="${l.id}">إدارة</button>
+            <button class="btn-adm-del-biz px-2 py-1 rounded-lg bg-red-50 text-red-600 border border-red-200 text-[11px] font-black" data-id="${l.id}">×</button>
+          </td>
+        </tr>
+      `).join("");
+
+      document.getElementById("tfoot-listings").innerHTML = `<tr><td colspan="3" class="px-4 py-3">الإجمالي (${list.length} نشاط)</td><td class="px-4 py-3">${list.reduce((a, l) => a + l.views, 0)}</td><td class="px-4 py-3 text-emerald-800">${list.reduce((a, l) => a + l.clicks, 0)}</td><td colspan="5" class="px-4 py-3 text-amber-800">MRR: ${list.reduce((a, l) => a + (PLAN_PRICES[l.plan] || 0), 0)} ج.م/شهر</td></tr>`;
+
+      document.querySelectorAll(".sel-plan").forEach(s => s.addEventListener("change", () => {
+        const l = state.listings.find(x => x.id === s.dataset.id); if (l) { l.plan = s.value; saveState(); renderAdmin(); showToast(`تم تحديث باقة ${l.name}`); }
+      }));
+      document.querySelectorAll(".btn-verify").forEach(b => b.addEventListener("click", () => {
+        const l = state.listings.find(x => x.id === b.dataset.id); if (l) { l.verified = !l.verified; saveState(); renderAdmin(); }
+      }));
+      document.querySelectorAll(".btn-approve").forEach(b => b.addEventListener("click", () => {
+        const l = state.listings.find(x => x.id === b.dataset.id);
+        if (l) { l._approved = true; l.active = true; saveState(); renderAdmin(); showToast(`تمت الموافقة على نشر ${l.name} ✓`); }
+      }));
+      document.querySelectorAll(".btn-active").forEach(b => b.addEventListener("click", () => {
+        const l = state.listings.find(x => x.id === b.dataset.id); if (l) { l.active = !l.active; saveState(); renderAdmin(); }
+      }));
+      document.querySelectorAll(".btn-reset-claim").forEach(b => b.addEventListener("click", () => {
+        const l = state.listings.find(x => x.id === b.dataset.id);
+        if (l) { l.ownerClaimed = false; l.ownerPinHash = null; l.ownerSalt = null; saveState(); renderAdminContent(); showToast(`تم فك قفل ملكية ${l.name} — يمكن للمالك التوثيق من جديد`); }
+      }));
+      document.querySelectorAll(".btn-adm-edit-biz").forEach(b => b.addEventListener("click", () => {
+        ownerSession = { phoneNorm: "admin", phoneRaw: "الإدارة", listingIds: [], isAdmin: true };
+        selectedProvId = b.dataset.id;
+        switchMode("provider");
+        document.getElementById("prov-tab-manage").click();
+      }));
+      document.querySelectorAll(".btn-adm-del-biz").forEach(b => b.addEventListener("click", () => {
+        state.listings = state.listings.filter(x => x.id !== b.dataset.id);
+        saveState(); populateDropdowns(); renderAdmin(); showToast("تم حذف النشاط من الدليل");
+      }));
+
+      // Official 9 Local Units Expansion Panel (clickable to filter!)
+      // Notifications Log inside Admin Dashboard
+      const pNotifs = document.getElementById("panel-notifs");
+      if (pNotifs) {
+        pNotifs.innerHTML = (state.notifications || []).length
+          ? (state.notifications || []).map(notifCardHtml).join("")
+          : `<p class="text-xs text-zinc-400 text-center py-6">لا توجد إشعارات مسجلة بعد.</p>`;
+      }
+
+      document.getElementById("panel-units").innerHTML = ABU_HAMMAD_UNITS.map((u, idx) => {
+        const count = state.listings.filter(l => u.villages.includes(l.village)).length;
+        return `
+          <div class="unit-card p-4 rounded-2xl border ${count > 0 ? 'border-emerald-300 bg-emerald-50/40' : 'border-zinc-200 bg-zinc-50/60'} space-y-2 cursor-pointer hover:border-amber-400 transition" data-idx="${idx}">
+            <div class="flex items-center justify-between">
+              <h4 class="font-black text-sm text-zinc-950">وحدة ${esc(u.unit)}</h4>
+              <span class="text-[11px] font-black px-2 py-0.5 rounded-full ${count > 0 ? 'bg-emerald-600 text-white' : 'bg-zinc-200 text-zinc-600'}">${count > 0 ? `${count} نشاط` : "فرصة توسع"}</span>
+            </div>
+            <p class="text-[11px] text-zinc-600 leading-relaxed">القرى: ${u.villages.map(esc).join(" • ")}</p>
+          </div>
+        `;
+      }).join("");
+      document.querySelectorAll(".unit-card").forEach(card => card.addEventListener("click", () => {
+        const u = ABU_HAMMAD_UNITS[Number(card.dataset.idx)];
+        if (u && u.villages[0]) {
+          selVillage = u.villages[0];
+          switchMode("directory");
+          showToast(`تم الانتقال لقرى وحدة ${u.unit}`);
+        }
+      }));
+
+      const allRevs = state.listings.flatMap(l => l.reviews.map((r, rIdx) => ({ shopId: l.id, shop: l.name, rIdx, ...r })));
+      document.getElementById("panel-reviews").innerHTML = allRevs.length
+        ? allRevs.map(r => `<div class="p-3 rounded-xl border border-zinc-200 bg-zinc-50/60 text-xs flex justify-between items-center gap-2"><div><strong>${esc(r.shop)}</strong> — ${esc(r.author)}<p class="text-zinc-600 mt-0.5">${esc(r.text)}</p></div><div class="flex items-center gap-2 shrink-0"><span class="text-amber-500 font-black">${"★".repeat(r.stars)}</span><button class="btn-del-rev text-red-600 font-bold hover:underline" data-sid="${r.shopId}" data-ridx="${r.rIdx}">حذف</button></div></div>`).join("")
+        : `<p class="text-xs text-zinc-400 text-center py-6">لا توجد تقييمات بعد.</p>`;
+      document.querySelectorAll(".btn-del-rev").forEach(b => b.addEventListener("click", () => {
+        const l = state.listings.find(x => x.id === b.dataset.sid);
+        if (l) { l.reviews.splice(Number(b.dataset.ridx), 1); saveState(); renderAdminContent(); showToast("تم حذف التقييم"); }
+      }));
+
+      const s = { ...DEFAULT_SETTINGS, ...(state.settings || {}) };
+      document.getElementById("set-brand-name").value = s.brandName;
+      document.getElementById("set-brand-sub").value = s.brandSub;
+      document.getElementById("set-hero-title").value = s.heroTitle;
+      document.getElementById("set-banner-text").value = s.bannerText;
+      document.getElementById("set-banner-show").checked = Boolean(s.showBanner);
+      document.getElementById("set-price-featured").value = s.priceFeatured;
+      document.getElementById("set-price-verified").value = s.priceVerified;
+      document.getElementById("set-owner-wa").value = s.ownerWhatsApp || "201126630356";
+      document.getElementById("set-owner-email").value = s.ownerEmail || "tarek500500@gmail.com";
+      document.getElementById("set-notif-sound").checked = s.notifSound !== false;
+
+      document.getElementById("cms-custom-cats").innerHTML = (state.customCategories || []).length
+        ? state.customCategories.map((c, i) => `<span class="inline-flex items-center gap-1 bg-amber-50 border border-amber-200 px-2 py-0.5 rounded-full font-bold">${esc(c)} <button class="btn-rm-cat text-red-600" data-i="${i}">×</button></span>`).join("")
+        : `<span class="text-zinc-400">لا توجد مجالات مخصصة بعد.</span>`;
+      document.querySelectorAll(".btn-rm-cat").forEach(b => b.addEventListener("click", () => { state.customCategories.splice(Number(b.dataset.i), 1); saveState(); populateDropdowns(); renderAdminContent(); }));
+
+      document.getElementById("cms-custom-vills").innerHTML = (state.customVillages || []).length
+        ? state.customVillages.map((v, i) => `<span class="inline-flex items-center gap-1 bg-zinc-100 border border-zinc-200 px-2 py-0.5 rounded-full font-bold">${esc(v)} <button class="btn-rm-vill text-red-600" data-i="${i}">×</button></span>`).join("")
+        : `<span class="text-zinc-400">لا توجد قرى مخصصة بعد.</span>`;
+      document.querySelectorAll(".btn-rm-vill").forEach(b => b.addEventListener("click", () => { state.customVillages.splice(Number(b.dataset.i), 1); saveState(); populateDropdowns(); renderAdminContent(); }));
+
+      document.getElementById("tbl-listings").classList.toggle("hidden", activeAdminTab !== "listings");
+      document.getElementById("panel-notifs").classList.toggle("hidden", activeAdminTab !== "notifs");
+      document.getElementById("panel-units").classList.toggle("hidden", activeAdminTab !== "units");
+      document.getElementById("panel-reviews").classList.toggle("hidden", activeAdminTab !== "reviews");
+      document.getElementById("panel-settings").classList.toggle("hidden", activeAdminTab !== "settings");
+    }
+
+    // Core Navigation & Directory Events
+    document.getElementById("brand-home-btn").addEventListener("click", () => switchMode("directory"));
+    document.querySelectorAll(".mode-btn, .mob-btn").forEach(b => b.addEventListener("click", () => switchMode(b.dataset.mode)));
+    document.getElementById("btn-ai-search").addEventListener("click", () => runAISearch(document.getElementById("ai-search-input").value));
+    document.getElementById("ai-search-input").addEventListener("keydown", e => { if (e.key === "Enter") runAISearch(e.target.value); });
+    document.querySelectorAll(".ai-chip").forEach(c => c.addEventListener("click", () => { document.getElementById("ai-search-input").value = c.dataset.prompt; runAISearch(c.dataset.prompt); }));
+    document.getElementById("btn-clear-ai").addEventListener("click", () => { document.getElementById("ai-search-input").value = ""; runAISearch(""); });
+    document.getElementById("btn-reset-dir-filters").addEventListener("click", () => { selVillage = "all"; selCategory = "الكل"; favsOnly = false; only24hBtn = false; sortMode = "featured"; document.getElementById("dir-sort-select").value = "featured"; document.getElementById("ai-search-input").value = ""; runAISearch(""); });
+    document.getElementById("btn-empty-add-biz").addEventListener("click", () => { switchMode("provider"); document.getElementById("prov-tab-register").click(); });
+    document.getElementById("btn-cta-register-now").addEventListener("click", () => { switchMode("provider"); document.getElementById("prov-tab-register").click(); });
+    document.getElementById("btn-cta-ask-ai").addEventListener("click", openAIConcierge);
+    document.getElementById("dir-village-filter").addEventListener("change", e => { selVillage = e.target.value; renderDirectory(); });
+    document.getElementById("dir-sort-select").addEventListener("change", e => { sortMode = e.target.value; renderDirectory(); });
+    document.getElementById("btn-toggle-24h").addEventListener("click", () => { only24hBtn = !only24hBtn; renderDirectory(); });
+    document.getElementById("btn-toggle-favs-only").addEventListener("click", () => { favsOnly = !favsOnly; document.getElementById("btn-toggle-favs-only").classList.toggle("bg-rose-50", favsOnly); renderDirectory(); });
+    document.getElementById("btn-share-platform").addEventListener("click", () => {
+      const msg = `🌟 جرّب منصة *${state.settings.brandName || "جارك"}* — الدليل الذكي لمحلات وحرفيي وخدمات قرية الصوة ومركز أبوحماد والشرقية!\nابحث بالذكاء الاصطناعي وتواصل واتساب مباشرة بدون أي عمولة توصيل.`;
+      copyText(msg, "تم نسخ رسالة الدعوة لمشاركة المنصة ✓");
+    });
+
+    // Voice Search (Web Speech API, graceful fallback)
+    document.getElementById("btn-voice-search").addEventListener("click", () => {
+      const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!SR) { showToast("البحث الصوتي غير مدعوم في هذا المتصفح — اكتب طلبك مباشرة"); return; }
+      const btn = document.getElementById("btn-voice-search");
+      try {
+        const rec = new SR();
+        rec.lang = "ar-EG";
+        rec.interimResults = false;
+        btn.classList.add("voice-active");
+        showToast("تكلّم الآن... مثال: صيدلية 24 ساعة");
+        rec.onresult = ev => {
+          const spoken = ev.results[0][0].transcript;
+          document.getElementById("ai-search-input").value = spoken;
+          runAISearch(spoken);
+        };
+        rec.onerror = () => showToast("لم ألتقط الصوت — جرّب الكتابة");
+        rec.onend = () => btn.classList.remove("voice-active");
+        rec.start();
+      } catch (e) { btn.classList.remove("voice-active"); showToast("تعذر تشغيل الميكروفون"); }
+    });
+
+    // AI Concierge Modal Events
+    document.getElementById("btn-open-ai-concierge-desk").addEventListener("click", openAIConcierge);
+    document.getElementById("btn-open-ai-concierge-mob").addEventListener("click", openAIConcierge);
+    document.getElementById("btn-close-ai-concierge").addEventListener("click", () => document.getElementById("modal-ai-concierge").classList.add("hidden"));
+    document.getElementById("form-ai-chat").addEventListener("submit", e => {
+      e.preventDefault();
+      const inp = document.getElementById("ai-chat-input");
+      sendAIChat(inp.value);
+      inp.value = "";
+    });
+    document.querySelectorAll(".ai-chat-quick").forEach(b => b.addEventListener("click", () => sendAIChat(b.dataset.q)));
+
+    // Detail Modal Events
+    document.getElementById("btn-close-detail").addEventListener("click", () => document.getElementById("modal-detail").classList.add("hidden"));
+    document.getElementById("det-item-search").addEventListener("input", e => {
+      detItemFilter = e.target.value;
+      const l = state.listings.find(x => x.id === activeDetailId);
+      if (l) renderDetailItems(l);
+    });
+    document.getElementById("form-add-review").addEventListener("submit", e => {
+      e.preventDefault();
+      const l = state.listings.find(x => x.id === activeDetailId); if (!l) return;
+      const rAuthor = state.profile ? state.profile.name : "زائر من المنطقة";
+      const rStars = Number(document.getElementById("rev-stars").value);
+      const rText = document.getElementById("rev-comment").value.trim();
+      const rev = { author: rAuthor, stars: rStars, text: rText };
+      l.reviews.unshift(rev);
+      if (window.GARAK_CLOUD?.addReview) window.GARAK_CLOUD.addReview(l.id, rev);
+      pushNotification("engage", `تقييم جديد (${rStars} ★) على ${l.name}`, `بواسطة ${rAuthor}: ${rText}`);
+      saveState(); e.target.reset(); openDetail(l.id); showToast("شكراً لتقييمك! تم تسجيل إشعار للإدارة.");
+    });
+
+    // Provider Events
+    document.getElementById("btn-copy-ai-promo").addEventListener("click", () => {
+      const l = state.listings.find(x => x.id === selectedProvId);
+      if (!l) return;
+      const promo = `🔥 لأهالي *${l.village}* والقرى المجاورة!\n\n✨ *${l.name}* متاح الآن على منصة *${state.settings.brandName || "جارك"}*\n${l.offer ? `🎁 العرض الحالي: ${l.offer}\n` : ""}📍 العنوان: ${l.address}\n⏰ المواعيد: ${l.hours}\n${l.items.slice(0, 3).map(i => `• ${i.name} — ${i.price}`).join("\n")}\n\n📲 تواصل واتساب أو اتصال مباشرة: ${l.phone}`;
+      copyText(promo, "تم نسخ إعلان ذكي جاهز للنشر في جروبات القرية ✓");
+    });
+
+    document.getElementById("prov-tab-manage").addEventListener("click", () => {
+      document.getElementById("prov-tab-manage").className = "px-3 py-2 rounded-xl text-xs sm:text-sm font-bold bg-zinc-950 text-[#FFD100] whitespace-nowrap";
+      document.getElementById("prov-tab-register").className = "px-3 py-2 rounded-xl text-xs sm:text-sm font-bold text-zinc-700 whitespace-nowrap";
+      document.getElementById("prov-panel-manage").classList.remove("hidden");
+      document.getElementById("prov-panel-register").classList.add("hidden");
+      renderProvider();
+    });
+    document.getElementById("prov-tab-register").addEventListener("click", () => {
+      document.getElementById("prov-tab-register").className = "px-3 py-2 rounded-xl text-xs sm:text-sm font-bold bg-zinc-950 text-[#FFD100] whitespace-nowrap";
+      document.getElementById("prov-tab-manage").className = "px-3 py-2 rounded-xl text-xs sm:text-sm font-bold text-zinc-700 whitespace-nowrap";
+      document.getElementById("prov-panel-register").classList.remove("hidden");
+      document.getElementById("prov-panel-manage").classList.add("hidden");
+    });
+    document.getElementById("prov-listing-select").addEventListener("change", e => { selectedProvId = e.target.value; renderProvider(); });
+
+    function updateItemPhotoPreview(dataUrl) {
+      const wrap = document.getElementById("item-photo-preview-wrap");
+      const clr = document.getElementById("btn-clear-item-photo");
+      if (dataUrl) {
+        wrap.innerHTML = `<img src="${dataUrl}" alt="" class="w-full h-full object-cover">`;
+        clr.classList.remove("hidden");
+      } else {
+        wrap.innerHTML = `<i data-lucide="image-plus" class="w-5 h-5 text-zinc-400"></i>`;
+        clr.classList.add("hidden");
+        lucide.createIcons();
+      }
+    }
+
+    function resetItemForm() {
+      editingItemIdx = null;
+      pendingItemPhoto = null;
+      document.getElementById("form-add-item").reset();
+      document.getElementById("item-form-title").textContent = "إضافة منتج أو خدمة أو عرض";
+      document.getElementById("btn-submit-item").textContent = "إضافة لصفحتي";
+      document.getElementById("btn-cancel-item-edit").classList.add("hidden");
+      updateItemPhotoPreview(null);
+    }
+
+    document.getElementById("btn-cancel-item-edit").addEventListener("click", resetItemForm);
+    document.getElementById("btn-clear-item-photo").addEventListener("click", () => { pendingItemPhoto = null; updateItemPhotoPreview(null); });
+
+    document.getElementById("item-photo-input").addEventListener("change", e => {
+      const f = e.target.files[0]; if (!f) return;
+      compressImageFile(f, 520, 0.76, dataUrl => { pendingItemPhoto = dataUrl; updateItemPhotoPreview(dataUrl); showToast("تم تجهيز الصورة وضغطها ✓"); });
+      e.target.value = "";
+    });
+
+    document.getElementById("prov-cover-input").addEventListener("change", e => {
+      const f = e.target.files[0]; if (!f) return;
+      const l = state.listings.find(x => x.id === selectedProvId); if (!l) return;
+      compressImageFile(f, 720, 0.78, dataUrl => {
+        l.image = dataUrl; saveState();
+        document.getElementById("prov-cover-preview").src = dataUrl;
+        showToast("تم تحديث صورة الغلاف بنجاح ✓");
+      });
+      e.target.value = "";
+    });
+
+    document.getElementById("reg-photo-input").addEventListener("change", e => {
+      const f = e.target.files[0]; if (!f) return;
+      compressImageFile(f, 720, 0.78, dataUrl => {
+        pendingRegPhoto = dataUrl;
+        document.getElementById("reg-photo-preview-wrap").innerHTML = `<img src="${dataUrl}" alt="" class="w-full h-full object-cover">`;
+        showToast("تم تجهيز صورة النشاط ✓");
+      });
+      e.target.value = "";
+    });
+
+    document.getElementById("form-edit-biz").addEventListener("submit", e => {
+      e.preventDefault();
+      const l = state.listings.find(x => x.id === selectedProvId); if (!l) return;
+      l.phone = document.getElementById("edit-biz-phone").value.trim();
+      l.hours = document.getElementById("edit-biz-hours").value.trim();
+      l.address = document.getElementById("edit-biz-address").value.trim();
+      saveState(); renderProvider(); showToast("تم حفظ تحديثات النشاط ✓");
+    });
+
+    document.getElementById("form-add-item").addEventListener("submit", e => {
+      e.preventDefault();
+      const l = state.listings.find(x => x.id === selectedProvId); if (!l) return;
+      const itemObj = {
+        name: document.getElementById("item-name").value.trim(),
+        price: document.getElementById("item-price").value.trim(),
+        desc: document.getElementById("item-desc").value.trim(),
+        image: pendingItemPhoto || null
+      };
+      if (editingItemIdx !== null && l.items[editingItemIdx]) {
+        l.items[editingItemIdx] = itemObj;
+        pushNotification("activity", `تعديل منتج لدى ${l.name}`, `تم تحديث: ${itemObj.name} (${itemObj.price})`);
+        showToast("تم حفظ تعديلات المنتج بنجاح ✓");
+      } else {
+        l.items.push(itemObj);
+        pushNotification("activity", `إضافة منتج جديد لدى ${l.name}`, `الصنف: ${itemObj.name} — السعر: ${itemObj.price}`);
+        showToast("تمت إضافة المنتج بنجاح ✓");
+      }
+      resetItemForm(); saveState(); renderProvider();
+    });
+
+    document.getElementById("form-update-deal").addEventListener("submit", e => {
+      e.preventDefault();
+      const l = state.listings.find(x => x.id === selectedProvId); if (!l) return;
+      l.offer = document.getElementById("prov-deal-input").value.trim();
+      if (l.offer) pushNotification("activity", `عرض يومي جديد لدى ${l.name}`, l.offer);
+      saveState(); showToast("تم تحديث العرض اليومي ونشره!");
+    });
+
+    function bindCustom(selId, inpId) {
+      const s = document.getElementById(selId); const i = document.getElementById(inpId);
+      s.addEventListener("change", () => { const show = s.value === CUSTOM_VAL; i.classList.toggle("hidden", !show); i.required = show; if (show) i.focus(); });
+    }
+    bindCustom("reg-cat", "reg-cat-custom");
+    bindCustom("reg-village", "reg-village-custom");
+    bindCustom("prof-village", "prof-village-custom");
+
+    document.getElementById("form-reg-listing").addEventListener("submit", e => {
+      e.preventDefault();
+      let cat = document.getElementById("reg-cat").value;
+      if (cat === CUSTOM_VAL) { cat = document.getElementById("reg-cat-custom").value.trim() || "خدمات متنوعة"; if (!state.customCategories.includes(cat)) state.customCategories.push(cat); }
+      let vill = document.getElementById("reg-village").value;
+      if (vill === CUSTOM_VAL) { vill = document.getElementById("reg-village-custom").value.trim() || "الصوة"; if (!state.customVillages.includes(vill)) state.customVillages.push(vill); }
+      const item = {
+        id: `l-${Date.now()}`, name: document.getElementById("reg-name").value.trim(), category: cat, village: vill,
+        address: document.getElementById("reg-address").value.trim(), phone: document.getElementById("reg-phone").value.trim(),
+        hours: document.getElementById("reg-hours").value.trim() || "يومياً", open24h: document.getElementById("reg-24h").checked,
+        verified: false, plan: "مجاني", active: true, views: 1, clicks: 0,
+        offer: document.getElementById("reg-offer").value.trim(), image: pendingRegPhoto || catImg(cat), items: [], reviews: []
+      };
+      item.ownerClaimed = true; item.source = "تسجيل مباشر من المالك";
+      state.listings.unshift(item); selectedProvId = item.id; pendingRegPhoto = null;
+      const pNorm = normalizePhone(item.phone);
+      if (ownerSession && !ownerSession.isAdmin && ownerSession.phoneNorm === pNorm) {
+        ownerSession.listingIds.push(item.id);
+      } else {
+        ownerSession = { phoneNorm: pNorm, phoneRaw: item.phone, listingIds: [item.id], isAdmin: false };
+      }
+      document.getElementById("reg-photo-preview-wrap").innerHTML = `<i data-lucide="image-plus" class="w-5 h-5 text-zinc-400"></i>`;
+      saveState(); e.target.reset();
+      document.getElementById("reg-cat-custom").classList.add("hidden"); document.getElementById("reg-village-custom").classList.add("hidden");
+      pushNotification("signup", `تسجيل نشاط جديد: ${item.name}`, `المجال: ${item.category} • القرية: ${item.village} • الهاتف: ${item.phone}`);
+      populateDropdowns(); document.getElementById("prov-tab-manage").click();
+      showToast(window.GARAK_CLOUD?.enabled && !window.GARAK_CLOUD.isAdmin
+        ? `تم حفظ "${item.name}" — سجّل الدخول لرفعه وانتظر موافقة الإدارة`
+        : `تم نشر "${item.name}" وإرسال إشعار للإدارة!`);
+    });
+
+    // Admin Events
+    document.querySelectorAll(".adm-tab-btn").forEach(b => b.addEventListener("click", () => {
+      activeAdminTab = b.dataset.atab;
+      document.querySelectorAll(".adm-tab-btn").forEach(x => {
+        x.className = x.dataset.atab === activeAdminTab
+          ? "adm-tab-btn px-3 py-2 rounded-xl text-xs font-bold bg-zinc-950 text-[#FFD100] whitespace-nowrap"
+          : "adm-tab-btn px-3 py-2 rounded-xl text-xs font-bold text-zinc-600 bg-zinc-100 sm:bg-transparent whitespace-nowrap";
+      });
+      renderAdminContent();
+    }));
+    document.getElementById("adm-search").addEventListener("input", e => { admSearch = e.target.value; renderAdminContent(); });
+    document.querySelectorAll(".adm-sort").forEach(th => th.addEventListener("click", () => {
+      const k = th.dataset.key;
+      admSort = admSort.key === k ? { key: k, dir: admSort.dir === "asc" ? "desc" : "asc" } : { key: k, dir: "desc" };
+      renderAdminContent();
+    }));
+    document.getElementById("btn-export-csv").addEventListener("click", () => {
+      const lines = [["الاسم", "المجال", "القرية", "الهاتف", "الباقة", "مشاهدات", "نقرات"].join(",")];
+      state.listings.forEach(l => lines.push([l.name, l.category, l.village, l.phone, l.plan, l.views, l.clicks].map(v => `"${String(v).replace(/"/g, '""')}"`).join(",")));
+      const blob = new Blob(["\uFEFF" + lines.join("\n")], { type: "text/csv;charset=utf-8;" });
+      const url = URL.createObjectURL(blob); const a = document.createElement("a"); a.href = url; a.download = "garak_directory.csv"; a.click(); URL.revokeObjectURL(url);
+      showToast("تم تصدير قاعدة البيانات CSV");
+    });
+    document.getElementById("btn-backup-json").addEventListener("click", () => {
+      const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json;charset=utf-8" });
+      const url = URL.createObjectURL(blob); const a = document.createElement("a"); a.href = url; a.download = "garak_backup.json"; a.click(); URL.revokeObjectURL(url);
+      showToast("تم حفظ نسخة احتياطية JSON");
+    });
+    document.getElementById("input-restore-json").addEventListener("change", e => {
+      const f = e.target.files[0]; if (!f) return;
+      const r = new FileReader(); r.onload = ev => {
+        try { const p = JSON.parse(ev.target.result); if (p && Array.isArray(p.listings)) { state = p; saveState(); populateDropdowns(); renderAdmin(); showToast("تمت الاستعادة بنجاح!"); } }
+        catch { showToast("ملف JSON غير صالح"); }
+      }; r.readAsText(f); e.target.value = "";
+    });
+
+    // Profile Events
+    const openProf = () => {
+      if (state.profile) {
+        document.getElementById("prof-name").value = state.profile.name || "";
+        document.getElementById("prof-phone").value = state.profile.phone || "";
+      }
+      document.getElementById("prof-village-custom").classList.add("hidden");
+      document.getElementById("modal-profile").classList.remove("hidden");
+    };
+    document.getElementById("btn-open-profile-desk").addEventListener("click", openProf);
+    document.getElementById("btn-open-profile-mob").addEventListener("click", openProf);
+    document.getElementById("btn-close-profile").addEventListener("click", () => document.getElementById("modal-profile").classList.add("hidden"));
+    document.getElementById("form-profile").addEventListener("submit", e => {
+      e.preventDefault();
+      let v = document.getElementById("prof-village").value;
+      if (v === CUSTOM_VAL) { v = document.getElementById("prof-village-custom").value.trim() || "الصوة"; if (!state.customVillages.includes(v)) state.customVillages.push(v); }
+      state.profile = { name: document.getElementById("prof-name").value.trim(), phone: document.getElementById("prof-phone").value.trim(), village: v };
+      document.getElementById("profile-label-desk").textContent = `أهلاً، ${state.profile.name.split(" ")[0]}`;
+      pushNotification("signup", `تسجيل مستخدم جديد: ${state.profile.name}`, `الهاتف: ${state.profile.phone} • القرية: ${state.profile.village}`);
+      saveState(); populateDropdowns(); document.getElementById("modal-profile").classList.add("hidden"); showToast("تم حفظ بياناتك وإبلاغ الإدارة ✓");
+    });
+
+    // Master CMS Events
+    document.querySelectorAll(".theme-btn").forEach(b => b.addEventListener("click", () => {
+      state.settings.theme = b.dataset.theme;
+      saveState(); applySiteSettings();
+      showToast("تم تغيير لون هوية الموقع فوراً ✓");
+    }));
+
+    document.getElementById("form-site-settings").addEventListener("submit", e => {
+      e.preventDefault();
+      state.settings = {
+        ...state.settings,
+        brandName: document.getElementById("set-brand-name").value.trim() || DEFAULT_SETTINGS.brandName,
+        brandSub: document.getElementById("set-brand-sub").value.trim() || DEFAULT_SETTINGS.brandSub,
+        heroTitle: document.getElementById("set-hero-title").value.trim() || DEFAULT_SETTINGS.heroTitle,
+        bannerText: document.getElementById("set-banner-text").value.trim(),
+        showBanner: document.getElementById("set-banner-show").checked,
+        priceFeatured: Number(document.getElementById("set-price-featured").value) || 0,
+        priceVerified: Number(document.getElementById("set-price-verified").value) || 0,
+        ownerWhatsApp: document.getElementById("set-owner-wa").value.trim() || "201126630356",
+        ownerEmail: document.getElementById("set-owner-email").value.trim() || "tarek500500@gmail.com",
+        notifSound: document.getElementById("set-notif-sound").checked
+      };
+      saveState(); applySiteSettings(); renderAdmin();
+      showToast("تم حفظ وتطبيق إعدادات الموقع بنجاح ✓");
+    });
+
+    document.getElementById("btn-open-reset-cms").addEventListener("click", () => document.getElementById("modal-reset-cms").classList.remove("hidden"));
+    document.getElementById("btn-cancel-reset-cms").addEventListener("click", () => document.getElementById("modal-reset-cms").classList.add("hidden"));
+    document.getElementById("btn-confirm-reset-cms").addEventListener("click", () => {
+      state = createInitialState();
+      selectedProvId = state.listings[0] ? state.listings[0].id : null;
+      saveState(); applySiteSettings(); populateDropdowns();
+      document.getElementById("modal-reset-cms").classList.add("hidden");
+      renderAdmin();
+      showToast("تمت إعادة ضبط الموقع والبيانات الافتراضية");
+    });
+
+    // Dark Mode Toggle
+    document.getElementById("btn-toggle-theme").addEventListener("click", () => {
+      state.settings.darkMode = !state.settings.darkMode;
+      saveState(); applySiteSettings(); lucide.createIcons();
+      showToast(state.settings.darkMode ? "تم تفعيل الوضع الليلي 🌙" : "تم تفعيل الوضع النهاري ☀️");
+    });
+
+    // Notification Center Events
+    document.getElementById("btn-open-notifs").addEventListener("click", () => {
+      renderNotificationsModal();
+      document.getElementById("modal-notifications").classList.remove("hidden");
+      lucide.createIcons();
+    });
+    document.getElementById("btn-close-notifs").addEventListener("click", () => document.getElementById("modal-notifications").classList.add("hidden"));
+    document.querySelectorAll(".nf-btn").forEach(b => b.addEventListener("click", () => {
+      notifFilter = b.dataset.nf;
+      document.querySelectorAll(".nf-btn").forEach(x => {
+        x.className = x.dataset.nf === notifFilter
+          ? "nf-btn px-2.5 py-1 rounded-full text-[11px] font-black bg-zinc-950 text-[#FFD100]"
+          : "nf-btn px-2.5 py-1 rounded-full text-[11px] font-bold bg-white border border-zinc-200 text-zinc-700";
+      });
+      renderNotificationsModal();
+    }));
+    document.getElementById("btn-mark-all-read").addEventListener("click", () => {
+      (state.notifications || []).forEach(n => n.read = true);
+      saveState(); updateNotifBadges(); renderNotificationsModal();
+      showToast("تم تعليم جميع الإشعارات كمقروءة ✓");
+    });
+    document.getElementById("btn-clear-notifs").addEventListener("click", () => {
+      state.notifications = [];
+      saveState(); updateNotifBadges(); renderNotificationsModal();
+      showToast("تم مسح سجل الإشعارات");
+    });
+    document.getElementById("btn-enable-browser-notif").addEventListener("click", () => {
+      if (!("Notification" in window)) { showToast("هذا المتصفح لا يدعم إشعارات سطح المكتب"); return; }
+      Notification.requestPermission().then(p => {
+        showToast(p === "granted" ? "تم تفعيل إشعارات المتصفح بنجاح 🔔" : "لم يُسمح بإشعارات المتصفح — التنبيهات الداخلية مفعّلة");
+      });
+    });
+    const runTestNotif = () => {
+      pushNotification("signup", "إشعار تجريبي: تسجيل مستخدم جديد", "الاسم: عميل تجريبي • الهاتف: 01000000000 • القرية: الصوة");
+      showToast("وصل إشعار تجريبي الآن إلى الجرس! 🔔");
+    };
+    document.getElementById("btn-test-notif-modal").addEventListener("click", runTestNotif);
+    document.getElementById("btn-test-notif-cms").addEventListener("click", runTestNotif);
+
+
+    document.getElementById("btn-owner-auth-reset").addEventListener("click", () => {
+      document.getElementById("owner-auth-step2").classList.add("hidden");
+      document.getElementById("owner-login-phone").value = "";
+      document.getElementById("owner-login-phone").focus();
+    });
+    document.getElementById("btn-owner-logout").addEventListener("click", () => {
+      ownerSession = null;
+      document.getElementById("owner-auth-step2").classList.add("hidden");
+      document.getElementById("owner-login-phone").value = "";
+      renderProvider();
+      showToast("تم تسجيل الخروج بنجاح");
+    });
+
+    document.getElementById("form-owner-lookup").addEventListener("submit", e => {
+      e.preventDefault();
+      const raw = document.getElementById("owner-login-phone").value.trim();
+      const norm = normalizePhone(raw);
+      if (!norm || norm.length < 7) { showToast("يرجى إدخال رقم هاتف صحيح"); return; }
+
+      const matches = state.listings.filter(l => normalizePhone(l.phone) === norm);
+      const step2 = document.getElementById("owner-auth-step2");
+      const matchedBox = document.getElementById("owner-matched-box");
+      const lockBanner = document.getElementById("owner-lock-banner");
+      const claimForm = document.getElementById("form-owner-claim");
+      const loginForm = document.getElementById("form-owner-pin-login");
+
+      lockBanner.classList.add("hidden");
+      claimForm.classList.add("hidden");
+      loginForm.classList.add("hidden");
+
+      if (matches.length === 0) {
+        step2.classList.remove("hidden");
+        matchedBox.className = "bg-red-50 border border-red-200 rounded-2xl p-3 text-xs text-red-800 font-bold";
+        matchedBox.textContent = "لم نجد نشاطاً مسجلاً بهذا الرقم في الدليل. تأكد من الرقم أو سجّل نشاطك مجاناً من تبويب «سجّل نشاطاً جديداً +».";
+        return;
+      }
+
+      pendingAuthPhoneNorm = norm;
+      pendingAuthListingIds = matches.map(m => m.id);
+      step2.classList.remove("hidden");
+      matchedBox.className = "bg-emerald-50 border border-emerald-200 rounded-2xl p-3 text-xs text-emerald-900 font-bold";
+      matchedBox.textContent = `تم العثور على ${matches.length} نشاط مرتبط بالرقم: ${matches.map(m => m.name).join(" • ")}`;
+
+      const rec = authAttempts[norm];
+      if (rec && rec.lockedUntil > Date.now()) {
+        const secs = Math.ceil((rec.lockedUntil - Date.now()) / 1000);
+        lockBanner.classList.remove("hidden");
+        lockBanner.textContent = `تم قفل المحاولات مؤقتاً لحماية الحساب. حاول مرة أخرى بعد ${secs} ثانية.`;
+        return;
+      }
+
+      const alreadyClaimed = matches.some(m => m.ownerPinHash);
+      if (alreadyClaimed) {
+        loginForm.classList.remove("hidden");
+        document.getElementById("owner-pin-input").value = "";
+        document.getElementById("owner-pin-input").focus();
+      } else {
+        pendingAuthOTP = genOTP();
+        pendingAuthOTPExpires = Date.now() + 3 * 60 * 1000;
+        document.getElementById("owner-demo-otp").textContent = pendingAuthOTP;
+        document.getElementById("owner-otp-input").value = "";
+        document.getElementById("owner-new-pin").value = "";
+        claimForm.classList.remove("hidden");
+      }
+    });
+
+    document.getElementById("form-owner-claim").addEventListener("submit", async e => {
+      e.preventDefault();
+      const otp = document.getElementById("owner-otp-input").value.trim();
+      const pin = document.getElementById("owner-new-pin").value.trim();
+      if (Date.now() > pendingAuthOTPExpires) { showToast("انتهت صلاحية رمز التحقق — أعد الطلب"); return; }
+      if (otp !== pendingAuthOTP) { showToast("رمز التحقق غير صحيح"); return; }
+      if (pin.length < 4) { showToast("الرقم السري يجب أن يكون 4 أرقام على الأقل"); return; }
+
+      const salt = genSalt();
+      const hashed = await hashPin(pin, salt);
+      state.listings.forEach(l => {
+        if (pendingAuthListingIds.includes(l.id)) {
+          l.ownerClaimed = true;
+          l.verified = true;
+          l.ownerSalt = salt;
+          l.ownerPinHash = hashed;
+        }
+      });
+      ownerSession = {
+        phoneNorm: pendingAuthPhoneNorm,
+        phoneRaw: document.getElementById("owner-login-phone").value.trim(),
+        listingIds: [...pendingAuthListingIds],
+        isAdmin: false
+      };
+      selectedProvId = ownerSession.listingIds[0];
+      saveState();
+      renderProvider();
+      showToast("تم توثيق ملكية صفحتك بنجاح ✓ يمكنك الآن إدارتها بأمان");
+    });
+
+    document.getElementById("form-owner-pin-login").addEventListener("submit", async e => {
+      e.preventDefault();
+      const norm = pendingAuthPhoneNorm;
+      const rec = authAttempts[norm] || { count: 0, lockedUntil: 0 };
+      if (rec.lockedUntil > Date.now()) {
+        showToast("الحساب مقفل مؤقتاً — انتظر قليلاً");
+        return;
+      }
+      const pin = document.getElementById("owner-pin-input").value.trim();
+      const ref = state.listings.find(l => pendingAuthListingIds.includes(l.id) && l.ownerPinHash);
+      if (!ref) return;
+      const hashed = await hashPin(pin, ref.ownerSalt);
+      if (hashed !== ref.ownerPinHash) {
+        rec.count += 1;
+        if (rec.count >= 5) {
+          rec.lockedUntil = Date.now() + 60 * 1000;
+          rec.count = 0;
+          showToast("تجاوزت 5 محاولات — تم القفل لمدة 60 ثانية للحماية");
+        } else {
+          showToast(`الرقم السري غير صحيح (${5 - rec.count} محاولات متبقية)`);
+        }
+        authAttempts[norm] = rec;
+        return;
+      }
+      delete authAttempts[norm];
+      ownerSession = {
+        phoneNorm: norm,
+        phoneRaw: document.getElementById("owner-login-phone").value.trim(),
+        listingIds: [...pendingAuthListingIds],
+        isAdmin: false
+      };
+      selectedProvId = ownerSession.listingIds[0];
+      renderProvider();
+      showToast("مرحباً بك! تم تسجيل الدخول لصفحتك ✓");
+    });
+
+    // Init
+    applySiteSettings();
+    if (state.profile && state.profile.name) document.getElementById("profile-label-desk").textContent = `أهلاً، ${state.profile.name.split(" ")[0]}`;
+    switchMode("directory");
+  </script>
+<script src="config.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script>
+(async () => {
+  const { url: URL_, key: KEY } = window.GARAK_CONFIG || {};
+  if (!URL_ || !KEY || !window.supabase) return;
+  const db = supabase.createClient(URL_, KEY);
+  let user = (await db.auth.getSession()).data.session?.user || null;
+  let admin = false;
+  if (user) {
+    try { admin = !!(await db.rpc("is_admin")).data; } catch (e) { admin = false; }
+  }
+
+  // Expose cloud helpers to main app
+  window.GARAK_CLOUD = {
+    enabled: true,
+    isAdmin: admin,
+    get user() { return user; },
+    async bumpMetric(id, kind) {
+      try { await db.rpc("increment_metric", { p_id: id, p_kind: kind }); } catch (e) {}
+    },
+    async addReview(listingId, rev) {
+      try {
+        await db.from("reviews").insert({
+          listing_id: listingId,
+          author: String(rev.author || "زائر").slice(0, 80),
+          stars: Math.min(5, Math.max(1, Number(rev.stars) || 5)),
+          text: String(rev.text || "").slice(0, 500)
+        });
+      } catch (e) {}
+    }
+  };
+
+  // Hide Admin navigation tabs for non-admins in cloud mode
+  if (!admin) {
+    document.querySelectorAll('[data-mode="admin"]').forEach(el => el.classList.add("hidden"));
+  }
+
+  const clean = l => {
+    const { _cloud, _owner, _approved, ownerPinHash, ownerSalt, views, clicks, ...d } = l;
+    return d;
+  };
+  const sig = l => JSON.stringify(clean(l));
+  const seen = new Map();
+
+  const { data: rows, error } = await db.from("listings").select("id,owner,data,approved,views,clicks");
+  if (error) return showToast("تعذّر الاتصال بقاعدة البيانات، تعرض النسخة المحفوظة على جهازك");
+
+  // Load public reviews grouped by listing_id
+  let reviewsByListing = {};
+  try {
+    const { data: rRows } = await db.from("reviews").select("listing_id,author,stars,text,created_at").order("created_at", { ascending: false });
+    if (Array.isArray(rRows)) {
+      rRows.forEach(r => {
+        if (!reviewsByListing[r.listing_id]) reviewsByListing[r.listing_id] = [];
+        reviewsByListing[r.listing_id].push({ author: r.author, stars: r.stars, text: r.text });
+      });
+    }
+  } catch (e) {}
+
+  const ids = new Set(rows.map(r => r.id));
+  state.listings = [
+    ...rows.map(r => ({
+      views: Number(r.views) || 0,
+      clicks: Number(r.clicks) || 0,
+      ...r.data,
+      id: r.id,
+      reviews: reviewsByListing[r.id] || r.data.reviews || [],
+      _cloud: true,
+      _owner: r.owner,
+      _approved: !!r.approved
+    })),
+    ...state.listings.filter(l => !ids.has(l.id) && !l._cloud)
+  ];
+
+  // Snapshot ALL existing items so seed listings (ab1..ab18) are NEVER accidentally uploaded by a regular merchant
+  state.listings.forEach(l => {
+    if (l._cloud || !String(l.id).startsWith("l-")) {
+      seen.set(l.id, sig(l));
+    }
+  });
+
+  function makeUuid() {
+    if (window.crypto && crypto.randomUUID) return crypto.randomUUID();
+    return `${Date.now()}-${Math.random().toString(16).slice(2)}`;
+  }
+
+  async function upload(src) {
+    if (!src || !src.startsWith("data:image/")) return src;
+    const blob = await (await fetch(src)).blob();
+    const ext = blob.type === "image/webp" ? "webp" : blob.type === "image/png" ? "png" : "jpg";
+    const path = `${user.id}/${makeUuid()}.${ext}`;
+    const { error } = await db.storage.from("photos").upload(path, blob, { contentType: blob.type });
+    if (error) throw error;
+    return db.storage.from("photos").getPublicUrl(path).data.publicUrl;
+  }
+
+  let queue = Promise.resolve();
+  async function push() {
+    if (!user) return;
+    for (const l of [...state.listings]) {
+      const isNewLocal = !l._cloud && String(l.id).startsWith("l-");
+      const canPush = admin || isNewLocal || (l._cloud && l._owner === user.id);
+      if (!canPush) continue;
+      if (seen.get(l.id) === sig(l)) continue;
+      try {
+        l.image = await upload(l.image);
+        for (const it of (l.items || [])) {
+          if (it.image) it.image = await upload(it.image);
+        }
+        const owner = l._owner || user.id;
+        const payload = { id: l.id, owner, data: clean(l) };
+        if (admin) payload.approved = l._approved !== false;
+        const { error } = await db.from("listings").upsert(payload);
+        if (error) throw error;
+        l._cloud = true;
+        l._owner = owner;
+        if (admin) l._approved = payload.approved;
+        else if (isNewLocal) l._approved = false;
+        ids.add(l.id);
+        seen.set(l.id, sig(l));
+        if (!admin && isNewLocal) showToast("تم الإرسال بنجاح. يظهر المحل الجديد للجميع بعد موافقة الإدارة");
+      } catch (e) {
+        showToast("لم تُحفظ التغييرات في القاعدة، حاول مرة أخرى");
+      }
+    }
+    if (admin) {
+      for (const id of [...seen.keys()]) {
+        if (!state.listings.some(l => l.id === id) && ids.has(id)) {
+          const { error } = await db.from("listings").delete().eq("id", id);
+          if (!error) { seen.delete(id); ids.delete(id); }
+        }
+      }
+    }
+  }
+
+  const localSave = saveState;
+  saveState = () => { localSave(); queue = queue.then(push); };
+
+  const box = document.createElement("div");
+  box.style.cssText = "padding:8px 12px;text-align:center;font-size:12px;background:#fff;border-bottom:1px solid #DCE2E4";
+  box.innerHTML = user
+    ? `متصل: <b id="cl-user-email"></b> ${admin ? '<span style="background:#10213F;color:#F6B21B;padding:2px 8px;border-radius:999px;font-size:10px;font-weight:700;margin-inline:6px">مشرف</span>' : ""} <button id="cl-out" type="button" style="text-decoration:underline;padding:4px 8px;font-weight:700">تسجيل الخروج</button>`
+    : `<button id="cl-in" type="button" style="text-decoration:underline;padding:4px 8px;font-weight:700">دخول التاجر لنشر محلك للجميع</button>
+       <div id="cl-form" hidden style="margin-top:8px;display:flex;flex-wrap:wrap;gap:6px;justify-content:center;align-items:center">
+         <input id="cl-mail" type="email" placeholder="البريد الإلكتروني" style="padding:7px 10px;border:1px solid #ccc;border-radius:8px">
+         <input id="cl-pass" type="password" placeholder="كلمة المرور (6 أحرف على الأقل)" style="padding:7px 10px;border:1px solid #ccc;border-radius:8px">
+         <button id="cl-login" type="button" style="padding:7px 14px;background:var(--brand);color:var(--brand-ink);border-radius:8px;font-weight:700">دخول</button>
+         <button id="cl-signup" type="button" style="padding:7px 14px;border:1px solid #10213F;border-radius:8px;font-weight:700">إنشاء حساب جديد</button>
+       </div>`;
+  document.querySelector("header").after(box);
+  const $ = id => box.querySelector("#" + id);
+  if (user) {
+    $("cl-user-email").textContent = user.email;
+    $("cl-out").onclick = async () => { await db.auth.signOut(); location.reload(); };
+  } else {
+    $("cl-in").onclick = () => { $("cl-form").hidden = !$("cl-form").hidden; };
+    $("cl-login").onclick = async () => {
+      const cred = { email: $("cl-mail").value.trim(), password: $("cl-pass").value };
+      const r = await db.auth.signInWithPassword(cred);
+      if (r.error || !r.data.session) return showToast("تعذّر الدخول: تحقق من البريد وكلمة المرور");
+      location.reload();
+    };
+    $("cl-signup").onclick = async () => {
+      const cred = { email: $("cl-mail").value.trim(), password: $("cl-pass").value };
+      if (!cred.email || cred.password.length < 6) return showToast("أدخل بريداً صحيحاً وكلمة مرور من 6 أحرف على الأقل");
+      const r = await db.auth.signUp(cred);
+      if (r.error) return showToast("تعذّر إنشاء الحساب: قد يكون البريد مسجلاً مسبقاً");
+      if (!r.data.session) return showToast("تم إنشاء الحساب! افحص بريدك الإلكتروني لتأكيد التسجيل ثم سجّل الدخول");
+      location.reload();
+    };
+  }
+  renderDirectory(); populateDropdowns(); lucide.createIcons();
+  queue = queue.then(push);
+})();
+</script>
+</body>
+</html>
