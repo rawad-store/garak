@@ -11,6 +11,12 @@
   <meta property="og:type" content="website">
   <meta property="og:image" content="images/a5635623.webp">
   <link rel="manifest" href="manifest.json">
+  <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+  <link rel="apple-touch-icon" sizes="192x192" href="icon-192.png">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="جارك">
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
   <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
@@ -207,6 +213,10 @@ html[data-theme="dark"] #btn-ai-search{background:var(--brand)!important;color:#
       </nav>
 
       <div class="flex items-center gap-1.5 shrink-0">
+        <button id="btn-install-app" type="button" title="تثبيت تطبيق جارك" aria-label="تثبيت تطبيق جارك" class="hidden px-2.5 h-9 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-black items-center gap-1 shadow-sm transition whitespace-nowrap">
+          <i data-lucide="download" class="w-3.5 h-3.5"></i>
+          <span class="hidden sm:inline">تثبيت التطبيق</span>
+        </button>
         <button id="btn-toggle-theme" type="button" title="تبديل الوضع الليلي" aria-label="تبديل الوضع الليلي" class="w-9 h-9 rounded-xl border border-zinc-200 bg-white hover:bg-zinc-50 text-zinc-700 flex items-center justify-center transition">
           <i data-lucide="moon" id="icon-theme" class="w-4 h-4"></i>
         </button>
@@ -275,7 +285,7 @@ html[data-theme="dark"] #btn-ai-search{background:var(--brand)!important;color:#
             <div class="hero-search-dock bg-white rounded-2xl p-1.5 border border-black/5 flex flex-col sm:flex-row gap-1.5">
               <div class="relative flex-1 flex items-center">
                 <i data-lucide="sparkles" class="w-4 h-4 text-amber-500 absolute right-3.5 pointer-events-none"></i>
-                <input id="ai-search-input" type="text" placeholder="مثال: صيدلية 24 ساعة في الصوة، أو كهربائي..." class="w-full bg-transparent rounded-xl pr-10 pl-11 py-3 text-xs sm:text-sm font-bold text-zinc-900 placeholder:text-zinc-400 focus:outline-none">
+                <input id="ai-search-input" type="text" placeholder="ابحث: صيدلية 24 ساعة، كهربائي..." class="w-full bg-transparent rounded-xl pr-10 pl-11 py-3 text-xs sm:text-sm font-bold text-zinc-900 placeholder:text-zinc-400 focus:outline-none">
                 <button id="btn-voice-search" type="button" title="بحث بالصوت" aria-label="بحث بالصوت" class="absolute left-2 w-8 h-8 rounded-xl bg-zinc-100 hover:bg-zinc-200 text-zinc-700 flex items-center justify-center transition">
                   <i data-lucide="mic" class="w-4 h-4"></i>
                 </button>
@@ -2805,6 +2815,8 @@ html[data-theme="dark"] #btn-ai-search{background:var(--brand)!important;color:#
   // Hide Admin navigation tabs for non-admins in cloud mode
   if (!admin) {
     document.querySelectorAll('[data-mode="admin"]').forEach(el => el.classList.add("hidden"));
+    const mobNav = document.querySelector("nav.md\\:hidden");
+    if (mobNav) { mobNav.classList.remove("grid-cols-3"); mobNav.classList.add("grid-cols-2"); }
   }
 
   const clean = l => {
@@ -2919,7 +2931,8 @@ html[data-theme="dark"] #btn-ai-search{background:var(--brand)!important;color:#
          <button id="cl-login" type="button" style="padding:7px 14px;background:var(--brand);color:var(--brand-ink);border-radius:8px;font-weight:700">دخول</button>
          <button id="cl-signup" type="button" style="padding:7px 14px;border:1px solid #10213F;border-radius:8px;font-weight:700">إنشاء حساب جديد</button>
        </div>`;
-  document.querySelector("header").after(box);
+  const bannerWrap = document.getElementById("site-banner-wrap");
+  if (bannerWrap) bannerWrap.after(box); else document.querySelector("main").before(box);
   const $ = id => box.querySelector("#" + id);
   if (user) {
     $("cl-user-email").textContent = user.email;
@@ -2943,6 +2956,60 @@ html[data-theme="dark"] #btn-ai-search{background:var(--brand)!important;color:#
   }
   renderDirectory(); populateDropdowns(); lucide.createIcons();
   queue = queue.then(push);
+})();
+</script>
+<script>
+(() => {
+  if ("serviceWorker" in navigator) {
+    window.addEventListener("load", () => {
+      navigator.serviceWorker.register("./sw.js").catch(() => {});
+    });
+  }
+
+  const isStandalone = window.matchMedia("(display-mode: standalone)").matches || window.navigator.standalone === true;
+  if (isStandalone) return;
+
+  const btn = document.getElementById("btn-install-app");
+  if (!btn) return;
+  let deferredPrompt = null;
+
+  const showInstallBtn = () => {
+    btn.classList.remove("hidden");
+    btn.classList.add("flex");
+  };
+
+  window.addEventListener("beforeinstallprompt", e => {
+    e.preventDefault();
+    deferredPrompt = e;
+    showInstallBtn();
+  });
+
+  window.addEventListener("appinstalled", () => {
+    deferredPrompt = null;
+    btn.classList.add("hidden");
+    btn.classList.remove("flex");
+    if (typeof showToast === "function") showToast("تم تثبيت تطبيق جارك على جهازك بنجاح 🎉");
+  });
+
+  // Show manual guide button on iOS Safari
+  const isIOS = /iphone|ipad|ipod/i.test(navigator.userAgent);
+  if (isIOS) showInstallBtn();
+
+  btn.addEventListener("click", async () => {
+    if (deferredPrompt) {
+      deferredPrompt.prompt();
+      const { outcome } = await deferredPrompt.userChoice;
+      if (outcome === "accepted") {
+        btn.classList.add("hidden");
+        btn.classList.remove("flex");
+      }
+      deferredPrompt = null;
+    } else if (isIOS) {
+      alert("لتثبيت تطبيق جارك على آيفون:\nاضغط زر المشاركة (Share) أسفل المتصفح ثم اختر:\n«إضافة إلى الشاشة الرئيسية» (Add to Home Screen)");
+    } else {
+      alert("لتثبيت تطبيق جارك: افتح قائمة المتصفح (⋮) واختر «تثبيت التطبيق» أو «إضافة إلى الشاشة الرئيسية».");
+    }
+  });
 })();
 </script>
 </body>

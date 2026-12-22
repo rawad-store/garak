@@ -1,18 +1,28 @@
 {
+  "id": "./",
   "name": "جارك | Garak — دليل منطقتك الذكي",
   "short_name": "جارك",
   "description": "الدليل الذكي لمحلات وخدمات وحرفيي قرى الصوة ومركز أبوحماد والشرقية — تواصل مباشر عبر واتساب أو الاتصال بدون عمولة.",
   "lang": "ar",
   "dir": "rtl",
   "start_url": "./",
+  "scope": "./",
   "display": "standalone",
-  "background_color": "#F3F5F4",
+  "orientation": "portrait",
+  "background_color": "#164A8A",
   "theme_color": "#164A8A",
   "icons": [
     {
-      "src": "images/a5635623.webp",
-      "sizes": "900x675",
-      "type": "image/webp"
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
     }
   ]
 }
