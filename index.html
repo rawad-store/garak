@@ -626,6 +626,7 @@ html[data-theme="dark"] #btn-ai-search{background:var(--brand)!important;color:#
                 <span>بحث ذكي</span>
               </button>
             </div>
+            <div id="ai-search-suggest" class="hidden rounded-2xl bg-white text-zinc-900 border border-black/10 shadow-xl p-2 space-y-1 text-right"></div>
 
             <!-- Symmetrical Quick Prompts (2x2 + Featured on Mobile) -->
             <div class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-0.5 sm:flex-wrap">
@@ -866,6 +867,44 @@ html[data-theme="dark"] #btn-ai-search{background:var(--brand)!important;color:#
             <button type="button" id="btn-deliv-tab-courier" class="px-4 py-2.5 rounded-xl bg-white/15 hover:bg-white/25 text-white border border-white/25 text-xs sm:text-sm font-black">سجّل كمندوب</button>
           </div>
         </div>
+      </div>
+
+      <!-- Safety & Trust Banner -->
+      <div class="rounded-2xl border border-amber-200 bg-amber-50/80 p-3.5 sm:p-4 text-xs text-amber-950 space-y-1.5">
+        <p class="font-black flex items-center gap-1.5"><span>🛡️</span><span>إرشادات الأمان والثقة عند التوصيل</span></p>
+        <p class="leading-relaxed">جارك يربطك بمندوبين مستقلين. <strong>عاين طلبك قبل الدفع</strong> عند الاستلام، ولا تعطِ <strong>كود الاستلام السري (4 أرقام)</strong> للمندوب إلا بعد استلام الطلب، وتجنّب إرسال مبالغ نقدية كبيرة أو أمانات ثمينة مع مندوب غير موثّق.</p>
+      </div>
+
+      <!-- Quick Courier Review Modal -->
+      <div id="modal-courier-review" class="hidden fixed inset-0 z-50 modal-backdrop flex items-center justify-center p-4">
+        <form id="form-courier-review" class="bg-white rounded-3xl w-full max-w-md p-5 space-y-3 shadow-2xl border border-zinc-200">
+          <div class="flex items-center justify-between border-b border-zinc-100 pb-2.5">
+            <h3 class="font-black text-sm text-zinc-950">قيّم مندوب التوصيل: <span id="crev-courier-name"></span></h3>
+            <button type="button" id="btn-close-crev" class="w-8 h-8 rounded-full bg-zinc-100 font-black">×</button>
+          </div>
+          <input id="crev-courier-id" type="hidden">
+          <input id="crev-order-id" type="hidden">
+          <div>
+            <label class="block text-xs font-bold text-zinc-700 mb-1">اسمك *</label>
+            <input id="crev-author" type="text" required placeholder="مثال: أحمد" class="w-full rounded-xl border border-zinc-300 px-3 py-2 text-sm">
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-zinc-700 mb-1">التقييم *</label>
+            <select id="crev-stars" class="w-full rounded-xl border border-zinc-300 px-3 py-2 text-sm font-bold bg-white">
+              <option value="5">★★★★★ (5 — ممتاز وموثوق)</option>
+              <option value="4">★★★★ (4 — جيد جداً)</option>
+              <option value="3">★★★ (3 — مقبول)</option>
+              <option value="2">★★ (2 — تأخير أو ملاحظة)</option>
+              <option value="1">★ (1 — تجربة سيئة / حذر)</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-zinc-700 mb-1">تعليق مختصر (اختياري)</label>
+            <textarea id="crev-text" rows="2" placeholder="اكتب رأيك بصراحة لمساعدة أهل المنطقة..." class="w-full rounded-xl border border-zinc-300 px-3 py-2 text-sm"></textarea>
+          </div>
+          <p class="text-[11px] text-zinc-500">يُراجع التقييم من الإدارة قبل النشر لمنع التقييمات الوهمية أو الكيدية.</p>
+          <button type="submit" class="w-full py-2.5 rounded-xl bg-[#0F2342] text-[#F6B21B] font-black text-sm">إرسال التقييم</button>
+        </form>
       </div>
 
       <!-- Available Couriers Grid -->
@@ -2577,59 +2616,217 @@ html[data-theme="dark"] #btn-ai-search{background:var(--brand)!important;color:#
       }
     }
 
+    // ===== v30 Next-Gen Client-Side Arabic AI Search Engine =====
+    function normAr(s) {
+      return String(s || "")
+        .toLowerCase()
+        .replace(/[\u064B-\u065F\u0670\u0640]/g, "")
+        .replace(/[أإآٱ]/g, "ا")
+        .replace(/ة/g, "ه")
+        .replace(/ى/g, "ي")
+        .replace(/ؤ/g, "و")
+        .replace(/ئ/g, "ي")
+        .replace(/[^\p{L}\p{N}\s]/gu, " ")
+        .replace(/\s+/g, " ")
+        .trim();
+    }
+    function stemAr(tok) {
+      let t = normAr(tok);
+      if (t.length > 4 && (t.startsWith("وال") || t.startsWith("بال") || t.startsWith("كال") || t.startsWith("فال"))) t = t.slice(3);
+      else if (t.length > 3 && (t.startsWith("ال") || t.startsWith("لل"))) t = t.slice(2);
+      return t;
+    }
+    function editDist(a, b) {
+      if (a === b) return 0;
+      const al = a.length, bl = b.length;
+      if (Math.abs(al - bl) > 2) return 3;
+      const dp = Array.from({ length: bl + 1 }, (_, i) => i);
+      for (let i = 1; i <= al; i++) {
+        let prev = dp[0]; dp[0] = i;
+        for (let j = 1; j <= bl; j++) {
+          const cur = dp[j];
+          dp[j] = Math.min(dp[j] + 1, dp[j - 1] + 1, prev + (a[i - 1] === b[j - 1] ? 0 : 1));
+          prev = cur;
+        }
+      }
+      return dp[bl];
+    }
+    const AI_STOPWORDS = new Set(["في","من","علي","الي","عن","او","مع","هل","عايز","عاوز","محتاج","ابي","فين","احسن","افضل","اقرب","قريب","مكان","محل","رقم","بتاع","دلوقتي","النهارده","ممكن","لو","سمحت","ابحث","دور"]);
+    function searchTokens(q) {
+      return normAr(q).split(" ").map(stemAr).filter(t => t.length >= 2 && !AI_STOPWORDS.has(t));
+    }
+    function scoreListingForQuery(l, rawQuery) {
+      const qn = normAr(rawQuery);
+      if (!qn) return 0;
+      const nameN = normAr(l.name);
+      const catN = normAr(l.category);
+      const villN = normAr(l.village);
+      const addrN = normAr(l.address);
+      const offN = normAr(l.offer || "");
+      const itemsN = normAr((l.items || []).map(i => i.name).join(" "));
+      const blob = `${nameN} ${catN} ${villN} ${addrN} ${offN} ${itemsN}`;
+      const blobWords = blob.split(" ").map(stemAr).filter(Boolean);
+      let score = 0;
+      if (nameN === qn) score += 140;
+      else if (nameN.includes(qn)) score += 90;
+      if (itemsN.includes(qn)) score += 55;
+      if (offN.includes(qn)) score += 35;
+      if (catN.includes(qn)) score += 30;
+      if (villN.includes(qn) || addrN.includes(qn)) score += 25;
+
+      const toks = searchTokens(rawQuery);
+      let matchedToks = 0;
+      for (const t of toks) {
+        if (nameN.includes(t)) { score += 45; matchedToks++; }
+        else if (itemsN.includes(t)) { score += 30; matchedToks++; }
+        else if (offN.includes(t)) { score += 20; matchedToks++; }
+        else if (catN.includes(t) || villN.includes(t) || addrN.includes(t)) { score += 18; matchedToks++; }
+        else {
+          const maxD = t.length >= 5 ? 2 : 1;
+          if (t.length >= 3 && blobWords.some(w => Math.abs(w.length - t.length) <= maxD && editDist(t, w) <= maxD)) {
+            score += 18; matchedToks++;
+          }
+        }
+      }
+      if (score > 0) {
+        if (toks.length && matchedToks === toks.length) score += 25;
+        if (isLiveNow(l)) score += 30;
+        score += (PLAN_PRICES[l.plan] || 0) * 0.05 + avgRating(l) * 2;
+      }
+      return score;
+    }
+    function getRecentSearches() {
+      try { const a = JSON.parse(localStorage.getItem("garak_recent_searches") || "[]"); return Array.isArray(a) ? a.slice(0, 5) : []; } catch { return []; }
+    }
+    function saveRecentSearch(q) {
+      const t = String(q || "").trim();
+      if (t.length < 2) return;
+      try {
+        const next = [t, ...getRecentSearches().filter(x => normAr(x) !== normAr(t))].slice(0, 5);
+        localStorage.setItem("garak_recent_searches", JSON.stringify(next));
+      } catch {}
+    }
+
     // Smart Arabic AI Intent Matcher (reused by both Hero Search & Conversational Concierge!)
     function analyzeArabicIntent(query) {
-      const q = (query || "").trim().toLowerCase();
-      const result = { only24h: false, onlyOffers: false, category: "الكل", village: "all", keyword: "", reasons: [] };
+      const q = normAr(query);
+      const result = { only24h: false, onlyOffers: false, wantsDelivery: false, category: "الكل", village: "all", keyword: "", reasons: [] };
       if (!q) return result;
 
-      if (q.includes("24") || q.includes("ليل") || q.includes("سهران") || q.includes("طوارئ") || q.includes("مناوب") || q.includes("دلوقتي")) {
+      if (q.includes("توصيل") || q.includes("دليفري") || q.includes("مندوب") || q.includes("موتوسيكل") || q.includes("مشوار")) {
+        result.wantsDelivery = true; result.reasons.push("خدمة التوصيل السريع");
+      }
+      if (q.includes("24") || q.includes("ليل") || q.includes("سهران") || q.includes("طواري") || q.includes("مناوب") || q.includes("دلوقتي") || q.includes("شغال")) {
         result.only24h = true; result.reasons.push("المتاحة 24 ساعة");
       }
-      if (q.includes("عرض") || q.includes("عروض") || q.includes("خصم") || q.includes("تخفيض") || q.includes("ارخص") || q.includes("أرخص")) {
+      if (q.includes("عرض") || q.includes("عروض") || q.includes("خصم") || q.includes("تخفيض") || q.includes("ارخص")) {
         result.onlyOffers = true; result.reasons.push("التي لديها عروض حالية");
       }
 
       const catHints = [
-        { k: ["صيدل", "دواء", "علاج", "عياد", "دكتور", "ضغط", "سكر"], cat: "صيدليات وعيادات" },
-        { k: ["كهرب", "سباك", "نجار", "صيان", "حرف", "تكييف", "فني", "عطل"], cat: "حرفيون وصيانة" },
-        { k: ["مطعم", "شاورما", "مشوي", "أكل", "اكل", "فراخ", "بيتزا", "عشا", "غدا"], cat: "مطاعم ومأكولات" },
-        { k: ["ألبان", "البان", "لبن", "جبن", "زراع", "علف", "فلاح", "زبد", "سمن"], cat: "ألبان ومستلزمات زراعية" },
-        { k: ["فطير", "بقلاو", "مخبز", "حلو", "عيش", "كيك"], cat: "مخبوزات وحلويات" },
-        { k: ["بناء", "تشطيب", "دهان", "جبس", "اسمنت", "سيراميك"], cat: "مواد بناء وتشطيبات" },
-        { k: ["ملابس", "هدوم", "جاهز"], cat: "ملابس جاهزة" },
-        { k: ["سوبر", "ماركت", "تموين", "بقال"], cat: "سوبر ماركت وتموين" }
+        { k: ["مكتب", "قرطاسي", "طباع", "تصوير", "ملازم", "كتب", "ورق", "ادوات مدرسي"], cat: "مكتبات وقرطاسية وطباعة" },
+        { k: ["صيدل", "دواء", "دوا", "علاج", "عياد", "دكتور", "طبيب", "كشف", "ضغط", "سكر", "صداع", "مسكن", "تحاليل"], cat: "صيدليات وعيادات" },
+        { k: ["كهرب", "سباك", "نجار", "صيان", "حرف", "تكييف", "فني", "عطل", "موتور", "غسال", "ثلاج", "دش"], cat: "حرفيون وصيانة" },
+        { k: ["مطعم", "شاورما", "مشوي", "اكل", "فراخ", "بيتزا", "عشا", "غدا", "جعان", "ساندوتش", "كريب", "كشري", "فول", "طعمي"], cat: "مطاعم ومأكولات" },
+        { k: ["البان", "لبن", "جبن", "زراع", "علف", "فلاح", "زبد", "سمن", "بيض"], cat: "ألبان ومستلزمات زراعية" },
+        { k: ["فطير", "بقلاو", "مخبز", "حلو", "عيش", "كيك", "تورت", "فرن"], cat: "مخبوزات وحلويات" },
+        { k: ["بناء", "تشطيب", "دهان", "جبس", "اسمنت", "سيراميك", "حديد", "حدايد", "بويات"], cat: "مواد بناء وتشطيبات" },
+        { k: ["ملابس", "هدوم", "جاهز", "احذي", "جزم", "شنط", "ترزي"], cat: "ملابس جاهزة" },
+        { k: ["سوبر", "ماركت", "تموين", "بقال", "زيت", "مكرون", "ارز"], cat: "سوبر ماركت وتموين" }
       ];
       for (const h of catHints) {
-        if (h.k.some(w => q.includes(w))) { result.category = h.cat; result.reasons.push(`مجال: ${h.cat}`); break; }
+        if (h.k.some(w => q.includes(w))) {
+          const allCats = getAllCategories();
+          const hitCat = allCats.find(c => normAr(c) === normAr(h.cat) || normAr(c).includes(normAr(h.cat).split(" ")[0]));
+          if (hitCat) { result.category = hitCat; result.reasons.push(`مجال: ${hitCat}`); break; }
+        }
       }
 
-      const matchedVill = getAllVillages().find(v => q.includes(v.toLowerCase()));
+      const matchedVill = getAllVillages().find(v => q.includes(normAr(v)));
       if (matchedVill) { result.village = matchedVill; result.reasons.push(`في ${matchedVill}`); }
 
-      if (result.reasons.length === 0) {
-        result.keyword = q;
-        result.reasons.push(`مطابقة النص "${query}"`);
+      // Always keep fuzzy keyword when user typed a specific name not fully explained by filters
+      if (result.reasons.length === 0 || searchTokens(query).length >= 2) {
+        result.keyword = query.trim();
+        if (result.reasons.length === 0) result.reasons.push(`بحث ذكي مرن عن "${query.trim()}"`);
       }
       return result;
     }
 
+    function hideSearchSuggest() {
+      document.getElementById("ai-search-suggest")?.classList.add("hidden");
+    }
+
+    function renderSearchSuggest(raw) {
+      const box = document.getElementById("ai-search-suggest");
+      if (!box) return;
+      const q = String(raw || "").trim();
+      if (!q) {
+        const recents = getRecentSearches();
+        if (!recents.length) { box.classList.add("hidden"); return; }
+        box.innerHTML = `<div class="px-2 py-1 text-[11px] font-black text-zinc-500">عمليات بحث سابقة</div>` +
+          `<div class="flex flex-wrap gap-1.5 px-2 pb-1.5">` +
+          recents.map(r => `<button type="button" data-sug-query="${esc(r)}" class="px-2.5 py-1 rounded-full bg-zinc-100 hover:bg-amber-100 text-zinc-800 text-xs font-bold">↺ ${esc(r)}</button>`).join("") +
+          `</div>`;
+        box.classList.remove("hidden");
+        box.querySelectorAll("[data-sug-query]").forEach(b => b.onclick = () => {
+          document.getElementById("ai-search-input").value = b.dataset.sugQuery;
+          hideSearchSuggest();
+          runAISearch(b.dataset.sugQuery);
+        });
+        return;
+      }
+      const intent = analyzeArabicIntent(q);
+      const topHits = state.listings
+        .filter(l => l.active)
+        .map(l => ({ l, s: scoreListingForQuery(l, q) }))
+        .filter(x => x.s > 0)
+        .sort((a, b) => b.s - a.s)
+        .slice(0, 5);
+      let html = "";
+      if (intent.wantsDelivery) {
+        html += `<button type="button" id="sug-go-delivery" class="w-full text-right px-3 py-2 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-900 text-xs font-black flex items-center justify-between"><span>🛵 الانتقال إلى قسم التوصيل والمندوبين</span><span>←</span></button>`;
+      }
+      if (topHits.length) {
+        html += `<div class="px-2 pt-1 text-[11px] font-black text-zinc-500">نتائج فورية (${topHits.length})</div>`;
+        html += topHits.map(({ l }) => `
+          <button type="button" data-sug-id="${esc(l.id)}" class="w-full text-right px-3 py-2 rounded-xl hover:bg-zinc-100 flex items-center justify-between gap-2 text-xs">
+            <span class="min-w-0"><strong class="text-zinc-950 block truncate">${esc(l.name)}</strong><span class="text-zinc-500 font-bold">${esc(l.category)} • ${esc(l.village)}</span></span>
+            <span class="shrink-0 text-amber-600 font-black">عرض ←</span>
+          </button>`).join("");
+      } else {
+        html += `<div class="px-3 py-2 text-xs text-zinc-500 font-bold">اضغط «بحث ذكي» للبحث الموسّع أو اسأل أهل البلد في «مين عنده؟».</div>`;
+      }
+      box.innerHTML = html;
+      box.classList.remove("hidden");
+      box.querySelector("#sug-go-delivery")?.addEventListener("click", () => { hideSearchSuggest(); switchMode("delivery"); });
+      box.querySelectorAll("[data-sug-id]").forEach(b => b.onclick = () => {
+        saveRecentSearch(q);
+        hideSearchSuggest();
+        openDetail(b.dataset.sugId);
+      });
+    }
+
     function runAISearch(query) {
-      const intent = analyzeArabicIntent(query);
+      hideSearchSuggest();
+      const raw = String(query || "").trim();
+      const intent = analyzeArabicIntent(raw);
       aiOnly24h = intent.only24h;
       aiOnlyOffers = intent.onlyOffers;
       aiKeyword = intent.keyword;
       selCategory = intent.category;
       selVillage = intent.village;
 
-      if (!query || !query.trim()) {
+      if (!raw) {
         document.getElementById("ai-insight-banner").classList.add("hidden");
         renderDirectory();
         return;
       }
 
+      saveRecentSearch(raw);
       document.getElementById("ai-insight-banner").classList.remove("hidden");
-      document.getElementById("ai-insight-text").textContent = `تحليل جارك الذكي لطلبك: عرض الأنشطة ${intent.reasons.join(" • ")}`;
+      const bannerEl = document.getElementById("ai-insight-text");
+      bannerEl.textContent = `تحليل جارك الذكي: ${intent.reasons.join(" • ")}`;
       document.getElementById("dir-village-filter").value = selVillage;
       renderDirectory();
       document.getElementById("ai-insight-banner").scrollIntoView({ behavior: "smooth", block: "nearest" });
@@ -2807,9 +3004,14 @@ html[data-theme="dark"] #btn-ai-search{background:var(--brand)!important;color:#
         if (onlyLiveBtn && !(isLiveNow(l) || l.open24h)) return false;
         if ((aiOnly24h || only24hBtn) && !l.open24h) return false;
         if (aiOnlyOffers && !l.offer) return false;
-        if (aiKeyword && !`${l.name} ${l.category} ${l.village} ${l.address} ${l.offer || ""} ${l.items.map(i => i.name).join(" ")}`.toLowerCase().includes(aiKeyword)) return false;
+        if (aiKeyword && scoreListingForQuery(l, aiKeyword) <= 0) return false;
         return true;
       }).sort((a, b) => {
+        // When searching by keyword, rank by smart AI relevance score first!
+        if (aiKeyword && sortMode === "featured") {
+          const sDiff = scoreListingForQuery(b, aiKeyword) - scoreListingForQuery(a, aiKeyword);
+          if (sDiff !== 0) return sDiff;
+        }
         // Live check-in within 12h ALWAYS jumps to the top!
         const liveDiff = (isLiveNow(b) ? 1 : 0) - (isLiveNow(a) ? 1 : 0);
         if (liveDiff !== 0) return liveDiff;
@@ -2849,10 +3051,32 @@ html[data-theme="dark"] #btn-ai-search{background:var(--brand)!important;color:#
       const grid = document.getElementById("listings-grid");
       const empty = document.getElementById("listings-empty");
       if (filtered.length === 0) {
-        grid.innerHTML = "";
+        const rawQ = (document.getElementById("ai-search-input")?.value || aiKeyword || "").trim();
+        const relaxed = rawQ
+          ? state.listings.filter(l => l.active).map(l => ({ l, s: scoreListingForQuery(l, rawQ) })).filter(x => x.s > 0).sort((a, b) => b.s - a.s).slice(0, 4)
+          : [];
         const gw = document.getElementById("gov-accordion-wrap");
         if (gw) gw.classList.add("hidden");
-        empty.classList.remove("hidden");
+        if (relaxed.length) {
+          grid.innerHTML = `<div class="col-span-full rounded-2xl border border-amber-200 bg-amber-50 p-3.5 text-xs font-bold text-amber-950 flex flex-wrap items-center justify-between gap-2">
+            <span>لم نجد تطابقاً حرفياً بكل الفلاتر، هذه أقرب النتائج الذكية لبحثك «${esc(rawQ)}»:</span>
+            <button type="button" id="btn-ask-balad-from-search" class="px-3 py-1.5 rounded-xl bg-[#0F2342] text-[#F6B21B] font-black">اسأل البلد في «مين عنده؟»</button>
+          </div>` + relaxed.map(({ l }) => `
+            <div class="listing-card bg-white rounded-2xl border border-zinc-200 p-3.5 flex items-center justify-between gap-2 cursor-pointer" data-rel-id="${esc(l.id)}">
+              <div class="min-w-0"><p class="font-black text-sm text-zinc-950 truncate">${esc(l.name)}</p><p class="text-xs text-zinc-500 font-bold truncate">${esc(l.category)} • ${esc(l.village)}</p></div>
+              <span class="shrink-0 px-2.5 py-1 rounded-xl bg-amber-100 text-amber-950 text-xs font-black">عرض ←</span>
+            </div>`).join("");
+          grid.querySelectorAll("[data-rel-id]").forEach(c => c.onclick = () => openDetail(c.dataset.relId));
+          grid.querySelector("#btn-ask-balad-from-search")?.addEventListener("click", () => {
+            switchMode("requests");
+            const inp = document.getElementById("req-title");
+            if (inp) { inp.value = rawQ; inp.focus(); }
+          });
+          empty.classList.add("hidden");
+        } else {
+          grid.innerHTML = "";
+          empty.classList.remove("hidden");
+        }
         return;
       }
       empty.classList.add("hidden");
@@ -3391,7 +3615,16 @@ html[data-theme="dark"] #btn-ai-search{background:var(--brand)!important;color:#
     document.getElementById("brand-home-btn").addEventListener("click", () => switchMode("directory"));
     document.querySelectorAll(".mode-btn, .mob-btn").forEach(b => b.addEventListener("click", () => switchMode(b.dataset.mode)));
     document.getElementById("btn-ai-search").addEventListener("click", () => runAISearch(document.getElementById("ai-search-input").value));
-    document.getElementById("ai-search-input").addEventListener("keydown", e => { if (e.key === "Enter") runAISearch(e.target.value); });
+    document.getElementById("ai-search-input").addEventListener("keydown", e => { if (e.key === "Enter") runAISearch(e.target.value); else if (e.key === "Escape") hideSearchSuggest(); });
+    let _sugTimer;
+    document.getElementById("ai-search-input").addEventListener("input", e => {
+      clearTimeout(_sugTimer);
+      _sugTimer = setTimeout(() => renderSearchSuggest(e.target.value), 120);
+    });
+    document.getElementById("ai-search-input").addEventListener("focus", e => renderSearchSuggest(e.target.value));
+    document.addEventListener("click", e => {
+      if (!e.target.closest("#ai-search-input") && !e.target.closest("#ai-search-suggest") && !e.target.closest("#btn-ai-search")) hideSearchSuggest();
+    });
     document.querySelectorAll(".ai-chip").forEach(c => c.addEventListener("click", () => { document.getElementById("ai-search-input").value = c.dataset.prompt; runAISearch(c.dataset.prompt); }));
     document.getElementById("btn-clear-ai").addEventListener("click", () => { document.getElementById("ai-search-input").value = ""; runAISearch(""); });
     document.getElementById("btn-reset-dir-filters").addEventListener("click", () => { selVillage = "all"; selCategory = "الكل"; favsOnly = false; only24hBtn = false; sortMode = "featured"; document.getElementById("dir-sort-select").value = "featured"; document.getElementById("ai-search-input").value = ""; runAISearch(""); });
@@ -3402,9 +3635,19 @@ html[data-theme="dark"] #btn-ai-search{background:var(--brand)!important;color:#
     document.getElementById("dir-sort-select").addEventListener("change", e => { sortMode = e.target.value; renderDirectory(); });
     document.getElementById("btn-toggle-24h").addEventListener("click", () => { only24hBtn = !only24hBtn; renderDirectory(); });
     document.getElementById("btn-toggle-favs-only").addEventListener("click", () => { favsOnly = !favsOnly; document.getElementById("btn-toggle-favs-only").classList.toggle("bg-rose-50", favsOnly); renderDirectory(); });
-    document.getElementById("btn-share-platform").addEventListener("click", () => {
-      const msg = `🌟 جرّب منصة *${state.settings.brandName || "جارك"}* — الدليل الذكي لمحلات وحرفيي وخدمات قرية الصوة ومركز أبوحماد والشرقية!\nابحث بالذكاء الاصطناعي وتواصل واتساب أو اطلب التوصيل المباشر في منطقتك.`;
-      copyText(msg, "تم نسخ رسالة الدعوة لمشاركة المنصة ✓");
+    document.getElementById("btn-share-platform").addEventListener("click", async () => {
+      const shareUrl = window.location.origin + window.location.pathname;
+      const brand = state.settings.brandName || "جارك";
+      const text = `🌟 جرّب منصة *${brand}* — الدليل الذكي لمحلات وحرفيي وخدمات قرية الصوة ومركز أبوحماد والشرقية!\nابحث بالذكاء الاصطناعي وتواصل واتساب أو اطلب التوصيل المباشر في منطقتك.\n\n🔗 ${shareUrl}`;
+      if (navigator.share) {
+        try {
+          await navigator.share({ title: `${brand} — دليل منطقتك الذكي`, text, url: shareUrl });
+          return;
+        } catch (err) {
+          if (err && err.name === "AbortError") return;
+        }
+      }
+      copyText(text, "تم نسخ رسالة الدعوة مع الرابط ✓");
     });
 
     // Voice Search (Web Speech API, graceful fallback)
@@ -3899,7 +4142,8 @@ html[data-theme="dark"] #btn-ai-search{background:var(--brand)!important;color:#
         const body = localIsPrimary
           ? `<div class="flex items-center justify-between gap-1"><span class="price-badge bg-emerald-100 text-emerald-800">سعر التاجر</span></div>
              <p class="font-black text-base text-emerald-700">${esc(String(p.price))} <span class="text-xs">ج/${esc(p.unit)}</span></p>
-             <p class="text-[11px] text-zinc-600 truncate">${esc(p.source_shop || p.village)} • ${esc(when(p.updated_at, true))}</p>
+             <p class="text-[11px] text-zinc-600 truncate">من التاجر: ${esc(p.source_shop || p.village)}</p>
+             <p class="text-[11px] text-zinc-500">${esc(when(p.updated_at, true))}</p>
              ${o ? `<div class="price-compare-box text-zinc-600"><span class="font-black text-blue-700">المنشور:</span> <b>${esc(String(o.price))}</b> ج/${esc(o.unit)} (${esc(when(o.published_at, o.has_time))}) ${link}</div>` : ""}`
           : o
           ? `<div class="flex items-center justify-between gap-1"><span class="price-badge bg-blue-100 text-blue-800">تحديث تلقائي</span></div>
@@ -4004,6 +4248,7 @@ html[data-theme="dark"] #btn-ai-search{background:var(--brand)!important;color:#
 
     // ================= DELIVERY & COURIERS ENGINE (v19) =================
     let couriersData = [];
+    let courierReviewsData = [];
     let deliveryOrdersData = [];
     const ORDER_STATUS_AR = {
       new: { label: "طلب جديد", cls: "bg-blue-50 text-blue-800 border-blue-200" },
@@ -4021,7 +4266,7 @@ html[data-theme="dark"] #btn-ai-search{background:var(--brand)!important;color:#
 
       const approved = [...(couriersData || [])]
         .filter(c => c.approved)
-        .sort((a, b) => (Number(!!b.is_available) - Number(!!a.is_available)) || (Number(b.plan === "مميز") - Number(a.plan === "مميز")));
+        .sort((a, b) => (Number(!!b.is_available) - Number(!!a.is_available)) || (Number(!!b.id_verified) - Number(!!a.id_verified)) || (Number(b.plan === "مميز") - Number(a.plan === "مميز")) || (Number(b.rating_avg || 0) - Number(a.rating_avg || 0)));
       const availCount = approved.filter(c => c.is_available).length;
       if (badge) badge.textContent = `${availCount} متاح الآن`;
 
@@ -4044,24 +4289,38 @@ html[data-theme="dark"] #btn-ai-search{background:var(--brand)!important;color:#
         grid.innerHTML = approved.map(c => {
           const canToggle = isAdm || (myUid && c.owner === myUid);
           const wa = waLink(c.phone, `مرحباً ${c.name}، أريد طلب توصيل عبر منصة جارك`);
+          const adminWa = state.settings?.ownerWhatsApp || "201126630356";
+          const reportWa = waLink(adminWa, `⚠️ بلاغ/ملاحظة عن مندوب توصيل في جارك:\nالاسم: ${c.name}\nالمعرّف: ${c.id}\nالسبب: `);
+          const done = Number(c.completed_orders) || 0;
+          const rAvg = Number(c.rating_avg) || 0;
+          const rCnt = Number(c.rating_count) || 0;
+          const trustBadge = (c.id_verified && done >= 10 && rAvg >= 4.5)
+            ? '<span class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-900 text-[11px] font-black">🛡️ موثوق</span>'
+            : c.id_verified
+              ? '<span class="px-2 py-0.5 rounded-full bg-blue-100 text-blue-900 text-[11px] font-black">✓ موثّق بالمعاينة</span>'
+              : '<span class="px-2 py-0.5 rounded-full bg-amber-100 text-amber-900 text-[11px] font-black">⚠ جديد — عاين الطلب</span>';
           return `<div class="bg-white rounded-2xl border ${c.plan === 'مميز' ? 'border-amber-300 shadow-md' : 'border-zinc-200 shadow-sm'} p-4 space-y-3">
             <div class="flex items-start justify-between gap-2">
-              <div>
+              <div class="min-w-0">
                 <div class="flex items-center gap-1.5 flex-wrap">
                   <h4 class="font-black text-sm text-zinc-950">${esc(c.name)}</h4>
-                  ${c.plan === 'مميز' ? '<span class="px-2 py-0.5 rounded-full bg-amber-100 text-amber-900 text-xs font-black">⭐ مميز</span>' : ''}
+                  ${c.plan === 'مميز' ? '<span class="px-2 py-0.5 rounded-full bg-amber-100 text-amber-900 text-[11px] font-black">⭐ مميز</span>' : ''}
+                  ${trustBadge}
                 </div>
-                <p class="text-xs text-zinc-600 font-bold mt-0.5">${esc(c.vehicle)} • ${esc(c.village)}</p>
+                <p class="text-xs text-zinc-600 font-bold mt-1">${esc(c.vehicle)} • ${esc(c.village)}</p>
+                ${rCnt > 0 ? `<p class="text-xs font-black text-amber-600 mt-0.5">★ ${rAvg.toFixed(1)} <span class="text-zinc-500 font-bold">(${rCnt} تقييم)</span></p>` : ''}
                 ${c.service_area ? `<p class="text-xs text-zinc-500 mt-0.5">${esc(c.service_area)}</p>` : ''}
                 ${c.rate_note ? `<p class="text-xs text-emerald-700 font-bold mt-0.5">${esc(c.rate_note)}</p>` : ''}
-                ${Number(c.completed_orders) > 0 ? `<p class="text-xs text-zinc-500 font-bold mt-0.5">✓ ${Number(c.completed_orders)} توصيلة منجزة</p>` : ''}
+                ${done > 0 ? `<p class="text-xs text-zinc-500 font-bold mt-0.5">✓ ${done} توصيلة منجزة</p>` : ''}
               </div>
-              <span class="px-2.5 py-1 rounded-full text-xs font-black whitespace-nowrap ${c.is_available ? 'bg-emerald-100 text-emerald-800' : 'bg-zinc-100 text-zinc-500'}">${c.is_available ? '🟢 متاح الآن' : 'غير متاح'}</span>
+              <span class="px-2.5 py-1 rounded-full text-xs font-black whitespace-nowrap shrink-0 ${c.is_available ? 'bg-emerald-100 text-emerald-800' : 'bg-zinc-100 text-zinc-500'}">${c.is_available ? '🟢 متاح الآن' : 'غير متاح'}</span>
             </div>
             <div class="flex flex-wrap gap-2 pt-2 border-t border-zinc-100">
               ${wa ? `<a href="${esc(wa)}" target="_blank" rel="noopener" class="flex-1 text-center px-3 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-black">واتساب</a>` : ''}
               <a href="tel:${esc(cleanDigits(c.phone))}" class="px-3 py-2 rounded-xl bg-[#0F2342] text-[#F6B21B] text-xs font-black">اتصال</a>
               <button type="button" data-pick-courier="${esc(c.id)}" class="px-3 py-2 rounded-xl border border-zinc-300 bg-zinc-50 text-zinc-800 text-xs font-black">اطلب منه</button>
+              <button type="button" data-rate-courier="${esc(c.id)}" data-rate-name="${esc(c.name)}" class="px-2.5 py-1.5 rounded-xl border border-amber-200 bg-amber-50 text-amber-900 text-xs font-black">⭐ قيّم</button>
+              ${reportWa ? `<a href="${esc(reportWa)}" target="_blank" rel="noopener" class="px-2.5 py-1.5 rounded-xl border border-red-200 bg-red-50 text-red-700 text-xs font-black">⚠ إبلاغ</a>` : ''}
               ${canToggle ? `<button type="button" data-toggle-avail="${esc(c.id)}" data-cur="${c.is_available ? '1' : '0'}" class="w-full px-3 py-1.5 rounded-xl border ${c.is_available ? 'border-amber-300 bg-amber-50 text-amber-900' : 'border-emerald-300 bg-emerald-50 text-emerald-900'} text-xs font-black">${c.is_available ? 'تغيير إلى غير متاح' : '✓ أنا متاح الآن للتوصيل'}</button>` : ''}
             </div>
           </div>`;
@@ -4074,6 +4333,9 @@ html[data-theme="dark"] #btn-ai-search{background:var(--brand)!important;color:#
             document.getElementById("form-register-courier")?.classList.add("hidden");
             document.getElementById("form-delivery-order")?.scrollIntoView({ behavior: "smooth", block: "start" });
           };
+        });
+        grid.querySelectorAll("[data-rate-courier]").forEach(btn => {
+          btn.onclick = () => openCourierReviewModal(btn.dataset.rateCourier, btn.dataset.rateName, "");
         });
         grid.querySelectorAll("[data-toggle-avail]").forEach(btn => {
           btn.onclick = async () => {
@@ -4097,15 +4359,29 @@ html[data-theme="dark"] #btn-ai-search{background:var(--brand)!important;color:#
           myWrap.classList.remove("hidden");
           myList.innerHTML = deliveryOrdersData.map(o => {
             const st = ORDER_STATUS_AR[o.status] || ORDER_STATUS_AR.new;
-            return `<div class="bg-white rounded-2xl border border-zinc-200 p-3.5 text-xs space-y-1.5">
+            const pinActive = o.delivery_pin && !["delivered", "cancelled"].includes(o.status);
+            const assigned = o.courier_id ? (couriersData || []).find(c => c.id === o.courier_id) : null;
+            const adminWa = state.settings?.ownerWhatsApp || "201126630356";
+            const repOrd = waLink(adminWa, `⚠️ بلاغ عن طلب توصيل:\nمن: ${o.pickup_place} إلى: ${o.dropoff_area}\nرقم الطلب: ${o.id}\nالمشكلة: `);
+            return `<div class="bg-white rounded-2xl border border-zinc-200 p-3.5 text-xs space-y-2">
               <div class="flex items-center justify-between gap-2 flex-wrap">
                 <strong class="text-zinc-950">${esc(o.pickup_place)} ← ${esc(o.dropoff_area)}</strong>
                 <span class="px-2 py-0.5 rounded-full border font-black ${st.cls}">${st.label}</span>
               </div>
               <p class="text-zinc-600">${esc(o.items_text)}</p>
-              <p class="text-zinc-400 font-bold">${new Date(o.created_at).toLocaleString("ar-EG", { dateStyle: "short", timeStyle: "short" })} • الدفع عند الاستلام</p>
+              ${pinActive ? `<div class="flex items-center justify-between gap-2 rounded-xl bg-blue-50 border border-blue-200 px-3 py-1.5"><span class="font-bold text-blue-900">🔐 كود الاستلام السري (أعطه للمندوب عند استلام الطلب فقط):</span><span class="font-black text-base text-blue-950 tracking-widest" dir="ltr">${esc(o.delivery_pin)}</span></div>` : ''}
+              <div class="flex items-center justify-between gap-2 flex-wrap pt-1 border-t border-zinc-100">
+                <span class="text-zinc-400 font-bold">${new Date(o.created_at).toLocaleString("ar-EG", { dateStyle: "short", timeStyle: "short" })} • الدفع عند الاستلام</span>
+                <div class="flex items-center gap-1.5">
+                  ${assigned ? `<button type="button" data-ord-rate="${esc(assigned.id)}" data-ord-rate-name="${esc(assigned.name)}" data-ord-id="${esc(o.id)}" class="px-2 py-1 rounded-lg bg-amber-50 border border-amber-200 text-amber-900 font-black">⭐ قيّم المندوب</button>` : ''}
+                  ${repOrd ? `<a href="${esc(repOrd)}" target="_blank" rel="noopener" class="px-2 py-1 rounded-lg bg-red-50 border border-red-200 text-red-700 font-black">⚠ إبلاغ</a>` : ''}
+                </div>
+              </div>
             </div>`;
           }).join("");
+          myList.querySelectorAll("[data-ord-rate]").forEach(btn => {
+            btn.onclick = () => openCourierReviewModal(btn.dataset.ordRate, btn.dataset.ordRateName, btn.dataset.ordId);
+          });
         } else {
           myWrap.classList.add("hidden");
         }
@@ -4120,6 +4396,22 @@ html[data-theme="dark"] #btn-ai-search{background:var(--brand)!important;color:#
         box.innerHTML = `<p class="text-xs text-zinc-400 text-center py-6">لا يوجد مندوبون مسجلون بعد.</p>`;
         return;
       }
+      const pendingCrevs = (courierReviewsData || []).filter(r => !r.approved);
+      const crevsHtml = pendingCrevs.length ? `
+        <div class="mt-4 pt-3 border-t border-zinc-200 space-y-2">
+          <h4 class="font-black text-xs text-zinc-900">تقييمات المندوبين بانتظار المراجعة (${pendingCrevs.length})</h4>
+          ${pendingCrevs.map(r => {
+            const cour = (couriersData || []).find(x => x.id === r.courier_id);
+            return `<div class="p-3 rounded-xl border border-amber-200 bg-amber-50/50 text-xs flex flex-wrap items-center justify-between gap-2">
+              <div><strong>${esc(cour?.name || r.courier_id)}</strong> • <span class="text-amber-600 font-black">${"★".repeat(Number(r.stars)||0)}</span> • <span>${esc(r.author)}</span>${r.text ? `<p class="text-zinc-600 mt-0.5">${esc(r.text)}</p>` : ''}</div>
+              <div class="flex gap-1.5">
+                <button type="button" data-crev-ok="${esc(r.id)}" class="px-2.5 py-1 rounded-lg bg-emerald-600 text-white font-black">اعتماد</button>
+                <button type="button" data-crev-del="${esc(r.id)}" class="px-2.5 py-1 rounded-lg bg-red-50 border border-red-200 text-red-700 font-black">حذف</button>
+              </div>
+            </div>`;
+          }).join("")}
+        </div>` : "";
+
       box.innerHTML = couriersData.map(c => `
         <div class="p-3.5 rounded-2xl border ${c.approved ? 'border-zinc-200 bg-zinc-50/60' : 'border-amber-300 bg-amber-50/40'} text-xs flex flex-wrap items-center justify-between gap-2">
           <div>
@@ -4127,17 +4419,22 @@ html[data-theme="dark"] #btn-ai-search{background:var(--brand)!important;color:#
               <strong class="text-zinc-950">${esc(c.name)}</strong>
               <span class="text-zinc-500 font-bold">(${esc(c.vehicle)} • ${esc(c.village)})</span>
               <span class="px-2 py-0.5 rounded-full text-xs font-black ${c.approved ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-200 text-amber-950'}">${c.approved ? 'معتمد' : 'بانتظار الموافقة'}</span>
+              ${c.id_verified ? '<span class="px-2 py-0.5 rounded-full bg-blue-100 text-blue-900 font-black">✓ موثّق</span>' : ''}
               ${c.plan === 'مميز' ? '<span class="px-2 py-0.5 rounded-full bg-amber-100 text-amber-900 font-black">⭐ مميز</span>' : ''}
+              ${Number(c.rating_count) > 0 ? `<span class="font-black text-amber-600">★ ${Number(c.rating_avg).toFixed(1)} (${c.rating_count})</span>` : ''}
             </div>
             <p class="text-zinc-600 mt-0.5" dir="ltr" style="text-align:right">${esc(c.phone)} ${c.service_area ? '• ' + esc(c.service_area) : ''}</p>
           </div>
           <div class="flex items-center gap-1.5 flex-wrap">
-            ${!c.approved ? `<button type="button" data-adm-cour-approve="${esc(c.id)}" class="px-2.5 py-1 rounded-lg bg-emerald-600 text-white font-black">اعتماد</button>` : ''}
+            ${!c.approved
+              ? `<button type="button" data-adm-cour-approve="${esc(c.id)}" class="px-2.5 py-1 rounded-lg bg-emerald-600 text-white font-black">اعتماد</button>`
+              : `<button type="button" data-adm-cour-suspend="${esc(c.id)}" class="px-2.5 py-1 rounded-lg bg-zinc-200 text-zinc-800 font-black">إيقاف مؤقت</button>`}
+            <button type="button" data-adm-cour-verify="${esc(c.id)}" data-cur="${c.id_verified ? '1' : '0'}" class="px-2.5 py-1 rounded-lg ${c.id_verified ? 'bg-blue-100 border border-blue-300 text-blue-900' : 'bg-white border border-zinc-300 text-zinc-700'} font-black">${c.id_verified ? 'إلغاء التوثيق' : 'توثيق بالمعاينة ✓'}</button>
             <button type="button" data-adm-cour-plan="${esc(c.id)}" data-cur="${esc(c.plan)}" class="px-2.5 py-1 rounded-lg bg-amber-100 border border-amber-300 text-amber-950 font-black">${c.plan === 'مميز' ? 'تحويل لمجاني' : 'ترقية لمميز ⭐'}</button>
             <button type="button" data-adm-cour-del="${esc(c.id)}" class="px-2.5 py-1 rounded-lg bg-red-50 border border-red-200 text-red-700 font-black">حذف</button>
           </div>
         </div>
-      `).join("");
+      `).join("") + crevsHtml;
 
       box.querySelectorAll("[data-adm-cour-approve]").forEach(b => b.onclick = async () => {
         const res = await window.GARAK_CLOUD?.updateCourier?.(b.dataset.admCourApprove, { approved: true });
@@ -4145,6 +4442,34 @@ html[data-theme="dark"] #btn-ai-search{background:var(--brand)!important;color:#
         const c = couriersData.find(x => x.id === b.dataset.admCourApprove);
         if (c) c.approved = true;
         renderAdminCouriers(); renderDeliveryView(); showToast("تم اعتماد المندوب بنجاح ✓");
+      });
+      box.querySelectorAll("[data-adm-cour-suspend]").forEach(b => b.onclick = async () => {
+        const res = await window.GARAK_CLOUD?.updateCourier?.(b.dataset.admCourSuspend, { approved: false, is_available: false });
+        if (!res?.ok) return showToast("تعذّر الإيقاف: " + (res?.error || ""));
+        const c = couriersData.find(x => x.id === b.dataset.admCourSuspend);
+        if (c) { c.approved = false; c.is_available = false; }
+        renderAdminCouriers(); renderDeliveryView(); showToast("تم إيقاف المندوب مؤقتاً وحجب بيانات العملاء عنه ✓");
+      });
+      box.querySelectorAll("[data-adm-cour-verify]").forEach(b => b.onclick = async () => {
+        const nextVal = b.dataset.cur !== "1";
+        const res = await window.GARAK_CLOUD?.updateCourier?.(b.dataset.admCourVerify, { id_verified: nextVal });
+        if (!res?.ok) return showToast("تعذّر التحديث: " + (res?.error || "تأكد من تشغيل trust-setup.sql"));
+        const c = couriersData.find(x => x.id === b.dataset.admCourVerify);
+        if (c) c.id_verified = nextVal;
+        renderAdminCouriers(); renderDeliveryView(); showToast(nextVal ? "تم توثيق المندوب بالمعاينة ✓" : "تم إلغاء شارة التوثيق");
+      });
+      box.querySelectorAll("[data-crev-ok]").forEach(b => b.onclick = async () => {
+        const res = await window.GARAK_CLOUD?.approveCourierReview?.(b.dataset.crevOk);
+        if (!res?.ok) return showToast("تعذّر الاعتماد: " + (res?.error || ""));
+        const r = courierReviewsData.find(x => x.id === b.dataset.crevOk);
+        if (r) r.approved = true;
+        renderAdminCouriers(); renderDeliveryView(); showToast("تم اعتماد تقييم المندوب ✓");
+      });
+      box.querySelectorAll("[data-crev-del]").forEach(b => b.onclick = async () => {
+        const res = await window.GARAK_CLOUD?.deleteCourierReview?.(b.dataset.crevDel);
+        if (!res?.ok) return showToast("تعذّر الحذف: " + (res?.error || ""));
+        courierReviewsData = courierReviewsData.filter(x => x.id !== b.dataset.crevDel);
+        renderAdminCouriers(); renderDeliveryView(); showToast("تم حذف التقييم");
       });
       box.querySelectorAll("[data-adm-cour-plan]").forEach(b => b.onclick = async () => {
         const nextPlan = b.dataset.cur === "مميز" ? "مجاني" : "مميز";
@@ -4217,6 +4542,40 @@ html[data-theme="dark"] #btn-ai-search{background:var(--brand)!important;color:#
       });
     }
 
+    function openCourierReviewModal(courierId, courierName, orderId) {
+      if (window.GARAK_CLOUD?.enabled && !window.GARAK_CLOUD.user) {
+        openCloudLoginForm("سجّل دخولك أولاً لتقييم مندوب التوصيل");
+        return;
+      }
+      document.getElementById("crev-courier-id").value = courierId || "";
+      document.getElementById("crev-order-id").value = orderId || "";
+      document.getElementById("crev-courier-name").textContent = courierName || "";
+      document.getElementById("modal-courier-review")?.classList.remove("hidden");
+    }
+    document.getElementById("btn-close-crev")?.addEventListener("click", () => document.getElementById("modal-courier-review")?.classList.add("hidden"));
+    document.getElementById("modal-courier-review")?.addEventListener("click", e => {
+      if (e.target.id === "modal-courier-review") e.target.classList.add("hidden");
+    });
+    document.getElementById("form-courier-review")?.addEventListener("submit", async e => {
+      e.preventDefault();
+      const rec = {
+        id: "crev-" + Date.now(),
+        courier_id: document.getElementById("crev-courier-id").value,
+        order_id: document.getElementById("crev-order-id").value || null,
+        author: document.getElementById("crev-author").value.trim(),
+        stars: Number(document.getElementById("crev-stars").value) || 5,
+        text: document.getElementById("crev-text").value.trim(),
+        approved: false,
+        created_at: new Date().toISOString()
+      };
+      const res = await window.GARAK_CLOUD?.addCourierReview?.(rec);
+      if (!res?.ok) return showToast("تعذّر إرسال التقييم: " + (res?.error || "تأكد من تشغيل trust-setup.sql"));
+      courierReviewsData.unshift(rec);
+      e.target.reset();
+      document.getElementById("modal-courier-review")?.classList.add("hidden");
+      showLiveAlert("شكراً لتقييمك!", "تم استلام تقييمك للمندوب وسيُعرض بعد مراجعة الإدارة ✓", "حسناً", () => {});
+    });
+
     document.getElementById("btn-deliv-tab-order")?.addEventListener("click", () => {
       document.getElementById("form-delivery-order")?.classList.remove("hidden");
       document.getElementById("form-register-courier")?.classList.add("hidden");
@@ -4253,6 +4612,7 @@ html[data-theme="dark"] #btn-ai-search{background:var(--brand)!important;color:#
       if (window.GARAK_CLOUD?.addDeliveryOrder) {
         const res = await window.GARAK_CLOUD.addDeliveryOrder(rec);
         if (!res?.ok) { showToast("تعذّر حفظ الطلب: " + (res?.error || "تأكد من تشغيل delivery-setup.sql")); return; }
+        if (res.delivery_pin) rec.delivery_pin = res.delivery_pin;
       }
       deliveryOrdersData.unshift(rec);
       const chosen = couriersData.find(c => c.id === courierId);
@@ -4715,16 +5075,43 @@ html[data-theme="dark"] #btn-ai-search{background:var(--brand)!important;color:#
     async addDeliveryOrder(rec) {
       try {
         if (!user) return { ok: false, error: "سجّل الدخول أولاً" };
-        const { error } = await db.from("delivery_orders").insert({
+        const { data, error } = await db.from("delivery_orders").insert({
           id: rec.id, owner: user.id, listing_id: rec.listing_id || null,
           listing_name: rec.listing_name || "",
           courier_id: rec.courier_id || null, customer_name: rec.customer_name,
           customer_phone: rec.customer_phone, pickup_place: rec.pickup_place,
           dropoff_area: rec.dropoff_area, items_text: rec.items_text, status: "new"
+        }).select("id,delivery_pin").single();
+        if (error) throw error;
+        return { ok: true, delivery_pin: data?.delivery_pin || null };
+      } catch (e) { return { ok: false, error: e?.message || "تعذّر حفظ الطلب" }; }
+    },
+    async addCourierReview(rec) {
+      try {
+        if (!user) return { ok: false, error: "سجّل الدخول أولاً" };
+        const { error } = await db.from("courier_reviews").insert({
+          id: rec.id, courier_id: rec.courier_id, order_id: rec.order_id || null,
+          owner: user.id, author: rec.author, stars: rec.stars,
+          text: rec.text || "", approved: false
         });
         if (error) throw error;
         return { ok: true };
-      } catch (e) { return { ok: false, error: e?.message || "تعذّر حفظ الطلب" }; }
+      } catch (e) { return { ok: false, error: e?.message || "تعذّر حفظ التقييم" }; }
+    },
+    async approveCourierReview(id) {
+      try {
+        if (!user || !admin) return { ok: false, error: "للمشرف فقط" };
+        const { error } = await db.from("courier_reviews").update({ approved: true }).eq("id", id);
+        if (error) throw error;
+        return { ok: true };
+      } catch (e) { return { ok: false, error: e?.message || "تعذّر الاعتماد" }; }
+    },
+    async deleteCourierReview(id) {
+      try {
+        const { error } = await db.from("courier_reviews").delete().eq("id", id);
+        if (error) throw error;
+        return { ok: true };
+      } catch (e) { return { ok: false, error: e?.message || "تعذّر الحذف" }; }
     },
     async updateOrderStatus(id, status) {
       try {
@@ -4948,6 +5335,10 @@ html[data-theme="dark"] #btn-ai-search{background:var(--brand)!important;color:#
   try {
     const { data: cRows } = await db.from("couriers").select("*").order("created_at", { ascending: false });
     if (Array.isArray(cRows)) couriersData = cRows;
+  } catch (e) {}
+  try {
+    const { data: crRows } = await db.from("courier_reviews").select("*").order("created_at", { ascending: false }).limit(100);
+    if (Array.isArray(crRows)) courierReviewsData = crRows;
   } catch (e) {}
   if (user) {
     try {

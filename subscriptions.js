@@ -1,4 +1,4 @@
-// الفترة المجانية والاشتراكات: إشعار للتجار ولوحة تحكم للمشرف
+// الفترة المجانية والاشتراكات: إشعار للتجار ولوحة تحكم للمشرف (تصميم SaaS متوازن للهاتف)
 (async () => {
   const db = window.garakDb; if (!db) return;
   try {
@@ -24,21 +24,43 @@
     const ok = (await db.rpc("is_admin")).data;
     if (!ok) { panel?.remove(); panel = null; return; }
     if (panel) return;
-    panel = el(`<div class="bg-white rounded-2xl border border-zinc-200 p-4 space-y-3 text-xs">
-      <h3 class="font-black text-sm">الاشتراكات والفترة المجانية</h3>
-      <div class="grid grid-cols-2 gap-2">
-        <label>مجاني حتى<input id="sb-free" type="date" class="w-full border rounded-xl p-2"></label>
-        <label>سعر المميز شهرياً<input id="sb-price" type="number" min="0" class="w-full border rounded-xl p-2"></label>
+    const inpCss = "width:100%;height:40px;border:1px solid #CBD5E1;border-radius:12px;padding:0 12px;font-size:13px;font-weight:700;background:#F8FAFC;color:#0F2342;box-sizing:border-box";
+    const lblCss = "display:flex;flex-direction:column;gap:5px;font-size:11px;font-weight:800;color:#475569";
+    panel = el(`<div id="garak-subs-card" class="bg-white rounded-3xl border border-zinc-200 shadow-sm text-xs" style="padding:16px;display:flex;flex-direction:column;gap:14px">
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:8px">
+        <div style="display:flex;align-items:center;gap:8px">
+          <span style="width:30px;height:30px;border-radius:10px;background:#FFF3D6;color:#92400E;display:inline-flex;align-items:center;justify-content:center;font-size:15px">👑</span>
+          <div>
+            <h3 style="font-size:14px;font-weight:900;color:#0F2342;margin:0;line-height:1.3">الاشتراكات والفترة المجانية</h3>
+            <p style="font-size:11px;font-weight:600;color:#64748B;margin:0">تحكم كامل في السعر والمدة والمنح</p>
+          </div>
+        </div>
+        <span id="sb-total-pill" style="padding:4px 10px;border-radius:999px;background:#ECFDF5;border:1px solid #A7F3D0;color:#065F46;font-size:11px;font-weight:900;white-space:nowrap">0 ج</span>
       </div>
-      <button id="sb-save" type="button" class="w-full rounded-xl bg-zinc-950 text-white p-2 font-bold">حفظ الإعدادات</button>
-      <select id="sb-target" aria-label="النشاط أو المندوب" class="w-full border rounded-xl p-2"></select>
-      <div class="grid grid-cols-3 gap-2">
-        <label>الشهور<input id="sb-months" type="number" min="1" max="24" value="1" class="w-full border rounded-xl p-2"></label>
-        <label>المبلغ (0 = منحة)<input id="sb-amount" type="number" min="0" class="w-full border rounded-xl p-2"></label>
-        <label>طريقة الدفع<select id="sb-method" class="w-full border rounded-xl p-2"><option>فودافون كاش</option><option>إنستاباي</option><option>نقدي</option><option>منحة</option></select></label>
+
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+        <label style="${lblCss}">مجاني حتى<input id="sb-free" type="date" style="${inpCss}"></label>
+        <label style="${lblCss}">سعر المميز شهرياً (ج)<input id="sb-price" type="number" min="0" style="${inpCss}"></label>
       </div>
-      <button id="sb-add" type="button" class="w-full rounded-xl bg-emerald-700 text-white p-2 font-bold">تفعيل «مميز»</button>
-      <p id="sb-total" class="font-black"></p><ul id="sb-list" class="space-y-1"></ul></div>`);
+      <button id="sb-save" type="button" style="width:100%;height:42px;border-radius:12px;background:#0F2342;color:#F6B21B;font-weight:900;font-size:13px;cursor:pointer;border:0;box-shadow:0 2px 6px rgba(15,35,66,.15)">حفظ إعدادات الفترة والسعر</button>
+
+      <div style="border-top:1px dashed #CBD5E1;padding-top:12px;display:flex;flex-direction:column;gap:10px">
+        <label style="${lblCss}">النشاط أو المندوب
+          <select id="sb-target" aria-label="النشاط أو المندوب" style="${inpCss};padding-inline-end:26px"></select>
+        </label>
+        <div style="display:grid;grid-template-columns:72px 1fr 1.25fr;gap:8px;align-items:end">
+          <label style="${lblCss}">الشهور<input id="sb-months" type="number" min="1" max="24" value="1" style="${inpCss};text-align:center"></label>
+          <label style="${lblCss}">المبلغ (0=منحة)<input id="sb-amount" type="number" min="0" style="${inpCss};text-align:center"></label>
+          <label style="${lblCss}">طريقة الدفع<select id="sb-method" style="${inpCss};padding-inline:8px 18px"><option>فودافون كاش</option><option>إنستاباي</option><option>نقدي</option><option>منحة</option></select></label>
+        </div>
+        <button id="sb-add" type="button" style="width:100%;height:42px;border-radius:12px;background:#047857;color:#FFFFFF;font-weight:900;font-size:13px;cursor:pointer;border:0;box-shadow:0 2px 8px rgba(4,120,87,.22)">✓ تفعيل باقة «مميز»</button>
+      </div>
+
+      <div style="display:flex;align-items:center;justify-content:space-between;font-weight:900;color:#0F2342;border-top:1px solid #F1F5F9;padding-top:8px">
+        <span id="sb-total" style="font-size:12px"></span>
+      </div>
+      <ul id="sb-list" style="display:flex;flex-direction:column;gap:6px;margin:0;padding:0;list-style:none"></ul>
+    </div>`);
     document.getElementById("view-admin")?.prepend(panel);
     const $ = id => panel.querySelector("#sb-" + id);
     $("free").value = cfg.free_until; $("price").value = $("amount").value = cfg.price_featured;
@@ -47,23 +69,25 @@
     (l.data || []).forEach(x => who["listing:" + x.id] = { name: x.data.name || x.id, phone: x.data.whatsapp || x.data.phone });
     (c.data || []).forEach(x => who["courier:" + x.id] = { name: "مندوب: " + x.name, phone: x.phone });
     Object.entries(who).forEach(([k, v]) => $("target").add(new Option(v.name, k)));
-    $("total").textContent = "إجمالي المحصّل: " + (s.data || []).reduce((n, x) => n + Number(x.amount), 0) + " ج";
+    const totalSum = (s.data || []).reduce((n, x) => n + Number(x.amount), 0);
+    $("total").textContent = "إجمالي المحصّل: " + totalSum + " ج";
+    $("total-pill").textContent = totalSum + " ج";
     const last = {}; (s.data || []).forEach(x => last[x.kind + ":" + x.target_id] = x);
     Object.entries(last).forEach(([k, x]) => {
       const w = who[k] || { name: x.target_id }, days = Math.ceil((new Date(x.ends + "T12:00:00") - Date.now()) / 864e5);
-      const li = el('<li class="flex justify-between gap-2 border-t pt-1"><span></span></li>');
+      const li = el('<li style="display:flex;justify-content:space-between;align-items:center;gap:8px;border-top:1px solid #F1F5F9;padding-top:6px;font-size:11.5px"><span></span></li>');
       li.firstChild.textContent = `${w.name}: ${days < 0 ? "انتهى" : "ينتهي"} ${ar(x.ends)}`;
       let p = String(w.phone || "").replace(/\D/g, ""); if (p.startsWith("0")) p = "2" + p;
       if (days <= 14 && p) {
-        const a = el('<a target="_blank" rel="noopener" class="underline font-bold text-emerald-700">تذكير واتساب</a>');
+        const a = el('<a target="_blank" rel="noopener" style="text-decoration:underline;font-weight:800;color:#047857;white-space:nowrap">تذكير واتساب</a>');
         a.href = `https://wa.me/${p}?text=` + encodeURIComponent(`أهلاً، اشتراك «مميز» في جارك لنشاط ${w.name} ينتهي ${ar(x.ends)}. للتجديد ${cfg.price_featured} ج شهرياً.`);
         li.append(a);
       }
       $("list").append(li);
     });
     const run = async (btn, job) => {
-      btn.disabled = true;
-      const { error } = await job(); btn.disabled = false;
+      btn.disabled = true; btn.style.opacity = ".65";
+      const { error } = await job(); btn.disabled = false; btn.style.opacity = "1";
       if (error) return typeof showToast === "function" && showToast("تعذّر التنفيذ: " + error.message);
       location.reload();
     };
