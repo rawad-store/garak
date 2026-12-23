@@ -676,17 +676,20 @@ html[data-theme="dark"] #btn-ai-search{background:var(--brand)!important;color:#
         <button id="btn-clear-ai" class="text-[#FFD100] font-black underline whitespace-nowrap">إلغاء الفلترة</button>
       </div>
 
-      <!-- LIVE PULSE: Daily Prices Strip -->
-      <div id="prices-section" class="bg-white rounded-3xl border border-zinc-200/90 p-3.5 sm:p-4 shadow-sm space-y-3">
-        <div class="flex items-center justify-between gap-2">
-          <div class="flex items-center gap-2 min-w-0">
+      <!-- LIVE PULSE: Rotating Digital Price Board -->
+      <div id="prices-section" role="region" aria-label="لوحة أسعار اليوم في البلد" class="bg-white rounded-3xl border border-zinc-200/90 p-3.5 sm:p-4 shadow-sm space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div class="flex items-center gap-2 min-w-[140px] flex-1">
             <span class="w-7 h-7 rounded-xl bg-amber-100 text-amber-700 flex items-center justify-center shrink-0"><i data-lucide="trending-up" class="w-4 h-4"></i></span>
             <div class="min-w-0">
               <h2 class="font-black text-[13px] sm:text-base text-zinc-950 leading-tight truncate">أسعار اليوم في البلد</h2>
-              <p class="text-xs sm:text-xs text-zinc-500 truncate">يحدّثها التجار مباشرةً</p>
+              <p class="text-xs text-zinc-500 truncate">نشرة الأسعار الرسمية التلقائية</p>
             </div>
           </div>
           <div class="flex items-center gap-1.5 shrink-0">
+            <button id="btn-prices-mode" type="button" title="عرض الكل أو لوحة متحركة" aria-label="تبديل طريقة عرض الأسعار" class="pb-mode-btn whitespace-nowrap">
+              <span>عرض الكل</span>
+            </button>
             <button id="btn-refresh-prices" type="button" title="تحديث الأسعار الرسمية" aria-label="تحديث الأسعار الرسمية" class="px-2 py-1.5 rounded-xl border border-emerald-200 bg-emerald-50 hover:bg-emerald-100 text-emerald-800 text-xs font-black flex items-center gap-1 transition whitespace-nowrap">
               <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i>
               <span class="hidden sm:inline">تحديث</span>
@@ -698,7 +701,7 @@ html[data-theme="dark"] #btn-ai-search{background:var(--brand)!important;color:#
           </div>
         </div>
         <div id="prices-source-meta" aria-live="polite" class="-mt-1"></div>
-        <div id="daily-prices-row" class="flex gap-2.5 overflow-x-auto no-scrollbar pb-1"></div>
+        <div id="daily-prices-row"></div>
       </div>
 
       <!-- LIVE PULSE: Quick Request Banner ("مين عنده؟") -->
@@ -1565,13 +1568,13 @@ html[data-theme="dark"] #btn-ai-search{background:var(--brand)!important;color:#
 
         <!-- Direct Contact Buttons (Track Leads!) -->
         <div class="grid grid-cols-2 sm:grid-cols-3 gap-2">
-          <a id="det-wa-btn" href="#" target="_blank" rel="noopener" class="bg-emerald-600 hover:bg-emerald-700 text-white font-black py-2.5 rounded-xl text-xs sm:text-sm flex items-center justify-center gap-1.5 shadow-sm">
+          <a id="det-wa-btn" href="#" target="_blank" rel="noopener noreferrer" class="bg-emerald-600 hover:bg-emerald-700 text-white font-black py-2.5 rounded-xl text-xs sm:text-sm flex items-center justify-center gap-1.5 shadow-sm">
             <i data-lucide="message-circle" class="w-4 h-4"></i> واتساب مباشر
           </a>
           <a id="det-call-btn" href="#" class="bg-zinc-950 hover:bg-zinc-800 text-[#FFD100] font-black py-2.5 rounded-xl text-xs sm:text-sm flex items-center justify-center gap-1.5 shadow-sm">
             <i data-lucide="phone" class="w-4 h-4"></i> اتصال الآن
           </a>
-          <a id="det-wa-share-btn" href="#" target="_blank" rel="noopener" class="col-span-2 sm:col-span-1 border border-zinc-300 hover:bg-zinc-50 text-zinc-800 font-black py-2.5 rounded-xl text-xs flex items-center justify-center gap-1.5">
+          <a id="det-wa-share-btn" href="#" target="_blank" rel="noopener noreferrer" class="col-span-2 sm:col-span-1 border border-zinc-300 hover:bg-zinc-50 text-zinc-800 font-black py-2.5 rounded-xl text-xs flex items-center justify-center gap-1.5">
             <i data-lucide="send" class="w-3.5 h-3.5 text-emerald-600"></i> أرسل لصديق
           </a>
           <button id="det-delivery-btn" type="button" class="col-span-2 sm:col-span-3 bg-amber-50 hover:bg-amber-100 border border-amber-300 text-amber-950 font-black py-2.5 rounded-xl text-xs sm:text-sm flex items-center justify-center gap-1.5 transition">
@@ -1701,13 +1704,13 @@ html[data-theme="dark"] #btn-ai-search{background:var(--brand)!important;color:#
 
   <footer class="mt-10 border-t border-zinc-200 bg-white py-6 px-4 text-center text-xs text-zinc-500 space-y-3">
     <div class="max-w-4xl mx-auto flex flex-wrap items-center justify-center gap-2 sm:gap-3 text-xs font-bold">
-      <a href="https://wa.me/201126630356" target="_blank" rel="noopener" class="px-3 py-1.5 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-800 hover:bg-emerald-100">واتساب الإدارة: +20 1126630356</a>
+      <a href="https://wa.me/201126630356" target="_blank" rel="noopener noreferrer" class="px-3 py-1.5 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-800 hover:bg-emerald-100">واتساب الإدارة: +20 1126630356</a>
       <a href="mailto:tarek500500@gmail.com" class="px-3 py-1.5 rounded-full bg-zinc-100 border border-zinc-200 text-zinc-800 hover:bg-zinc-200">tarek500500@gmail.com</a>
       <a href="https://rawad-store.github.io/" target="_blank" rel="noopener noreferrer" class="px-3 py-1.5 rounded-full bg-indigo-50 border border-indigo-200 text-indigo-900 hover:bg-indigo-100">موقع مكتبة الرواد</a>
       <button type="button" id="btn-open-privacy" class="px-3 py-1.5 rounded-full bg-zinc-100 border border-zinc-300 text-zinc-800 hover:bg-zinc-200">سياسة الخصوصية</button>
-      <a href="https://maps.app.goo.gl/AYcYJXjYipwdSgRQA" target="_blank" rel="noopener" class="px-3 py-1.5 rounded-full bg-amber-50 border border-amber-200 text-amber-900 hover:bg-amber-100">أمام سنترال الصوة - بالمجمع</a>
-      <a href="https://www.facebook.com/share/18bfjxRbHH" target="_blank" rel="noopener" class="px-3 py-1.5 rounded-full bg-blue-50 border border-blue-200 text-blue-800 hover:bg-blue-100">فيسبوك</a>
-      <a href="https://www.instagram.com/tarekyahiaalmoghrapy?igsh=MW5teXV6NGg5aTk1aQ==" target="_blank" rel="noopener" class="px-3 py-1.5 rounded-full bg-pink-50 border border-pink-200 text-pink-800 hover:bg-pink-100">إنستغرام</a>
+      <a href="https://maps.app.goo.gl/AYcYJXjYipwdSgRQA" target="_blank" rel="noopener noreferrer" class="px-3 py-1.5 rounded-full bg-amber-50 border border-amber-200 text-amber-900 hover:bg-amber-100">أمام سنترال الصوة - بالمجمع</a>
+      <a href="https://www.facebook.com/share/18bfjxRbHH" target="_blank" rel="noopener noreferrer" class="px-3 py-1.5 rounded-full bg-blue-50 border border-blue-200 text-blue-800 hover:bg-blue-100">فيسبوك</a>
+      <a href="https://www.instagram.com/tarekyahiaalmoghrapy?igsh=MW5teXV6NGg5aTk1aQ==" target="_blank" rel="noopener noreferrer" class="px-3 py-1.5 rounded-full bg-pink-50 border border-pink-200 text-pink-800 hover:bg-pink-100">إنستغرام</a>
     </div>
     <p class="font-bold text-zinc-700">جارك (Garak) — دليلك الذكي للتواصل المباشر في الصوة وأبوحماد والشرقية</p>
     <p class="text-xs text-zinc-400">دليل وتوصيل محلي مباشر • التقسيم الإداري للوحدات الـ 9 والـ 34 قرية وفق بيانات محافظة الشرقية الرسمية • بإشراف مكتبة الرواد - الصوة</p>
@@ -2469,7 +2472,7 @@ html[data-theme="dark"] #btn-ai-search{background:var(--brand)!important;color:#
           <div class="flex items-center justify-between gap-2 flex-wrap pt-1.5 border-t border-zinc-100">
             <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-xl bg-[#0F2342] text-[#F6B21B] text-xs font-black whitespace-nowrap">${actLabel}</span>
             <div class="flex items-center gap-1.5">
-              <a href="https://wa.me/${waTarget}?text=${encodeURIComponent(msg)}" target="_blank" rel="noopener" onclick="event.stopPropagation()" class="px-2.5 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-black flex items-center gap-1 whitespace-nowrap">
+              <a href="https://wa.me/${waTarget}?text=${encodeURIComponent(msg)}" target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation()" class="px-2.5 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-black flex items-center gap-1 whitespace-nowrap">
                 <i data-lucide="message-circle" class="w-3 h-3"></i> واتسابي
               </a>
               <a href="mailto:${encodeURIComponent(emailTarget)}?subject=${encodeURIComponent('إشعار جارك: ' + n.title)}&body=${encodeURIComponent(msg)}" onclick="event.stopPropagation()" class="px-2.5 py-1 rounded-lg border border-zinc-300 bg-white text-zinc-800 text-xs font-black flex items-center gap-1 whitespace-nowrap">
@@ -2862,7 +2865,7 @@ html[data-theme="dark"] #btn-ai-search{background:var(--brand)!important;color:#
               <p class="font-black text-xs text-zinc-950 truncate">${esc(l.name.replace(" (تجريبي)", ""))}</p>
               <p class="text-xs font-bold text-zinc-500 truncate">${esc(l.village)} • ${esc(l.hours)}</p>
             </div>
-            ${wa ? `<a href="${esc(wa)}" target="_blank" rel="noopener" class="ai-match-wa bg-emerald-600 text-white text-xs font-black px-2.5 py-1.5 rounded-lg shrink-0">واتساب</a>` : (hasValidPhone(l.phone) ? `<a href="tel:${esc(cleanDigits(l.phone))}" class="ai-match-wa bg-zinc-950 text-[#FFD100] text-xs font-black px-2.5 py-1.5 rounded-lg shrink-0">اتصال</a>` : "")}
+            ${wa ? `<a href="${esc(wa)}" target="_blank" rel="noopener noreferrer" class="ai-match-wa bg-emerald-600 text-white text-xs font-black px-2.5 py-1.5 rounded-lg shrink-0">واتساب</a>` : (hasValidPhone(l.phone) ? `<a href="tel:${esc(cleanDigits(l.phone))}" class="ai-match-wa bg-zinc-950 text-[#FFD100] text-xs font-black px-2.5 py-1.5 rounded-lg shrink-0">اتصال</a>` : "")}
           </div>`;
         }).join("");
         return `
@@ -3138,7 +3141,7 @@ html[data-theme="dark"] #btn-ai-search{background:var(--brand)!important;color:#
                   <span class="card-clicks-count inline-flex items-center gap-1"><i data-lucide="message-circle" class="w-3.5 h-3.5"></i> ${Number(l.clicks) || 0} تواصل مباشر</span>
                 </div>
                 <div class="flex items-center gap-1.5">
-                  ${canWa ? `<a href="${esc(waHref)}" target="_blank" rel="noopener" class="card-wa-btn flex-1 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-black py-2 rounded-xl flex items-center justify-center gap-1.5 transition" data-id="${esc(l.id)}"><i data-lucide="message-circle" class="w-3.5 h-3.5"></i> واتساب</a>` : ""}
+                  ${canWa ? `<a href="${esc(waHref)}" target="_blank" rel="noopener noreferrer" class="card-wa-btn flex-1 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-black py-2 rounded-xl flex items-center justify-center gap-1.5 transition" data-id="${esc(l.id)}"><i data-lucide="message-circle" class="w-3.5 h-3.5"></i> واتساب</a>` : ""}
                   ${canCall ? `<a href="tel:${esc(cleanDigits(l.phone))}" class="card-call-btn ${canWa ? 'w-10' : 'flex-1 gap-1.5 text-xs font-black'} h-9 rounded-xl bg-zinc-950 hover:bg-zinc-800 text-[#FFD100] flex items-center justify-center transition" data-id="${esc(l.id)}" aria-label="اتصال مباشر"><i data-lucide="phone" class="w-3.5 h-3.5"></i>${canWa ? '' : ` اتصال (${esc(l.phone)})`}</a>` : `<span class="flex-1 h-9 rounded-xl bg-zinc-100 text-zinc-500 text-xs font-bold flex items-center justify-center">الهاتف غير متوفر</span>`}
                   <button type="button" class="px-3 h-9 rounded-xl border border-zinc-200 bg-zinc-50 hover:bg-zinc-100 text-zinc-800 text-xs font-black transition">التفاصيل</button>
                 </div>
@@ -3189,7 +3192,7 @@ html[data-theme="dark"] #btn-ai-search{background:var(--brand)!important;color:#
               ${it.desc ? `<p class="text-xs text-zinc-500 mt-0.5">${esc(it.desc)}</p>` : ''}
               <p class="text-amber-700 font-black text-xs mt-0.5">${esc(it.price)}</p>
             </div>
-            ${supportsWhatsApp(l.phone) ? `<a href="${esc(waLink(l.phone, `مرحباً، أستفسر عبر ${state.settings.brandName || "جارك"} عن: ${it.name} (${it.price}) لدى ${l.name}`))}" target="_blank" rel="noopener" class="det-item-wa px-2.5 py-1.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 text-emerald-800 text-xs font-black shrink-0">اسأل واتساب</a>` : ""}
+            ${supportsWhatsApp(l.phone) ? `<a href="${esc(waLink(l.phone, `مرحباً، أستفسر عبر ${state.settings.brandName || "جارك"} عن: ${it.name} (${it.price}) لدى ${l.name}`))}" target="_blank" rel="noopener noreferrer" class="det-item-wa px-2.5 py-1.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 text-emerald-800 text-xs font-black shrink-0">اسأل واتساب</a>` : ""}
           </div>`).join("")
         : `<p class="text-xs text-zinc-400">لا توجد منتجات مطابقة — يمكنك التواصل مباشرة للاستفسار.</p>`;
       document.querySelectorAll(".det-item-wa").forEach(a => a.addEventListener("click", () => { l.clicks += 1; saveState(); renderDirectory(); }));
@@ -4124,38 +4127,227 @@ html[data-theme="dark"] #btn-ai-search{background:var(--brand)!important;color:#
     });
     // === GARAK LIVE PULSE v4 LOGIC ===
     let officialPrices = {};
-    function renderDailyPrices() {
+    let priceBoardIdx = 0;
+    let priceBoardTimer = null;
+    let priceBoardPaused = false;
+    let priceBoardViewAll = false;
+    const PRICE_ROTATE_MS = 4000;
+
+    function buildPriceEntries() {
       ensurePulseState();
+      const keyMap = { poultry: "chicken" };
+      const localByKey = {};
+      (state.dailyPrices || []).forEach(p => {
+        localByKey[keyMap[p.id] || p.id] = p;
+      });
+      const seen = new Set();
+      const entries = [];
+      // 1) Official auto-fetched prices ALWAYS come first and are the primary source
+      Object.values(officialPrices).forEach(o => {
+        if (!o || o.price === null || o.price === undefined || o.price === "") return;
+        const k = o.key || "";
+        if (!k || seen.has(k)) return;
+        seen.add(k);
+        const local = localByKey[k] || null;
+        entries.push({ key: k, label: o.label || (local && local.item) || k, official: o, local });
+      });
+      // 2) Any local items without an official auto-fetched entry
+      (state.dailyPrices || []).forEach(p => {
+        const k = keyMap[p.id] || p.id;
+        if (seen.has(k)) return;
+        seen.add(k);
+        entries.push({ key: k, label: p.item || k, official: null, local: p });
+      });
+      return entries;
+    }
+
+    function stopPriceBoardTimer() {
+      if (priceBoardTimer) { clearInterval(priceBoardTimer); priceBoardTimer = null; }
+    }
+
+    function startPriceBoardTimer() {
+      stopPriceBoardTimer();
+      const reduced = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      if (priceBoardViewAll || priceBoardPaused || reduced) return;
+      const entries = buildPriceEntries();
+      if (entries.length <= 1) return;
+      priceBoardTimer = setInterval(() => {
+        if (document.hidden || priceBoardPaused || priceBoardViewAll) return;
+        const cur = buildPriceEntries();
+        if (cur.length <= 1) return;
+        priceBoardIdx = (priceBoardIdx + 1) % cur.length;
+        renderPriceBoardSpotlight(cur, true);
+      }, PRICE_ROTATE_MS);
+    }
+
+    function formatPriceWhen(d, t) {
+      if (!d) return "";
+      try {
+        return new Date(d).toLocaleString("ar-EG", {
+          timeZone: "Africa/Cairo",
+          day: "numeric",
+          month: "long",
+          ...(t ? { hour: "numeric", minute: "2-digit" } : {})
+        });
+      } catch (e) { return ""; }
+    }
+
+    function renderPriceBoardSpotlight(entries, animate) {
+      const row = document.getElementById("daily-prices-row");
+      if (!row || !entries.length) return;
+      if (priceBoardIdx >= entries.length) priceBoardIdx = 0;
+      if (priceBoardIdx < 0) priceBoardIdx = entries.length - 1;
+      const item = entries[priceBoardIdx];
+      const o = item.official;
+      const l = item.local;
+      const hasLocal = l && l.price !== null && l.price !== undefined && l.price !== "";
+      const ageHours = d => (Date.now() - new Date(d).getTime()) / 36e5;
+      const linkHtml = o && /^https:\/\//.test(o.source_url || "")
+        ? `<a href="${esc(o.source_url)}" target="_blank" rel="noopener noreferrer" data-src class="pb-source-link">${esc(o.source)}</a>`
+        : (o && o.source ? `<span>${esc(o.source)}</span>` : "");
+
+      let badgeHtml = "";
+      let mainPriceHtml = "";
+      let metaHtml = "";
+
+      if (o) {
+        badgeHtml = `<span class="pb-badge pb-badge-auto"><span class="pb-live-dot"></span>تحديث تلقائي</span>`;
+        mainPriceHtml = `<div class="pb-price-line"><span class="pb-price-val">${esc(String(o.price))}</span><span class="pb-price-unit">ج / ${esc(o.unit || "")}</span></div>`;
+        const stale = o.published_at && ageHours(o.published_at) > 72 && item.key !== "gas";
+        metaHtml = `<div class="pb-meta-line">${linkHtml}${o.published_at ? `<span>• نُشر ${esc(formatPriceWhen(o.published_at, o.has_time))}</span>` : ""}</div>` +
+          (stale ? `<p class="pb-stale">تنبيه: مضى على النشرة أكثر من 3 أيام</p>` : "");
+      } else if (hasLocal) {
+        badgeHtml = `<span class="pb-badge pb-badge-local">سعر التاجر</span>`;
+        mainPriceHtml = `<div class="pb-price-line"><span class="pb-price-val">${esc(String(l.price))}</span><span class="pb-price-unit">ج / ${esc(l.unit || "")}</span></div>`;
+        metaHtml = `<div class="pb-meta-line"><span>${esc(l.source_shop || l.village || "")}</span>${l.updated_at ? `<span>• ${esc(formatPriceWhen(l.updated_at, true))}</span>` : ""}</div>`;
+      } else {
+        badgeHtml = `<span class="pb-badge pb-badge-wait">بانتظار السعر</span>`;
+        mainPriceHtml = `<p class="pb-wait-text">لم يُنشر سعر رسمي لهذه السلعة بعد</p>`;
+      }
+
+      const dotsHtml = entries.length > 1
+        ? entries.map((_, i) => `<button type="button" class="pb-dot ${i === priceBoardIdx ? "is-active" : ""}" data-pb-dot="${i}" aria-label="عرض السلعة ${i + 1} من ${entries.length}"></button>`).join("")
+        : "";
+
+      row.className = "pb-wrap";
+      row.innerHTML = `
+        <div class="pb-card ${animate ? "pb-anim-in" : ""} ${priceBoardPaused ? "is-paused" : ""}" data-price-id="${esc(l ? l.id : item.key)}">
+          ${entries.length > 1 ? `<div class="pb-progress-track"><div class="pb-progress-bar" style="animation-duration:${PRICE_ROTATE_MS}ms"></div></div>` : ""}
+          <div class="pb-card-top">
+            <p class="pb-item-name">${esc(item.label)}</p>
+            ${badgeHtml}
+          </div>
+          ${mainPriceHtml}
+          ${metaHtml}
+          ${entries.length > 1 ? `
+          <div class="pb-controls">
+            <div class="pb-nav-group">
+              <button type="button" class="pb-nav-btn" data-pb-prev aria-label="السلعة السابقة">›</button>
+              <button type="button" class="pb-nav-btn" data-pb-next aria-label="السلعة التالية">‹</button>
+              <span class="pb-counter">${priceBoardIdx + 1} / ${entries.length}</span>
+            </div>
+            <div class="pb-dots">${dotsHtml}</div>
+            <button type="button" class="pb-pause-btn" data-pb-toggle aria-label="${priceBoardPaused ? "تشغيل التبديل التلقائي" : "إيقاف التبديل التلقائي"}">${priceBoardPaused ? "تشغيل" : "إيقاف"}</button>
+          </div>` : ""}
+        </div>`;
+
+      const card = row.querySelector(".pb-card");
+      row.querySelectorAll("[data-src]").forEach(x => x.addEventListener("click", e => e.stopPropagation()));
+      row.querySelector("[data-pb-prev]")?.addEventListener("click", e => {
+        e.stopPropagation();
+        const cur = buildPriceEntries();
+        priceBoardIdx = (priceBoardIdx - 1 + cur.length) % cur.length;
+        renderPriceBoardSpotlight(cur, true);
+        startPriceBoardTimer();
+      });
+      row.querySelector("[data-pb-next]")?.addEventListener("click", e => {
+        e.stopPropagation();
+        const cur = buildPriceEntries();
+        priceBoardIdx = (priceBoardIdx + 1) % cur.length;
+        renderPriceBoardSpotlight(cur, true);
+        startPriceBoardTimer();
+      });
+      row.querySelectorAll("[data-pb-dot]").forEach(btn => {
+        btn.addEventListener("click", e => {
+          e.stopPropagation();
+          const cur = buildPriceEntries();
+          priceBoardIdx = Number(btn.dataset.pbDot) || 0;
+          renderPriceBoardSpotlight(cur, true);
+          startPriceBoardTimer();
+        });
+      });
+      row.querySelector("[data-pb-toggle]")?.addEventListener("click", e => {
+        e.stopPropagation();
+        priceBoardPaused = !priceBoardPaused;
+        renderPriceBoardSpotlight(buildPriceEntries(), false);
+        startPriceBoardTimer();
+      });
+      if (card) {
+        let touchX = null;
+        card.addEventListener("touchstart", e => {
+          touchX = e.touches && e.touches[0] ? e.touches[0].clientX : null;
+          card.classList.add("is-paused");
+          stopPriceBoardTimer();
+        }, { passive: true });
+        card.addEventListener("touchend", e => {
+          const endX = e.changedTouches && e.changedTouches[0] ? e.changedTouches[0].clientX : null;
+          if (touchX !== null && endX !== null && Math.abs(endX - touchX) > 40) {
+            const cur = buildPriceEntries();
+            // In RTL, swipe left moves to next? Keep intuitive directional step
+            priceBoardIdx = endX < touchX ? (priceBoardIdx + 1) % cur.length : (priceBoardIdx - 1 + cur.length) % cur.length;
+            renderPriceBoardSpotlight(cur, true);
+          } else if (!priceBoardPaused) {
+            card.classList.remove("is-paused");
+          }
+          touchX = null;
+          startPriceBoardTimer();
+        }, { passive: true });
+        card.addEventListener("mouseenter", () => { if (!priceBoardPaused) { card.classList.add("is-paused"); stopPriceBoardTimer(); } });
+        card.addEventListener("mouseleave", () => { if (!priceBoardPaused) { card.classList.remove("is-paused"); startPriceBoardTimer(); } });
+        card.addEventListener("click", () => {
+          const id = card.dataset.priceId;
+          if (id) openPriceModal(id);
+        });
+      }
+    }
+
+    function renderDailyPrices() {
       const row = document.getElementById("daily-prices-row");
       if (!row) return;
-      const officialKey = { poultry: "chicken" };
-      row.innerHTML = state.dailyPrices.map(p => {
-        const has = p.price !== null && p.price !== undefined && p.price !== "";
-        const o = officialPrices[officialKey[p.id] || p.id];
-        const age = d => (Date.now() - new Date(d).getTime()) / 36e5;
-        const when = (d, t) => d ? new Date(d).toLocaleString("ar-EG", { timeZone: "Africa/Cairo", day: "numeric", month: "long", ...(t ? { hour: "numeric", minute: "2-digit" } : {}) }) : "";
+      const modeBtn = document.getElementById("btn-prices-mode");
+      if (modeBtn) modeBtn.innerHTML = `<span>${priceBoardViewAll ? "لوحة متحركة" : "عرض الكل"}</span>`;
+      const entries = buildPriceEntries();
+      if (!entries.length) {
+        stopPriceBoardTimer();
+        row.innerHTML = `<p class="text-xs text-zinc-500">لا توجد أسعار متاحة حالياً.</p>`;
+        return;
+      }
+      if (!priceBoardViewAll) {
+        renderPriceBoardSpotlight(entries, false);
+        startPriceBoardTimer();
+        return;
+      }
+      stopPriceBoardTimer();
+      row.className = "flex gap-2.5 overflow-x-auto no-scrollbar pb-1";
+      row.innerHTML = entries.map(item => {
+        const o = item.official;
+        const l = item.local;
+        const hasLocal = l && l.price !== null && l.price !== undefined && l.price !== "";
         const link = o && /^https:\/\//.test(o.source_url || "") ? `<a href="${esc(o.source_url)}" target="_blank" rel="noopener noreferrer" data-src class="underline font-bold">${esc(o.source)}</a>` : "";
-        const merchantTs = p.updated_at ? new Date(p.updated_at).getTime() : 0;
-        const officialTs = o?.published_at ? new Date(o.published_at).getTime() : 0;
-        // يعرض الأحدث دائماً في الأعلى (تحديث تلقائي أم إدخال تاجر) مع إظهار الآخر للمقارنة
-        const localIsPrimary = has && (!o || merchantTs >= officialTs);
-        const body = localIsPrimary
-          ? `<div class="flex items-center justify-between gap-1"><span class="price-badge bg-emerald-100 text-emerald-800">سعر التاجر</span></div>
-             <p class="font-black text-base text-emerald-700">${esc(String(p.price))} <span class="text-xs">ج/${esc(p.unit)}</span></p>
-             <p class="text-[11px] text-zinc-600 truncate">من التاجر: ${esc(p.source_shop || p.village)}</p>
-             <p class="text-[11px] text-zinc-500">${esc(when(p.updated_at, true))}</p>
-             ${o ? `<div class="price-compare-box text-zinc-600"><span class="font-black text-blue-700">المنشور:</span> <b>${esc(String(o.price))}</b> ج/${esc(o.unit)} (${esc(when(o.published_at, o.has_time))}) ${link}</div>` : ""}`
-          : o
-          ? `<div class="flex items-center justify-between gap-1"><span class="price-badge bg-blue-100 text-blue-800">تحديث تلقائي</span></div>
-             <p class="font-black text-base text-emerald-700">${esc(String(o.price))} <span class="text-xs">ج/${esc(o.unit)}</span></p>
+        const body = o
+          ? `<div class="flex items-center justify-between gap-1"><span class="pb-badge pb-badge-auto"><span class="pb-live-dot"></span>تحديث تلقائي</span></div>
+             <p class="font-black text-base text-emerald-700">${esc(String(o.price))} <span class="text-xs">ج/${esc(o.unit || "")}</span></p>
              <p class="text-[11px] text-zinc-600">${link}</p>
-             <p class="text-[11px] text-zinc-500">نُشر ${esc(when(o.published_at, o.has_time))}</p>
-             ${has ? `<div class="price-compare-box text-zinc-600"><span class="font-black text-emerald-700">التاجر:</span> <b>${esc(String(p.price))}</b> ج/${esc(p.unit)} (${esc(when(p.updated_at))})</div>` : ""}
-             ${age(o.published_at) > 72 && p.id !== "gas" ? `<p class="text-[11px] font-bold text-amber-700">مضى عليه أكثر من 3 أيام</p>` : ""}`
+             <p class="text-[11px] text-zinc-500">نُشر ${esc(formatPriceWhen(o.published_at, o.has_time))}</p>`
+          : hasLocal
+          ? `<div class="flex items-center justify-between gap-1"><span class="pb-badge pb-badge-local">سعر التاجر</span></div>
+             <p class="font-black text-base text-emerald-700">${esc(String(l.price))} <span class="text-xs">ج/${esc(l.unit || "")}</span></p>
+             <p class="text-[11px] text-zinc-600 truncate">${esc(l.source_shop || l.village || "")}</p>
+             <p class="text-[11px] text-zinc-500">${esc(formatPriceWhen(l.updated_at, true))}</p>`
           : `<p class="text-xs font-bold text-amber-700">بانتظار السعر</p>`;
         return `
-          <div class="price-tile shrink-0 rounded-2xl border ${localIsPrimary || o ? 'border-emerald-200 bg-emerald-50/40' : 'border-zinc-200 bg-zinc-50'} p-3 space-y-1 cursor-pointer hover:border-amber-400 transition" data-price-id="${esc(p.id)}">
-            <p class="font-black text-xs text-zinc-900 truncate">${esc(p.item)}</p>${body}
+          <div class="price-tile shrink-0 rounded-2xl border ${o ? 'border-emerald-200 bg-emerald-50/40' : 'border-zinc-200 bg-zinc-50'} p-3 space-y-1 cursor-pointer hover:border-amber-400 transition" data-price-id="${esc(l ? l.id : item.key)}">
+            <p class="font-black text-xs text-zinc-900 truncate">${esc(item.label)}</p>${body}
           </div>`;
       }).join("");
       row.querySelectorAll("[data-src]").forEach(x => x.addEventListener("click", e => e.stopPropagation()));
@@ -4163,6 +4355,11 @@ html[data-theme="dark"] #btn-ai-search{background:var(--brand)!important;color:#
         el.onclick = () => openPriceModal(el.dataset.priceId);
       });
     }
+
+    document.getElementById("btn-prices-mode")?.addEventListener("click", () => {
+      priceBoardViewAll = !priceBoardViewAll;
+      renderDailyPrices();
+    });
 
     function openPriceModal(preselectId) {
       const modal = document.getElementById("modal-price");
@@ -4217,7 +4414,7 @@ html[data-theme="dark"] #btn-ai-search{background:var(--brand)!important;color:#
               <p class="text-xs text-zinc-500">الطالب: <b>${esc(r.author_name || "من أهل البلد")}</b></p>
             </div>
             <div class="flex flex-wrap gap-2 pt-2 border-t border-zinc-100">
-              ${waHref ? `<a href="${esc(waHref)}" target="_blank" rel="noopener" class="flex-1 text-center px-3 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-black transition">رد على واتساب</a>` : ''}
+              ${waHref ? `<a href="${esc(waHref)}" target="_blank" rel="noopener noreferrer" class="flex-1 text-center px-3 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-black transition">رد على واتساب</a>` : ''}
               ${cleanPh ? `<a href="tel:${esc(cleanPh)}" class="px-3 py-2 rounded-xl bg-[#0F2342] text-[#F6B21B] text-xs font-black">اتصال</a>` : ''}
               <button type="button" data-close-req="${esc(r.id)}" class="px-2.5 py-2 rounded-xl border border-zinc-200 hover:bg-zinc-100 text-xs font-bold text-zinc-600">تم ✓</button>
             </div>
@@ -4316,11 +4513,11 @@ html[data-theme="dark"] #btn-ai-search{background:var(--brand)!important;color:#
               <span class="px-2.5 py-1 rounded-full text-xs font-black whitespace-nowrap shrink-0 ${c.is_available ? 'bg-emerald-100 text-emerald-800' : 'bg-zinc-100 text-zinc-500'}">${c.is_available ? '🟢 متاح الآن' : 'غير متاح'}</span>
             </div>
             <div class="flex flex-wrap gap-2 pt-2 border-t border-zinc-100">
-              ${wa ? `<a href="${esc(wa)}" target="_blank" rel="noopener" class="flex-1 text-center px-3 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-black">واتساب</a>` : ''}
+              ${wa ? `<a href="${esc(wa)}" target="_blank" rel="noopener noreferrer" class="flex-1 text-center px-3 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-black">واتساب</a>` : ''}
               <a href="tel:${esc(cleanDigits(c.phone))}" class="px-3 py-2 rounded-xl bg-[#0F2342] text-[#F6B21B] text-xs font-black">اتصال</a>
               <button type="button" data-pick-courier="${esc(c.id)}" class="px-3 py-2 rounded-xl border border-zinc-300 bg-zinc-50 text-zinc-800 text-xs font-black">اطلب منه</button>
               <button type="button" data-rate-courier="${esc(c.id)}" data-rate-name="${esc(c.name)}" class="px-2.5 py-1.5 rounded-xl border border-amber-200 bg-amber-50 text-amber-900 text-xs font-black">⭐ قيّم</button>
-              ${reportWa ? `<a href="${esc(reportWa)}" target="_blank" rel="noopener" class="px-2.5 py-1.5 rounded-xl border border-red-200 bg-red-50 text-red-700 text-xs font-black">⚠ إبلاغ</a>` : ''}
+              ${reportWa ? `<a href="${esc(reportWa)}" target="_blank" rel="noopener noreferrer" class="px-2.5 py-1.5 rounded-xl border border-red-200 bg-red-50 text-red-700 text-xs font-black">⚠ إبلاغ</a>` : ''}
               ${canToggle ? `<button type="button" data-toggle-avail="${esc(c.id)}" data-cur="${c.is_available ? '1' : '0'}" class="w-full px-3 py-1.5 rounded-xl border ${c.is_available ? 'border-amber-300 bg-amber-50 text-amber-900' : 'border-emerald-300 bg-emerald-50 text-emerald-900'} text-xs font-black">${c.is_available ? 'تغيير إلى غير متاح' : '✓ أنا متاح الآن للتوصيل'}</button>` : ''}
             </div>
           </div>`;
@@ -4374,7 +4571,7 @@ html[data-theme="dark"] #btn-ai-search{background:var(--brand)!important;color:#
                 <span class="text-zinc-400 font-bold">${new Date(o.created_at).toLocaleString("ar-EG", { dateStyle: "short", timeStyle: "short" })} • الدفع عند الاستلام</span>
                 <div class="flex items-center gap-1.5">
                   ${assigned ? `<button type="button" data-ord-rate="${esc(assigned.id)}" data-ord-rate-name="${esc(assigned.name)}" data-ord-id="${esc(o.id)}" class="px-2 py-1 rounded-lg bg-amber-50 border border-amber-200 text-amber-900 font-black">⭐ قيّم المندوب</button>` : ''}
-                  ${repOrd ? `<a href="${esc(repOrd)}" target="_blank" rel="noopener" class="px-2 py-1 rounded-lg bg-red-50 border border-red-200 text-red-700 font-black">⚠ إبلاغ</a>` : ''}
+                  ${repOrd ? `<a href="${esc(repOrd)}" target="_blank" rel="noopener noreferrer" class="px-2 py-1 rounded-lg bg-red-50 border border-red-200 text-red-700 font-black">⚠ إبلاغ</a>` : ''}
                 </div>
               </div>
             </div>`;
@@ -4516,12 +4713,12 @@ html[data-theme="dark"] #btn-ai-search{background:var(--brand)!important;color:#
               <option value="">إسناد لمندوب...</option>
               ${approvedCouriers.map(c => `<option value="${esc(c.id)}" ${o.courier_id === c.id ? 'selected' : ''}>${esc(c.name)} (${esc(c.vehicle)})</option>`).join("")}
             </select>
-            <a href="${esc(waLink(o.customer_phone, 'مرحباً بخصوص طلب التوصيل الخاص بك من جارك'))}" target="_blank" rel="noopener" class="px-2.5 py-1 rounded-lg bg-emerald-600 text-white font-black">واتساب العميل</a>
+            <a href="${esc(waLink(o.customer_phone, 'مرحباً بخصوص طلب التوصيل الخاص بك من جارك'))}" target="_blank" rel="noopener noreferrer" class="px-2.5 py-1 rounded-lg bg-emerald-600 text-white font-black">واتساب العميل</a>
             ${assigned ? `<a href="${esc(waLink(assigned.phone, `🛵 طلب توصيل جديد:
 من: ${o.pickup_place}
 إلى: ${o.dropoff_area}
 الطلب: ${o.items_text}
-العميل: ${o.customer_name} (${o.customer_phone})`))}" target="_blank" rel="noopener" class="px-2.5 py-1 rounded-lg bg-[#0F2342] text-[#F6B21B] font-black">واتساب المندوب</a>` : ''}
+العميل: ${o.customer_name} (${o.customer_phone})`))}" target="_blank" rel="noopener noreferrer" class="px-2.5 py-1 rounded-lg bg-[#0F2342] text-[#F6B21B] font-black">واتساب المندوب</a>` : ''}
           </div>
         </div>`;
       }).join("");
@@ -4758,13 +4955,19 @@ html[data-theme="dark"] #btn-ai-search{background:var(--brand)!important;color:#
       ensurePulseState();
       const items = [];
 
-      // 1) Priced items from dailyPrices (only real updated prices — zero fake figures!)
-      const priced = (state.dailyPrices || []).filter(p => p.price !== null && p.price !== undefined && p.price !== "");
-      if (priced.length > 0) {
-        for (const p of priced) {
+      // 1) Official auto-fetched prices first (matching Rotating Price Board — zero stale test overrides!)
+      const tickerPrices = (typeof buildPriceEntries === "function" ? buildPriceEntries() : [])
+        .map(e => e.official
+          ? { label: e.label, price: e.official.price, unit: e.official.unit || "" }
+          : (e.local && e.local.price !== null && e.local.price !== undefined && e.local.price !== ""
+              ? { label: e.label, price: e.local.price, unit: e.local.unit || "" }
+              : null))
+        .filter(Boolean);
+      if (tickerPrices.length > 0) {
+        for (const p of tickerPrices) {
           items.push({
             action: "prices",
-            html: `📈 ${esc(p.item)}: <span class="garak-ticker-val">${esc(String(p.price))} ج/${esc(p.unit)}</span>`
+            html: `📈 ${esc(p.label)}: <span class="garak-ticker-val">${esc(String(p.price))} ج/${esc(p.unit)}</span>`
           });
         }
       } else {
@@ -4924,10 +5127,16 @@ html[data-theme="dark"] #btn-ai-search{background:var(--brand)!important;color:#
     }
     document.getElementById("btn-refresh-prices")?.addEventListener("click", async () => {
       const btn = document.getElementById("btn-refresh-prices");
-      if (btn) btn.classList.add("opacity-60");
-      await loadOfficialPrices();
-      if (btn) btn.classList.remove("opacity-60");
-      if (typeof showToast === "function") showToast("تم تحديث الأسعار الرسمية الآن ✓");
+      if (!btn || btn.disabled) return;
+      btn.disabled = true;
+      btn.classList.add("opacity-60");
+      try {
+        await loadOfficialPrices();
+        if (typeof showToast === "function") showToast("تم تحديث الأسعار الرسمية الآن ✓");
+      } finally {
+        btn.disabled = false;
+        btn.classList.remove("opacity-60");
+      }
     });
     setInterval(() => { if (!document.hidden) loadOfficialPrices(); }, 15 * 60 * 1000);
 
@@ -4935,8 +5144,14 @@ html[data-theme="dark"] #btn-ai-search{background:var(--brand)!important;color:#
     applySiteSettings();
     renderLiveTicker();
     loadOfficialPrices();
-    setInterval(loadOfficialPrices, 18e5);
-    document.addEventListener("visibilitychange", () => { if (!document.hidden) loadOfficialPrices(); });
+    document.addEventListener("visibilitychange", () => {
+      if (!document.hidden) {
+        loadOfficialPrices();
+        if (typeof startPriceBoardTimer === "function") startPriceBoardTimer();
+      } else if (typeof stopPriceBoardTimer === "function") {
+        stopPriceBoardTimer();
+      }
+    });
     if (state.profile && state.profile.name) document.getElementById("profile-label-desk").textContent = `أهلاً، ${state.profile.name.split(" ")[0]}`;
     switchMode("directory");
   </script>

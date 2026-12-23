@@ -48,11 +48,11 @@
         <label style="${lblCss}">النشاط أو المندوب
           <select id="sb-target" aria-label="النشاط أو المندوب" style="${inpCss};padding-inline-end:26px"></select>
         </label>
-        <div style="display:grid;grid-template-columns:72px 1fr 1.25fr;gap:8px;align-items:end">
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
           <label style="${lblCss}">الشهور<input id="sb-months" type="number" min="1" max="24" value="1" style="${inpCss};text-align:center"></label>
-          <label style="${lblCss}">المبلغ (0=منحة)<input id="sb-amount" type="number" min="0" style="${inpCss};text-align:center"></label>
-          <label style="${lblCss}">طريقة الدفع<select id="sb-method" style="${inpCss};padding-inline:8px 18px"><option>فودافون كاش</option><option>إنستاباي</option><option>نقدي</option><option>منحة</option></select></label>
+          <label style="${lblCss}">المبلغ (0 = منحة)<input id="sb-amount" type="number" min="0" style="${inpCss};text-align:center"></label>
         </div>
+        <label style="${lblCss}">طريقة الدفع<select id="sb-method" style="${inpCss};padding-inline:12px 28px"><option>فودافون كاش</option><option>إنستاباي</option><option>نقدي</option><option>منحة</option></select></label>
         <button id="sb-add" type="button" style="width:100%;height:42px;border-radius:12px;background:#047857;color:#FFFFFF;font-weight:900;font-size:13px;cursor:pointer;border:0;box-shadow:0 2px 8px rgba(4,120,87,.22)">✓ تفعيل باقة «مميز»</button>
       </div>
 
@@ -79,7 +79,7 @@
       li.firstChild.textContent = `${w.name}: ${days < 0 ? "انتهى" : "ينتهي"} ${ar(x.ends)}`;
       let p = String(w.phone || "").replace(/\D/g, ""); if (p.startsWith("0")) p = "2" + p;
       if (days <= 14 && p) {
-        const a = el('<a target="_blank" rel="noopener" style="text-decoration:underline;font-weight:800;color:#047857;white-space:nowrap">تذكير واتساب</a>');
+        const a = el('<a target="_blank" rel="noopener noreferrer" style="text-decoration:underline;font-weight:800;color:#047857;white-space:nowrap">تذكير واتساب</a>');
         a.href = `https://wa.me/${p}?text=` + encodeURIComponent(`أهلاً، اشتراك «مميز» في جارك لنشاط ${w.name} ينتهي ${ar(x.ends)}. للتجديد ${cfg.price_featured} ج شهرياً.`);
         li.append(a);
       }
@@ -91,10 +91,20 @@
       if (error) return typeof showToast === "function" && showToast("تعذّر التنفيذ: " + error.message);
       location.reload();
     };
-    $("save").onclick = e => run(e.target, () => db.from("platform_settings").update({ free_until: $("free").value, price_featured: Number($("price").value) }).eq("id", true));
+    $("save").onclick = e => {
+      const freeUntil = $("free").value;
+      const priceVal = Number($("price").value);
+      if (!freeUntil || isNaN(priceVal) || priceVal < 0) return typeof showToast === "function" && showToast("تحقق من تاريخ النهاية والسعر");
+      run(e.target, () => db.from("platform_settings").update({ free_until: freeUntil, price_featured: priceVal }).eq("id", true));
+    };
     $("add").onclick = e => {
-      const [kind, ...id] = $("target").value.split(":");
-      run(e.target, () => db.rpc("admin_subscribe", { p_kind: kind, p_id: id.join(":"), p_months: Number($("months").value), p_amount: Number($("amount").value), p_method: $("method").value }));
+      const raw = $("target").value || "";
+      if (!raw.includes(":")) return typeof showToast === "function" && showToast("اختر نشاطاً أو مندوباً أولاً");
+      const months = Number($("months").value);
+      const amount = Number($("amount").value);
+      if (isNaN(months) || months < 1 || months > 24 || isNaN(amount) || amount < 0) return typeof showToast === "function" && showToast("تحقق من عدد الشهور والمبلغ");
+      const [kind, ...id] = raw.split(":");
+      run(e.target, () => db.rpc("admin_subscribe", { p_kind: kind, p_id: id.join(":"), p_months: months, p_amount: amount, p_method: $("method").value }));
     };
   }
   let timer; db.auth.onAuthStateChange(() => { clearTimeout(timer); timer = setTimeout(admin, 500); });

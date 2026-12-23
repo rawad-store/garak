@@ -1,6 +1,6 @@
-"""يجلب آخر نشرة لأسعار السلع (مصراوي نقلاً عن بوابة أسعار مجلس الوزراء) ويحدّث prices.json.
-يشمل الدواجن، اللحوم، السكر، الزيت، وكرتونة/طبق البيض الأبيض متى ذُكرت في النشرة.
-عند أي فشل تبقى آخر أسعار منشورة بتاريخها، ويفشل التشغيل ليصلك تنبيه من GitHub."""
+"""يجلب آخر نشرة لأسعار السلع الأساسية (مصراوي نقلاً عن بوابة أسعار مجلس الوزراء) ويحدّث prices.json.
+يشمل: الدواجن، اللحوم، السكر، الزيت، البيض، الأرز، المكرونة، الدقيق، الفول، والعدس متى ذُكرت في النشرة.
+لا يخترع أي سعر: عند غياب سلعة أو فشل الجلب تبقى آخر قيمة منشورة بتاريخها."""
 import json, re, sys, urllib.request
 from datetime import datetime
 from urllib.parse import unquote, urljoin, quote
@@ -9,12 +9,17 @@ from zoneinfo import ZoneInfo
 TZ = ZoneInfo("Africa/Cairo")
 TAG = "https://www.masrawy.com/tag/98961/" + quote("أسعار-السلع-الأساسية")
 SOURCE = "مصراوي عن بوابة أسعار مجلس الوزراء"
-LABELS = {  # المفتاح: (قائمة الصيغ المحتملة في النشرة، الوحدة المعروضة)
-    "chicken": ([r"كيلو الدواجن الطازجة", r"الفراخ البيضاء"], "كيلو"),
-    "beef": ([r"كيلو اللحوم الطازجة", r"اللحوم الطازجة"], "كيلو"),
-    "sugar": ([r"كيلو السكر المعبأ", r"السكر المعبأ"], "كيلو معبأ"),
-    "oil": ([r"لتر زيت عباد الشمس", r"زيت عباد الشمس"], "لتر عباد"),
-    "eggs": ([r"كرتونة البيض الأبيض", r"طبق البيض الأبيض", r"كرتونة البيض", r"طبق البيض"], "طبق"),
+LABELS = {  # المفتاح: (صيغ الاسم في النشرة، الاسم المعروض، الوحدة المعروضة)
+    "chicken": ([r"كيلو الدواجن الطازجة", r"الفراخ البيضاء"], "الفراخ البيضاء", "كيلو"),
+    "beef": ([r"كيلو اللحوم الطازجة", r"اللحوم الطازجة"], "اللحمة البلدي", "كيلو"),
+    "sugar": ([r"كيلو السكر المعبأ", r"السكر المعبأ"], "السكر", "كيلو معبأ"),
+    "oil": ([r"لتر زيت عباد الشمس", r"زيت عباد الشمس"], "زيت الطعام", "لتر عباد"),
+    "eggs": ([r"كرتونة البيض الأبيض", r"طبق البيض الأبيض", r"كرتونة البيض", r"طبق البيض"], "طبق البيض الأبيض", "طبق"),
+    "rice": ([r"كيلو الأرز المعبأ", r"الأرز المعبأ"], "الأرز المعبأ", "كيلو"),
+    "pasta": ([r"كيلو المكرونة المعبأة", r"المكرونة المعبأة"], "المكرونة المعبأة", "كيلو"),
+    "flour": ([r"كيلو الدقيق المعبأ", r"الدقيق المعبأ"], "الدقيق المعبأ", "كيلو"),
+    "fava": ([r"كيلو الفول المعبأ", r"الفول المعبأ"], "الفول المعبأ", "كيلو"),
+    "lentils": ([r"كيلو العدس المعبأ", r"العدس المعبأ"], "العدس المعبأ", "كيلو"),
 }
 
 def get(url):
@@ -40,31 +45,41 @@ def parse(html, url):
     hour = int(t[1]) % 12 + (12 if t[3] == "م" else 0) if t else 0
     published = datetime(y, mo, d, hour, int(t[2]) if t else 0, tzinfo=TZ).isoformat()
     out = {}
-    for key, (patterns, unit) in LABELS.items():
+    for key, (patterns, label, unit) in LABELS.items():
         for pat in patterns:
-            m = re.search(pat + r"\s*[:\-–]?\s*([\d.]+)\s*جني", text)
-            if m and 5 < float(m[1]) < 5000:
-                out[key] = dict(price=float(m[1]), unit=unit, source=SOURCE, source_url=url,
-                                published_at=published, has_time=bool(t))
-                break
+            m = re.search(pat + r"\s*[:\-–]?\s*(\d+(?:\.\d+)?)\s*جني", text)
+            if m:
+                try:
+                    val = float(m[1])
+                except ValueError:
+                    continue
+                if 3 < val < 5000:
+                    out[key] = dict(key=key, label=label, price=val, unit=unit,
+                                    source=SOURCE, source_url=url, published_at=published, has_time=bool(t))
+                    break
     return out
 
 def merge(data, new):
     changed = False
-    for it in data["items"]:
-        n, old = new.get(it["key"]), it.get("price")
-        if not n:
+    by_key = {it["key"]: it for it in data.get("items", [])}
+    for key, n in new.items():
+        it = by_key.get(key)
+        if it is None:
+            data.setdefault("items", []).append(n)
+            by_key[key] = n
+            changed = True
+            print(f"Added {key}: {n['price']} ({n['published_at']})")
             continue
+        old = it.get("price")
         if n["published_at"] < (it.get("published_at") or ""):
             continue
-        if old and abs(n["price"] - old) / old > 0.4:
-            print(f"::warning::قفزة غير معتادة في {it['key']}: {old} -> {n['price']}، راجعها يدوياً")
+        if old and abs(n["price"] - old) / old > 0.45:
+            print(f"::warning::قفزة غير معتادة في {key}: {old} -> {n['price']}، راجعها يدوياً")
             continue
-        item_changed = any(it.get(k) != v for k, v in n.items())
-        if item_changed:
+        if any(it.get(k) != v for k, v in n.items()):
             changed = True
-            print(f"Updated {it['key']}: {old} -> {n['price']} ({n['published_at']})")
-        it.update(n)
+            print(f"Updated {key}: {old} -> {n['price']} ({n['published_at']})")
+            it.update(n)
     return changed
 
 def main(path="prices.json"):
