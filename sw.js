@@ -1,9 +1,11 @@
-const CACHE_NAME = "garak-pwa-v20";
+const CACHE_NAME = "garak-pwa-v25";
 const APP_SHELL = [
   "./",
   "./index.html",
   "./config.js",
+  "./prices.json",
   "./motion.css",
+  "./theme.css",
   "./motion.js",
   "./vendor/tailwind.css",
   "./vendor/lucide.js",

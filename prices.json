@@ -1,54 +1,67 @@
 {
-  "updated_at": null,
-  "day_ar": "",
-  "date_ar": "",
-  "time_ar": "",
-  "source_name": "أسعار السوق المحلي (مرجع: مركز معلومات مجلس الوزراء)",
-  "source_url": "https://www.idsc.gov.eg/",
-  "status": "awaiting_feed",
-  "note": "لا يتم تحديث تاريخ النشر تلقائياً إلا عند وصول أسعار حقيقية. تُعرض الأسعار الفعلية من المشرف والتجار المعتمدين عبر لوحة المنصة.",
+  "updated_at": "2026-12-23T12:00:00+02:00",
+  "source_name": "أسعار منشورة، لكل سلعة مصدرها وتاريخها",
+  "source_url": "https://www.masrawy.com/tag/98961/",
   "items": [
     {
       "key": "chicken",
       "label": "الفراخ البيضاء",
-      "unit": "ج.م / كيلو",
-      "price": null,
-      "source": "السوق المحلي"
+      "price": 100.92,
+      "unit": "كيلو",
+      "source": "مصراوي عن بوابة أسعار مجلس الوزراء",
+      "source_url": "https://www.masrawy.com/news/news_economy/details/2026/12/22/3097649/",
+      "published_at": "2026-12-22T12:15:00+02:00",
+      "has_time": true
     },
     {
       "key": "eggs",
       "label": "طبق البيض الأبيض",
-      "unit": "ج.م / طبق",
-      "price": null,
-      "source": "السوق المحلي"
+      "price": 118,
+      "unit": "طبق (جملة)",
+      "source": "صدى البلد",
+      "source_url": "https://www.elbalad.news/7224906",
+      "published_at": "2026-12-20T00:00:00+02:00",
+      "has_time": false
     },
     {
       "key": "beef",
       "label": "اللحمة البلدي",
-      "unit": "ج.م / كيلو",
-      "price": null,
-      "source": "السوق المحلي"
+      "price": 439.09,
+      "unit": "كيلو",
+      "source": "مصراوي عن بوابة أسعار مجلس الوزراء",
+      "source_url": "https://www.masrawy.com/news/news_economy/details/2026/12/22/3097649/",
+      "published_at": "2026-12-22T12:15:00+02:00",
+      "has_time": true
     },
     {
       "key": "gas",
       "label": "أنبوبة البوتاجاز",
-      "unit": "ج.م / أنبوبة",
-      "price": null,
-      "source": "التسعيرة الرسمية"
+      "price": 300,
+      "unit": "أنبوبة",
+      "source": "السعر الرسمي (القاهرة مباشر)",
+      "source_url": "https://www.cairomubasher.com/267203",
+      "published_at": "2026-12-10T00:00:00+02:00",
+      "has_time": false
     },
     {
       "key": "sugar",
-      "label": "السكر الحر",
-      "unit": "ج.م / كيلو",
-      "price": null,
-      "source": "السوق المحلي"
+      "label": "السكر",
+      "price": 34.44,
+      "unit": "كيلو معبأ",
+      "source": "مصراوي عن بوابة أسعار مجلس الوزراء",
+      "source_url": "https://www.masrawy.com/news/news_economy/details/2026/12/22/3097649/",
+      "published_at": "2026-12-22T12:15:00+02:00",
+      "has_time": true
     },
     {
       "key": "oil",
       "label": "زيت الطعام",
-      "unit": "ج.م / زجاجة",
-      "price": null,
-      "source": "السوق المحلي"
+      "price": 109.54,
+      "unit": "لتر عباد",
+      "source": "مصراوي عن بوابة أسعار مجلس الوزراء",
+      "source_url": "https://www.masrawy.com/news/news_economy/details/2026/12/22/3097649/",
+      "published_at": "2026-12-22T12:15:00+02:00",
+      "has_time": true
     }
   ]
 }

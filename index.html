@@ -30,7 +30,7 @@
     <script src="vendor/lucide.js"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Alexandria:wght@600;700;800;900&family=Cairo:wght@700;900&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Alexandria:wght@600;700;800;900&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
   <style>
     * { font-family: 'Cairo', system-ui, -apple-system, sans-serif; -webkit-tap-highlight-color: transparent; }
     html, body { overflow-x: hidden; max-width: 100vw; scroll-behavior: smooth; }
@@ -494,6 +494,7 @@ html[data-theme="dark"] #btn-ai-search{background:var(--brand)!important;color:#
 </style>
 <link rel="stylesheet" href="vendor/tailwind.css">
 <link rel="stylesheet" href="motion.css">
+<link rel="stylesheet" href="theme.css">
 </head>
 <body class="min-h-screen flex flex-col">
 
@@ -1445,7 +1446,7 @@ html[data-theme="dark"] #btn-ai-search{background:var(--brand)!important;color:#
 
   <!-- Business Details Modal -->
   <!-- Modal: Update Daily Price -->
-  <div id="modal-price" class="hidden fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4">
+  <div id="modal-price" class="hidden fixed inset-0 z-50 modal-backdrop flex items-center justify-center p-4">
     <form id="price-form" class="bg-white rounded-3xl max-w-md w-full p-5 space-y-3.5 shadow-2xl border border-zinc-200">
       <div class="flex items-center justify-between">
         <h3 class="font-black text-base text-zinc-950">تحديث سعر اليوم في البلد</h3>
@@ -3835,24 +3836,37 @@ html[data-theme="dark"] #btn-ai-search{background:var(--brand)!important;color:#
       f.hidden = false; f.scrollIntoView({ behavior: "smooth", block: "center" });
     });
     // === GARAK LIVE PULSE v4 LOGIC ===
+    let officialPrices = {};
     function renderDailyPrices() {
       ensurePulseState();
       const row = document.getElementById("daily-prices-row");
       if (!row) return;
+      const officialKey = { poultry: "chicken" };
       row.innerHTML = state.dailyPrices.map(p => {
-        const hasPrice = p.price !== null && p.price !== undefined && p.price !== "";
+        const has = p.price !== null && p.price !== undefined && p.price !== "";
+        const o = officialPrices[officialKey[p.id] || p.id];
+        const age = d => (Date.now() - new Date(d).getTime()) / 36e5;
+        // سعر التاجر هو الأساس خلال 48 ساعة، أو إذا كان أحدث من المنشور
+        const local = has && (!o || age(p.updated_at) < 48 || new Date(p.updated_at) > new Date(o.published_at));
+        const when = (d, t) => d ? new Date(d).toLocaleString("ar-EG", { timeZone: "Africa/Cairo", day: "numeric", month: "long", ...(t ? { hour: "numeric", minute: "2-digit" } : {}) }) : "";
+        const link = o && /^https:\/\//.test(o.source_url || "") ? `<a href="${esc(o.source_url)}" target="_blank" rel="noopener noreferrer" data-src class="underline">${esc(o.source)}</a>` : "";
+        const body = local
+          ? `<p class="font-black text-base text-emerald-700">${esc(String(p.price))} <span class="text-xs">ج/${esc(p.unit)}</span></p>
+             <p class="text-xs text-zinc-600">من التاجر: ${esc(p.source_shop || p.village)}</p>
+             <p class="text-xs text-zinc-500">${esc(when(p.updated_at, true))}</p>
+             ${o ? `<p class="text-xs text-zinc-600">المنشور: ${esc(String(o.price))} ج/${esc(o.unit)} (${esc(when(o.published_at))}) ${link}</p>` : ""}`
+          : o
+          ? `<p class="font-black text-base text-emerald-700">${esc(String(o.price))} <span class="text-xs">ج/${esc(o.unit)}</span></p>
+             <p class="text-xs text-zinc-600">${link}</p>
+             <p class="text-xs text-zinc-500">نُشر ${esc(when(o.published_at, o.has_time))}</p>
+             ${age(o.published_at) > 72 && p.id !== "gas" ? `<p class="text-xs font-bold text-amber-700">مضى عليه أكثر من 3 أيام</p>` : ""}`
+          : `<p class="text-xs font-bold text-amber-700">بانتظار السعر</p>`;
         return `
-          <div class="price-tile shrink-0 w-36 sm:w-40 rounded-2xl border ${hasPrice ? 'border-emerald-200 bg-emerald-50/40' : 'border-zinc-200 bg-zinc-50'} p-2.5 space-y-1 cursor-pointer hover:border-amber-400 transition" data-price-id="${esc(p.id)}">
-            <p class="font-black text-xs text-zinc-900 truncate">${esc(p.item)}</p>
-            ${hasPrice
-              ? `<p class="font-black text-base text-emerald-700">${esc(String(p.price))} <span class="text-xs font-bold">ج/${esc(p.unit)}</span></p>
-                 <p class="text-xs text-zinc-500 truncate">${esc(p.source_shop || p.village)} • ${esc(timeAgoAr(p.updated_at))}</p>`
-              : `<p class="text-xs font-bold text-amber-700">بانتظار السعر</p>
-                 <p class="text-xs text-zinc-400">اضغط لتحديث اليوم</p>`
-            }
-          </div>
-        `;
+          <div class="price-tile shrink-0 w-40 rounded-2xl border ${local || o ? 'border-emerald-200 bg-emerald-50/40' : 'border-zinc-200 bg-zinc-50'} p-2.5 space-y-1 cursor-pointer hover:border-amber-400 transition" data-price-id="${esc(p.id)}">
+            <p class="font-black text-xs text-zinc-900 truncate">${esc(p.item)}</p>${body}
+          </div>`;
       }).join("");
+      row.querySelectorAll("[data-src]").forEach(x => x.addEventListener("click", e => e.stopPropagation()));
       row.querySelectorAll("[data-price-id]").forEach(el => {
         el.onclick = () => openPriceModal(el.dataset.priceId);
       });
@@ -4467,7 +4481,7 @@ html[data-theme="dark"] #btn-ai-search{background:var(--brand)!important;color:#
       const metaEl = document.getElementById("prices-source-meta");
       if (!metaEl) return;
       try {
-        const res = await fetch("./prices.json?v=" + Date.now(), { cache: "no-store" });
+        const res = await fetch("./prices.json", { cache: "no-store" });
         if (!res.ok) return;
         const official = await res.json();
         if (!official || !official.source_name) return;
@@ -4482,21 +4496,16 @@ html[data-theme="dark"] #btn-ai-search{background:var(--brand)!important;color:#
           </div>`;
         if (Array.isArray(official.items)) {
           ensurePulseState();
-          const keyMap = { chicken: "poultry", eggs: "eggs", beef: "beef", gas: "gas", sugar: "sugar", oil: "oil" };
-          let changed = false;
-          for (const it of official.items) {
-            const id = keyMap[it.key] || it.key;
-            if (it.price !== null && it.price !== undefined && it.price !== "") {
-              const local = state.dailyPrices.find(p => p.id === id);
-              if (local && (local.price === null || local.price === undefined || local.price === "")) {
-                local.price = it.price;
-                local.source_shop = it.source || "المصدر الرسمي";
-                local.updated_at = official.updated_at || new Date().toISOString();
-                changed = true;
-              }
-            }
-          }
-          if (changed) renderDailyPrices();
+          officialPrices = Object.fromEntries(official.items.filter(i => i.price && i.published_at).map(i => [i.key, i]));
+          renderDailyPrices();
+          // تنبيه عند ظهور نشرة أحدث من آخر زيارة
+          const newest = Object.values(officialPrices).map(i => i.published_at).sort().pop();
+          try {
+            const seen = localStorage.getItem("garak_prices_seen");
+            if (newest && seen && newest > seen && typeof showToast === "function")
+              showToast("أسعار جديدة منشورة بتاريخ " + new Date(newest).toLocaleDateString("ar-EG", { timeZone: "Africa/Cairo", day: "numeric", month: "long" }));
+            if (newest) localStorage.setItem("garak_prices_seen", newest);
+          } catch (e) {}
         }
         renderLiveTicker();
       } catch (e) {}
@@ -4506,6 +4515,8 @@ html[data-theme="dark"] #btn-ai-search{background:var(--brand)!important;color:#
     applySiteSettings();
     renderLiveTicker();
     loadOfficialPrices();
+    setInterval(loadOfficialPrices, 18e5);
+    document.addEventListener("visibilitychange", () => { if (!document.hidden) loadOfficialPrices(); });
     if (state.profile && state.profile.name) document.getElementById("profile-label-desk").textContent = `أهلاً، ${state.profile.name.split(" ")[0]}`;
     switchMode("directory");
   </script>

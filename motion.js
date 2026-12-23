@@ -25,3 +25,34 @@
     if (e.key === "Escape") [...document.querySelectorAll(".modal-backdrop:not(.hidden)")].pop()?.classList.add("hidden");
   });
 })();
+// الهاتف: كل قسم يبدأ من أعلاه عند اختياره من الشريط السفلي
+document.addEventListener("click", e => { if (e.target.closest?.(".mob-btn")) scrollTo({ top: 0, behavior: "instant" }); });
+// سهولة الوصول: أسماء للأزرار والحقول، وتعريف النوافذ لقارئ الشاشة
+(() => {
+  const acts = { "btn-ai-send": "إرسال", "garak-live-alert-act": "فتح التنبيه" };
+  const name = () => {
+    document.querySelectorAll("button:not([aria-label]):not([title])").forEach(b => {
+      if (b.textContent.trim()) return;
+      const label = acts[b.id] || (/close/.test(b.id) ? "إغلاق" : b.querySelector('[data-lucide="send"],.lucide-send') ? "إرسال" : "");
+      if (label) b.setAttribute("aria-label", label);
+    });
+    document.querySelectorAll("input:not([type=hidden]):not([aria-label]),select:not([aria-label]),textarea:not([aria-label])").forEach(f => {
+      if (f.labels?.length) return;
+      const text = f.previousElementSibling?.matches("label") ? f.previousElementSibling.textContent : f.placeholder || f.options?.[0]?.text;
+      if (text) f.setAttribute("aria-label", text.trim());
+    });
+  };
+  name();
+  new MutationObserver(name).observe(document.body, { childList: true, subtree: true });
+  document.querySelectorAll('[id^="modal-"].fixed').forEach(m => { m.setAttribute("role", "dialog"); m.setAttribute("aria-modal", "true"); });
+  // صورة تعذّر تحميلها: خلفية هادئة بدل أيقونة الصورة المكسورة
+  const broken = img => img.classList.add("img-failed");
+  addEventListener("error", e => { if (e.target.tagName === "IMG") broken(e.target); }, true);
+  addEventListener("load", e => { if (e.target.tagName === "IMG") e.target.classList.remove("img-failed"); }, true);
+  document.querySelectorAll("img[src]").forEach(i => { if (i.complete && !i.naturalWidth) broken(i); });
+  // لون شريط المتصفح يتبع الوضع
+  const meta = document.querySelector('meta[name="theme-color"]');
+  const paint = () => meta && (meta.content = document.documentElement.dataset.theme === "dark" ? "#091321" : "#164A8A");
+  paint();
+  new MutationObserver(paint).observe(document.documentElement, { attributeFilter: ["data-theme"] });
+})();
