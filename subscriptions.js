@@ -1,7 +1,13 @@
 // الفترة المجانية والاشتراكات: إشعار للتجار ولوحة تحكم للمشرف
 (async () => {
   const db = window.garakDb; if (!db) return;
-  await db.rpc("expire_plans");
+  try {
+    const todayKey = new Date().toLocaleDateString("en-CA", { timeZone: "Africa/Cairo" });
+    if (localStorage.getItem("garak_expire_day") !== todayKey) {
+      await db.rpc("expire_plans");
+      localStorage.setItem("garak_expire_day", todayKey);
+    }
+  } catch (e) {}
   const { data: cfg, error } = await db.from("platform_settings").select("*").single();
   if (error || !cfg) return; // لم يُشغَّل ملف SQL بعد
   const el = (html) => { const t = document.createElement("template"); t.innerHTML = html.trim(); return t.content.firstChild; };
@@ -44,7 +50,7 @@
     $("total").textContent = "إجمالي المحصّل: " + (s.data || []).reduce((n, x) => n + Number(x.amount), 0) + " ج";
     const last = {}; (s.data || []).forEach(x => last[x.kind + ":" + x.target_id] = x);
     Object.entries(last).forEach(([k, x]) => {
-      const w = who[k] || { name: x.target_id }, days = Math.ceil((new Date(x.ends) - Date.now()) / 864e5);
+      const w = who[k] || { name: x.target_id }, days = Math.ceil((new Date(x.ends + "T12:00:00") - Date.now()) / 864e5);
       const li = el('<li class="flex justify-between gap-2 border-t pt-1"><span></span></li>');
       li.firstChild.textContent = `${w.name}: ${days < 0 ? "انتهى" : "ينتهي"} ${ar(x.ends)}`;
       let p = String(w.phone || "").replace(/\D/g, ""); if (p.startsWith("0")) p = "2" + p;

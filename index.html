@@ -685,10 +685,16 @@ html[data-theme="dark"] #btn-ai-search{background:var(--brand)!important;color:#
               <p class="text-xs sm:text-xs text-zinc-500 truncate">يحدّثها التجار مباشرةً</p>
             </div>
           </div>
-          <button id="btn-open-price-modal" type="button" class="shrink-0 px-2.5 sm:px-3 py-1.5 rounded-xl bg-[#0F2342] hover:bg-[#164A8A] text-[#F6B21B] text-xs font-black flex items-center gap-1 shadow-sm transition whitespace-nowrap">
-            <i data-lucide="pencil-line" class="w-3.5 h-3.5"></i>
-            <span>حدّث سعر</span>
-          </button>
+          <div class="flex items-center gap-1.5 shrink-0">
+            <button id="btn-refresh-prices" type="button" title="تحديث الأسعار الرسمية" aria-label="تحديث الأسعار الرسمية" class="px-2 py-1.5 rounded-xl border border-emerald-200 bg-emerald-50 hover:bg-emerald-100 text-emerald-800 text-xs font-black flex items-center gap-1 transition whitespace-nowrap">
+              <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i>
+              <span class="hidden sm:inline">تحديث</span>
+            </button>
+            <button id="btn-open-price-modal" type="button" class="shrink-0 px-2.5 sm:px-3 py-1.5 rounded-xl bg-[#0F2342] hover:bg-[#164A8A] text-[#F6B21B] text-xs font-black flex items-center gap-1 shadow-sm transition whitespace-nowrap">
+              <i data-lucide="pencil-line" class="w-3.5 h-3.5"></i>
+              <span>حدّث سعر</span>
+            </button>
+          </div>
         </div>
         <div id="prices-source-meta" aria-live="polite" class="-mt-1"></div>
         <div id="daily-prices-row" class="flex gap-2.5 overflow-x-auto no-scrollbar pb-1"></div>
@@ -1599,7 +1605,7 @@ html[data-theme="dark"] #btn-ai-search{background:var(--brand)!important;color:#
       </div>
 
       <div class="px-3.5 py-2.5 border-b border-zinc-200 bg-zinc-50 space-y-2 shrink-0">
-        <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5">
+        <div class="notif-filter-scroll">
           <button type="button" data-nf="all" class="nf-btn shrink-0 px-3 py-1.5 rounded-full text-xs font-black bg-zinc-950 text-[#FFD100]">الكل</button>
           <button type="button" data-nf="signup" class="nf-btn shrink-0 px-3 py-1.5 rounded-full text-xs font-bold bg-white border border-zinc-200 text-zinc-700">تسجيلات</button>
           <button type="button" data-nf="activity" class="nf-btn shrink-0 px-3 py-1.5 rounded-full text-xs font-bold bg-white border border-zinc-200 text-zinc-700">أنشطة ومنتجات</button>
@@ -2323,6 +2329,8 @@ html[data-theme="dark"] #btn-ai-search{background:var(--brand)!important;color:#
 
     function notifActionLabel(n) {
       if (n.revId || (n.type === "engage" && String(n.title || "").includes("تقييم"))) return "مراجعة التقييم ←";
+      if (n.courierId) return "مراجعة المندوب ←";
+      if (n.orderId) return "عرض الطلب ←";
       if (n.listingId || n.type === "activity") return "فتح النشاط ←";
       return "عرض التفاصيل ←";
     }
@@ -2347,6 +2355,32 @@ html[data-theme="dark"] #btn-ai-search{background:var(--brand)!important;color:#
           document.querySelector('[data-atab="reviews"]')?.click();
           document.getElementById("panel-reviews")?.scrollIntoView({ behavior: "smooth", block: "start" });
         }, 80);
+        return;
+      }
+
+      if (n.courierId) {
+        if (!window.GARAK_CLOUD?.enabled || window.GARAK_CLOUD.isAdmin) {
+          switchMode("admin");
+          setTimeout(() => {
+            document.querySelector('[data-atab="couriers"]')?.click();
+            document.getElementById("panel-couriers")?.scrollIntoView({ behavior: "smooth", block: "start" });
+          }, 80);
+          return;
+        }
+        switchMode("delivery");
+        return;
+      }
+
+      if (n.orderId) {
+        if (!window.GARAK_CLOUD?.enabled || window.GARAK_CLOUD.isAdmin) {
+          switchMode("admin");
+          setTimeout(() => {
+            document.querySelector('[data-atab="orders"]')?.click();
+            document.getElementById("panel-orders")?.scrollIntoView({ behavior: "smooth", block: "start" });
+          }, 80);
+          return;
+        }
+        switchMode("delivery");
         return;
       }
 
@@ -2378,7 +2412,7 @@ html[data-theme="dark"] #btn-ai-search{background:var(--brand)!important;color:#
         activity: "bg-amber-50 text-amber-900 border-amber-200",
         engage: "bg-emerald-50 text-emerald-800 border-emerald-200"
       };
-      const typeLabels = { signup: "تسجيل مستخدم/نشاط", activity: "منتج/عرض", engage: "تقييم/تواصل" };
+      const typeLabels = { signup: "تسجيل مستخدم/نشاط", register: "مندوب/تسجيل", activity: "منتج/عرض", engage: "تقييم/تواصل" };
       const actLabel = notifActionLabel(n);
       return `
         <div role="button" tabindex="0" data-notif-id="${esc(n.id)}" class="notif-card-interactive p-3.5 rounded-2xl border ${n.read ? 'border-zinc-200 bg-white' : 'border-red-200 bg-red-50/40'} space-y-2.5 text-right">
@@ -2598,7 +2632,8 @@ html[data-theme="dark"] #btn-ai-search{background:var(--brand)!important;color:#
       document.getElementById("ai-insight-text").textContent = `تحليل جارك الذكي لطلبك: عرض الأنشطة ${intent.reasons.join(" • ")}`;
       document.getElementById("dir-village-filter").value = selVillage;
       renderDirectory();
-      document.getElementById("ai-insight-banner").scrollIntoView({ behavior: "smooth", block: "start" });
+      document.getElementById("ai-insight-banner").scrollIntoView({ behavior: "smooth", block: "nearest" });
+      setTimeout(() => document.getElementById("ai-insight-banner").scrollIntoView({ behavior: "smooth", block: "start" }), 60);
     }
 
     // Build Conversational AI Concierge Reply grounded in live state
@@ -2720,6 +2755,15 @@ html[data-theme="dark"] #btn-ai-search{background:var(--brand)!important;color:#
     }
 
     function renderDirectory() {
+      const isSearchingNow = !!(
+        (aiKeyword && aiKeyword.trim()) ||
+        (document.getElementById("ai-search-input")?.value || "").trim() ||
+        selVillage !== "all" ||
+        selCategory !== "الكل" ||
+        onlyLiveBtn || only24hBtn || favsOnly || aiOnly24h || aiOnlyOffers
+      );
+      document.body.classList.toggle("is-searching", isSearchingNow);
+
       // Category Pills
       const pills = document.getElementById("dir-category-pills");
       const allCats = ["الكل", ...getAllCategories()];
@@ -3846,23 +3890,27 @@ html[data-theme="dark"] #btn-ai-search{background:var(--brand)!important;color:#
         const has = p.price !== null && p.price !== undefined && p.price !== "";
         const o = officialPrices[officialKey[p.id] || p.id];
         const age = d => (Date.now() - new Date(d).getTime()) / 36e5;
-        // سعر التاجر هو الأساس خلال 48 ساعة، أو إذا كان أحدث من المنشور
-        const local = has && (!o || age(p.updated_at) < 48 || new Date(p.updated_at) > new Date(o.published_at));
         const when = (d, t) => d ? new Date(d).toLocaleString("ar-EG", { timeZone: "Africa/Cairo", day: "numeric", month: "long", ...(t ? { hour: "numeric", minute: "2-digit" } : {}) }) : "";
-        const link = o && /^https:\/\//.test(o.source_url || "") ? `<a href="${esc(o.source_url)}" target="_blank" rel="noopener noreferrer" data-src class="underline">${esc(o.source)}</a>` : "";
-        const body = local
-          ? `<p class="font-black text-base text-emerald-700">${esc(String(p.price))} <span class="text-xs">ج/${esc(p.unit)}</span></p>
-             <p class="text-xs text-zinc-600">من التاجر: ${esc(p.source_shop || p.village)}</p>
-             <p class="text-xs text-zinc-500">${esc(when(p.updated_at, true))}</p>
-             ${o ? `<p class="text-xs text-zinc-600">المنشور: ${esc(String(o.price))} ج/${esc(o.unit)} (${esc(when(o.published_at))}) ${link}</p>` : ""}`
+        const link = o && /^https:\/\//.test(o.source_url || "") ? `<a href="${esc(o.source_url)}" target="_blank" rel="noopener noreferrer" data-src class="underline font-bold">${esc(o.source)}</a>` : "";
+        const merchantTs = p.updated_at ? new Date(p.updated_at).getTime() : 0;
+        const officialTs = o?.published_at ? new Date(o.published_at).getTime() : 0;
+        // يعرض الأحدث دائماً في الأعلى (تحديث تلقائي أم إدخال تاجر) مع إظهار الآخر للمقارنة
+        const localIsPrimary = has && (!o || merchantTs >= officialTs);
+        const body = localIsPrimary
+          ? `<div class="flex items-center justify-between gap-1"><span class="price-badge bg-emerald-100 text-emerald-800">سعر التاجر</span></div>
+             <p class="font-black text-base text-emerald-700">${esc(String(p.price))} <span class="text-xs">ج/${esc(p.unit)}</span></p>
+             <p class="text-[11px] text-zinc-600 truncate">${esc(p.source_shop || p.village)} • ${esc(when(p.updated_at, true))}</p>
+             ${o ? `<div class="price-compare-box text-zinc-600"><span class="font-black text-blue-700">المنشور:</span> <b>${esc(String(o.price))}</b> ج/${esc(o.unit)} (${esc(when(o.published_at, o.has_time))}) ${link}</div>` : ""}`
           : o
-          ? `<p class="font-black text-base text-emerald-700">${esc(String(o.price))} <span class="text-xs">ج/${esc(o.unit)}</span></p>
-             <p class="text-xs text-zinc-600">${link}</p>
-             <p class="text-xs text-zinc-500">نُشر ${esc(when(o.published_at, o.has_time))}</p>
-             ${age(o.published_at) > 72 && p.id !== "gas" ? `<p class="text-xs font-bold text-amber-700">مضى عليه أكثر من 3 أيام</p>` : ""}`
+          ? `<div class="flex items-center justify-between gap-1"><span class="price-badge bg-blue-100 text-blue-800">تحديث تلقائي</span></div>
+             <p class="font-black text-base text-emerald-700">${esc(String(o.price))} <span class="text-xs">ج/${esc(o.unit)}</span></p>
+             <p class="text-[11px] text-zinc-600">${link}</p>
+             <p class="text-[11px] text-zinc-500">نُشر ${esc(when(o.published_at, o.has_time))}</p>
+             ${has ? `<div class="price-compare-box text-zinc-600"><span class="font-black text-emerald-700">التاجر:</span> <b>${esc(String(p.price))}</b> ج/${esc(p.unit)} (${esc(when(p.updated_at))})</div>` : ""}
+             ${age(o.published_at) > 72 && p.id !== "gas" ? `<p class="text-[11px] font-bold text-amber-700">مضى عليه أكثر من 3 أيام</p>` : ""}`
           : `<p class="text-xs font-bold text-amber-700">بانتظار السعر</p>`;
         return `
-          <div class="price-tile shrink-0 w-40 rounded-2xl border ${local || o ? 'border-emerald-200 bg-emerald-50/40' : 'border-zinc-200 bg-zinc-50'} p-2.5 space-y-1 cursor-pointer hover:border-amber-400 transition" data-price-id="${esc(p.id)}">
+          <div class="price-tile shrink-0 rounded-2xl border ${localIsPrimary || o ? 'border-emerald-200 bg-emerald-50/40' : 'border-zinc-200 bg-zinc-50'} p-3 space-y-1 cursor-pointer hover:border-amber-400 transition" data-price-id="${esc(p.id)}">
             <p class="font-black text-xs text-zinc-900 truncate">${esc(p.item)}</p>${body}
           </div>`;
       }).join("");
@@ -4486,8 +4534,12 @@ html[data-theme="dark"] #btn-ai-search{background:var(--brand)!important;color:#
         const official = await res.json();
         if (!official || !official.source_name) return;
         const safeHref = /^https?:\/\//i.test(official.source_url || "") ? official.source_url : "#";
+        const updatedIso = official.updated_at || "";
+        const updatedFmt = updatedIso
+          ? new Date(updatedIso).toLocaleString("ar-EG", { timeZone: "Africa/Cairo", day: "numeric", month: "long", hour: "numeric", minute: "2-digit" })
+          : "";
         const dayText = [official.day_ar, official.date_ar].filter(Boolean).join(" ");
-        const timeText = official.time_ar ? `آخر تحديث: ${official.time_ar}` : "";
+        const timeText = updatedFmt ? `آخر جلب تلقائي: ${updatedFmt}` : (official.time_ar ? `آخر تحديث: ${official.time_ar}` : "");
         metaEl.innerHTML = `
           <div class="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[10.5px] sm:text-xs text-zinc-600">
             <span class="font-bold text-emerald-700">● المصدر: <a href="${esc(safeHref)}" target="_blank" rel="noopener noreferrer" class="underline">${esc(String(official.source_name))}</a></span>
@@ -4510,6 +4562,14 @@ html[data-theme="dark"] #btn-ai-search{background:var(--brand)!important;color:#
         renderLiveTicker();
       } catch (e) {}
     }
+    document.getElementById("btn-refresh-prices")?.addEventListener("click", async () => {
+      const btn = document.getElementById("btn-refresh-prices");
+      if (btn) btn.classList.add("opacity-60");
+      await loadOfficialPrices();
+      if (btn) btn.classList.remove("opacity-60");
+      if (typeof showToast === "function") showToast("تم تحديث الأسعار الرسمية الآن ✓");
+    });
+    setInterval(() => { if (!document.hidden) loadOfficialPrices(); }, 15 * 60 * 1000);
 
     // Init
     applySiteSettings();
