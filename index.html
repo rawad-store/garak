@@ -209,6 +209,100 @@
         transition-duration: 0.01ms !important;
       }
     }
+    /* === GARAK LIVE TICKER v7 === */
+    #site-banner-wrap.garak-ticker-shell {
+      background: linear-gradient(90deg, #0B1930 0%, #102B52 50%, #0B1930 100%) !important;
+      border-bottom: 1px solid rgba(246, 178, 27, 0.35) !important;
+      color: #F8FAFC !important;
+      padding: 0 !important;
+      height: 36px;
+      display: flex;
+      align-items: center;
+      overflow: hidden;
+      position: relative;
+      direction: rtl;
+    }
+    html[data-theme="dark"] #site-banner-wrap.garak-ticker-shell {
+      background: linear-gradient(90deg, #060D1A 0%, #0F2342 50%, #060D1A 100%) !important;
+      border-bottom-color: rgba(246, 178, 27, 0.45) !important;
+      color: #F8FAFC !important;
+    }
+    .garak-ticker-badge {
+      flex-shrink: 0;
+      height: 100%;
+      padding: 0 11px;
+      background: #F6B21B;
+      color: #0F2342;
+      font-size: 11px;
+      font-weight: 900;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      z-index: 2;
+      box-shadow: -6px 0 14px rgba(11, 25, 48, 0.55);
+      white-space: nowrap;
+    }
+    .garak-ticker-viewport {
+      flex: 1;
+      min-width: 0;
+      overflow: hidden;
+      height: 100%;
+      display: flex;
+      align-items: center;
+      -webkit-mask-image: linear-gradient(to left, transparent 0%, #000 3%, #000 96%, transparent 100%);
+      mask-image: linear-gradient(to left, transparent 0%, #000 3%, #000 96%, transparent 100%);
+    }
+    .garak-ticker-track {
+      display: inline-flex;
+      align-items: center;
+      width: max-content;
+      white-space: nowrap;
+      will-change: transform;
+      animation: garakTickerScroll 34s linear infinite;
+    }
+    #site-banner-wrap:hover .garak-ticker-track,
+    #site-banner-wrap:active .garak-ticker-track {
+      animation-play-state: paused;
+    }
+    .garak-ticker-group {
+      display: inline-flex;
+      align-items: center;
+      gap: 0;
+    }
+    .garak-ticker-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 0 16px;
+      font-size: 11.5px;
+      font-weight: 700;
+      color: #F8FAFC;
+      cursor: pointer;
+      transition: color 0.15s ease;
+    }
+    .garak-ticker-item:hover {
+      color: #F6B21B;
+    }
+    .garak-ticker-sep {
+      color: rgba(246, 178, 27, 0.55);
+      font-size: 10px;
+      user-select: none;
+    }
+    .garak-ticker-val {
+      color: #F6B21B;
+      font-weight: 900;
+    }
+    .garak-ticker-live {
+      color: #6EE7B7;
+      font-weight: 900;
+    }
+    @keyframes garakTickerScroll {
+      0% { transform: translateX(0); }
+      100% { transform: translateX(50%); }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .garak-ticker-track { animation: none; overflow-x: auto; }
+    }
   </style>
 <style id="garak-redesign">
 :root{--ink:#10213F;--sign:#164A8A;--sign-deep:#0F3666;--wall:#F3F5F4;--line:#DCE2E4;--brand:#F6B21B;--brand-ink:#10213F}
@@ -418,9 +512,16 @@ html[data-theme="dark"] #btn-ai-search{background:var(--brand)!important;color:#
     <button data-mode="admin" class="mob-btn flex items-center justify-center gap-1 text-[11px] font-bold"><i data-lucide="layout-dashboard" class="w-3.5 h-3.5"></i><span>الإدارة</span></button>
   </nav>
 
-  <!-- Editable Announcement Banner -->
-  <div id="site-banner-wrap" class="bg-amber-50 border-b border-amber-200/80 px-4 py-1.5 text-center text-[11px] sm:text-xs text-amber-950 font-semibold leading-snug">
-    <span id="site-banner-text">نبض الصوة وأبوحماد اليومي • اعرف مين فاتح الآن، وأسعار اليوم، واطلب اللي محتاجه من أهل بلدك مباشرةً</span>
+  <!-- Live Interactive News & Prices Ticker -->
+  <div id="site-banner-wrap" class="garak-ticker-shell" role="region" aria-label="شريط الأسعار والتنبيهات المباشر">
+    <span id="site-banner-text" class="hidden">نبض الصوة وأبوحماد اليومي • اعرف مين فاتح الآن، وأسعار اليوم، واطلب اللي محتاجه من أهل بلدك مباشرةً</span>
+    <span class="garak-ticker-badge">
+      <span class="w-2 h-2 rounded-full bg-emerald-600 pulse-dot"></span>
+      <span>مباشر</span>
+    </span>
+    <div class="garak-ticker-viewport">
+      <div id="garak-ticker-track" class="garak-ticker-track"></div>
+    </div>
   </div>
 
   <!-- Main Container -->
@@ -534,7 +635,7 @@ html[data-theme="dark"] #btn-ai-search{background:var(--brand)!important;color:#
             <span>حدّث سعر</span>
           </button>
         </div>
-        <div id="prices-source-meta" aria-live="polite" class="mb-2"></div>
+        <div id="prices-source-meta" aria-live="polite" class="-mt-1"></div>
         <div id="daily-prices-row" class="flex gap-2.5 overflow-x-auto no-scrollbar pb-1"></div>
       </div>
 
@@ -2053,6 +2154,7 @@ html[data-theme="dark"] #btn-ai-search{background:var(--brand)!important;color:#
       document.getElementById("site-hero-title").textContent = s.heroTitle;
       document.getElementById("site-banner-text").textContent = s.bannerText;
       document.getElementById("site-banner-wrap").classList.toggle("hidden", !s.showBanner);
+      if (typeof renderLiveTicker === "function") renderLiveTicker();
       document.getElementById("adm-plan-prices-hint").textContent = `مميز: ${PLAN_PRICES["مميز"]} ج.م • موثق: ${PLAN_PRICES["موثق"]} ج.م`;
       document.documentElement.setAttribute("data-theme", s.darkMode ? "dark" : "light");
       const ti = document.getElementById("icon-theme");
@@ -3511,6 +3613,7 @@ html[data-theme="dark"] #btn-ai-search{background:var(--brand)!important;color:#
       if (window.GARAK_CLOUD?.savePrice) await window.GARAK_CLOUD.savePrice(rec);
       document.getElementById("modal-price").classList.add("hidden");
       renderDailyPrices();
+      renderLiveTicker();
       showToast("تم نشر سعر اليوم لأهل البلد شكراً لمشاركتك!");
     });
 
@@ -3535,11 +3638,157 @@ html[data-theme="dark"] #btn-ai-search{background:var(--brand)!important;color:#
       e.target.reset();
       renderRequests();
       updateOpenRequestsBadge();
+      renderLiveTicker();
       showToast("تم نشر طلبك بنجاح! يظهر الآن لجميع التجار والحرفيين.");
     });
 
+    function renderLiveTicker() {
+      const track = document.getElementById("garak-ticker-track");
+      if (!track) return;
+      ensurePulseState();
+      const items = [];
+
+      // 1) Priced items from dailyPrices (only real updated prices — zero fake figures!)
+      const priced = (state.dailyPrices || []).filter(p => p.price !== null && p.price !== undefined && p.price !== "");
+      if (priced.length > 0) {
+        for (const p of priced) {
+          items.push({
+            action: "prices",
+            html: `📈 ${esc(p.item)}: <span class="garak-ticker-val">${esc(String(p.price))} ج/${esc(p.unit)}</span>`
+          });
+        }
+      } else {
+        items.push({
+          action: "prices",
+          html: `📈 <span class="garak-ticker-val">أسعار اليوم</span> في الصوة وأبوحماد — اضغط هنا لإضافة أول سعر من السوق`
+        });
+      }
+
+      // 2) Live Open Requests count
+      const openReqs = (state.requests || []).filter(r => r.status !== "closed").length;
+      if (openReqs > 0) {
+        items.push({
+          action: "requests",
+          html: `📣 <span class="garak-ticker-live">${openReqs} طلب مفتوح الآن</span> في «مين عنده؟» — رد مباشرةً على واتساب`
+        });
+      } else {
+        items.push({
+          action: "requests",
+          html: `📣 قسم «مين عنده؟» — اكتب احتياجك في ثانية ويرد عليك تجار وحرفيو بلدك`
+        });
+      }
+
+      // 3) Live Check-ins count
+      const liveNowCount = (state.listings || []).filter(l => l.active && isLiveNow(l)).length;
+      if (liveNowCount > 0) {
+        items.push({
+          action: "live",
+          html: `🟢 <span class="garak-ticker-live">${liveNowCount} نشاط</span> مؤكّد إنه مفتوح ومتاح الآن`
+        });
+      }
+
+      // 4) 24/7 Emergency Services
+      const count24h = (state.listings || []).filter(l => l.active && l.open24h).length;
+      if (count24h > 0) {
+        items.push({
+          action: "24h",
+          html: `💊 <span class="garak-ticker-val">${count24h} صيدليات ومستشفيات</span> تعمل 24 ساعة في المنطقة`
+        });
+      }
+
+      // 5) Free Merchant Registration CTA
+      items.push({
+        action: "provider",
+        html: `🏪 عندك محل أو مهنة؟ <span class="garak-ticker-val">سجّل مجاناً</span> واظهر أول الصفحة بدون أي عمولة`
+      });
+
+      // 6) Admin custom banner message if set
+      const customMsg = (state.settings && state.settings.bannerText ? String(state.settings.bannerText).trim() : "");
+      if (customMsg) {
+        items.push({
+          action: "top",
+          html: `✨ ${esc(customMsg)}`
+        });
+      }
+
+      const groupHtml = items.map(it =>
+        `<span class="garak-ticker-item" data-ticker-action="${it.action}">${it.html}</span><span class="garak-ticker-sep">◆</span>`
+      ).join("");
+
+      // Duplicate twice for seamless infinite RTL loop
+      track.innerHTML = `<span class="garak-ticker-group">${groupHtml}</span><span class="garak-ticker-group" aria-hidden="true">${groupHtml}</span>`;
+
+      // Adjust speed gently by item count so reading stays comfortable
+      const dur = Math.max(26, Math.min(58, items.length * 6.5));
+      track.style.animationDuration = `${dur}s`;
+
+      track.querySelectorAll("[data-ticker-action]").forEach(el => {
+        el.onclick = () => {
+          const act = el.dataset.tickerAction;
+          if (act === "prices") {
+            switchMode("directory");
+            setTimeout(() => document.getElementById("prices-section")?.scrollIntoView({ behavior: "smooth", block: "center" }), 60);
+          } else if (act === "requests") {
+            switchMode("requests");
+          } else if (act === "live") {
+            onlyLiveBtn = true;
+            switchMode("directory");
+            setTimeout(() => document.getElementById("dir-filter-card")?.scrollIntoView({ behavior: "smooth", block: "start" }), 60);
+          } else if (act === "24h") {
+            only24hBtn = true;
+            switchMode("directory");
+            setTimeout(() => document.getElementById("dir-filter-card")?.scrollIntoView({ behavior: "smooth", block: "start" }), 60);
+          } else if (act === "provider") {
+            switchMode("provider");
+            document.getElementById("prov-tab-register")?.click();
+          }
+        };
+      });
+    }
+
+    async function loadOfficialPrices() {
+      const metaEl = document.getElementById("prices-source-meta");
+      if (!metaEl) return;
+      try {
+        const res = await fetch("./prices.json?v=" + Date.now(), { cache: "no-store" });
+        if (!res.ok) return;
+        const official = await res.json();
+        if (!official || !official.source_name) return;
+        const safeHref = /^https?:\/\//i.test(official.source_url || "") ? official.source_url : "#";
+        const dayText = [official.day_ar, official.date_ar].filter(Boolean).join(" ");
+        const timeText = official.time_ar ? `آخر تحديث: ${official.time_ar}` : "";
+        metaEl.innerHTML = `
+          <div class="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[10.5px] sm:text-[11px] text-zinc-600">
+            <span class="font-bold text-emerald-700">● المصدر: <a href="${esc(safeHref)}" target="_blank" rel="noopener noreferrer" class="underline">${esc(String(official.source_name))}</a></span>
+            ${dayText ? `<span>• ${esc(dayText)}</span>` : ""}
+            ${timeText ? `<span>• ${esc(timeText)}</span>` : ""}
+          </div>`;
+        if (Array.isArray(official.items)) {
+          ensurePulseState();
+          const keyMap = { chicken: "poultry", eggs: "eggs", beef: "beef", gas: "gas", sugar: "sugar", oil: "oil" };
+          let changed = false;
+          for (const it of official.items) {
+            const id = keyMap[it.key] || it.key;
+            if (it.price !== null && it.price !== undefined && it.price !== "") {
+              const local = state.dailyPrices.find(p => p.id === id);
+              if (local && (local.price === null || local.price === undefined || local.price === "")) {
+                local.price = it.price;
+                local.source_shop = it.source || "المصدر الرسمي";
+                local.updated_at = official.updated_at || new Date().toISOString();
+                changed = true;
+              }
+            }
+          }
+          if (changed) renderDailyPrices();
+        }
+        renderLiveTicker();
+      } catch (e) {}
+    }
+
     // Init
     applySiteSettings();
+    renderLiveTicker();
+    loadOfficialPrices();
     if (state.profile && state.profile.name) document.getElementById("profile-label-desk").textContent = `أهلاً، ${state.profile.name.split(" ")[0]}`;
     switchMode("directory");
   </script>
@@ -3619,6 +3868,7 @@ html[data-theme="dark"] #btn-ai-search{background:var(--brand)!important;color:#
         if (idx >= 0) state.dailyPrices[idx] = rec; else state.dailyPrices.push(rec);
       }
       renderDailyPrices();
+      if (typeof renderLiveTicker === "function") renderLiveTicker();
     }
   } catch (e) {}
   try {
@@ -3629,6 +3879,7 @@ html[data-theme="dark"] #btn-ai-search{background:var(--brand)!important;color:#
       state.requests = [...reqRows, ...state.requests.filter(r => !map.has(r.id) && r.status === "open")];
       updateOpenRequestsBadge();
       if (mode === "requests") renderRequests();
+      if (typeof renderLiveTicker === "function") renderLiveTicker();
     }
   } catch (e) {}
 
@@ -3872,38 +4123,5 @@ html[data-theme="dark"] #btn-ai-search{background:var(--brand)!important;color:#
     </form>
   </div>
 
-
-<script id="garak-official-prices-loader">
-async function loadOfficialPrices() {
-  const metaEl = document.getElementById('prices-source-meta');
-  if (!metaEl) return;
-  try {
-    const res = await fetch('./prices.json?v=' + Date.now(), { cache: 'no-store' });
-    if (!res.ok) return;
-    const official = await res.json();
-    if (!official || !official.source_name) return;
-
-    const safeUrl = /^https?:\/\//i.test(official.source_url || '') ? official.source_url : '#';
-    const dayText = [official.day_ar, official.date_ar].filter(Boolean).join(' ');
-    const timeText = official.time_ar ? `آخر تحديث: ${official.time_ar}` : '';
-
-    metaEl.innerHTML = `
-      <div class="flex flex-wrap items-center gap-x-2 gap-y-1 text-[11px] text-slate-600 dark:text-slate-300 mt-1">
-        <span class="font-semibold text-emerald-700 dark:text-emerald-400">
-          ● المصدر: <a href="${safeUrl}" target="_blank" rel="noopener noreferrer" class="underline">${String(official.source_name)}</a>
-        </span>
-        ${dayText ? `<span>• ${dayText}</span>` : ''}
-        ${timeText ? `<span>• ${timeText}</span>` : ''}
-      </div>`;
-  } catch (err) {
-    console.warn('Official prices metadata unavailable:', err);
-  }
-}
-if (document.readyState === 'loading') {
-  document.addEventListener('DOMContentLoaded', loadOfficialPrices);
-} else {
-  loadOfficialPrices();
-}
-</script>
 </body>
 </html>
