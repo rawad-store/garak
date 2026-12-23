@@ -2904,7 +2904,9 @@ html[data-theme="dark"] #btn-ai-search{background:var(--brand)!important;color:#
       saveRecentSearch(raw);
       document.getElementById("ai-insight-banner").classList.remove("hidden");
       const bannerEl = document.getElementById("ai-insight-text");
-      bannerEl.textContent = `تحليل جارك الذكي: ${intent.reasons.join(" • ")}`;
+      const hasDeliveryHint = /(توصيل|دليفري|ديليفري|يوصل|توصيله|توصيلة)/.test(raw);
+      const reasons = hasDeliveryHint ? [...intent.reasons, "ميزة التوصيل"] : intent.reasons;
+      bannerEl.textContent = `تحليل جارك الذكي: ${reasons.join(" • ")}`;
       document.getElementById("dir-village-filter").value = selVillage;
       renderDirectory();
       document.getElementById("ai-insight-banner").scrollIntoView({ behavior: "smooth", block: "nearest" });
@@ -3575,7 +3577,13 @@ html[data-theme="dark"] #btn-ai-search{background:var(--brand)!important;color:#
           </td>
           <td class="px-4 py-3"><button class="btn-verify px-2.5 py-1 rounded-lg border text-xs font-bold ${l.verified ? 'bg-blue-50 border-blue-200 text-blue-700' : 'border-zinc-300 text-zinc-500'}" data-id="${l.id}">${l.verified ? "موثق ✓" : "توثيق"}</button></td>
           <td class="px-4 py-3">${l.ownerClaimed ? `<button class="btn-reset-claim px-2 py-1 rounded-lg bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs font-bold whitespace-nowrap" data-id="${esc(l.id)}" title="اضغط لفك القفل وإعادة ضبط الملكية">مُرتبط ✓ (فك)</button>` : `<button class="btn-assign-owner px-2 py-1 rounded-lg bg-blue-50 border border-blue-200 text-blue-800 text-xs font-bold whitespace-nowrap" data-id="${esc(l.id)}" data-name="${esc(l.name)}">ربط بمالك</button>`}</td>
-          <td class="px-4 py-3">${l._cloud && l._approved === false ? `<button class="btn-approve px-2.5 py-1 rounded-lg border text-xs font-bold bg-amber-50 border-amber-300 text-amber-900" data-id="${esc(l.id)}">بانتظار الموافقة</button>` : `<button class="btn-active px-2.5 py-1 rounded-lg border text-xs font-bold ${l.active ? 'bg-emerald-50 border-emerald-200 text-emerald-700' : 'bg-red-50 border-red-200 text-red-700'}" data-id="${esc(l.id)}">${l.active ? "نشط" : "موقوف"}</button>`}</td>
+          <td class="px-4 py-3">${
+            l._cloud && l._approved === false
+              ? `<button class="btn-approve px-2.5 py-1 rounded-lg border text-xs font-bold bg-amber-50 border-amber-300 text-amber-900" data-id="${esc(l.id)}">⏳ بانتظار الموافقة</button>`
+              : !l._cloud && window.GARAK_CLOUD?.enabled
+                ? `<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg border text-xs font-bold bg-amber-50 border-amber-200 text-amber-900" title="محفوظ على جهازك فقط — أعد المحاولة عند توفر الإنترنت">⚠ محلي فقط</span>`
+                : `<button class="btn-active px-2.5 py-1 rounded-lg border text-xs font-bold ${l.active ? 'bg-emerald-50 border-emerald-200 text-emerald-700' : 'bg-red-50 border-red-200 text-red-700'}" data-id="${esc(l.id)}">${l.active ? "✓ منشور ونشط" : "موقوف"}</button>`
+          }</td>
           <td class="px-4 py-3 flex items-center gap-1.5">
             <button class="btn-adm-edit-biz px-2 py-1 rounded-lg bg-zinc-950 text-[#FFD100] text-xs font-bold" data-id="${l.id}">إدارة</button>
             <button class="btn-adm-del-biz px-2 py-1 rounded-lg bg-red-50 text-red-600 border border-red-200 text-xs font-black" data-id="${l.id}">×</button>
@@ -4363,9 +4371,14 @@ html[data-theme="dark"] #btn-ai-search{background:var(--brand)!important;color:#
       if (o) {
         badgeHtml = `<span class="pb-badge pb-badge-auto"><span class="pb-live-dot"></span>تحديث تلقائي</span>`;
         mainPriceHtml = `<div class="pb-price-line"><span class="pb-price-val">${esc(String(o.price))}</span><span class="pb-price-unit">ج / ${esc(o.unit || "")}</span></div>`;
-        const stale = o.published_at && ageHours(o.published_at) > 72 && item.key !== "gas";
-        metaHtml = `<div class="pb-meta-line">${linkHtml}${o.published_at ? `<span>• نُشر ${esc(formatPriceWhen(o.published_at, o.has_time))}</span>` : ""}</div>` +
-          (stale ? `<p class="pb-stale">تنبيه: مضى على النشرة أكثر من 3 أيام</p>` : "");
+        const hrs = o.published_at ? ageHours(o.published_at) : null;
+        const freshPill = hrs === null ? ""
+          : hrs <= 36 ? `<span class="pb-fresh is-today">محدّث اليوم</span>`
+          : hrs <= 72 ? `<span class="pb-fresh is-recent">منذ ${Math.max(1, Math.round(hrs / 24))} يوم</span>`
+          : `<span class="pb-fresh is-old">منذ ${Math.round(hrs / 24)} يوم</span>`;
+        const stale = hrs !== null && hrs > 72 && item.key !== "gas";
+        metaHtml = `<div class="pb-meta-line">${linkHtml}${o.published_at ? `<span>• نُشر ${esc(formatPriceWhen(o.published_at, o.has_time))}</span>` : ""}${freshPill}</div>` +
+          (stale ? `<p class="pb-stale">تنبيه: يُفضّل التأكد من السعر الحالي مع التاجر</p>` : "");
       } else if (hasLocal) {
         badgeHtml = `<span class="pb-badge pb-badge-local">سعر التاجر</span>`;
         mainPriceHtml = `<div class="pb-price-line"><span class="pb-price-val">${esc(String(l.price))}</span><span class="pb-price-unit">ج / ${esc(l.unit || "")}</span></div>`;

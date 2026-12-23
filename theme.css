@@ -1777,3 +1777,17 @@ html[data-theme="dark"] .gk-cour-owner { border-top-color: rgba(255, 255, 255, 0
   .gk-live-dot, .pb-live-dot, .pb-progress-bar { animation: none !important; }
   .gk-cour-card, .adm-tab-btn, .gk-cbtn, .gk-foot-tile, .gk-foot-wa { transition: none !important; }
 }
+
+/* === PRICE FRESHNESS PILLS v48 === */
+.pb-fresh {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 7px;
+  border-radius: 999px;
+  font-size: 10.5px;
+  font-weight: 800;
+  white-space: nowrap;
+}
+.pb-fresh.is-today { background: rgba(16, 185, 129, 0.2); color: #6ee7b7; border: 1px solid rgba(52, 211, 153, 0.38); }
+.pb-fresh.is-recent { background: rgba(56, 189, 248, 0.18); color: #bae6fd; border: 1px solid rgba(56, 189, 248, 0.35); }
+.pb-fresh.is-old { background: rgba(245, 158, 11, 0.22); color: #fde68a; border: 1px solid rgba(251, 191, 36, 0.38); }

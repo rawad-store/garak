@@ -1,3 +1,5 @@
+create extension if not exists pgcrypto with schema extensions;
+
 -- =====================================================================
 -- نظام الثقة والأمان وتقييم المندوبين لمنصة جارك (trust-setup.sql — v39 المُحصَّن)
 -- يُنفّذ داخل Supabase > SQL Editor بعد الملفات السابقة (آمن عند إعادة التشغيل)
@@ -91,13 +93,13 @@ create or replace function public.delivery_orders_pin_gen()
 returns trigger
 language plpgsql
 security definer
-set search_path = public
+set search_path = public, extensions
 as $$
 declare
   v_pin text;
 begin
   if tg_op = 'INSERT' then
-    v_pin := lpad((floor(random() * 9000)::int + 1000)::text, 4, '0');
+    v_pin := lpad((((('x' || substr(encode(gen_random_bytes(4), 'hex'), 1, 7))::bit(28)::int) % 9000) + 1000)::text, 4, '0');
     new.delivery_pin := null;
     -- يُحفظ الكود بعد الإدخال عبر تريجر AFTER INSERT
     perform set_config('garak.new_order_pin', v_pin, true);
@@ -112,13 +114,13 @@ create or replace function public.delivery_orders_pin_save()
 returns trigger
 language plpgsql
 security definer
-set search_path = public
+set search_path = public, extensions
 as $$
 declare
   v_pin text := nullif(current_setting('garak.new_order_pin', true), '');
 begin
   if v_pin is null or v_pin !~ '^\d{4}$' then
-    v_pin := lpad((floor(random() * 9000)::int + 1000)::text, 4, '0');
+    v_pin := lpad((((('x' || substr(encode(gen_random_bytes(4), 'hex'), 1, 7))::bit(28)::int) % 9000) + 1000)::text, 4, '0');
   end if;
   insert into public.delivery_order_secrets (order_id, pin_plain, pin_hash)
   values (
