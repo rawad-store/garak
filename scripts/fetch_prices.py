@@ -1,8 +1,9 @@
 import json
 import os
-from datetime import datetime, timedelta, timezone
+from datetime import datetime
+from zoneinfo import ZoneInfo
 
-CAIRO_TZ = timezone(timedelta(hours=2))
+CAIRO_TZ = ZoneInfo("Africa/Cairo")
 
 DAYS_AR = {
     "Monday": "الإثنين",
@@ -21,12 +22,12 @@ MONTHS_AR = {
 }
 
 DEFAULT_ITEMS = [
-    {"key": "chicken", "label": "الفراخ البيضاء", "unit": "ج.م / كيلو", "price": None, "source": "بورصة الدواجن / مجلس الوزراء"},
-    {"key": "eggs", "label": "طبق البيض الأبيض", "unit": "ج.م / طبق", "price": None, "source": "بوابة أسعار السلع"},
-    {"key": "beef", "label": "اللحمة البلدي", "unit": "ج.م / كيلو", "price": None, "source": "بوابة أسعار السلع"},
-    {"key": "gas", "label": "أنبوبة البوتاجاز", "unit": "ج.م / أسطوانة", "price": None, "source": "التسعيرة الرسمية"},
-    {"key": "sugar", "label": "السكر المعبأ", "unit": "ج.م / كيلو", "price": None, "source": "بوابة أسعار السلع"},
-    {"key": "oil", "label": "زيت الطعام", "unit": "ج.م / لتر", "price": None, "source": "بوابة أسعار السلع"},
+    {"key": "chicken", "label": "الفراخ البيضاء", "unit": "ج.م / كيلو", "price": None, "source": "السوق المحلي"},
+    {"key": "eggs", "label": "طبق البيض الأبيض", "unit": "ج.م / طبق", "price": None, "source": "السوق المحلي"},
+    {"key": "beef", "label": "اللحمة البلدي", "unit": "ج.م / كيلو", "price": None, "source": "السوق المحلي"},
+    {"key": "gas", "label": "أنبوبة البوتاجاز", "unit": "ج.م / أنبوبة", "price": None, "source": "التسعيرة الرسمية"},
+    {"key": "sugar", "label": "السكر الحر", "unit": "ج.م / كيلو", "price": None, "source": "السوق المحلي"},
+    {"key": "oil", "label": "زيت الطعام", "unit": "ج.م / زجاجة", "price": None, "source": "السوق المحلي"},
 ]
 
 def format_time_ar(dt: datetime) -> str:
@@ -43,35 +44,52 @@ def load_existing(path: str) -> dict:
         data["items"] = DEFAULT_ITEMS
     return data
 
+def has_real_prices(items: list) -> bool:
+    return any(isinstance(it, dict) and it.get("price") not in (None, "", 0) for it in items)
+
 def main() -> None:
     path = "prices.json"
     now = datetime.now(CAIRO_TZ)
     data = load_existing(path)
 
     feed_url = os.environ.get("OFFICIAL_PRICES_FEED_URL", "").strip()
-    status = "pending_feed"
+    synced = False
+    status = "awaiting_feed"
     if feed_url:
         try:
             import requests
             resp = requests.get(feed_url, timeout=15)
             resp.raise_for_status()
             payload = resp.json()
-            if isinstance(payload.get("items"), list) and payload["items"]:
+            if isinstance(payload.get("items"), list) and has_real_prices(payload["items"]):
                 data["items"] = payload["items"]
+                synced = True
                 status = "synced"
+            else:
+                status = "feed_empty"
         except Exception as exc:
-            print(f"Feed sync skipped due to error: {exc}")
+            print(f"Feed sync skipped: {exc}")
             status = "fallback_cached"
 
+    # لا نحدّث تاريخ الأسعار إلا إذا وصلت أسعار حقيقية فعلاً (لتفادي إيهام الزائر أن الأسعار الفارغة محدثة)
+    if synced:
+        data.update({
+            "updated_at": now.isoformat(),
+            "day_ar": DAYS_AR.get(now.strftime("%A"), ""),
+            "date_ar": f"{now.day} {MONTHS_AR[now.month]} {now.year}",
+            "time_ar": format_time_ar(now),
+        })
+    elif not has_real_prices(data.get("items", [])):
+        data["updated_at"] = None
+        data["day_ar"] = ""
+        data["date_ar"] = ""
+        data["time_ar"] = ""
+
     data.update({
-        "updated_at": now.isoformat(),
-        "day_ar": DAYS_AR.get(now.strftime("%A"), ""),
-        "date_ar": f"{now.day} {MONTHS_AR[now.month]} {now.year}",
-        "time_ar": format_time_ar(now),
-        "source_name": "بوابة أسعار السلع المحلية والعالمية — مركز المعلومات بمجلس الوزراء",
-        "source_url": "https://price.idsc.gov.eg/",
+        "source_name": "أسعار السوق المحلي (مرجع: مركز معلومات مجلس الوزراء)",
+        "source_url": "https://www.idsc.gov.eg/",
         "status": status,
-        "note": "متوسط استرشادي رسمي — يُحدَّث تلقائياً عند توفر تغذية رسمية، ويمكن لتجار الصوة وأبوحماد إدخال السعر المحلي الفعلي.",
+        "note": "لا يتم تحديث تاريخ النشر تلقائياً إلا عند وصول أسعار حقيقية. تُعرض الأسعار الفعلية من المشرف والتجار المعتمدين عبر لوحة المنصة.",
     })
 
     with open(path, "w", encoding="utf-8") as f:

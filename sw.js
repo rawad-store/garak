@@ -1,8 +1,14 @@
-const CACHE_NAME = "garak-pwa-v10";
+const CACHE_NAME = "garak-pwa-v14";
 const APP_SHELL = [
   "./",
   "./index.html",
   "./config.js",
+  "./motion.css",
+  "./motion.js",
+  "./vendor/tailwind.css",
+  "./vendor/lucide.js",
+  "./vendor/chart.js",
+  "./vendor/supabase.js",
   "./manifest.json",
   "./icon-192.png",
   "./icon-512.png"
@@ -31,6 +37,13 @@ self.addEventListener("fetch", event => {
 
   // Never cache Supabase API or external live requests
   if (url.hostname.includes("supabase.co")) return;
+
+  if (url.hostname.startsWith("fonts.g")) {
+    event.respondWith(caches.match(req).then(hit => hit || fetch(req).then(res => {
+      const copy = res.clone(); caches.open(CACHE_NAME).then(c => c.put(req, copy)); return res;
+    })));
+    return;
+  }
 
   // Network-first for HTML/JS/config so updates appear immediately, fallback to cache offline
   if (url.origin === self.location.origin) {
