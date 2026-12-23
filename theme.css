@@ -1162,3 +1162,216 @@ html[data-theme="dark"] .sx-btn-copy {
   color: #f8fafc;
   border-color: rgba(255,255,255,.15);
 }
+
+/* === MISSING STATIC TAILWIND UTILITY FIXES v44 === */
+.bg-amber-500 { background-color: #f59e0b !important; }
+.bg-blue-100 { background-color: #dbeafe !important; }
+.bg-emerald-700 { background-color: #047857 !important; }
+.bg-emerald-600 { background-color: #059669 !important; }
+.bg-red-50 { background-color: #fef2f2; }
+.bg-amber-50 { background-color: #fffbeb; }
+.text-blue-800 { color: #1e40af; }
+.text-blue-900 { color: #1e3a8a; }
+
+
+/* === ADMIN DASHBOARD REDESIGN v45 === */
+.adm-hero-v45 {
+  background: linear-gradient(135deg, #0b1930 0%, #102547 55%, #163360 100%);
+  color: #ffffff;
+  border-radius: 24px;
+  padding: 18px 20px;
+  border: 1px solid rgba(246, 178, 27, 0.25);
+  box-shadow: 0 14px 30px -18px rgba(11, 25, 48, 0.7);
+}
+.adm-hero-mrr {
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  backdrop-filter: blur(8px);
+  border-radius: 18px;
+  padding: 14px 16px;
+}
+.adm-tabs-strip {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  overflow-x: auto;
+  overflow-y: hidden;
+  -webkit-overflow-scrolling: touch;
+  scroll-snap-type: x proximity;
+  scrollbar-width: none;
+  padding: 2px 2px 4px;
+}
+.adm-tabs-strip::-webkit-scrollbar {
+  display: none;
+}
+@media (min-width: 1024px) {
+  .adm-tabs-strip {
+    flex-wrap: wrap;
+    overflow-x: visible;
+  }
+}
+.adm-tab-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  flex-shrink: 0;
+  scroll-snap-align: start;
+  padding: 9px 14px;
+  border-radius: 999px;
+  font-size: 12.5px;
+  font-weight: 800;
+  line-height: 1;
+  border: 1px solid #e2e8f0;
+  background: #f8fafc;
+  color: #334155;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: transform .14s ease, background .18s ease, color .18s ease, border-color .18s ease, box-shadow .18s ease;
+}
+.adm-tab-btn:active {
+  transform: scale(0.97);
+}
+.adm-tab-btn.is-active {
+  background: #0f2342 !important;
+  color: #f6b21b !important;
+  border-color: #0f2342 !important;
+  box-shadow: 0 6px 14px -8px rgba(15, 35, 66, 0.75);
+}
+.adm-tab-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 5px;
+  border-radius: 999px;
+  font-size: 10.5px;
+  font-weight: 900;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+.adm-tab-badge-red { background: #dc2626; color: #ffffff; }
+.adm-tab-badge-amber { background: #f59e0b; color: #0f2342; }
+.adm-tab-btn.is-active .adm-tab-badge-amber { background: #f6b21b; color: #0f2342; }
+.adm-tab-badge.hidden { display: none !important; }
+
+.adm-cour-card {
+  border-radius: 18px;
+  padding: 14px;
+  border: 1px solid #e2e8f0;
+  background: #f8fafc;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.adm-cour-card.is-pending {
+  border-color: #fcd34d;
+  background: #fffbeb;
+}
+.adm-cour-actions {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  width: 100%;
+}
+@media (min-width: 768px) {
+  .adm-cour-actions {
+    display: flex;
+    flex-wrap: wrap;
+    width: auto;
+  }
+}
+.adm-cour-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  min-height: 36px;
+  padding: 7px 11px;
+  border-radius: 11px;
+  font-size: 12px;
+  font-weight: 800;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: transform .12s ease, opacity .15s ease;
+}
+.adm-cour-btn:active { transform: scale(0.97); }
+.adm-cour-btn-approve { background: #059669; color: #ffffff; border: 1px solid #047857; }
+.adm-cour-btn-suspend { background: #e2e8f0; color: #1e293b; border: 1px solid #cbd5e1; }
+.adm-cour-btn-verify { background: #ffffff; color: #334155; border: 1px solid #cbd5e1; }
+.adm-cour-btn-verify.is-on { background: #dbeafe; color: #1e3a8a; border: 1px solid #93c5fd; }
+.adm-cour-btn-plan { background: #fef3c7; color: #78350f; border: 1px solid #fcd34d; }
+.adm-cour-btn-del { background: #fef2f2; color: #b91c1c; border: 1px solid #fecaca; }
+
+.adm-rev-section-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 12.5px;
+  font-weight: 900;
+  color: #0f2342;
+  padding-bottom: 6px;
+  border-bottom: 1px solid #e2e8f0;
+}
+.adm-charts-details > summary {
+  list-style: none;
+  cursor: pointer;
+  user-select: none;
+}
+.adm-charts-details > summary::-webkit-details-marker { display: none; }
+.adm-charts-details[open] .adm-charts-chevron { transform: rotate(180deg); }
+.adm-charts-chevron { transition: transform .2s ease; }
+
+html[data-theme="dark"] .adm-tab-btn {
+  background: rgba(255, 255, 255, 0.06);
+  border-color: rgba(255, 255, 255, 0.14);
+  color: #cbd5e1;
+}
+html[data-theme="dark"] .adm-tab-btn.is-active {
+  background: #f6b21b !important;
+  color: #0f2342 !important;
+  border-color: #f6b21b !important;
+}
+html[data-theme="dark"] .adm-cour-card {
+  background: #13223b;
+  border-color: rgba(255, 255, 255, 0.12);
+}
+html[data-theme="dark"] .adm-cour-card.is-pending {
+  background: rgba(245, 158, 11, 0.1);
+  border-color: rgba(245, 158, 11, 0.35);
+}
+html[data-theme="dark"] .adm-cour-btn-suspend {
+  background: #233657;
+  color: #e2e8f0;
+  border-color: rgba(255, 255, 255, 0.15);
+}
+html[data-theme="dark"] .adm-cour-btn-verify {
+  background: #192b48;
+  color: #e2e8f0;
+  border-color: rgba(255, 255, 255, 0.16);
+}
+html[data-theme="dark"] .adm-cour-btn-del {
+  background: rgba(220, 38, 38, 0.14);
+  color: #fca5a5;
+  border-color: rgba(248, 113, 113, 0.32);
+}
+html[data-theme="dark"] .adm-rev-section-head {
+  color: #f8fafc;
+  border-bottom-color: rgba(255, 255, 255, 0.12);
+}
+
+/* === ADMIN v45 AUDIT UTILITY FALLBACKS === */
+.text-slate-300 { color: #cbd5e1 !important; }
+.text-emerald-300 { color: #6ee7b7 !important; }
+.gap-1\.5 { gap: 0.375rem; }
+.gap-2\.5 { gap: 0.625rem; }
+.p-3\.5 { padding: 0.875rem; }
+.px-2\.5 { padding-inline: 0.625rem; }
+.py-0\.5 { padding-block: 0.125rem; }
+.py-1\.5 { padding-block: 0.375rem; }
+.py-2\.5 { padding-block: 0.625rem; }
+.py-3\.5 { padding-block: 0.875rem; }
+.w-3\.5 { width: 0.875rem; }
+.h-3\.5 { height: 0.875rem; }

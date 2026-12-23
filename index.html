@@ -1307,69 +1307,68 @@ html[data-theme="dark"] #btn-ai-search{background:var(--brand)!important;color:#
     </section>
 
     <!-- ==================== 3. ADMIN & REVENUE VIEW ==================== -->
-    <section id="view-admin" class="hidden space-y-5 fade-in">
-      <div class="bg-zinc-950 text-white rounded-3xl p-5 sm:p-6 shadow-md flex flex-col lg:flex-row lg:items-center justify-between gap-4 border border-zinc-800">
-        <div class="space-y-1">
+    <section id="view-admin" class="hidden space-y-4 fade-in">
+      <!-- Compact Hero & MRR -->
+      <div class="adm-hero-v45 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+        <div class="space-y-1.5">
           <div class="inline-flex items-center gap-1.5 bg-[#FFD100] text-zinc-950 text-xs font-black px-2.5 py-0.5 rounded-full">
             <i data-lucide="crown" class="w-3.5 h-3.5"></i>
-            نموذج الربح: اشتراكات وتوصيل مباشر
+            لوحة تحكم الإدارة • جارك
           </div>
-          <h2 class="text-xl sm:text-2xl font-black">لوحة الإدارة، الاشتراكات، وخطة توسع الشرقية</h2>
-          <p class="text-xs sm:text-sm text-zinc-400">تابع الدخل الشهري المتكرر (MRR) من الباقات المميزة والتوثيق، ونسبة تغطية الوحدات الـ 9 الرسمية لمركز أبوحماد.</p>
+          <h2 class="text-lg sm:text-2xl font-black leading-snug">إدارة الطلبات، المندوبين، الاشتراكات، والتوسّع</h2>
+          <p class="text-xs text-slate-300">ترتيب يومي ذكي يبدأ بما يحتاج قراراً الآن، مع شارات تنبيه حيّة.</p>
         </div>
-        <div class="bg-zinc-900 border border-zinc-800 rounded-2xl p-4 text-center shrink-0 min-w-[210px]">
-          <p class="text-xs text-zinc-400 font-bold">الدخل الشهري المتوقع (MRR)</p>
-          <p id="adm-kpi-mrr" class="text-2xl font-black text-[#FFD100] mt-1">0 ج.م</p>
-          <p id="adm-plan-prices-hint" class="text-xs text-emerald-400 font-bold mt-0.5">مميز: 100 ج.م • موثق: 150 ج.م</p>
+        <div class="adm-hero-mrr text-center shrink-0 min-w-[200px]">
+          <p class="text-xs text-slate-300 font-bold">الدخل الشهري المتوقع (MRR)</p>
+          <p id="adm-kpi-mrr" class="text-2xl font-black text-[#FFD100] mt-0.5">0 ج.م</p>
+          <p id="adm-plan-prices-hint" class="text-xs text-emerald-300 font-bold mt-0.5">مميز: 100 ج.م • موثق: 150 ج.م</p>
         </div>
       </div>
 
       <!-- KPIs -->
-      <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
-        <div class="bg-white rounded-2xl p-4 border border-zinc-200 shadow-sm"><p class="text-xs font-bold text-zinc-500">إجمالي الأنشطة</p><p id="adm-kpi-listings" class="text-2xl font-black text-zinc-950 mt-1">0</p></div>
-        <div class="bg-white rounded-2xl p-4 border border-zinc-200 shadow-sm"><p class="text-xs font-bold text-zinc-500">إجمالي المشاهدات</p><p id="adm-kpi-views" class="text-2xl font-black text-zinc-950 mt-1">0</p></div>
-        <div class="bg-emerald-50/70 rounded-2xl p-4 border border-emerald-200 shadow-sm"><p class="text-xs font-bold text-emerald-800">عملاء تواصلوا (Leads)</p><p id="adm-kpi-clicks" class="text-2xl font-black text-emerald-700 mt-1">0</p></div>
-        <div class="bg-amber-50/70 rounded-2xl p-4 border border-amber-200 shadow-sm"><p class="text-xs font-bold text-amber-800">تغطية وحدات أبوحماد</p><p id="adm-kpi-coverage" class="text-2xl font-black text-amber-700 mt-1">0 من 9</p></div>
+      <div class="grid grid-cols-2 lg:grid-cols-4 gap-2.5">
+        <div class="bg-white rounded-2xl p-3.5 border border-zinc-200 shadow-sm"><p class="text-xs font-bold text-zinc-500">إجمالي الأنشطة</p><p id="adm-kpi-listings" class="text-xl sm:text-2xl font-black text-zinc-950 mt-0.5">0</p></div>
+        <div class="bg-white rounded-2xl p-3.5 border border-zinc-200 shadow-sm"><p class="text-xs font-bold text-zinc-500">إجمالي المشاهدات</p><p id="adm-kpi-views" class="text-xl sm:text-2xl font-black text-zinc-950 mt-0.5">0</p></div>
+        <div class="bg-emerald-50/70 rounded-2xl p-3.5 border border-emerald-200 shadow-sm"><p class="text-xs font-bold text-emerald-800">عملاء تواصلوا</p><p id="adm-kpi-clicks" class="text-xl sm:text-2xl font-black text-emerald-700 mt-0.5">0</p></div>
+        <div class="bg-amber-50/70 rounded-2xl p-3.5 border border-amber-200 shadow-sm"><p class="text-xs font-bold text-amber-800">تغطية أبوحماد</p><p id="adm-kpi-coverage" class="text-xl sm:text-2xl font-black text-amber-700 mt-0.5">0 من 9</p></div>
       </div>
 
-      <!-- Charts -->
-      <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
-        <div class="bg-white rounded-2xl p-5 border border-zinc-200 shadow-sm">
-          <h3 class="font-black text-sm text-zinc-950 mb-3">التفاعل (مشاهدات + نقرات) حسب القرية</h3>
-          <div class="relative h-64"><canvas id="chart-villages"></canvas></div>
-        </div>
-        <div class="bg-white rounded-2xl p-5 border border-zinc-200 shadow-sm">
-          <h3 class="font-black text-sm text-zinc-950 mb-3">توزيع الأنشطة حسب المجال</h3>
-          <div class="relative h-64"><canvas id="chart-cats"></canvas></div>
-        </div>
-      </div>
-
-      <!-- Interactive Database Tabs -->
-      <div class="bg-white rounded-2xl border border-zinc-200 shadow-sm overflow-hidden">
-        <div class="p-4 border-b border-zinc-200 flex flex-col xl:flex-row xl:items-center justify-between gap-3">
-          <div class="grid grid-cols-2 sm:flex sm:flex-wrap gap-1.5">
-            <button data-atab="listings" class="adm-tab-btn px-3 py-2 rounded-xl text-xs font-bold bg-zinc-950 text-[#FFD100] whitespace-nowrap">الأنشطة والباقات</button>
-            <button data-atab="notifs" class="adm-tab-btn px-3 py-2 rounded-xl text-xs font-bold text-zinc-600 bg-zinc-100 sm:bg-transparent whitespace-nowrap">🔔 الإشعارات <span id="adm-notif-count" class="inline-block mr-1 text-xs font-black bg-red-600 text-white px-1.5 rounded-full hidden">0</span></button>
-            <button data-atab="units" class="adm-tab-btn px-3 py-2 rounded-xl text-xs font-bold text-zinc-600 bg-zinc-100 sm:bg-transparent whitespace-nowrap">خطة الوحدات (9)</button>
-            <button data-atab="reviews" class="adm-tab-btn px-3 py-2 rounded-xl text-xs font-bold text-zinc-600 bg-zinc-100 sm:bg-transparent whitespace-nowrap">التقييمات</button>
-            <button data-atab="couriers" class="adm-tab-btn px-3 py-2 rounded-xl text-xs font-bold text-zinc-600 bg-zinc-100 sm:bg-transparent whitespace-nowrap">🛵 المندوبون</button>
-            <button data-atab="orders" class="adm-tab-btn px-3 py-2 rounded-xl text-xs font-bold text-zinc-600 bg-zinc-100 sm:bg-transparent whitespace-nowrap">📦 طلبات التوصيل</button>
-            <button data-atab="settings" class="adm-tab-btn px-3 py-2 rounded-xl text-xs font-bold text-zinc-600 bg-zinc-100 sm:bg-transparent whitespace-nowrap">⚙️ إعدادات الموقع</button>
+      <!-- Interactive Operational Hub (First above the fold!) -->
+      <div id="adm-workspace" class="bg-white rounded-2xl border border-zinc-200 shadow-sm overflow-hidden">
+        <div class="p-3 sm:p-4 border-b border-zinc-200 space-y-3">
+          <div class="adm-tabs-strip" role="tablist" aria-label="أقسام لوحة الإدارة">
+            <button type="button" data-atab="orders" class="adm-tab-btn is-active" role="tab">
+              📦 طلبات التوصيل <span id="adm-orders-count" class="adm-tab-badge adm-tab-badge-amber hidden">0</span>
+            </button>
+            <button type="button" data-atab="couriers" class="adm-tab-btn" role="tab">
+              🛵 المندوبون <span id="adm-couriers-count" class="adm-tab-badge adm-tab-badge-amber hidden">0</span>
+            </button>
+            <button type="button" data-atab="reviews" class="adm-tab-btn" role="tab">
+              ⭐ التقييمات <span id="adm-reviews-count" class="adm-tab-badge adm-tab-badge-red hidden">0</span>
+            </button>
+            <button type="button" data-atab="listings" class="adm-tab-btn" role="tab">🏪 الأنشطة والباقات</button>
+            <button type="button" data-atab="notifs" class="adm-tab-btn" role="tab">
+              🔔 الإشعارات <span id="adm-notif-count" class="adm-tab-badge adm-tab-badge-red hidden">0</span>
+            </button>
+            <button type="button" data-atab="subs" class="adm-tab-btn" role="tab">👑 الاشتراكات</button>
+            <button type="button" data-atab="units" class="adm-tab-btn" role="tab">🗺️ الوحدات (9)</button>
+            <button type="button" data-atab="settings" class="adm-tab-btn" role="tab">⚙️ الإعدادات</button>
           </div>
-          <div class="flex items-center gap-2 flex-wrap">
-            <input id="adm-search" type="text" placeholder="بحث داخل الجدول..." class="rounded-xl border border-zinc-300 px-3 py-1.5 text-xs w-40 brand-focus">
-            <button id="btn-export-csv" class="px-2.5 py-1.5 rounded-xl border border-zinc-300 text-xs font-bold text-zinc-700 hover:bg-zinc-50">تصدير CSV</button>
-            <button id="btn-backup-json" class="px-2.5 py-1.5 rounded-xl border border-emerald-300 bg-emerald-50 text-xs font-bold text-emerald-800">نسخ JSON</button>
-            <label class="px-2.5 py-1.5 rounded-xl border border-blue-300 bg-blue-50 text-xs font-bold text-blue-800 cursor-pointer">
+          <!-- Contextual toolbar: ONLY visible in Listings tab -->
+          <div id="adm-listings-toolbar" class="hidden flex items-center gap-2 flex-wrap pt-2 border-t border-zinc-100">
+            <input id="adm-search" type="text" placeholder="بحث في الأنشطة والباقات..." class="flex-1 min-w-[150px] rounded-xl border border-zinc-300 px-3 py-2 text-xs font-bold brand-focus">
+            <button id="btn-export-csv" class="px-2.5 py-2 rounded-xl border border-zinc-300 text-xs font-bold text-zinc-700 hover:bg-zinc-50 whitespace-nowrap">تصدير CSV</button>
+            <button id="btn-backup-json" class="px-2.5 py-2 rounded-xl border border-emerald-300 bg-emerald-50 text-xs font-bold text-emerald-800 whitespace-nowrap">نسخ JSON</button>
+            <label class="px-2.5 py-2 rounded-xl border border-blue-300 bg-blue-50 text-xs font-bold text-blue-800 cursor-pointer whitespace-nowrap">
               استعادة JSON
               <input id="input-restore-json" type="file" accept="application/json" class="hidden">
             </label>
           </div>
         </div>
 
-        <p class="md:hidden text-xs font-bold text-zinc-500 bg-zinc-50 border-b border-zinc-200 px-4 py-1.5 text-center">← مرّر الجدول أفقياً لعرض كامل الأعمدة</p>
+        <p id="adm-table-scroll-hint" class="hidden md:hidden text-xs font-bold text-zinc-500 bg-zinc-50 border-b border-zinc-200 px-4 py-1.5 text-center">← مرّر الجدول أفقياً لعرض كامل الأعمدة</p>
         <div class="overflow-x-auto">
-          <table id="tbl-listings" class="w-full min-w-[780px] text-right text-xs whitespace-nowrap">
+          <table id="tbl-listings" class="hidden w-full min-w-[780px] text-right text-xs whitespace-nowrap">
             <thead class="bg-zinc-50 text-zinc-600 font-bold border-b border-zinc-200 select-none">
               <tr>
                 <th class="px-4 py-3 cursor-pointer adm-sort" data-key="name">النشاط ↕</th>
@@ -1388,11 +1387,14 @@ html[data-theme="dark"] #btn-ai-search{background:var(--brand)!important;color:#
             <tfoot id="tfoot-listings" class="bg-amber-50/70 border-t-2 border-amber-200 font-black"></tfoot>
           </table>
 
-          <div id="panel-notifs" class="hidden p-4 space-y-3"></div>
-          <div id="panel-units" class="hidden p-4 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3"></div>
-          <div id="panel-reviews" class="hidden p-4 space-y-2.5"></div>
-          <div id="panel-couriers" class="hidden p-4 space-y-2.5"></div>
-          <div id="panel-orders" class="hidden p-4 space-y-2.5"></div>
+          <div id="panel-orders" class="p-3.5 sm:p-4 space-y-2.5"></div>
+          <div id="panel-couriers" class="hidden p-3.5 sm:p-4 space-y-2.5"></div>
+          <div id="panel-reviews" class="hidden p-3.5 sm:p-4 space-y-4"></div>
+          <div id="panel-notifs" class="hidden p-3.5 sm:p-4 space-y-3"></div>
+          <div id="panel-subs" class="hidden p-3.5 sm:p-4">
+            <p class="text-xs text-zinc-500 text-center py-6 font-bold">جارٍ تحميل لوحة الاشتراكات...</p>
+          </div>
+          <div id="panel-units" class="hidden p-3.5 sm:p-4 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3"></div>
           <div id="panel-settings" class="hidden p-5 space-y-5">
             <form id="form-site-settings" class="grid grid-cols-1 lg:grid-cols-2 gap-4">
               <div class="space-y-3 bg-zinc-50 p-4 rounded-2xl border border-zinc-200">
@@ -1474,6 +1476,30 @@ html[data-theme="dark"] #btn-ai-search{background:var(--brand)!important;color:#
           </div>
         </div>
       </div>
+
+      <!-- Collapsible Performance Analytics (below daily operations) -->
+      <details id="adm-charts-details" class="adm-charts-details bg-white rounded-2xl border border-zinc-200 shadow-sm overflow-hidden">
+        <summary class="px-4 py-3.5 flex items-center justify-between gap-2 hover:bg-zinc-50">
+          <div class="flex items-center gap-2">
+            <span class="text-base">📊</span>
+            <div>
+              <h3 class="font-black text-sm text-zinc-950">تحليلات الأداء والرسوم البيانية</h3>
+              <p class="text-xs text-zinc-500 font-bold">التفاعل حسب القرية وتوزيع الأنشطة حسب المجال</p>
+            </div>
+          </div>
+          <span class="adm-charts-chevron text-zinc-500 font-black text-sm">⌄</span>
+        </summary>
+        <div class="p-4 pt-1 border-t border-zinc-100 grid grid-cols-1 lg:grid-cols-2 gap-4">
+          <div class="bg-zinc-50/70 rounded-2xl p-4 border border-zinc-200">
+            <h4 class="font-black text-xs text-zinc-950 mb-3">التفاعل (مشاهدات + نقرات) حسب القرية</h4>
+            <div class="relative" style="height:240px"><canvas id="chart-villages"></canvas></div>
+          </div>
+          <div class="bg-zinc-50/70 rounded-2xl p-4 border border-zinc-200">
+            <h4 class="font-black text-xs text-zinc-950 mb-3">توزيع الأنشطة حسب المجال</h4>
+            <div class="relative" style="height:240px"><canvas id="chart-cats"></canvas></div>
+          </div>
+        </div>
+      </details>
     </section>
 
   </main>
@@ -2595,7 +2621,7 @@ html[data-theme="dark"] #btn-ai-search{background:var(--brand)!important;color:#
     let activeDetailId = null;
     let detItemFilter = "";
     let selectedProvId = state.listings[0] ? state.listings[0].id : null;
-    let activeAdminTab = "listings";
+    let activeAdminTab = "orders";
     let admSearch = "";
     let admSort = { key: "views", dir: "desc" };
     let chartVillages = null;
@@ -3468,6 +3494,22 @@ html[data-theme="dark"] #btn-ai-search{background:var(--brand)!important;color:#
       renderAdminContent();
     }
 
+    function updateAdmBadges() {
+      const setB = (id, n) => {
+        const el = document.getElementById(id);
+        if (!el) return;
+        el.textContent = n;
+        el.classList.toggle("hidden", n <= 0);
+      };
+      const openOrd = (typeof deliveryOrdersData !== "undefined" ? deliveryOrdersData : []).filter(o => o.status === "new" || o.status === "accepted" || o.status === "on_the_way").length;
+      const pendCour = (typeof couriersData !== "undefined" ? couriersData : []).filter(c => !c.approved).length;
+      const pendRev = (state.listings || []).reduce((n, l) => n + (l.reviews || []).filter(r => r.approved === false).length, 0)
+        + (typeof courierReviewsData !== "undefined" ? courierReviewsData : []).filter(r => !r.approved).length;
+      setB("adm-orders-count", openOrd);
+      setB("adm-couriers-count", pendCour);
+      setB("adm-reviews-count", pendRev);
+    }
+
     function renderAdminContent() {
       const q = admSearch.trim().toLowerCase();
       let list = state.listings.filter(l => !q || `${l.name} ${l.category} ${l.village} ${l.plan}`.toLowerCase().includes(q));
@@ -3585,9 +3627,40 @@ html[data-theme="dark"] #btn-ai-search{background:var(--brand)!important;color:#
       }));
 
       const allRevs = state.listings.flatMap(l => l.reviews.map((r, rIdx) => ({ shopId: l.id, shop: l.name, rIdx, ...r })));
-      document.getElementById("panel-reviews").innerHTML = allRevs.length
-        ? allRevs.map(r => `<div class="p-3 rounded-xl border ${r.approved === false ? "border-amber-300 bg-amber-50" : "border-zinc-200 bg-zinc-50"} text-xs flex justify-between items-center gap-2"><div class="min-w-0"><strong>${esc(r.shop)}</strong> — ${esc(r.author)} <span class="text-amber-600">${"★".repeat(Number(r.stars) || 0)}</span><p class="text-zinc-600 mt-0.5">${esc(r.text)}</p></div><div class="flex gap-2 shrink-0">${r.approved === false ? `<button class="btn-ok-rev px-3 py-2 rounded-lg bg-emerald-600 text-white font-black" data-sid="${esc(r.shopId)}" data-ridx="${r.rIdx}">اعتماد</button>` : ""}<button class="btn-del-rev px-3 py-2 rounded-lg bg-red-50 text-red-700 font-black" data-sid="${esc(r.shopId)}" data-ridx="${r.rIdx}">حذف</button></div></div>`).join("")
-        : `<p class="text-xs text-zinc-400 text-center py-6">لا توجد تقييمات بعد.</p>`;
+      const pendingShopRevs = allRevs.filter(r => r.approved === false).length;
+      const pendingCrevsList = (typeof courierReviewsData !== "undefined" ? courierReviewsData : []).filter(r => !r.approved);
+      const shopRevsHtml = allRevs.length
+        ? allRevs.map(r => `<div class="p-3 rounded-xl border ${r.approved === false ? "border-amber-300 bg-amber-50" : "border-zinc-200 bg-zinc-50"} text-xs flex justify-between items-center gap-2"><div class="min-w-0"><strong>${esc(r.shop)}</strong> — ${esc(r.author)} <span class="text-amber-600">${"★".repeat(Number(r.stars) || 0)}</span><p class="text-zinc-600 mt-0.5">${esc(r.text)}</p></div><div class="flex gap-2 shrink-0">${r.approved === false ? `<button class="btn-ok-rev px-3 py-1.5 rounded-lg bg-emerald-600 text-white font-black" data-sid="${esc(r.shopId)}" data-ridx="${r.rIdx}">اعتماد</button>` : ""}<button class="btn-del-rev px-3 py-1.5 rounded-lg bg-red-50 border border-red-200 text-red-700 font-black" data-sid="${esc(r.shopId)}" data-ridx="${r.rIdx}">حذف</button></div></div>`).join("")
+        : `<p class="text-xs text-zinc-400 text-center py-4">لا توجد تقييمات أنشطة بعد.</p>`;
+      const courierRevsHtml = pendingCrevsList.length
+        ? pendingCrevsList.map(r => {
+            const cour = (typeof couriersData !== "undefined" ? couriersData : []).find(x => x.id === r.courier_id);
+            return `<div class="p-3 rounded-xl border border-amber-300 bg-amber-50 text-xs flex justify-between items-center gap-2"><div class="min-w-0"><strong>🛵 ${esc(cour?.name || "مندوب")}</strong> — ${esc(r.author)} <span class="text-amber-600">${"★".repeat(Number(r.stars) || 0)}</span>${r.text ? `<p class="text-zinc-600 mt-0.5">${esc(r.text)}</p>` : ""}</div><div class="flex gap-2 shrink-0"><button type="button" data-panel-crev-ok="${esc(r.id)}" class="px-3 py-1.5 rounded-lg bg-emerald-600 text-white font-black">اعتماد</button><button type="button" data-panel-crev-del="${esc(r.id)}" class="px-3 py-1.5 rounded-lg bg-red-50 border border-red-200 text-red-700 font-black">حذف</button></div></div>`;
+          }).join("")
+        : `<p class="text-xs text-zinc-400 text-center py-4">لا توجد تقييمات مندوبين بانتظار المراجعة.</p>`;
+      const revPanel = document.getElementById("panel-reviews");
+      revPanel.innerHTML = `
+        <div class="space-y-2">
+          <div class="adm-rev-section-head"><span>🛵 تقييمات المندوبين بانتظار المراجعة</span><span class="adm-tab-badge ${pendingCrevsList.length ? 'adm-tab-badge-amber' : 'bg-zinc-200 text-zinc-600'}">${pendingCrevsList.length}</span></div>
+          ${courierRevsHtml}
+        </div>
+        <div class="space-y-2">
+          <div class="adm-rev-section-head"><span>🏪 تقييمات الأنشطة والمحلات</span><span class="adm-tab-badge ${pendingShopRevs ? 'adm-tab-badge-red' : 'bg-zinc-200 text-zinc-600'}">${pendingShopRevs || allRevs.length}</span></div>
+          ${shopRevsHtml}
+        </div>`;
+      revPanel.querySelectorAll("[data-panel-crev-ok]").forEach(b => b.onclick = async () => {
+        const res = await window.GARAK_CLOUD?.approveCourierReview?.(b.dataset.panelCrevOk);
+        if (!res?.ok) return showToast("تعذّر الاعتماد: " + (res?.error || ""));
+        const r = courierReviewsData.find(x => x.id === b.dataset.panelCrevOk);
+        if (r) r.approved = true;
+        renderAdminContent(); renderDeliveryView(); showToast("تم اعتماد تقييم المندوب ✓");
+      });
+      revPanel.querySelectorAll("[data-panel-crev-del]").forEach(b => b.onclick = async () => {
+        const res = await window.GARAK_CLOUD?.deleteCourierReview?.(b.dataset.panelCrevDel);
+        if (!res?.ok) return showToast("تعذّر الحذف: " + (res?.error || ""));
+        courierReviewsData = courierReviewsData.filter(x => x.id !== b.dataset.panelCrevDel);
+        renderAdminContent(); renderDeliveryView(); showToast("تم حذف التقييم");
+      });
       const moderate = async (b, approve) => {
         const l = state.listings.find(x => x.id === b.dataset.sid);
         const r = l?.reviews[Number(b.dataset.ridx)];
@@ -3624,8 +3697,14 @@ html[data-theme="dark"] #btn-ai-search{background:var(--brand)!important;color:#
         : `<span class="text-zinc-400">لا توجد قرى مخصصة بعد.</span>`;
       document.querySelectorAll(".btn-rm-vill").forEach(b => b.addEventListener("click", () => { state.customVillages.splice(Number(b.dataset.i), 1); saveState(); populateDropdowns(); renderAdminContent(); }));
 
+      if (typeof updateAdmBadges === "function") updateAdmBadges();
+
+      document.querySelectorAll(".adm-tab-btn").forEach(x => x.classList.toggle("is-active", x.dataset.atab === activeAdminTab));
+      document.getElementById("adm-listings-toolbar")?.classList.toggle("hidden", activeAdminTab !== "listings");
+      document.getElementById("adm-table-scroll-hint")?.classList.toggle("hidden", activeAdminTab !== "listings");
       document.getElementById("tbl-listings").classList.toggle("hidden", activeAdminTab !== "listings");
       document.getElementById("panel-notifs").classList.toggle("hidden", activeAdminTab !== "notifs");
+      document.getElementById("panel-subs")?.classList.toggle("hidden", activeAdminTab !== "subs");
       document.getElementById("panel-units").classList.toggle("hidden", activeAdminTab !== "units");
       document.getElementById("panel-reviews").classList.toggle("hidden", activeAdminTab !== "reviews");
       document.getElementById("panel-couriers")?.classList.toggle("hidden", activeAdminTab !== "couriers");
@@ -3991,12 +4070,20 @@ html[data-theme="dark"] #btn-ai-search{background:var(--brand)!important;color:#
     document.querySelectorAll(".adm-tab-btn").forEach(b => b.addEventListener("click", () => {
       activeAdminTab = b.dataset.atab;
       document.querySelectorAll(".adm-tab-btn").forEach(x => {
-        x.className = x.dataset.atab === activeAdminTab
-          ? "adm-tab-btn px-3 py-2 rounded-xl text-xs font-bold bg-zinc-950 text-[#FFD100] whitespace-nowrap"
-          : "adm-tab-btn px-3 py-2 rounded-xl text-xs font-bold text-zinc-600 bg-zinc-100 sm:bg-transparent whitespace-nowrap";
+        x.classList.toggle("is-active", x.dataset.atab === activeAdminTab);
       });
+      b.scrollIntoView({ behavior: "smooth", block: "nearest", inline: "center" });
       renderAdminContent();
     }));
+    document.getElementById("adm-charts-details")?.addEventListener("toggle", ev => {
+      if (ev.target.open) {
+        setTimeout(() => { chartVillages?.resize?.(); chartCats?.resize?.(); }, 80);
+      }
+    });
+    if (window.innerWidth >= 1024) {
+      const cd = document.getElementById("adm-charts-details");
+      if (cd) cd.open = true;
+    }
     document.getElementById("adm-search").addEventListener("input", e => { admSearch = e.target.value; renderAdminContent(); });
     document.querySelectorAll(".adm-sort").forEach(th => th.addEventListener("click", () => {
       const k = th.dataset.key;
@@ -4673,49 +4760,45 @@ html[data-theme="dark"] #btn-ai-search{background:var(--brand)!important;color:#
     function renderAdminCouriers() {
       const box = document.getElementById("panel-couriers");
       if (!box) return;
+      if (typeof updateAdmBadges === "function") updateAdmBadges();
       if (!couriersData.length) {
         box.innerHTML = `<p class="text-xs text-zinc-400 text-center py-6">لا يوجد مندوبون مسجلون بعد.</p>`;
         return;
       }
       const pendingCrevs = (courierReviewsData || []).filter(r => !r.approved);
       const crevsHtml = pendingCrevs.length ? `
-        <div class="mt-4 pt-3 border-t border-zinc-200 space-y-2">
-          <h4 class="font-black text-xs text-zinc-900">تقييمات المندوبين بانتظار المراجعة (${pendingCrevs.length})</h4>
-          ${pendingCrevs.map(r => {
-            const cour = (couriersData || []).find(x => x.id === r.courier_id);
-            return `<div class="p-3 rounded-xl border border-amber-200 bg-amber-50/50 text-xs flex flex-wrap items-center justify-between gap-2">
-              <div><strong>${esc(cour?.name || r.courier_id)}</strong> • <span class="text-amber-600 font-black">${"★".repeat(Number(r.stars)||0)}</span> • <span>${esc(r.author)}</span>${r.text ? `<p class="text-zinc-600 mt-0.5">${esc(r.text)}</p>` : ''}</div>
-              <div class="flex gap-1.5">
-                <button type="button" data-crev-ok="${esc(r.id)}" class="px-2.5 py-1 rounded-lg bg-emerald-600 text-white font-black">اعتماد</button>
-                <button type="button" data-crev-del="${esc(r.id)}" class="px-2.5 py-1 rounded-lg bg-red-50 border border-red-200 text-red-700 font-black">حذف</button>
-              </div>
-            </div>`;
-          }).join("")}
-        </div>` : "";
+        <button type="button" id="btn-jump-pending-crevs" class="w-full mt-2 p-3 rounded-xl border border-amber-300 bg-amber-50 text-amber-950 text-xs font-black flex items-center justify-between gap-2">
+          <span>⭐ يوجد (${pendingCrevs.length}) تقييم مندوب بانتظار المراجعة</span>
+          <span class="underline">فتح التقييمات ←</span>
+        </button>` : "";
 
       box.innerHTML = couriersData.map(c => `
-        <div class="p-3.5 rounded-2xl border ${c.approved ? 'border-zinc-200 bg-zinc-50/60' : 'border-amber-300 bg-amber-50/40'} text-xs flex flex-wrap items-center justify-between gap-2">
-          <div>
+        <div class="adm-cour-card ${c.approved ? '' : 'is-pending'} text-xs">
+          <div class="flex flex-col gap-1">
             <div class="flex items-center gap-1.5 flex-wrap">
-              <strong class="text-zinc-950">${esc(c.name)}</strong>
+              <strong class="text-zinc-950 text-sm">${esc(c.name)}</strong>
               <span class="text-zinc-500 font-bold">(${esc(c.vehicle)} • ${esc(c.village)})</span>
               <span class="px-2 py-0.5 rounded-full text-xs font-black ${c.approved ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-200 text-amber-950'}">${c.approved ? 'معتمد' : 'بانتظار الموافقة'}</span>
               ${c.id_verified ? '<span class="px-2 py-0.5 rounded-full bg-blue-100 text-blue-900 font-black">✓ موثّق</span>' : ''}
               ${c.plan === 'مميز' ? '<span class="px-2 py-0.5 rounded-full bg-amber-100 text-amber-900 font-black">⭐ مميز</span>' : ''}
               ${Number(c.rating_count) > 0 ? `<span class="font-black text-amber-600">★ ${Number(c.rating_avg).toFixed(1)} (${c.rating_count})</span>` : ''}
             </div>
-            <p class="text-zinc-600 mt-0.5" dir="ltr" style="text-align:right">${esc(c.phone)} ${c.service_area ? '• ' + esc(c.service_area) : ''}</p>
+            <p class="text-zinc-600 font-bold" dir="ltr" style="text-align:right">${esc(c.phone)} ${c.service_area ? '• ' + esc(c.service_area) : ''}</p>
           </div>
-          <div class="flex items-center gap-1.5 flex-wrap">
+          <div class="adm-cour-actions">
             ${!c.approved
-              ? `<button type="button" data-adm-cour-approve="${esc(c.id)}" class="px-2.5 py-1 rounded-lg bg-emerald-600 text-white font-black">اعتماد</button>`
-              : `<button type="button" data-adm-cour-suspend="${esc(c.id)}" class="px-2.5 py-1 rounded-lg bg-zinc-200 text-zinc-800 font-black">إيقاف مؤقت</button>`}
-            <button type="button" data-adm-cour-verify="${esc(c.id)}" data-cur="${c.id_verified ? '1' : '0'}" class="px-2.5 py-1 rounded-lg ${c.id_verified ? 'bg-blue-100 border border-blue-300 text-blue-900' : 'bg-white border border-zinc-300 text-zinc-700'} font-black">${c.id_verified ? 'إلغاء التوثيق' : 'توثيق بالمعاينة ✓'}</button>
-            <button type="button" data-adm-cour-plan="${esc(c.id)}" data-cur="${esc(c.plan)}" class="px-2.5 py-1 rounded-lg bg-amber-100 border border-amber-300 text-amber-950 font-black">${c.plan === 'مميز' ? 'تحويل لمجاني' : 'ترقية لمميز ⭐'}</button>
-            <button type="button" data-adm-cour-del="${esc(c.id)}" class="px-2.5 py-1 rounded-lg bg-red-50 border border-red-200 text-red-700 font-black">حذف</button>
+              ? `<button type="button" data-adm-cour-approve="${esc(c.id)}" class="adm-cour-btn adm-cour-btn-approve">✓ اعتماد</button>`
+              : `<button type="button" data-adm-cour-suspend="${esc(c.id)}" class="adm-cour-btn adm-cour-btn-suspend">إيقاف مؤقت</button>`}
+            <button type="button" data-adm-cour-verify="${esc(c.id)}" data-cur="${c.id_verified ? '1' : '0'}" class="adm-cour-btn adm-cour-btn-verify ${c.id_verified ? 'is-on' : ''}">${c.id_verified ? 'إلغاء التوثيق' : 'توثيق بالمعاينة ✓'}</button>
+            <button type="button" data-adm-cour-plan="${esc(c.id)}" data-cur="${esc(c.plan)}" class="adm-cour-btn adm-cour-btn-plan">${c.plan === 'مميز' ? 'تحويل لمجاني' : 'ترقية لمميز ⭐'}</button>
+            <button type="button" data-adm-cour-del="${esc(c.id)}" class="adm-cour-btn adm-cour-btn-del">🗑️ حذف</button>
           </div>
         </div>
       `).join("") + crevsHtml;
+
+      document.getElementById("btn-jump-pending-crevs")?.addEventListener("click", () => {
+        document.querySelector('.adm-tab-btn[data-atab="reviews"]')?.click();
+      });
 
       box.querySelectorAll("[data-adm-cour-approve]").forEach(b => b.onclick = async () => {
         const res = await window.GARAK_CLOUD?.updateCourier?.(b.dataset.admCourApprove, { approved: true });
@@ -4761,6 +4844,8 @@ html[data-theme="dark"] #btn-ai-search{background:var(--brand)!important;color:#
         renderAdminCouriers(); renderDeliveryView(); showToast(`تم تغيير باقة المندوب إلى ${nextPlan}`);
       });
       box.querySelectorAll("[data-adm-cour-del]").forEach(b => b.onclick = async () => {
+        const target = couriersData.find(x => x.id === b.dataset.admCourDel);
+        if (!confirm(`هل أنت متأكد من حذف المندوب "${target?.name || ""}" نهائياً؟`)) return;
         const res = await window.GARAK_CLOUD?.deleteCourier?.(b.dataset.admCourDel);
         if (!res?.ok) return showToast("تعذّر الحذف: " + (res?.error || ""));
         couriersData = couriersData.filter(x => x.id !== b.dataset.admCourDel);
@@ -4772,6 +4857,7 @@ html[data-theme="dark"] #btn-ai-search{background:var(--brand)!important;color:#
     function renderAdminOrders() {
       const box = document.getElementById("panel-orders");
       if (!box) return;
+      if (typeof updateAdmBadges === "function") updateAdmBadges();
       if (!deliveryOrdersData.length) {
         box.innerHTML = `<p class="text-xs text-zinc-400 text-center py-6">لا توجد طلبات توصيل بعد.</p>`;
         return;

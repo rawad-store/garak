@@ -9,7 +9,11 @@
     }
   } catch (e) {}
   const { data: cfg, error } = await db.from("platform_settings").select("*").single();
-  if (error || !cfg) return; // لم يُشغَّل ملف SQL بعد
+  if (error || !cfg) {
+    const sSlot = document.getElementById("panel-subs");
+    if (sSlot) sSlot.innerHTML = '<p class="text-xs text-zinc-500 text-center py-6 font-bold">لوحة الاشتراكات غير مفعّلة بعد — تأكد من تشغيل ملف subscriptions-setup.sql في Supabase.</p>';
+    return;
+  }
   const el = (html) => { const t = document.createElement("template"); t.innerHTML = html.trim(); return t.content.firstChild; };
   const ar = d => new Date(d + "T12:00:00").toLocaleDateString("ar-EG", { day: "numeric", month: "long", year: "numeric" });
   const free = new Date(cfg.free_until + "T23:59:59") >= new Date();
@@ -22,7 +26,12 @@
   let panel;
   async function admin() {
     const ok = (await db.rpc("is_admin")).data;
-    if (!ok) { panel?.remove(); panel = null; return; }
+    if (!ok) {
+      panel?.remove(); panel = null;
+      const sSlot = document.getElementById("panel-subs");
+      if (sSlot) sSlot.innerHTML = '<p class="text-xs text-zinc-500 text-center py-6 font-bold">هذه اللوحة مخصّصة لحساب المشرف فقط.</p>';
+      return;
+    }
     if (panel) return;
     const inpCss = "width:100%;height:40px;border:1px solid #CBD5E1;border-radius:12px;padding:0 12px;font-size:13px;font-weight:700;background:#F8FAFC;color:#0F2342;box-sizing:border-box";
     const lblCss = "display:flex;flex-direction:column;gap:5px;font-size:11px;font-weight:800;color:#475569";
@@ -61,7 +70,15 @@
       </div>
       <ul id="sb-list" style="display:flex;flex-direction:column;gap:6px;margin:0;padding:0;list-style:none"></ul>
     </div>`);
-    document.getElementById("view-admin")?.prepend(panel);
+    const subsSlot = document.getElementById("panel-subs");
+    if (subsSlot) {
+      subsSlot.innerHTML = "";
+      panel.classList.remove("rounded-3xl", "border", "border-zinc-200", "shadow-sm");
+      panel.style.padding = "0";
+      subsSlot.appendChild(panel);
+    } else {
+      document.getElementById("view-admin")?.appendChild(panel);
+    }
     const $ = id => panel.querySelector("#sb-" + id);
     $("free").value = cfg.free_until; $("price").value = $("amount").value = cfg.price_featured;
     const [l, c, s] = await Promise.all([db.from("listings").select("id,data"), db.from("couriers").select("id,name,phone"), db.from("subscriptions").select("*").order("ends")]);
