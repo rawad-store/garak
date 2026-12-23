@@ -4526,7 +4526,7 @@ html[data-theme="dark"] #btn-ai-search{background:var(--brand)!important;color:#
 (async () => {
   const { url: URL_, key: KEY } = window.GARAK_CONFIG || {};
   if (!URL_ || !KEY || !window.supabase) return;
-  const db = supabase.createClient(URL_, KEY);
+  const db = window.garakDb = supabase.createClient(URL_, KEY);
   let user = (await db.auth.getSession()).data.session?.user || null;
   let admin = false;
   if (user) {
@@ -5048,5 +5048,6 @@ html[data-theme="dark"] #btn-ai-search{background:var(--brand)!important;color:#
 })();
 </script>
 <script src="motion.js"></script>
+<script src="subscriptions.js"></script>
 </body>
 </html>
