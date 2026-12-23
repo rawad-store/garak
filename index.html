@@ -1307,6 +1307,43 @@ html[data-theme="dark"] #btn-ai-search{background:var(--brand)!important;color:#
   </div>
 
   <!-- Business Details Modal -->
+  <!-- Modal: Update Daily Price -->
+  <div id="modal-price" class="hidden fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4">
+    <form id="price-form" class="bg-white rounded-3xl max-w-md w-full p-5 space-y-3.5 shadow-2xl border border-zinc-200">
+      <div class="flex items-center justify-between">
+        <h3 class="font-black text-base text-zinc-950">تحديث سعر اليوم في البلد</h3>
+        <button type="button" id="btn-close-price-modal" class="w-8 h-8 rounded-full bg-zinc-100 hover:bg-zinc-200 flex items-center justify-center"><i data-lucide="x" class="w-4 h-4"></i></button>
+      </div>
+      <p class="text-xs text-zinc-500">أضف السعر الحقيقي عندك اليوم — يظهر اسم محلك وتاريخ التحديث أمام أهل البلد.</p>
+      <div class="space-y-2.5">
+        <div>
+          <label class="block text-xs font-bold text-zinc-700 mb-1">السلعة *</label>
+          <select id="pr-item" class="w-full rounded-xl border border-zinc-300 px-3 py-2 text-sm bg-white brand-focus">
+            <option value="poultry|الفراخ البيضاء|كيلو">الفراخ البيضاء (كيلو)</option>
+            <option value="eggs|طبق البيض الأبيض|طبق">طبق البيض الأبيض (طبق)</option>
+            <option value="beef|اللحمة البلدي|كيلو">اللحمة البلدي (كيلو)</option>
+            <option value="gas|أنبوبة البوتاجاز|أنبوبة">أنبوبة البوتاجاز (توصيل)</option>
+            <option value="sugar|السكر الحر|كيلو">السكر الحر (كيلو)</option>
+            <option value="oil|زيت الطعام|زجاجة">زيت الطعام (زجاجة)</option>
+          </select>
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-zinc-700 mb-1">السعر اليوم (بالجنيه) *</label>
+          <input id="pr-value" type="number" step="0.5" min="1" required placeholder="مثال: 85" class="w-full rounded-xl border border-zinc-300 px-3 py-2 text-sm brand-focus">
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-zinc-700 mb-1">اسم المحل / المصدّر *</label>
+          <input id="pr-shop" required maxlength="60" placeholder="مثال: طيور البركة - الصوة" class="w-full rounded-xl border border-zinc-300 px-3 py-2 text-sm brand-focus">
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-zinc-700 mb-1">القرية *</label>
+          <select id="pr-village" class="w-full rounded-xl border border-zinc-300 px-3 py-2 text-sm bg-white brand-focus"></select>
+        </div>
+      </div>
+      <button type="submit" class="w-full py-2.5 rounded-xl bg-[#0F2342] hover:bg-[#164A8A] text-[#F6B21B] text-sm font-black shadow transition">حفظ ونشر السعر الآن</button>
+    </form>
+  </div>
+
   <div id="modal-detail" class="hidden fixed inset-0 z-50 modal-backdrop flex items-center justify-center p-3 sm:p-4">
     <div class="bg-white rounded-3xl w-full max-w-2xl max-h-[90vh] flex flex-col overflow-hidden shadow-2xl modal-pop">
       <div class="relative h-48 sm:h-56 bg-zinc-200 shrink-0">
@@ -3586,6 +3623,12 @@ html[data-theme="dark"] #btn-ai-search{background:var(--brand)!important;color:#
     });
     document.getElementById("btn-open-price-modal")?.addEventListener("click", () => openPriceModal());
     document.getElementById("btn-close-price-modal")?.addEventListener("click", () => document.getElementById("modal-price").classList.add("hidden"));
+    document.getElementById("modal-price")?.addEventListener("click", e => {
+      if (e.target.id === "modal-price") e.target.classList.add("hidden");
+    });
+    document.addEventListener("keydown", e => {
+      if (e.key === "Escape") document.getElementById("modal-price")?.classList.add("hidden");
+    });
     document.getElementById("btn-cta-post-request")?.addEventListener("click", () => { switchMode("requests"); document.getElementById("req-title")?.focus(); });
     document.getElementById("btn-cta-view-requests")?.addEventListener("click", () => switchMode("requests"));
     document.querySelectorAll(".req-quick-chip").forEach(chip => {
@@ -3612,6 +3655,7 @@ html[data-theme="dark"] #btn-ai-search{background:var(--brand)!important;color:#
       saveState();
       if (window.GARAK_CLOUD?.savePrice) await window.GARAK_CLOUD.savePrice(rec);
       document.getElementById("modal-price").classList.add("hidden");
+      e.target.reset();
       renderDailyPrices();
       renderLiveTicker();
       showToast("تم نشر سعر اليوم لأهل البلد شكراً لمشاركتك!");
@@ -4086,42 +4130,5 @@ html[data-theme="dark"] #btn-ai-search{background:var(--brand)!important;color:#
   });
 })();
 </script>
-  <!-- Modal: Update Daily Price -->
-  <div id="modal-price" class="hidden fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4">
-    <form id="price-form" class="bg-white rounded-3xl max-w-md w-full p-5 space-y-3.5 shadow-2xl border border-zinc-200">
-      <div class="flex items-center justify-between">
-        <h3 class="font-black text-base text-zinc-950">تحديث سعر اليوم في البلد</h3>
-        <button type="button" id="btn-close-price-modal" class="w-8 h-8 rounded-full bg-zinc-100 hover:bg-zinc-200 flex items-center justify-center"><i data-lucide="x" class="w-4 h-4"></i></button>
-      </div>
-      <p class="text-xs text-zinc-500">أضف السعر الحقيقي عندك اليوم — يظهر اسم محلك وتاريخ التحديث أمام أهل البلد.</p>
-      <div class="space-y-2.5">
-        <div>
-          <label class="block text-xs font-bold text-zinc-700 mb-1">السلعة *</label>
-          <select id="pr-item" class="w-full rounded-xl border border-zinc-300 px-3 py-2 text-sm bg-white brand-focus">
-            <option value="poultry|الفراخ البيضاء|كيلو">الفراخ البيضاء (كيلو)</option>
-            <option value="eggs|طبق البيض الأبيض|طبق">طبق البيض الأبيض (طبق)</option>
-            <option value="beef|اللحمة البلدي|كيلو">اللحمة البلدي (كيلو)</option>
-            <option value="gas|أنبوبة البوتاجاز|أنبوبة">أنبوبة البوتاجاز (توصيل)</option>
-            <option value="sugar|السكر الحر|كيلو">السكر الحر (كيلو)</option>
-            <option value="oil|زيت الطعام|زجاجة">زيت الطعام (زجاجة)</option>
-          </select>
-        </div>
-        <div>
-          <label class="block text-xs font-bold text-zinc-700 mb-1">السعر اليوم (بالجنيه) *</label>
-          <input id="pr-value" type="number" step="0.5" min="1" required placeholder="مثال: 85" class="w-full rounded-xl border border-zinc-300 px-3 py-2 text-sm brand-focus">
-        </div>
-        <div>
-          <label class="block text-xs font-bold text-zinc-700 mb-1">اسم المحل / المصدّر *</label>
-          <input id="pr-shop" required maxlength="60" placeholder="مثال: طيور البركة - الصوة" class="w-full rounded-xl border border-zinc-300 px-3 py-2 text-sm brand-focus">
-        </div>
-        <div>
-          <label class="block text-xs font-bold text-zinc-700 mb-1">القرية *</label>
-          <select id="pr-village" class="w-full rounded-xl border border-zinc-300 px-3 py-2 text-sm bg-white brand-focus"></select>
-        </div>
-      </div>
-      <button type="submit" class="w-full py-2.5 rounded-xl bg-[#0F2342] hover:bg-[#164A8A] text-[#F6B21B] text-sm font-black shadow transition">حفظ ونشر السعر الآن</button>
-    </form>
-  </div>
-
 </body>
 </html>
