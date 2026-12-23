@@ -509,7 +509,7 @@ html[data-theme="dark"] #btn-ai-search{background:var(--brand)!important;color:#
         </button>
         <button id="btn-open-profile-desk" class="hidden md:flex px-3.5 py-2 rounded-xl border border-zinc-200 bg-white hover:bg-zinc-50 text-xs font-bold text-zinc-800 items-center gap-1.5 transition">
           <i data-lucide="user-check" class="w-4 h-4 text-amber-600"></i>
-          <span id="profile-label-desk">حسابي السريع</span>
+          <span id="profile-label-desk">بياناتي</span>
         </button>
       </div>
     </div>
@@ -1393,8 +1393,12 @@ html[data-theme="dark"] #btn-ai-search{background:var(--brand)!important;color:#
   <div id="modal-profile" class="hidden fixed inset-0 z-50 modal-backdrop flex items-center justify-center p-4">
     <div class="bg-white rounded-3xl p-6 max-w-sm w-full space-y-4 shadow-2xl modal-pop">
       <div class="flex items-center justify-between">
-        <h3 class="font-black text-base text-zinc-950">حسابي السريع</h3>
+        <h3 class="font-black text-base text-zinc-950">تفضيلاتي على هذا الجهاز</h3>
         <button id="btn-close-profile" class="w-8 h-8 rounded-full hover:bg-zinc-100 flex items-center justify-center"><i data-lucide="x" class="w-5 h-5"></i></button>
+      </div>
+      <div class="bg-blue-50 border border-blue-200 rounded-2xl p-3 text-xs text-blue-950 leading-relaxed space-y-2">
+        <p class="font-bold">الاسم والهاتف هنا للتخصيص على جهازك فقط — وليسا تسجيل دخول فعلياً.</p>
+        <button type="button" id="btn-profile-cloud-login" class="w-full bg-[#0F2342] hover:opacity-95 text-[#F6B21B] font-black py-2 rounded-xl text-xs">تسجيل الدخول بالبريد الإلكتروني</button>
       </div>
       <form id="form-profile" class="space-y-3">
         <input id="prof-name" type="text" required placeholder="الاسم بالكامل" class="w-full rounded-xl border border-zinc-300 px-3 py-2 text-sm brand-focus">
@@ -2750,39 +2754,43 @@ html[data-theme="dark"] #btn-ai-search{background:var(--brand)!important;color:#
         ? shownReviews.map(r => `<div class="bg-white border border-zinc-200 rounded-xl p-2.5 text-xs"><div class="flex justify-between font-bold"><span>${esc(r.author)}</span><span class="text-amber-500">${"★".repeat(r.stars)}</span></div><p class="text-zinc-600 mt-0.5">${esc(r.text)}</p></div>`).join("")
         : `<p class="text-xs text-zinc-400">كن أول من يقيّم هذا النشاط!</p>`;
 
-      // Live Check-in button inside detail modal
+      // Live Check-in button inside detail modal (shown ONLY to owner or admin!)
       const statsBar = document.getElementById("det-stats-bar");
       if (statsBar) {
         const oldCheck = document.getElementById("live-checkin-wrap");
         if (oldCheck) oldCheck.remove();
-        const wrap = document.createElement("div");
-        wrap.id = "live-checkin-wrap";
-        wrap.className = "rounded-2xl border border-emerald-200/80 bg-emerald-50/70 px-3 py-2.5 flex flex-wrap items-center justify-between gap-2";
         const isLive = isLiveNow(l);
-        wrap.innerHTML = `
-          <div class="text-xs ${isLive ? 'text-emerald-800 font-bold' : 'text-zinc-700 font-semibold'}">
-            ${isLive ? `🟢 مؤكد إنه مفتوح ومتاح (${esc(timeAgoAr(l.lastActiveAt))})` : 'صاحب النشاط؟ أكّد إنك فاتح الآن لتظهر أول واحد!'}
-          </div>
-          <button id="btn-live-checkin" type="button" class="px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-black shadow-sm transition whitespace-nowrap">
-            ✓ أنا متاح الآن
-          </button>
-        `;
-        statsBar.after(wrap);
-        wrap.querySelector("#btn-live-checkin").onclick = async () => {
-          const iso = new Date().toISOString();
-          if (window.GARAK_CLOUD?.enabled && window.GARAK_CLOUD?.checkIn) {
-            const res = await window.GARAK_CLOUD.checkIn(l.id, iso);
-            if (!res?.ok) {
-              showToast("تعذّر التحديث: " + (res?.error || "تأكد من تسجيل الدخول بحساب المالك"));
-              return;
-            }
+        const canCheckIn = !window.GARAK_CLOUD?.enabled || !!window.GARAK_CLOUD.isAdmin || (!!window.GARAK_CLOUD.user && l._owner === window.GARAK_CLOUD.user.id);
+        if (canCheckIn || isLive) {
+          const wrap = document.createElement("div");
+          wrap.id = "live-checkin-wrap";
+          wrap.className = "rounded-2xl border border-emerald-200/80 bg-emerald-50/70 px-3 py-2.5 flex flex-wrap items-center justify-between gap-2";
+          wrap.innerHTML = `
+            <div class="text-xs ${isLive ? 'text-emerald-800 font-bold' : 'text-zinc-700 font-semibold'}">
+              ${isLive ? `🟢 مؤكد إنه مفتوح ومتاح (${esc(timeAgoAr(l.lastActiveAt))})` : 'صاحب النشاط؟ أكّد إنك فاتح الآن لتظهر أول واحد!'}
+            </div>
+            ${canCheckIn ? `<button id="btn-live-checkin" type="button" class="px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-black shadow-sm transition whitespace-nowrap">✓ أنا متاح الآن</button>` : ''}
+          `;
+          statsBar.after(wrap);
+          const checkBtn = wrap.querySelector("#btn-live-checkin");
+          if (checkBtn) {
+            checkBtn.onclick = async () => {
+              const iso = new Date().toISOString();
+              if (window.GARAK_CLOUD?.enabled && window.GARAK_CLOUD?.checkIn) {
+                const res = await window.GARAK_CLOUD.checkIn(l.id, iso);
+                if (!res?.ok) {
+                  showToast("تعذّر التحديث: " + (res?.error || "تأكد من تسجيل الدخول بحساب المالك"));
+                  return;
+                }
+              }
+              l.lastActiveAt = iso;
+              saveState();
+              showToast("تم تأكيد تواجدك! نشاطك الآن في أول الصفحة 🎉");
+              renderDirectory();
+              openDetail(l.id);
+            };
           }
-          l.lastActiveAt = iso;
-          saveState();
-          showToast("تم تأكيد تواجدك! نشاطك الآن في أول الصفحة 🎉");
-          renderDirectory();
-          openDetail(l.id);
-        };
+        }
       }
       document.getElementById("modal-detail").classList.remove("hidden");
       lucide.createIcons();
@@ -3103,6 +3111,19 @@ html[data-theme="dark"] #btn-ai-search{background:var(--brand)!important;color:#
       const l = state.listings.find(x => x.id === activeDetailId);
       if (l) renderDetailItems(l);
     });
+    function openCloudLoginForm(msg) {
+      document.getElementById("modal-detail")?.classList.add("hidden");
+      document.getElementById("modal-profile")?.classList.add("hidden");
+      const clForm = document.getElementById("cl-form");
+      if (clForm) {
+        clForm.hidden = false;
+        clForm.scrollIntoView({ behavior: "smooth", block: "center" });
+        setTimeout(() => document.getElementById("cl-mail")?.focus(), 250);
+      } else {
+        document.getElementById("cl-in")?.click();
+      }
+      if (msg) showToast(msg);
+    }
     document.getElementById("form-add-review").addEventListener("submit", async e => {
       e.preventDefault();
       const l = state.listings.find(x => x.id === activeDetailId); if (!l) return;
@@ -3112,7 +3133,7 @@ html[data-theme="dark"] #btn-ai-search{background:var(--brand)!important;color:#
       const rev = { author: rAuthor, stars: rStars, text: rText };
       if (window.GARAK_CLOUD?.enabled) {
         if (!window.GARAK_CLOUD.user) {
-          showToast("سجّل دخولك أولاً لإرسال تقييم معتمد");
+          openCloudLoginForm("سجّل دخولك أولاً لإرسال تقييمك");
           return;
         }
         const res = await window.GARAK_CLOUD.addReview(l.id, rev);
@@ -3326,6 +3347,11 @@ html[data-theme="dark"] #btn-ai-search{background:var(--brand)!important;color:#
       }
       document.getElementById("prof-village-custom").classList.add("hidden");
       document.getElementById("modal-profile").classList.remove("hidden");
+      const _pLoginBtn = document.getElementById("btn-profile-cloud-login");
+      if (_pLoginBtn) {
+        _pLoginBtn.parentElement.classList.toggle("hidden", !!(window.GARAK_CLOUD?.user));
+        _pLoginBtn.onclick = () => openCloudLoginForm("أدخل بريدك الإلكتروني وكلمة المرور لتسجيل الدخول");
+      }
     };
     document.getElementById("btn-open-profile-desk").addEventListener("click", openProf);
     document.getElementById("btn-open-profile-mob").addEventListener("click", openProf);
@@ -3620,7 +3646,7 @@ html[data-theme="dark"] #btn-ai-search{background:var(--brand)!important;color:#
       if (!rec.title || !rec.phone) return;
       if (window.GARAK_CLOUD?.enabled) {
         if (!window.GARAK_CLOUD.user) {
-          showToast("سجّل دخولك أولاً لنشر طلب في البلد");
+          openCloudLoginForm("سجّل دخولك أولاً لنشر طلب في البلد");
           return;
         }
         const res = await window.GARAK_CLOUD.addRequest(rec);
@@ -3929,8 +3955,8 @@ html[data-theme="dark"] #btn-ai-search{background:var(--brand)!important;color:#
   box.id = "garak-auth-bar";
   box.style.cssText = "position:relative;z-index:20";
   box.innerHTML = user
-    ? `<div id="garak-auth-bar-inner"><span style="display:inline-flex;align-items:center;gap:6px;min-width:0"><span style="width:7px;height:7px;border-radius:999px;background:#10B981;flex-shrink:0"></span><b id="cl-user-email" style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap"></b>${admin ? '<span style="background:#0F2342;color:#F6B21B;padding:2px 8px;border-radius:999px;font-size:10px;font-weight:700;flex-shrink:0">مشرف</span>' : ""}</span><button id="cl-out" type="button" style="color:#0F2342;border:1px solid #CBD5E1;background:#fff;padding:3px 10px;border-radius:8px;font-size:11px;font-weight:700;flex-shrink:0">خروج</button></div>`
-    : `<div id="garak-auth-bar-inner" style="justify-content:center"><button id="cl-in" type="button" style="color:#164A8A;font-weight:700;padding:2px 8px;text-decoration:underline">دخول التاجر لنشر محلك للجميع</button></div>
+    ? `<div id="garak-auth-bar-inner"><span style="display:inline-flex;align-items:center;gap:6px;min-width:0"><span style="width:7px;height:7px;border-radius:999px;background:#10B981;flex-shrink:0"></span><b id="cl-user-email" style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap"></b>${admin ? '<span style="background:#0F2342;color:#F6B21B;padding:2px 8px;border-radius:999px;font-size:12px;font-weight:700;flex-shrink:0">مشرف</span>' : ""}</span><button id="cl-out" type="button" style="color:#0F2342;border:1px solid #CBD5E1;background:#fff;padding:3px 10px;border-radius:8px;font-size:12px;font-weight:700;flex-shrink:0">خروج</button></div>`
+    : `<div id="garak-auth-bar-inner" style="justify-content:center"><button id="cl-in" type="button" style="color:#164A8A;font-weight:700;padding:2px 8px;text-decoration:underline">تسجيل الدخول</button></div>
        <div id="cl-form" hidden style="margin-top:8px;display:flex;flex-wrap:wrap;gap:6px;justify-content:center;align-items:center">
          <input id="cl-mail" type="email" placeholder="البريد الإلكتروني" style="padding:7px 10px;border:1px solid #ccc;border-radius:8px;max-width:100%">
          <input id="cl-pass" type="password" placeholder="كلمة المرور (6 أحرف على الأقل)" style="padding:7px 10px;border:1px solid #ccc;border-radius:8px;max-width:100%">
