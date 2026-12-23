@@ -1,3 +1,6 @@
+-- إزالة تريجر النشر الفوري القديم إن وُجد حتى لا يتعارض مع تشديد الأمان
+drop trigger if exists publish_review on public.reviews;
+
 -- جارك: تشديد الأمان. يُنفّذ في Supabase > SQL Editor بعد setup.sql و delivery-setup.sql
 -- لا يحذف أي بيانات. إذا أعدت تشغيل الملفين السابقين فأعد تشغيل هذا الملف بعدهما.
 begin;

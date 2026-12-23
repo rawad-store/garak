@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-23T15:16:54+02:00",
+  "updated_at": "2026-12-23T12:08:00+02:00",
   "source_name": "أسعار منشورة، لكل سلعة مصدرها وتاريخها",
   "source_url": "https://www.masrawy.com/tag/98961/",
   "items": [
@@ -9,8 +9,18 @@
       "price": 100.92,
       "unit": "كيلو",
       "source": "مصراوي عن بوابة أسعار مجلس الوزراء",
-      "source_url": "https://www.masrawy.com/news/news_economy/details/2026/12/22/3097649/%D8%A3%D8%B3%D8%B9%D8%A7%D8%B1-%D8%A7%D9%84%D8%B3%D9%84%D8%B9-%D8%A7%D9%84%D8%A3%D8%B3%D8%A7%D8%B3%D9%8A%D8%A9-%D8%A7%D9%84%D9%8A%D9%88%D9%85-%D8%A7%D9%84%D8%AB%D9%84%D8%A7%D8%AB%D8%A7%D8%A1-%D8%A8%D8%A7%D9%84%D8%A3%D8%B3%D9%88%D8%A7%D9%82-%D9%85%D9%88%D9%82%D8%B9-%D8%B1%D8%B3%D9%85%D9%8A-",
-      "published_at": "2026-12-22T12:15:00+02:00",
+      "source_url": "https://www.masrawy.com/news/news_economy/details/2026/12/23/3098109/",
+      "published_at": "2026-12-23T12:08:00+02:00",
+      "has_time": true
+    },
+    {
+      "key": "beef",
+      "label": "اللحمة البلدي",
+      "price": 439.09,
+      "unit": "كيلو",
+      "source": "مصراوي عن بوابة أسعار مجلس الوزراء",
+      "source_url": "https://www.masrawy.com/news/news_economy/details/2026/12/23/3098109/",
+      "published_at": "2026-12-23T12:08:00+02:00",
       "has_time": true
     },
     {
@@ -24,13 +34,13 @@
       "has_time": false
     },
     {
-      "key": "beef",
-      "label": "اللحمة البلدي",
-      "price": 439.09,
-      "unit": "كيلو",
+      "key": "baladi_egg",
+      "label": "البيض البلدي",
+      "price": 5.3,
+      "unit": "بيضة واحدة",
       "source": "مصراوي عن بوابة أسعار مجلس الوزراء",
-      "source_url": "https://www.masrawy.com/news/news_economy/details/2026/12/22/3097649/%D8%A3%D8%B3%D8%B9%D8%A7%D8%B1-%D8%A7%D9%84%D8%B3%D9%84%D8%B9-%D8%A7%D9%84%D8%A3%D8%B3%D8%A7%D8%B3%D9%8A%D8%A9-%D8%A7%D9%84%D9%8A%D9%88%D9%85-%D8%A7%D9%84%D8%AB%D9%84%D8%A7%D8%AB%D8%A7%D8%A1-%D8%A8%D8%A7%D9%84%D8%A3%D8%B3%D9%88%D8%A7%D9%82-%D9%85%D9%88%D9%82%D8%B9-%D8%B1%D8%B3%D9%85%D9%8A-",
-      "published_at": "2026-12-22T12:15:00+02:00",
+      "source_url": "https://www.masrawy.com/news/news_economy/details/2026/12/23/3098109/",
+      "published_at": "2026-12-23T12:08:00+02:00",
       "has_time": true
     },
     {
@@ -45,22 +55,32 @@
     },
     {
       "key": "sugar",
-      "label": "السكر",
+      "label": "السكر المعبأ",
       "price": 34.44,
-      "unit": "كيلو معبأ",
+      "unit": "كيلو",
       "source": "مصراوي عن بوابة أسعار مجلس الوزراء",
-      "source_url": "https://www.masrawy.com/news/news_economy/details/2026/12/22/3097649/%D8%A3%D8%B3%D8%B9%D8%A7%D8%B1-%D8%A7%D9%84%D8%B3%D9%84%D8%B9-%D8%A7%D9%84%D8%A3%D8%B3%D8%A7%D8%B3%D9%8A%D8%A9-%D8%A7%D9%84%D9%8A%D9%88%D9%85-%D8%A7%D9%84%D8%AB%D9%84%D8%A7%D8%AB%D8%A7%D8%A1-%D8%A8%D8%A7%D9%84%D8%A3%D8%B3%D9%88%D8%A7%D9%82-%D9%85%D9%88%D9%82%D8%B9-%D8%B1%D8%B3%D9%85%D9%8A-",
-      "published_at": "2026-12-22T12:15:00+02:00",
+      "source_url": "https://www.masrawy.com/news/news_economy/details/2026/12/23/3098109/",
+      "published_at": "2026-12-23T12:08:00+02:00",
       "has_time": true
     },
     {
       "key": "oil",
-      "label": "زيت الطعام",
+      "label": "زيت عباد الشمس",
       "price": 109.54,
-      "unit": "لتر عباد",
+      "unit": "لتر",
       "source": "مصراوي عن بوابة أسعار مجلس الوزراء",
-      "source_url": "https://www.masrawy.com/news/news_economy/details/2026/12/22/3097649/%D8%A3%D8%B3%D8%B9%D8%A7%D8%B1-%D8%A7%D9%84%D8%B3%D9%84%D8%B9-%D8%A7%D9%84%D8%A3%D8%B3%D8%A7%D8%B3%D9%8A%D8%A9-%D8%A7%D9%84%D9%8A%D9%88%D9%85-%D8%A7%D9%84%D8%AB%D9%84%D8%A7%D8%AB%D8%A7%D8%A1-%D8%A8%D8%A7%D9%84%D8%A3%D8%B3%D9%88%D8%A7%D9%82-%D9%85%D9%88%D9%82%D8%B9-%D8%B1%D8%B3%D9%85%D9%8A-",
-      "published_at": "2026-12-22T12:15:00+02:00",
+      "source_url": "https://www.masrawy.com/news/news_economy/details/2026/12/23/3098109/",
+      "published_at": "2026-12-23T12:08:00+02:00",
+      "has_time": true
+    },
+    {
+      "key": "corn_oil",
+      "label": "زيت الذرة",
+      "price": 133.9,
+      "unit": "لتر",
+      "source": "مصراوي عن بوابة أسعار مجلس الوزراء",
+      "source_url": "https://www.masrawy.com/news/news_economy/details/2026/12/23/3098109/",
+      "published_at": "2026-12-23T12:08:00+02:00",
       "has_time": true
     },
     {
@@ -69,8 +89,18 @@
       "price": 35.04,
       "unit": "كيلو",
       "source": "مصراوي عن بوابة أسعار مجلس الوزراء",
-      "source_url": "https://www.masrawy.com/news/news_economy/details/2026/12/22/3097649/%D8%A3%D8%B3%D8%B9%D8%A7%D8%B1-%D8%A7%D9%84%D8%B3%D9%84%D8%B9-%D8%A7%D9%84%D8%A3%D8%B3%D8%A7%D8%B3%D9%8A%D8%A9-%D8%A7%D9%84%D9%8A%D9%88%D9%85-%D8%A7%D9%84%D8%AB%D9%84%D8%A7%D8%AB%D8%A7%D8%A1-%D8%A8%D8%A7%D9%84%D8%A3%D8%B3%D9%88%D8%A7%D9%82-%D9%85%D9%88%D9%82%D8%B9-%D8%B1%D8%B3%D9%85%D9%8A-",
-      "published_at": "2026-12-22T12:15:00+02:00",
+      "source_url": "https://www.masrawy.com/news/news_economy/details/2026/12/23/3098109/",
+      "published_at": "2026-12-23T12:08:00+02:00",
+      "has_time": true
+    },
+    {
+      "key": "rice_bulk",
+      "label": "الأرز السائب",
+      "price": 27.89,
+      "unit": "كيلو",
+      "source": "مصراوي عن بوابة أسعار مجلس الوزراء",
+      "source_url": "https://www.masrawy.com/news/news_economy/details/2026/12/23/3098109/",
+      "published_at": "2026-12-23T12:08:00+02:00",
       "has_time": true
     },
     {
@@ -79,8 +109,8 @@
       "price": 29.89,
       "unit": "كيلو",
       "source": "مصراوي عن بوابة أسعار مجلس الوزراء",
-      "source_url": "https://www.masrawy.com/news/news_economy/details/2026/12/22/3097649/%D8%A3%D8%B3%D8%B9%D8%A7%D8%B1-%D8%A7%D9%84%D8%B3%D9%84%D8%B9-%D8%A7%D9%84%D8%A3%D8%B3%D8%A7%D8%B3%D9%8A%D8%A9-%D8%A7%D9%84%D9%8A%D9%88%D9%85-%D8%A7%D9%84%D8%AB%D9%84%D8%A7%D8%AB%D8%A7%D8%A1-%D8%A8%D8%A7%D9%84%D8%A3%D8%B3%D9%88%D8%A7%D9%82-%D9%85%D9%88%D9%82%D8%B9-%D8%B1%D8%B3%D9%85%D9%8A-",
-      "published_at": "2026-12-22T12:15:00+02:00",
+      "source_url": "https://www.masrawy.com/news/news_economy/details/2026/12/23/3098109/",
+      "published_at": "2026-12-23T12:08:00+02:00",
       "has_time": true
     },
     {
@@ -89,8 +119,8 @@
       "price": 27.62,
       "unit": "كيلو",
       "source": "مصراوي عن بوابة أسعار مجلس الوزراء",
-      "source_url": "https://www.masrawy.com/news/news_economy/details/2026/12/22/3097649/%D8%A3%D8%B3%D8%B9%D8%A7%D8%B1-%D8%A7%D9%84%D8%B3%D9%84%D8%B9-%D8%A7%D9%84%D8%A3%D8%B3%D8%A7%D8%B3%D9%8A%D8%A9-%D8%A7%D9%84%D9%8A%D9%88%D9%85-%D8%A7%D9%84%D8%AB%D9%84%D8%A7%D8%AB%D8%A7%D8%A1-%D8%A8%D8%A7%D9%84%D8%A3%D8%B3%D9%88%D8%A7%D9%82-%D9%85%D9%88%D9%82%D8%B9-%D8%B1%D8%B3%D9%85%D9%8A-",
-      "published_at": "2026-12-22T12:15:00+02:00",
+      "source_url": "https://www.masrawy.com/news/news_economy/details/2026/12/23/3098109/",
+      "published_at": "2026-12-23T12:08:00+02:00",
       "has_time": true
     },
     {
@@ -99,8 +129,18 @@
       "price": 62.83,
       "unit": "كيلو",
       "source": "مصراوي عن بوابة أسعار مجلس الوزراء",
-      "source_url": "https://www.masrawy.com/news/news_economy/details/2026/12/22/3097649/%D8%A3%D8%B3%D8%B9%D8%A7%D8%B1-%D8%A7%D9%84%D8%B3%D9%84%D8%B9-%D8%A7%D9%84%D8%A3%D8%B3%D8%A7%D8%B3%D9%8A%D8%A9-%D8%A7%D9%84%D9%8A%D9%88%D9%85-%D8%A7%D9%84%D8%AB%D9%84%D8%A7%D8%AB%D8%A7%D8%A1-%D8%A8%D8%A7%D9%84%D8%A3%D8%B3%D9%88%D8%A7%D9%82-%D9%85%D9%88%D9%82%D8%B9-%D8%B1%D8%B3%D9%85%D9%8A-",
-      "published_at": "2026-12-22T12:15:00+02:00",
+      "source_url": "https://www.masrawy.com/news/news_economy/details/2026/12/23/3098109/",
+      "published_at": "2026-12-23T12:08:00+02:00",
+      "has_time": true
+    },
+    {
+      "key": "fava_bulk",
+      "label": "الفول الصحيح السائب",
+      "price": 53.82,
+      "unit": "كيلو",
+      "source": "مصراوي عن بوابة أسعار مجلس الوزراء",
+      "source_url": "https://www.masrawy.com/news/news_economy/details/2026/12/23/3098109/",
+      "published_at": "2026-12-23T12:08:00+02:00",
       "has_time": true
     },
     {
@@ -109,8 +149,48 @@
       "price": 71.15,
       "unit": "كيلو",
       "source": "مصراوي عن بوابة أسعار مجلس الوزراء",
-      "source_url": "https://www.masrawy.com/news/news_economy/details/2026/12/22/3097649/%D8%A3%D8%B3%D8%B9%D8%A7%D8%B1-%D8%A7%D9%84%D8%B3%D9%84%D8%B9-%D8%A7%D9%84%D8%A3%D8%B3%D8%A7%D8%B3%D9%8A%D8%A9-%D8%A7%D9%84%D9%8A%D9%88%D9%85-%D8%A7%D9%84%D8%AB%D9%84%D8%A7%D8%AB%D8%A7%D8%A1-%D8%A8%D8%A7%D9%84%D8%A3%D8%B3%D9%88%D8%A7%D9%82-%D9%85%D9%88%D9%82%D8%B9-%D8%B1%D8%B3%D9%85%D9%8A-",
-      "published_at": "2026-12-22T12:15:00+02:00",
+      "source_url": "https://www.masrawy.com/news/news_economy/details/2026/12/23/3098109/",
+      "published_at": "2026-12-23T12:08:00+02:00",
+      "has_time": true
+    },
+    {
+      "key": "white_cheese",
+      "label": "الجبن الأبيض",
+      "price": 160.74,
+      "unit": "كيلو",
+      "source": "مصراوي عن بوابة أسعار مجلس الوزراء",
+      "source_url": "https://www.masrawy.com/news/news_economy/details/2026/12/23/3098109/",
+      "published_at": "2026-12-23T12:08:00+02:00",
+      "has_time": true
+    },
+    {
+      "key": "romi_cheese",
+      "label": "الجبن الرومي",
+      "price": 333.68,
+      "unit": "كيلو",
+      "source": "مصراوي عن بوابة أسعار مجلس الوزراء",
+      "source_url": "https://www.masrawy.com/news/news_economy/details/2026/12/23/3098109/",
+      "published_at": "2026-12-23T12:08:00+02:00",
+      "has_time": true
+    },
+    {
+      "key": "milk_bulk",
+      "label": "اللبن السائب",
+      "price": 35.54,
+      "unit": "كيلو",
+      "source": "مصراوي عن بوابة أسعار مجلس الوزراء",
+      "source_url": "https://www.masrawy.com/news/news_economy/details/2026/12/23/3098109/",
+      "published_at": "2026-12-23T12:08:00+02:00",
+      "has_time": true
+    },
+    {
+      "key": "ghee",
+      "label": "المسلى الصناعي",
+      "price": 115.31,
+      "unit": "كيلو",
+      "source": "مصراوي عن بوابة أسعار مجلس الوزراء",
+      "source_url": "https://www.masrawy.com/news/news_economy/details/2026/12/23/3098109/",
+      "published_at": "2026-12-23T12:08:00+02:00",
       "has_time": true
     }
   ]

@@ -459,11 +459,17 @@ html[data-theme="dark"] #garak-subs-card #sb-total {
 .pb-dots {
   display: flex;
   align-items: center;
-  gap: 5px;
+  gap: 4px;
+  max-width: 118px;
+  overflow-x: auto;
+  scrollbar-width: none;
+  padding-inline: 2px;
 }
+.pb-dots::-webkit-scrollbar { display: none; }
 .pb-dot {
-  width: 6px;
-  height: 6px;
+  flex-shrink: 0;
+  width: 5px;
+  height: 5px;
   border-radius: 999px;
   border: 0;
   padding: 0;

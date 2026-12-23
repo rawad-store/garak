@@ -4589,7 +4589,7 @@ html[data-theme="dark"] #btn-ai-search{background:var(--brand)!important;color:#
                 <span class="px-2 py-0.5 rounded-full border font-black ${st.cls}">${st.label}</span>
               </div>
               <p class="text-zinc-600">${esc(o.items_text)}</p>
-              ${pinActive ? `<div class="flex items-center justify-between gap-2 rounded-xl bg-blue-50 border border-blue-200 px-3 py-1.5"><span class="font-bold text-blue-900">🔐 كود الاستلام السري (أعطه للمندوب عند استلام الطلب فقط):</span><span class="font-black text-base text-blue-950 tracking-widest" dir="ltr">${esc(o.delivery_pin)}</span></div>` : ''}
+              ${pinActive ? `<div class="flex items-center justify-between gap-2 rounded-xl bg-blue-50 border border-blue-200 px-3 py-1.5"><span class="font-bold text-blue-900">🔐 كود الاستلام السري (أعطه للمندوب عند استلام الطلب فقط):</span><span class="font-black text-base text-blue-950 tracking-widest" dir="ltr">${esc(o.delivery_pin)}</span></div>` : (!["delivered", "cancelled"].includes(o.status) ? `<button type="button" data-show-pin="${esc(o.id)}" class="w-full text-center rounded-xl bg-blue-50 border border-blue-200 text-blue-900 font-black py-1.5 px-3 text-xs">🔐 إظهار كود الاستلام السري الخاص بك</button>` : '')}
               <div class="flex items-center justify-between gap-2 flex-wrap pt-1 border-t border-zinc-100">
                 <span class="text-zinc-400 font-bold">${new Date(o.created_at).toLocaleString("ar-EG", { dateStyle: "short", timeStyle: "short" })} • الدفع عند الاستلام</span>
                 <div class="flex items-center gap-1.5">
@@ -5324,9 +5324,14 @@ html[data-theme="dark"] #btn-ai-search{background:var(--brand)!important;color:#
           courier_id: rec.courier_id || null, customer_name: rec.customer_name,
           customer_phone: rec.customer_phone, pickup_place: rec.pickup_place,
           dropoff_area: rec.dropoff_area, items_text: rec.items_text, status: "new"
-        }).select("id,delivery_pin").single();
+        }).select("id").single();
         if (error) throw error;
-        return { ok: true, delivery_pin: data?.delivery_pin || null };
+        let pin = null;
+        try {
+          const pinRes = await db.rpc("get_my_order_pin", { p_order_id: data?.id || rec.id });
+          if (!pinRes.error && pinRes.data) pin = String(pinRes.data);
+        } catch (e) {}
+        return { ok: true, delivery_pin: pin };
       } catch (e) { return { ok: false, error: e?.message || "تعذّر حفظ الطلب" }; }
     },
     async addCourierReview(rec) {
@@ -5356,8 +5361,30 @@ html[data-theme="dark"] #btn-ai-search{background:var(--brand)!important;color:#
         return { ok: true };
       } catch (e) { return { ok: false, error: e?.message || "تعذّر الحذف" }; }
     },
+    async getOrderPin(id) {
+      try {
+        if (!user) return { ok: false, error: "سجّل الدخول أولاً" };
+        const { data, error } = await db.rpc("get_my_order_pin", { p_order_id: id });
+        if (error) throw error;
+        return { ok: true, pin: data || null };
+      } catch (e) { return { ok: false, error: e?.message || "تعذّر عرض الكود" }; }
+    },
+    async confirmDeliveryWithPin(id, pin) {
+      try {
+        const { data, error } = await db.rpc("confirm_delivery_with_pin", { p_order_id: id, p_pin: String(pin || "").trim() });
+        if (error) throw error;
+        if (!data || !data.ok) return { ok: false, error: data?.error || "كود الاستلام غير صحيح" };
+        return { ok: true };
+      } catch (e) { return { ok: false, error: e?.message || "تعذّر تأكيد التسليم" }; }
+    },
     async updateOrderStatus(id, status) {
       try {
+        // عند التحويل إلى «تم التسليم» من حساب المندوب (غير المشرف)، نتحقق من كود الاستلام السري عبر RPC
+        if (status === "delivered" && !admin) {
+          const entered = window.prompt("أدخل كود الاستلام السري (4 أرقام) من العميل لتأكيد التسليم:");
+          if (entered === null) return { ok: false, error: "تم إلغاء تأكيد التسليم" };
+          return await this.confirmDeliveryWithPin(id, entered);
+        }
         const { data, error } = await db.from("delivery_orders").update({ status, updated_at: new Date().toISOString() }).eq("id", id).select("id");
         if (error) throw error;
         if (!Array.isArray(data) || !data.length) return { ok: false, error: "غير مسموح بتعديل حالة هذا الطلب" };
@@ -6341,6 +6368,25 @@ ${GARAK_URL}`;
         }
       });
     })();
+  </script>
+
+  <!-- GARAK SECURE ORDER PIN FETCHER v39 -->
+  <script>
+    document.addEventListener("click", async e => {
+      const btn = e.target.closest("[data-show-pin]");
+      if (!btn) return;
+      const oid = btn.dataset.showPin;
+      btn.disabled = true;
+      btn.textContent = "جاري جلب الكود...";
+      const res = await window.GARAK_CLOUD?.getOrderPin?.(oid);
+      if (res?.ok && res.pin) {
+        btn.outerHTML = `<div class="flex items-center justify-between gap-2 rounded-xl bg-blue-50 border border-blue-200 px-3 py-1.5"><span class="font-bold text-blue-900 text-xs">🔐 كود الاستلام السري (أعطه للمندوب عند الاستلام فقط):</span><span class="font-black text-base text-blue-950 tracking-widest" dir="ltr">${String(res.pin).replace(/\D/g, "")}</span></div>`;
+      } else {
+        btn.disabled = false;
+        btn.textContent = "🔐 إظهار كود الاستلام السري الخاص بك";
+        if (typeof showToast === "function") showToast(res?.error || "تعذّر عرض الكود");
+      }
+    });
   </script>
 </body>
 </html>

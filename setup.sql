@@ -1,3 +1,9 @@
+-- ⚠️ تنبيه مهم جداً:
+-- إعادة تشغيل setup.sql تلغي تشديد الأمان في security-hardening.sql و trust-setup.sql.
+-- الترتيب الكامل المعتمد في Supabase SQL Editor:
+--   1. setup.sql  2. delivery-setup.sql  3. subscriptions-setup.sql
+--   4. security-hardening.sql  5. trust-setup.sql  6. assign-owner.sql  7. enable-realtime.sql
+
 -- إعداد قاعدة بيانات منصة جارك (Garak) على Supabase
 -- يُنفّذ هذا الملف مرة واحدة داخل SQL Editor في لوحة تحكم Supabase.
 
