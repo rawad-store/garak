@@ -152,6 +152,63 @@
       border-color: #334155;
       color: #F1F5F9;
     }
+    /* === GARAK v5 PREMIUM MOTION & VISUAL POLISH === */
+    @keyframes garakRise {
+      from { opacity: 0; transform: translateY(10px) scale(0.985); }
+      to   { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    @keyframes garakShimmer {
+      0% { background-position: -200% 0; }
+      100% { background-position: 200% 0; }
+    }
+    #daily-prices-row, #deals-row {
+      scroll-snap-type: x proximity;
+      -webkit-overflow-scrolling: touch;
+    }
+    #daily-prices-row > *, #deals-row > * {
+      scroll-snap-align: start;
+    }
+    #listings-grid > *, #requests-list > * {
+      animation: garakRise 0.34s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+    #listings-grid > *:nth-child(2), #requests-list > *:nth-child(2) { animation-delay: 0.04s; }
+    #listings-grid > *:nth-child(3), #requests-list > *:nth-child(3) { animation-delay: 0.08s; }
+    #listings-grid > *:nth-child(4), #requests-list > *:nth-child(4) { animation-delay: 0.12s; }
+    button:active, a.card-lift:active, .price-tile:active, .deal-card:active {
+      transform: scale(0.97);
+    }
+    .price-tile {
+      transition: transform 0.18s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.18s ease, box-shadow 0.18s ease;
+    }
+    .price-tile:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 20px -10px rgba(15, 35, 66, 0.18);
+    }
+    header, nav.md\:hidden {
+      backdrop-filter: saturate(1.4) blur(12px);
+      -webkit-backdrop-filter: saturate(1.4) blur(12px);
+    }
+    .dark #modal-price > form, .dark #req-form {
+      background: #0F172A;
+      border-color: #1E293B;
+      color: #F1F5F9;
+    }
+    .dark #req-form input, .dark #req-form select,
+    .dark #modal-price input, .dark #modal-price select {
+      background: #1E293B;
+      border-color: #334155;
+      color: #F8FAFC;
+    }
+    .dark #requests-list > div {
+      background: #0F172A;
+      border-color: #1E293B;
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+      }
+    }
   </style>
 <style id="garak-redesign">
 :root{--ink:#10213F;--sign:#164A8A;--sign-deep:#0F3666;--wall:#F3F5F4;--line:#DCE2E4;--brand:#F6B21B;--brand-ink:#10213F}
@@ -464,19 +521,20 @@ html[data-theme="dark"] #btn-ai-search{background:var(--brand)!important;color:#
 
       <!-- LIVE PULSE: Daily Prices Strip -->
       <div id="prices-section" class="bg-white rounded-3xl border border-zinc-200/90 p-3.5 sm:p-4 shadow-sm space-y-3">
-        <div class="flex flex-wrap items-center justify-between gap-2">
-          <div class="flex items-center gap-2">
+        <div class="flex items-center justify-between gap-2">
+          <div class="flex items-center gap-2 min-w-0">
             <span class="w-7 h-7 rounded-xl bg-amber-100 text-amber-700 flex items-center justify-center shrink-0"><i data-lucide="trending-up" class="w-4 h-4"></i></span>
-            <div>
-              <h2 class="font-black text-sm sm:text-base text-zinc-950 leading-tight">أسعار اليوم في الصوة وأبوحماد</h2>
-              <p class="text-[11px] text-zinc-500">يحدّثها تجار البلد مباشرةً لتوفر مشوارك</p>
+            <div class="min-w-0">
+              <h2 class="font-black text-[13px] sm:text-base text-zinc-950 leading-tight truncate">أسعار اليوم في البلد</h2>
+              <p class="text-[10px] sm:text-[11px] text-zinc-500 truncate">يحدّثها التجار مباشرةً</p>
             </div>
           </div>
-          <button id="btn-open-price-modal" type="button" class="px-3 py-1.5 rounded-xl bg-[#0F2342] hover:bg-[#164A8A] text-[#F6B21B] text-[11px] font-black flex items-center gap-1 shadow-sm transition whitespace-nowrap">
+          <button id="btn-open-price-modal" type="button" class="shrink-0 px-2.5 sm:px-3 py-1.5 rounded-xl bg-[#0F2342] hover:bg-[#164A8A] text-[#F6B21B] text-[11px] font-black flex items-center gap-1 shadow-sm transition whitespace-nowrap">
             <i data-lucide="pencil-line" class="w-3.5 h-3.5"></i>
-            <span>حدّث سعر الآن</span>
+            <span>حدّث سعر</span>
           </button>
         </div>
+        <div id="prices-source-meta" aria-live="polite" class="mb-2"></div>
         <div id="daily-prices-row" class="flex gap-2.5 overflow-x-auto no-scrollbar pb-1"></div>
       </div>
 
@@ -506,12 +564,12 @@ html[data-theme="dark"] #btn-ai-search{background:var(--brand)!important;color:#
       <div id="dir-filter-card" class="space-y-2.5 bg-white p-3 sm:p-3.5 border border-zinc-200/80 shadow-sm">
         <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-2">
           <div class="grid grid-cols-2 sm:flex sm:flex-wrap sm:items-center gap-2 w-full lg:w-auto">
-            <select id="dir-village-filter" class="w-full sm:w-48 rounded-xl border border-zinc-300 bg-zinc-50 px-2.5 py-2 text-xs font-bold text-zinc-900 brand-focus"></select>
-            <select id="dir-sort-select" aria-label="ترتيب النتائج" class="w-full sm:w-44 rounded-xl border border-zinc-300 bg-zinc-50 px-2.5 py-2 text-xs font-bold text-zinc-900 brand-focus">
-              <option value="featured">ترتيب: المميزة والأكثر تفاعلاً</option>
-              <option value="rating">ترتيب: الأعلى تقييماً ★</option>
-              <option value="clicks">ترتيب: الأكثر طلباً (تواصل)</option>
-              <option value="newest">ترتيب: الأحدث إضافةً</option>
+            <select id="dir-village-filter" class="w-full sm:w-48 rounded-xl border border-zinc-300 bg-zinc-50 px-2 py-2 text-[11px] sm:text-xs font-bold text-zinc-900 brand-focus"></select>
+            <select id="dir-sort-select" aria-label="ترتيب النتائج" class="w-full sm:w-44 rounded-xl border border-zinc-300 bg-zinc-50 px-2 py-2 text-[11px] sm:text-xs font-bold text-zinc-900 brand-focus">
+              <option value="featured">ترتيب: المميزة</option>
+              <option value="rating">الأعلى تقييماً ★</option>
+              <option value="clicks">الأكثر طلباً</option>
+              <option value="newest">الأحدث إضافةً</option>
             </select>
             <button id="btn-toggle-live" type="button" class="px-2.5 py-2 rounded-xl border border-emerald-200 bg-emerald-50/70 text-xs font-black text-emerald-800 hover:bg-emerald-100 flex items-center justify-center gap-1.5 whitespace-nowrap transition">
               <span class="w-2 h-2 rounded-full bg-emerald-500 pulse-dot"></span>
@@ -521,13 +579,13 @@ html[data-theme="dark"] #btn-ai-search{background:var(--brand)!important;color:#
               <i data-lucide="clock" class="w-3.5 h-3.5 text-emerald-600"></i>
               <span>24 ساعة</span>
             </button>
-            <button id="btn-toggle-favs-only" class="px-3 py-2.5 rounded-xl border border-zinc-200 bg-white text-xs font-bold text-zinc-700 hover:bg-rose-50 hover:border-rose-200 flex items-center justify-center gap-1.5 whitespace-nowrap transition">
+            <button id="btn-toggle-favs-only" class="px-2.5 py-2 rounded-xl border border-zinc-200 bg-white text-[11px] sm:text-xs font-bold text-zinc-700 hover:bg-rose-50 hover:border-rose-200 flex items-center justify-center gap-1 whitespace-nowrap transition">
               <i data-lucide="heart" class="w-3.5 h-3.5 text-rose-500"></i>
               <span>المفضلة (<span id="favs-count">0</span>)</span>
             </button>
-            <button id="btn-open-profile-mob" class="md:hidden col-span-2 px-2.5 py-1.5 rounded-xl border border-zinc-200 bg-zinc-50 text-[11px] font-bold text-zinc-700 flex items-center justify-center gap-1.5 whitespace-nowrap">
+            <button id="btn-open-profile-mob" class="md:hidden px-2.5 py-2 rounded-xl border border-zinc-200 bg-zinc-50 text-[11px] font-bold text-zinc-700 flex items-center justify-center gap-1 whitespace-nowrap transition">
               <i data-lucide="user-check" class="w-3.5 h-3.5 text-amber-600"></i>
-              <span>حسابي السريع</span>
+              <span>حسابي</span>
             </button>
           </div>
           <div class="flex items-center justify-between sm:justify-end gap-2">
@@ -967,7 +1025,7 @@ html[data-theme="dark"] #btn-ai-search{background:var(--brand)!important;color:#
         <div class="bg-white rounded-2xl p-4 border border-zinc-200 shadow-sm"><p class="text-xs font-bold text-zinc-500">إجمالي الأنشطة</p><p id="adm-kpi-listings" class="text-2xl font-black text-zinc-950 mt-1">0</p></div>
         <div class="bg-white rounded-2xl p-4 border border-zinc-200 shadow-sm"><p class="text-xs font-bold text-zinc-500">إجمالي المشاهدات</p><p id="adm-kpi-views" class="text-2xl font-black text-zinc-950 mt-1">0</p></div>
         <div class="bg-emerald-50/70 rounded-2xl p-4 border border-emerald-200 shadow-sm"><p class="text-xs font-bold text-emerald-800">عملاء تواصلوا (Leads)</p><p id="adm-kpi-clicks" class="text-2xl font-black text-emerald-700 mt-1">0</p></div>
-        <div class="bg-amber-50/70 rounded-2xl p-4 border border-amber-200 shadow-sm"><p class="text-xs font-bold text-amber-800">تغطية وحدات أبوحماد</p><p id="adm-kpi-coverage" class="text-2xl font-black text-amber-700 mt-1">0 / 9</p></div>
+        <div class="bg-amber-50/70 rounded-2xl p-4 border border-amber-200 shadow-sm"><p class="text-xs font-bold text-amber-800">تغطية وحدات أبوحماد</p><p id="adm-kpi-coverage" class="text-2xl font-black text-amber-700 mt-1">0 من 9</p></div>
       </div>
 
       <!-- Charts -->
@@ -2664,7 +2722,7 @@ html[data-theme="dark"] #btn-ai-search{background:var(--brand)!important;color:#
       document.getElementById("adm-kpi-listings").textContent = state.listings.length;
       document.getElementById("adm-kpi-views").textContent = views.toLocaleString("en-US");
       document.getElementById("adm-kpi-clicks").textContent = clicks.toLocaleString("en-US");
-      document.getElementById("adm-kpi-coverage").textContent = `${coveredUnits} / ${ABU_HAMMAD_UNITS.length}`;
+      document.getElementById("adm-kpi-coverage").textContent = `${coveredUnits} من ${ABU_HAMMAD_UNITS.length}`;
 
       const vills = [...new Set(state.listings.map(l => l.village))];
       const vViews = vills.map(v => state.listings.filter(l => l.village === v).reduce((a, x) => a + x.views, 0));
@@ -3814,5 +3872,38 @@ html[data-theme="dark"] #btn-ai-search{background:var(--brand)!important;color:#
     </form>
   </div>
 
+
+<script id="garak-official-prices-loader">
+async function loadOfficialPrices() {
+  const metaEl = document.getElementById('prices-source-meta');
+  if (!metaEl) return;
+  try {
+    const res = await fetch('./prices.json?v=' + Date.now(), { cache: 'no-store' });
+    if (!res.ok) return;
+    const official = await res.json();
+    if (!official || !official.source_name) return;
+
+    const safeUrl = /^https?:\/\//i.test(official.source_url || '') ? official.source_url : '#';
+    const dayText = [official.day_ar, official.date_ar].filter(Boolean).join(' ');
+    const timeText = official.time_ar ? `آخر تحديث: ${official.time_ar}` : '';
+
+    metaEl.innerHTML = `
+      <div class="flex flex-wrap items-center gap-x-2 gap-y-1 text-[11px] text-slate-600 dark:text-slate-300 mt-1">
+        <span class="font-semibold text-emerald-700 dark:text-emerald-400">
+          ● المصدر: <a href="${safeUrl}" target="_blank" rel="noopener noreferrer" class="underline">${String(official.source_name)}</a>
+        </span>
+        ${dayText ? `<span>• ${dayText}</span>` : ''}
+        ${timeText ? `<span>• ${timeText}</span>` : ''}
+      </div>`;
+  } catch (err) {
+    console.warn('Official prices metadata unavailable:', err);
+  }
+}
+if (document.readyState === 'loading') {
+  document.addEventListener('DOMContentLoaded', loadOfficialPrices);
+} else {
+  loadOfficialPrices();
+}
+</script>
 </body>
 </html>
