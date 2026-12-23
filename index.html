@@ -4577,23 +4577,47 @@ html[data-theme="dark"] #btn-ai-search{background:var(--brand)!important;color:#
       if (myWrap && myList) {
         if (deliveryOrdersData.length) {
           myWrap.classList.remove("hidden");
+          const myUid = window.GARAK_CLOUD?.user?.id || "";
           myList.innerHTML = deliveryOrdersData.map(o => {
             const st = ORDER_STATUS_AR[o.status] || ORDER_STATUS_AR.new;
-            const pinActive = o.delivery_pin && !["delivered", "cancelled"].includes(o.status);
             const assigned = o.courier_id ? (couriersData || []).find(c => c.id === o.courier_id) : null;
+            const isAssignedCourier = !!(assigned && myUid && assigned.owner === myUid);
+            const isOrderOwner = !!(myUid && o.owner === myUid);
+            const isClosed = ["delivered", "cancelled"].includes(o.status);
+            const pinActive = isOrderOwner && o.delivery_pin && !isClosed;
             const adminWa = state.settings?.ownerWhatsApp || "201126630356";
             const repOrd = waLink(adminWa, `⚠️ بلاغ عن طلب توصيل:\nمن: ${o.pickup_place} إلى: ${o.dropoff_area}\nرقم الطلب: ${o.id}\nالمشكلة: `);
-            return `<div class="bg-white rounded-2xl border border-zinc-200 p-3.5 text-xs space-y-2">
+            const custWa = o.customer_phone ? waLink(o.customer_phone, `أهلاً ${o.customer_name || ""}، أنا مندوب جارك بخصوص طلب التوصيل من ${o.pickup_place} إلى ${o.dropoff_area}`) : "";
+
+            const courierPanelHtml = (isAssignedCourier && !isClosed) ? `
+              <div class="rounded-2xl bg-emerald-50/80 border border-emerald-200 p-3 space-y-2.5">
+                <div class="flex items-center justify-between gap-2 flex-wrap">
+                  <span class="font-black text-emerald-900">🛵 لوحة المندوب — طلب مُسند إليك</span>
+                  ${custWa ? `<a href="${esc(custWa)}" target="_blank" rel="noopener noreferrer" class="px-2.5 py-1 rounded-lg bg-emerald-600 text-white font-black">واتساب العميل</a>` : ''}
+                </div>
+                <p class="text-zinc-700 font-bold">العميل: ${esc(o.customer_name || "")} • <span dir="ltr">${esc(o.customer_phone || "")}</span></p>
+                <div class="flex items-center gap-2 flex-wrap">
+                  ${o.status === "new" ? `<button type="button" data-cour-step="${esc(o.id)}" data-cour-next="accepted" class="px-3 py-1.5 rounded-xl bg-[#0F2342] text-[#F6B21B] font-black">✓ قبول الطلب</button>` : ''}
+                  ${o.status === "accepted" ? `<button type="button" data-cour-step="${esc(o.id)}" data-cour-next="on_the_way" class="px-3 py-1.5 rounded-xl bg-amber-500 text-[#0F2342] font-black">🛵 في الطريق الآن</button>` : ''}
+                </div>
+                <div class="flex items-center gap-2 pt-2 border-t border-emerald-200/80">
+                  <input type="text" inputmode="numeric" maxlength="4" placeholder="كود 4 أرقام" data-pin-input="${esc(o.id)}" aria-label="كود الاستلام السري من العميل" class="w-28 rounded-xl border border-emerald-300 bg-white px-3 py-2 text-center font-black tracking-widest text-sm text-zinc-950" dir="ltr">
+                  <button type="button" data-pin-confirm="${esc(o.id)}" class="flex-1 rounded-xl bg-emerald-700 text-white font-black py-2 px-3 text-xs">✓ تأكيد التسليم بالكود</button>
+                </div>
+              </div>` : '';
+
+            return `<div class="bg-white rounded-2xl border ${isAssignedCourier ? 'border-emerald-300' : 'border-zinc-200'} p-3.5 text-xs space-y-2">
               <div class="flex items-center justify-between gap-2 flex-wrap">
                 <strong class="text-zinc-950">${esc(o.pickup_place)} ← ${esc(o.dropoff_area)}</strong>
                 <span class="px-2 py-0.5 rounded-full border font-black ${st.cls}">${st.label}</span>
               </div>
               <p class="text-zinc-600">${esc(o.items_text)}</p>
-              ${pinActive ? `<div class="flex items-center justify-between gap-2 rounded-xl bg-blue-50 border border-blue-200 px-3 py-1.5"><span class="font-bold text-blue-900">🔐 كود الاستلام السري (أعطه للمندوب عند استلام الطلب فقط):</span><span class="font-black text-base text-blue-950 tracking-widest" dir="ltr">${esc(o.delivery_pin)}</span></div>` : (!["delivered", "cancelled"].includes(o.status) ? `<button type="button" data-show-pin="${esc(o.id)}" class="w-full text-center rounded-xl bg-blue-50 border border-blue-200 text-blue-900 font-black py-1.5 px-3 text-xs">🔐 إظهار كود الاستلام السري الخاص بك</button>` : '')}
+              ${courierPanelHtml}
+              ${pinActive ? `<div class="flex items-center justify-between gap-2 rounded-xl bg-blue-50 border border-blue-200 px-3 py-1.5"><span class="font-bold text-blue-900">🔐 كود الاستلام السري (أعطه للمندوب عند استلام الطلب فقط):</span><span class="font-black text-base text-blue-950 tracking-widest" dir="ltr">${esc(o.delivery_pin)}</span></div>` : ((isOrderOwner && !isClosed) ? `<button type="button" data-show-pin="${esc(o.id)}" class="w-full text-center rounded-xl bg-blue-50 border border-blue-200 text-blue-900 font-black py-1.5 px-3 text-xs">🔐 إظهار كود الاستلام السري الخاص بك</button>` : '')}
               <div class="flex items-center justify-between gap-2 flex-wrap pt-1 border-t border-zinc-100">
                 <span class="text-zinc-400 font-bold">${new Date(o.created_at).toLocaleString("ar-EG", { dateStyle: "short", timeStyle: "short" })} • الدفع عند الاستلام</span>
                 <div class="flex items-center gap-1.5">
-                  ${assigned ? `<button type="button" data-ord-rate="${esc(assigned.id)}" data-ord-rate-name="${esc(assigned.name)}" data-ord-id="${esc(o.id)}" class="px-2 py-1 rounded-lg bg-amber-50 border border-amber-200 text-amber-900 font-black">⭐ قيّم المندوب</button>` : ''}
+                  ${(assigned && isOrderOwner && o.status === "delivered") ? `<button type="button" data-ord-rate="${esc(assigned.id)}" data-ord-rate-name="${esc(assigned.name)}" data-ord-id="${esc(o.id)}" class="px-2 py-1 rounded-lg bg-amber-50 border border-amber-200 text-amber-900 font-black">⭐ قيّم المندوب</button>` : ''}
                   ${repOrd ? `<a href="${esc(repOrd)}" target="_blank" rel="noopener noreferrer" class="px-2 py-1 rounded-lg bg-red-50 border border-red-200 text-red-700 font-black">⚠ إبلاغ</a>` : ''}
                 </div>
               </div>
@@ -4601,6 +4625,43 @@ html[data-theme="dark"] #btn-ai-search{background:var(--brand)!important;color:#
           }).join("");
           myList.querySelectorAll("[data-ord-rate]").forEach(btn => {
             btn.onclick = () => openCourierReviewModal(btn.dataset.ordRate, btn.dataset.ordRateName, btn.dataset.ordId);
+          });
+          myList.querySelectorAll("[data-cour-step]").forEach(btn => {
+            btn.onclick = async () => {
+              const oid = btn.dataset.courStep;
+              const nextSt = btn.dataset.courNext;
+              btn.disabled = true;
+              const res = await window.GARAK_CLOUD?.updateOrderStatus?.(oid, nextSt);
+              btn.disabled = false;
+              if (!res?.ok) { showToast("تعذّر تحديث الحالة: " + (res?.error || "")); return; }
+              const ord = deliveryOrdersData.find(x => x.id === oid);
+              if (ord) ord.status = nextSt;
+              renderDeliveryView();
+              if (typeof renderAdminOrders === "function") renderAdminOrders();
+              showToast(nextSt === "accepted" ? "تم قبول الطلب ✓" : "تم تحديث الحالة: في الطريق 🛵");
+            };
+          });
+          myList.querySelectorAll("[data-pin-confirm]").forEach(btn => {
+            btn.onclick = async () => {
+              const oid = btn.dataset.pinConfirm;
+              const inp = myList.querySelector(`[data-pin-input="${CSS.escape(oid)}"]`);
+              const pin = (inp?.value || "").replace(/\D/g, "").trim();
+              if (pin.length !== 4) { showToast("أدخل كود الاستلام المكوّن من 4 أرقام من العميل"); inp?.focus(); return; }
+              btn.disabled = true;
+              btn.textContent = "جاري التحقق...";
+              const res = await window.GARAK_CLOUD?.confirmDeliveryWithPin?.(oid, pin);
+              if (!res?.ok) {
+                btn.disabled = false;
+                btn.textContent = "✓ تأكيد التسليم بالكود";
+                showToast(res?.error || "كود الاستلام غير صحيح");
+                return;
+              }
+              const ord = deliveryOrdersData.find(x => x.id === oid);
+              if (ord) ord.status = "delivered";
+              renderDeliveryView();
+              if (typeof renderAdminOrders === "function") renderAdminOrders();
+              showToast("تم تأكيد التسليم بنجاح بالكود السري ✓🎉");
+            };
           });
         } else {
           myWrap.classList.add("hidden");
@@ -4707,6 +4768,7 @@ html[data-theme="dark"] #btn-ai-search{background:var(--brand)!important;color:#
       });
     }
 
+    let adminOrderFilter = "all";
     function renderAdminOrders() {
       const box = document.getElementById("panel-orders");
       if (!box) return;
@@ -4714,37 +4776,92 @@ html[data-theme="dark"] #btn-ai-search{background:var(--brand)!important;color:#
         box.innerHTML = `<p class="text-xs text-zinc-400 text-center py-6">لا توجد طلبات توصيل بعد.</p>`;
         return;
       }
+      const counts = {
+        all: deliveryOrdersData.length,
+        new: deliveryOrdersData.filter(o => o.status === "new").length,
+        active: deliveryOrdersData.filter(o => o.status === "accepted" || o.status === "on_the_way").length,
+        delivered: deliveryOrdersData.filter(o => o.status === "delivered").length,
+        cancelled: deliveryOrdersData.filter(o => o.status === "cancelled").length
+      };
+      const filtered = deliveryOrdersData.filter(o => {
+        if (adminOrderFilter === "all") return true;
+        if (adminOrderFilter === "active") return o.status === "accepted" || o.status === "on_the_way";
+        return o.status === adminOrderFilter;
+      });
+      const pills = [
+        ["all", `الكل (${counts.all})`],
+        ["new", `جديد (${counts.new})`],
+        ["active", `جاري (${counts.active})`],
+        ["delivered", `مُسلّم (${counts.delivered})`],
+        ["cancelled", `ملغي (${counts.cancelled})`]
+      ];
+      const toolbarHtml = `
+        <div class="flex flex-wrap items-center justify-between gap-2 pb-2 mb-2 border-b border-zinc-200">
+          <div class="flex flex-wrap gap-1.5">
+            ${pills.map(([k, lbl]) => `<button type="button" data-ord-filter="${k}" class="px-2.5 py-1 rounded-full text-[11px] font-black border transition ${adminOrderFilter === k ? 'bg-[#0F2342] text-[#F6B21B] border-[#0F2342]' : 'bg-white text-zinc-700 border-zinc-200'}">${lbl}</button>`).join("")}
+          </div>
+          ${counts.cancelled > 0 ? `<button type="button" id="btn-del-cancelled-orders" class="px-3 py-1 rounded-xl bg-red-50 hover:bg-red-100 border border-red-200 text-red-700 text-[11px] font-black">🗑️ حذف كل الملغي (${counts.cancelled})</button>` : ''}
+        </div>`;
+
       const approvedCouriers = (couriersData || []).filter(c => c.approved);
-      box.innerHTML = deliveryOrdersData.map(o => {
+      const cardsHtml = filtered.length ? filtered.map(o => {
         const st = ORDER_STATUS_AR[o.status] || ORDER_STATUS_AR.new;
         const assigned = (couriersData || []).find(c => c.id === o.courier_id);
-        return `<div class="p-3.5 rounded-2xl border border-zinc-200 bg-white text-xs space-y-2">
-          <div class="flex items-start justify-between gap-2 flex-wrap">
-            <div>
-              <strong class="text-zinc-950">${esc(o.pickup_place)} ← ${esc(o.dropoff_area)}</strong>
+        return `<div class="p-3.5 rounded-2xl border border-zinc-200 bg-white text-xs space-y-2.5 shadow-sm">
+          <div class="flex items-start justify-between gap-2">
+            <div class="min-w-0">
+              <strong class="text-zinc-950 block">${esc(o.pickup_place)} ← ${esc(o.dropoff_area)}</strong>
               <p class="text-zinc-600 mt-0.5">${esc(o.customer_name)} • <span dir="ltr">${esc(o.customer_phone)}</span></p>
-              <p class="text-zinc-700 mt-0.5 font-semibold">${esc(o.items_text)}</p>
+              <p class="text-zinc-800 mt-0.5 font-semibold">${esc(o.items_text)}</p>
               <p class="text-zinc-500 mt-0.5 font-bold">المندوب: ${assigned ? esc(assigned.name) + ' (' + esc(assigned.vehicle) + ')' : 'لم يُسند بعد'}</p>
             </div>
-            <span class="px-2 py-0.5 rounded-full border font-black ${st.cls}">${st.label}</span>
+            <span class="px-2 py-0.5 rounded-full border font-black shrink-0 ${st.cls}">${st.label}</span>
           </div>
-          <div class="flex items-center gap-2 flex-wrap pt-1 border-t border-zinc-100">
-            <select data-ord-status="${esc(o.id)}" class="rounded-lg border border-zinc-300 px-2 py-1 text-xs font-bold bg-zinc-50">
+          <div class="grid grid-cols-2 gap-2 pt-2 border-t border-zinc-100">
+            <select data-ord-status="${esc(o.id)}" class="w-full rounded-xl border border-zinc-300 px-2.5 py-1.5 text-xs font-bold bg-zinc-50">
               ${Object.entries(ORDER_STATUS_AR).map(([k, v]) => `<option value="${k}" ${o.status === k ? 'selected' : ''}>${v.label}</option>`).join("")}
             </select>
-            <select data-ord-courier="${esc(o.id)}" class="rounded-lg border border-zinc-300 px-2 py-1 text-xs font-bold bg-white">
+            <select data-ord-courier="${esc(o.id)}" class="w-full rounded-xl border border-zinc-300 px-2.5 py-1.5 text-xs font-bold bg-white">
               <option value="">إسناد لمندوب...</option>
               ${approvedCouriers.map(c => `<option value="${esc(c.id)}" ${o.courier_id === c.id ? 'selected' : ''}>${esc(c.name)} (${esc(c.vehicle)})</option>`).join("")}
             </select>
-            <a href="${esc(waLink(o.customer_phone, 'مرحباً بخصوص طلب التوصيل الخاص بك من جارك'))}" target="_blank" rel="noopener noreferrer" class="px-2.5 py-1 rounded-lg bg-emerald-600 text-white font-black">واتساب العميل</a>
+          </div>
+          <div class="flex items-center gap-1.5 flex-wrap">
+            <a href="${esc(waLink(o.customer_phone, 'مرحباً بخصوص طلب التوصيل الخاص بك من جارك'))}" target="_blank" rel="noopener noreferrer" class="flex-1 text-center px-2.5 py-1.5 rounded-xl bg-emerald-600 text-white font-black whitespace-nowrap">واتساب العميل</a>
             ${assigned ? `<a href="${esc(waLink(assigned.phone, `🛵 طلب توصيل جديد:
 من: ${o.pickup_place}
 إلى: ${o.dropoff_area}
 الطلب: ${o.items_text}
-العميل: ${o.customer_name} (${o.customer_phone})`))}" target="_blank" rel="noopener noreferrer" class="px-2.5 py-1 rounded-lg bg-[#0F2342] text-[#F6B21B] font-black">واتساب المندوب</a>` : ''}
+العميل: ${o.customer_name} (${o.customer_phone})`))}" target="_blank" rel="noopener noreferrer" class="flex-1 text-center px-2.5 py-1.5 rounded-xl bg-[#0F2342] text-[#F6B21B] font-black whitespace-nowrap">واتساب المندوب</a>` : ''}
+            <button type="button" data-ord-del="${esc(o.id)}" class="px-2.5 py-1.5 rounded-xl bg-red-50 hover:bg-red-100 border border-red-200 text-red-700 font-black whitespace-nowrap">🗑️ حذف</button>
           </div>
         </div>`;
-      }).join("");
+      }).join("") : `<p class="text-xs text-zinc-400 text-center py-6">لا توجد طلبات مطابقة لهذا التصنيف.</p>`;
+
+      box.innerHTML = toolbarHtml + `<div class="space-y-2.5">${cardsHtml}</div>`;
+
+      box.querySelectorAll("[data-ord-filter]").forEach(btn => btn.onclick = () => {
+        adminOrderFilter = btn.dataset.ordFilter;
+        renderAdminOrders();
+      });
+      document.getElementById("btn-del-cancelled-orders")?.addEventListener("click", async () => {
+        if (!window.confirm(`هل تريد حذف جميع الطلبات الملغاة (${counts.cancelled}) نهائياً؟`)) return;
+        const res = await window.GARAK_CLOUD?.deleteCancelledOrders?.();
+        if (!res?.ok) return showToast("تعذّر الحذف: " + (res?.error || ""));
+        deliveryOrdersData = deliveryOrdersData.filter(o => o.status !== "cancelled");
+        if (adminOrderFilter === "cancelled") adminOrderFilter = "all";
+        renderAdminOrders(); renderDeliveryView();
+        showToast(`تم حذف ${counts.cancelled} طلب ملغي بنجاح ✓`);
+      });
+      box.querySelectorAll("[data-ord-del]").forEach(btn => btn.onclick = async () => {
+        const oid = btn.dataset.ordDel;
+        if (!window.confirm("هل تريد حذف هذا الطلب نهائياً؟")) return;
+        const res = await window.GARAK_CLOUD?.deleteDeliveryOrder?.(oid);
+        if (!res?.ok) return showToast("تعذّر الحذف: " + (res?.error || ""));
+        deliveryOrdersData = deliveryOrdersData.filter(o => o.id !== oid);
+        renderAdminOrders(); renderDeliveryView();
+        showToast("تم حذف الطلب نهائياً ✓");
+      });
       box.querySelectorAll("[data-ord-status]").forEach(sel => sel.onchange = async () => {
         const res = await window.GARAK_CLOUD?.updateOrderStatus?.(sel.dataset.ordStatus, sel.value);
         if (!res?.ok) return showToast("تعذّر تحديث الحالة: " + (res?.error || ""));
@@ -5398,6 +5515,22 @@ html[data-theme="dark"] #btn-ai-search{background:var(--brand)!important;color:#
         if (error) throw error;
         return { ok: true };
       } catch (e) { return { ok: false, error: e?.message || "تعذّر الإسناد" }; }
+    },
+    async deleteDeliveryOrder(id) {
+      try {
+        if (!user || !admin) return { ok: false, error: "للمشرف فقط" };
+        const { error } = await db.from("delivery_orders").delete().eq("id", id);
+        if (error) throw error;
+        return { ok: true };
+      } catch (e) { return { ok: false, error: e?.message || "تعذّر حذف الطلب" }; }
+    },
+    async deleteCancelledOrders() {
+      try {
+        if (!user || !admin) return { ok: false, error: "للمشرف فقط" };
+        const { error } = await db.from("delivery_orders").delete().eq("status", "cancelled");
+        if (error) throw error;
+        return { ok: true };
+      } catch (e) { return { ok: false, error: e?.message || "تعذّر حذف الطلبات الملغاة" }; }
     },
     async closeRequest(id) {
       try {
