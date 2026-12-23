@@ -539,6 +539,7 @@ html[data-theme="dark"] #btn-ai-search{background:var(--brand)!important;color:#
           <i data-lucide="download" class="w-3.5 h-3.5"></i>
           <span class="hidden sm:inline">تثبيت التطبيق</span>
         </button>
+        <button id="btn-open-guide" type="button" title="دليل جارك السريع" aria-label="دليل جارك السريع" class="w-9 h-9 rounded-xl border border-zinc-200 bg-white hover:bg-zinc-50 text-[#0F2342] font-black text-sm flex items-center justify-center transition">?</button>
         <button id="btn-toggle-theme" type="button" title="تبديل الوضع الليلي" aria-label="تبديل الوضع الليلي" class="w-9 h-9 rounded-xl border border-zinc-200 bg-white hover:bg-zinc-50 text-zinc-700 flex items-center justify-center transition">
           <i data-lucide="moon" id="icon-theme" class="w-4 h-4"></i>
         </button>
@@ -4131,7 +4132,7 @@ html[data-theme="dark"] #btn-ai-search{background:var(--brand)!important;color:#
     let priceBoardTimer = null;
     let priceBoardPaused = false;
     let priceBoardViewAll = false;
-    const PRICE_ROTATE_MS = 4000;
+    const PRICE_ROTATE_MS = 4800;
 
     function buildPriceEntries() {
       ensurePulseState();
@@ -4231,14 +4232,16 @@ html[data-theme="dark"] #btn-ai-search{background:var(--brand)!important;color:#
 
       row.className = "pb-wrap";
       row.innerHTML = `
-        <div class="pb-card ${animate ? "pb-anim-in" : ""} ${priceBoardPaused ? "is-paused" : ""}" data-price-id="${esc(l ? l.id : item.key)}">
+        <div class="pb-card ${priceBoardPaused ? "is-paused" : ""}" data-price-id="${esc(l ? l.id : item.key)}">
           ${entries.length > 1 ? `<div class="pb-progress-track"><div class="pb-progress-bar" style="animation-duration:${PRICE_ROTATE_MS}ms"></div></div>` : ""}
-          <div class="pb-card-top">
-            <p class="pb-item-name">${esc(item.label)}</p>
-            ${badgeHtml}
+          <div class="pb-slide ${animate ? "pb-slide-right" : ""}">
+            <div class="pb-card-top">
+              <p class="pb-item-name">${esc(item.label)}</p>
+              ${badgeHtml}
+            </div>
+            ${mainPriceHtml}
+            ${metaHtml}
           </div>
-          ${mainPriceHtml}
-          ${metaHtml}
           ${entries.length > 1 ? `
           <div class="pb-controls">
             <div class="pb-nav-group">
@@ -5794,6 +5797,181 @@ html[data-theme="dark"] #btn-ai-search{background:var(--brand)!important;color:#
       window.addEventListener("offline", () => showNetState(false));
       window.addEventListener("online", () => showNetState(true));
       if (!navigator.onLine) showNetState(false);
+    })();
+  </script>
+
+  <!-- GARAK INTERACTIVE ONBOARDING GUIDE v36 -->
+  <div id="garak-guide-overlay" class="gg-overlay" role="dialog" aria-modal="true" aria-labelledby="gg-title" hidden>
+    <div class="gg-sheet">
+      <div class="gg-top">
+        <span class="gg-pill">جولة سريعة في جارك</span>
+        <button id="gg-skip" type="button" class="gg-skip">تخطي</button>
+      </div>
+      <div id="gg-body" class="gg-body"></div>
+      <div class="gg-foot">
+        <div id="gg-dots" class="gg-dots"></div>
+        <div class="gg-nav">
+          <button id="gg-prev" type="button" class="gg-btn gg-btn-ghost">السابق</button>
+          <button id="gg-next" type="button" class="gg-btn gg-btn-primary">التالي</button>
+        </div>
+      </div>
+    </div>
+  </div>
+  <script>
+    (() => {
+      const KEY = "garak_onboarded_v1";
+      const overlay = document.getElementById("garak-guide-overlay");
+      const bodyEl = document.getElementById("gg-body");
+      const dotsEl = document.getElementById("gg-dots");
+      const prevBtn = document.getElementById("gg-prev");
+      const nextBtn = document.getElementById("gg-next");
+      const skipBtn = document.getElementById("gg-skip");
+      const openBtn = document.getElementById("btn-open-guide");
+      if (!overlay || !bodyEl) return;
+
+      const steps = [
+        {
+          icon: "✨",
+          accent: "linear-gradient(135deg,#0f2342,#164a8a)",
+          title: "أهلاً بك في «جارك»",
+          desc: "دليلك الذكي لمحلات وحرفيي وخدمات قريتك ومنطقتك — تواصل مباشر عبر واتساب أو اتصال بدون أي عمولة.",
+          tips: ["ابحث بالعامية أو الفصحى", "تصفية حسب القرية أو «مفتوح الآن»"],
+          actions: [
+            { label: "جرّب البحث الذكي", primary: true, run: () => {
+              closeGuide();
+              if (typeof switchMode === "function") switchMode("directory");
+              setTimeout(() => {
+                const inp = document.getElementById("ai-search-input");
+                inp?.scrollIntoView({ behavior: "smooth", block: "center" });
+                inp?.focus();
+              }, 220);
+            }}
+          ]
+        },
+        {
+          icon: "📈",
+          accent: "linear-gradient(135deg,#065f46,#0f766e)",
+          title: "لوحة أسعار اليوم التلقائية",
+          desc: "تابع أسعار السلع الأساسية منشورة تلقائياً من مصادرها الرسمية بتاريخها، مع إمكانية عرضها كلها دفعة واحدة.",
+          tips: ["تتبدل بسلاسة واحدة تلو الأخرى", "اضغط «عرض الكل» لمشاهدة القائمة كاملة"],
+          actions: [
+            { label: "شاهد الأسعار الآن", primary: true, run: () => {
+              closeGuide();
+              if (typeof switchMode === "function") switchMode("directory");
+              setTimeout(() => {
+                document.getElementById("prices-section")?.scrollIntoView({ behavior: "smooth", block: "center" });
+              }, 220);
+            }}
+          ]
+        },
+        {
+          icon: "🛵",
+          accent: "linear-gradient(135deg,#92400e,#b45309)",
+          title: "التوصيل السريع و«مين عنده؟»",
+          desc: "محتاج حاجة بسرعة؟ اطلبها في «مين عنده؟» ليرد عليك أهل بلدك، أو اطلب مندوب توصيل موثّق برمز تسليم آمن وتقييمات.",
+          tips: ["تقييمات حقيقية بعد المراجعة", "شارة توثيق للمندوبين الموثوقين"],
+          actions: [
+            { label: "افتح التوصيل", primary: true, run: () => {
+              closeGuide();
+              if (typeof switchMode === "function") switchMode("delivery");
+              window.scrollTo({ top: 0, behavior: "smooth" });
+            }},
+            { label: "مين عنده؟", primary: false, run: () => {
+              closeGuide();
+              if (typeof switchMode === "function") switchMode("requests");
+              window.scrollTo({ top: 0, behavior: "smooth" });
+            }}
+          ]
+        },
+        {
+          icon: "🏪",
+          accent: "linear-gradient(135deg,#1e3a8a,#312e81)",
+          title: "أضف نشاطك ووصل لجيرانك",
+          desc: "عندك محل، صيدلية، حرفة أو خدمة توصيل؟ سجّل بياناتك مجاناً وخلّي كل أهالي منطقتك يلاقوك بضغطة واحدة.",
+          tips: ["إضافة سهلة بدون تعقيد", "متاح في أي وقت عبر زر (?) أعلى الشاشة"],
+          actions: [
+            { label: "أضف نشاطك الآن", primary: true, run: () => {
+              closeGuide();
+              if (typeof switchMode === "function") switchMode("provider");
+              window.scrollTo({ top: 0, behavior: "smooth" });
+            }},
+            { label: "ابدأ التصفح", primary: false, run: () => closeGuide() }
+          ]
+        }
+      ];
+
+      let idx = 0;
+
+      function renderStep(animate) {
+        const s = steps[idx];
+        bodyEl.innerHTML = `
+          <div class="gg-card ${animate ? "gg-slide-in" : ""}">
+            <div class="gg-hero" style="background:${s.accent}">
+              <span class="gg-icon">${s.icon}</span>
+              <span class="gg-step-num">${idx + 1} / ${steps.length}</span>
+            </div>
+            <h2 id="gg-title" class="gg-title">${s.title}</h2>
+            <p class="gg-desc">${s.desc}</p>
+            <div class="gg-tips">${s.tips.map(t => `<span class="gg-tip">✓ ${t}</span>`).join("")}</div>
+            <div class="gg-actions">${s.actions.map((a, i) =>
+              `<button type="button" class="gg-act ${a.primary ? "is-primary" : "is-secondary"}" data-gg-act="${i}">${a.label}</button>`
+            ).join("")}</div>
+          </div>`;
+        bodyEl.querySelectorAll("[data-gg-act]").forEach(btn => {
+          btn.addEventListener("click", () => {
+            const act = s.actions[Number(btn.dataset.ggAct)];
+            if (act && act.run) act.run();
+          });
+        });
+        dotsEl.innerHTML = steps.map((_, i) =>
+          `<button type="button" class="gg-dot ${i === idx ? "is-active" : ""}" data-gg-dot="${i}" aria-label="الخطوة ${i + 1}"></button>`
+        ).join("");
+        dotsEl.querySelectorAll("[data-gg-dot]").forEach(d => {
+          d.addEventListener("click", () => { idx = Number(d.dataset.ggDot); renderStep(true); });
+        });
+        prevBtn.style.visibility = idx === 0 ? "hidden" : "visible";
+        nextBtn.textContent = idx === steps.length - 1 ? "تم، ابدأ" : "التالي";
+      }
+
+      function openGuide(startIdx = 0) {
+        idx = startIdx;
+        overlay.hidden = false;
+        document.body.style.overflow = "hidden";
+        renderStep(true);
+      }
+
+      function closeGuide() {
+        overlay.hidden = true;
+        document.body.style.overflow = "";
+        try { localStorage.setItem(KEY, "1"); } catch (e) {}
+      }
+
+      openBtn?.addEventListener("click", () => openGuide(0));
+      skipBtn?.addEventListener("click", closeGuide);
+      prevBtn?.addEventListener("click", () => { if (idx > 0) { idx--; renderStep(true); } });
+      nextBtn?.addEventListener("click", () => {
+        if (idx < steps.length - 1) { idx++; renderStep(true); }
+        else closeGuide();
+      });
+      overlay.addEventListener("click", e => { if (e.target === overlay) closeGuide(); });
+      document.addEventListener("keydown", e => { if (!overlay.hidden && e.key === "Escape") closeGuide(); });
+
+      // Touch swipe inside guide sheet
+      let tx = null;
+      bodyEl.addEventListener("touchstart", e => { tx = e.touches && e.touches[0] ? e.touches[0].clientX : null; }, { passive: true });
+      bodyEl.addEventListener("touchend", e => {
+        const ex = e.changedTouches && e.changedTouches[0] ? e.changedTouches[0].clientX : null;
+        if (tx !== null && ex !== null && Math.abs(ex - tx) > 45) {
+          if (ex < tx && idx < steps.length - 1) { idx++; renderStep(true); }
+          else if (ex > tx && idx > 0) { idx--; renderStep(true); }
+        }
+        tx = null;
+      }, { passive: true });
+
+      // Show automatically once on first visit
+      let seen = false;
+      try { seen = !!localStorage.getItem(KEY); } catch (e) {}
+      if (!seen) setTimeout(() => openGuide(0), 500);
     })();
   </script>
 </body>
