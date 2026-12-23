@@ -787,6 +787,7 @@ html[data-theme="dark"] #btn-ai-search{background:var(--brand)!important;color:#
             الأنشطة والخدمات المتاحة
           </h2>
         </div>
+        <div id="dir-smart-cta" class="sx-cta" hidden></div>
         <div id="listings-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-5"></div>
       </div>
 
@@ -857,6 +858,7 @@ html[data-theme="dark"] #btn-ai-search{background:var(--brand)!important;color:#
     <!-- ==================== LIVE REQUESTS VIEW ("مين عنده؟") ==================== -->
     <!-- ================= DELIVERY & COURIERS VIEW ================= -->
     <section id="view-delivery" class="hidden space-y-5 fade-in">
+      <div id="dlv-smart-strip" class="sx-dlv-strip" hidden></div>
       <div class="rounded-3xl bg-gradient-to-l from-[#0F2342] via-[#133A72] to-[#0F2342] text-white p-5 sm:p-7 shadow-lg border border-white/10">
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div class="space-y-1.5">
@@ -1064,11 +1066,19 @@ html[data-theme="dark"] #btn-ai-search{background:var(--brand)!important;color:#
             <input id="req-note" maxlength="240" placeholder="مثال: متاح النهاردة بعد الساعة 5 مساءً" class="w-full rounded-xl border border-zinc-300 px-3 py-2.5 text-sm brand-focus">
           </div>
         </div>
+        <div class="rd-form-extras">
+          <label class="rd-urgent-toggle" for="req-urgent">
+            <input id="req-urgent" type="checkbox">
+            <span>⚡ طلب عاجل الآن <small>(يرتب الأنشطة المفتوحة 24 ساعة أولاً)</small></span>
+          </label>
+          <div id="req-match-preview" class="rd-preview" aria-live="polite" hidden></div>
+        </div>
         <button type="submit" class="w-full sm:w-auto px-6 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-black shadow-sm flex items-center justify-center gap-2 transition">
           <i data-lucide="send" class="w-4 h-4"></i>
-          <span>نشر الطلب لأهل البلد والتجار</span>
+          <span>نشر الطلب وتوجيهه للمطابقين عبر واتساب</span>
         </button>
       </form>
+      <div id="req-dispatch-panel" class="rd-panel" hidden></div>
 
       <!-- Open Requests List -->
       <div class="space-y-3">
@@ -1085,6 +1095,16 @@ html[data-theme="dark"] #btn-ai-search{background:var(--brand)!important;color:#
     </section>
 
     <section id="view-provider" class="hidden space-y-5 fade-in">
+      <div id="prov-smart-share" class="sx-prov-share">
+        <div class="sx-prov-info">
+          <p class="sx-prov-title">🚀 كبّر مبيعاتك وشارك رابطك مع جيرانك</p>
+          <p class="sx-prov-sub">أرسل رسالة جاهزة على واتساب لعملائك وجروبات منطقتك في ضغطة واحدة.</p>
+        </div>
+        <div class="sx-prov-actions">
+          <a id="sx-prov-wa" href="#" target="_blank" rel="noopener noreferrer" class="sx-btn-wa">مشاركة واتساب</a>
+          <button id="sx-prov-copy" type="button" class="sx-btn-copy">نسخ الرابط</button>
+        </div>
+      </div>
       <div class="bg-white rounded-3xl p-5 sm:p-6 border border-zinc-200 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
           <h2 class="text-xl sm:text-2xl font-black text-zinc-950">بوابة التجار ومقدمي الخدمات</h2>
@@ -4920,6 +4940,8 @@ html[data-theme="dark"] #btn-ai-search{background:var(--brand)!important;color:#
     document.getElementById("req-form")?.addEventListener("submit", async e => {
       e.preventDefault();
       ensurePulseState();
+      const isUrgent = !!document.getElementById("req-urgent")?.checked;
+      const rawNote = document.getElementById("req-note").value.trim();
       const rec = {
         id: "req-" + Date.now(),
         title: document.getElementById("req-title").value.trim(),
@@ -4927,7 +4949,8 @@ html[data-theme="dark"] #btn-ai-search{background:var(--brand)!important;color:#
         village: document.getElementById("req-village").value,
         author_name: document.getElementById("req-author").value.trim(),
         phone: document.getElementById("req-phone").value.trim(),
-        note: document.getElementById("req-note").value.trim(),
+        note: isUrgent ? (rawNote ? "⚡ عاجل • " + rawNote : "⚡ عاجل الآن") : rawNote,
+        urgent: isUrgent,
         status: "open",
         created_at: new Date().toISOString()
       };
@@ -4946,10 +4969,12 @@ html[data-theme="dark"] #btn-ai-search{background:var(--brand)!important;color:#
       state.requests.unshift(rec);
       saveState();
       e.target.reset();
+      if (typeof updateReqMatchPreview === "function") updateReqMatchPreview();
       renderRequests();
       updateOpenRequestsBadge();
       renderLiveTicker();
-      showToast("تم نشر طلبك بنجاح! يظهر الآن لجميع التجار والحرفيين.");
+      if (typeof showReqDispatchPanel === "function") showReqDispatchPanel(rec);
+      showToast("تم نشر طلبك! اختر الأنشطة المطابقة وأرسل لها عبر واتساب الآن.");
     });
 
     function renderLiveTicker() {
@@ -5972,6 +5997,349 @@ html[data-theme="dark"] #btn-ai-search{background:var(--brand)!important;color:#
       let seen = false;
       try { seen = !!localStorage.getItem(KEY); } catch (e) {}
       if (!seen) setTimeout(() => openGuide(0), 500);
+    })();
+  </script>
+
+  <!-- GARAK SMART AI TARGETED REQUEST DISPATCH v37 -->
+  <script>
+    (() => {
+      const SENT_KEY = "garak_req_sent_v1";
+      function loadSentMap() {
+        try { return JSON.parse(localStorage.getItem(SENT_KEY) || "{}"); } catch (e) { return {}; }
+      }
+      function markSent(reqId, listingId) {
+        const m = loadSentMap();
+        m[reqId] = m[reqId] || [];
+        if (!m[reqId].includes(listingId)) m[reqId].push(listingId);
+        try { localStorage.setItem(SENT_KEY, JSON.stringify(m)); } catch (e) {}
+      }
+
+      function normalizeWaPhone(raw) {
+        let p = String(raw || "").replace(/\D/g, "");
+        if (!p) return "";
+        if (p.startsWith("00")) p = p.slice(2);
+        if (p.startsWith("0")) p = "2" + p;
+        else if (!p.startsWith("20") && p.length === 10) p = "20" + p;
+        return p;
+      }
+
+      function buildReqMessage(rec, listingName) {
+        const urgentLine = (rec.urgent || String(rec.note || "").includes("عاجل")) ? "⚡ طلب عاجل الآن عبر منصة جارك" : "📣 طلب جديد عبر منصة جارك";
+        const parts = [
+          urgentLine,
+          listingName ? `أهلاً ${listingName}،` : "",
+          `الطلب: ${rec.title}`,
+          rec.category ? `القسم: ${rec.category}` : "",
+          rec.village ? `المنطقة: ${rec.village}` : "",
+          rec.note ? `تفاصيل: ${rec.note}` : "",
+          rec.author_name ? `صاحب الطلب: ${rec.author_name}` : "",
+          rec.phone ? `رقم التواصل: ${rec.phone}` : "",
+          "لو متاح عندك أو تقدر تنفّذه رد على الرقم مباشرةً 🙏"
+        ].filter(Boolean);
+        return parts.join("\n");
+      }
+
+      window.findTargetedMatchesForRequest = function(rec, limit = 5) {
+        if (!rec || typeof state === "undefined" || !Array.isArray(state.listings)) return [];
+        const query = [rec.title || "", rec.note || ""].join(" ").replace(/⚡/g, "").trim();
+        const wantUrgent = !!(rec.urgent || String(rec.note || "").includes("عاجل"));
+        const cat = String(rec.category || "").trim();
+        const vil = String(rec.village || "").trim();
+
+        const scored = [];
+        for (const l of state.listings) {
+          if (!l || l.active === false) continue;
+          const phone = normalizeWaPhone(l.whatsapp || l.phone);
+          if (!phone) continue;
+
+          const aiScore = (typeof scoreListingForQuery === "function" && query)
+            ? Number(scoreListingForQuery(l, query) || 0)
+            : 0;
+          const sameCat = !!(cat && l.category && String(l.category).trim() === cat);
+          const sameVil = !!(vil && l.village && String(l.village).trim() === vil);
+          const liveNow = (typeof isLiveNow === "function") ? !!isLiveNow(l) : false;
+          const is24h = !!l.open24h;
+
+          // Strictly targeted: require AI relevance OR same category match
+          if (aiScore <= 0 && !sameCat) continue;
+
+          let total = aiScore;
+          const reasons = [];
+          if (aiScore > 0) reasons.push("مطابق للطلب");
+          if (sameCat) { total += 20; if (!reasons.length) reasons.push("نفس التخصص"); }
+          if (sameVil) { total += 15; reasons.push("نفس القرية"); }
+          if (liveNow) { total += 12; reasons.push("مفتوح الآن"); }
+          if (is24h) { total += wantUrgent ? 18 : 6; reasons.push("24 ساعة"); }
+          if (l.featured || l.verified) total += 5;
+
+          scored.push({ listing: l, phone, total, reasons: reasons.slice(0, 3) });
+        }
+        scored.sort((a, b) => b.total - a.total);
+        return scored.slice(0, limit);
+      };
+
+      window.updateReqMatchPreview = function() {
+        const el = document.getElementById("req-match-preview");
+        if (!el) return;
+        const title = (document.getElementById("req-title")?.value || "").trim();
+        const cat = document.getElementById("req-category")?.value || "";
+        const vil = document.getElementById("req-village")?.value || "";
+        const urgent = !!document.getElementById("req-urgent")?.checked;
+        if (title.length < 2 && !cat) {
+          el.hidden = true;
+          return;
+        }
+        const matches = window.findTargetedMatchesForRequest({ title, category: cat, village: vil, urgent }, 8);
+        if (!matches.length) {
+          el.hidden = false;
+          el.className = "rd-preview is-empty";
+          el.textContent = "سيُنشر طلبك لجميع أهالي منطقتك في قسم «مين عنده؟».";
+          return;
+        }
+        el.hidden = false;
+        el.className = "rd-preview is-ready";
+        el.textContent = `🎯 الذكاء الاصطناعي رشّح ${matches.length} نشاط مطابق لطلبك فقط — جاهزون للإرسال الفوري عبر واتساب`;
+      };
+
+      window.showReqDispatchPanel = function(rec) {
+        const panel = document.getElementById("req-dispatch-panel");
+        if (!panel || !rec) return;
+        const matches = window.findTargetedMatchesForRequest(rec, 5);
+        const sentList = loadSentMap()[rec.id] || [];
+        const escFn = typeof esc === "function" ? esc : (s => String(s || "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c])));
+        const shareMsg = buildReqMessage(rec, "");
+
+        panel.hidden = false;
+        panel.innerHTML = `
+          <div class="rd-head">
+            <div>
+              <h4 class="rd-title">🎯 توجيه ذكي عبر واتساب للمستهدفين فقط</h4>
+              <p class="rd-sub">${matches.length ? `تم اختيار أقرب ${matches.length} أنشطة مطابقة لطلبك «${escFn(rec.title)}»` : `تم نشر طلبك «${escFn(rec.title)}» — يمكنك نسخه ومشاركته مباشرة`}</p>
+            </div>
+            <button type="button" class="rd-close" data-rd-close aria-label="إغلاق">×</button>
+          </div>
+          ${matches.length ? `
+          <div class="rd-list">
+            ${matches.map(m => {
+              const l = m.listing;
+              const isSent = sentList.includes(l.id);
+              const waUrl = `https://wa.me/${m.phone}?text=${encodeURIComponent(buildReqMessage(rec, l.name))}`;
+              return `
+              <div class="rd-item ${isSent ? "is-sent" : ""}">
+                <div class="rd-item-info">
+                  <p class="rd-item-name">${escFn(l.name)}</p>
+                  <p class="rd-item-meta">${escFn(l.village || "")} ${m.reasons.length ? "• " + escFn(m.reasons.join(" • ")) : ""}</p>
+                </div>
+                <a href="${escFn(waUrl)}" target="_blank" rel="noopener noreferrer" class="rd-wa-btn" data-rd-send="${escFn(l.id)}">${isSent ? "✓ تم الإرسال" : "أرسل واتساب"}</a>
+              </div>`;
+            }).join("")}
+          </div>` : ""}
+          <div class="rd-foot">
+            <button type="button" class="rd-copy-btn" data-rd-copy>📋 نسخ رسالة الطلب كاملة</button>
+            <span class="rd-hint">يفتح واتساب برسالة جاهزة لكل نشاط لضمان الوصول السريع بدون حظر.</span>
+          </div>`;
+
+        panel.querySelector("[data-rd-close]")?.addEventListener("click", () => { panel.hidden = true; });
+        panel.querySelectorAll("[data-rd-send]").forEach(a => {
+          a.addEventListener("click", () => {
+            const lid = a.dataset.rdSend;
+            markSent(rec.id, lid);
+            a.textContent = "✓ تم الإرسال";
+            a.closest(".rd-item")?.classList.add("is-sent");
+          });
+        });
+        panel.querySelector("[data-rd-copy]")?.addEventListener("click", async () => {
+          try {
+            await navigator.clipboard.writeText(shareMsg);
+            if (typeof showToast === "function") showToast("تم نسخ رسالة الطلب بنجاح ✓");
+          } catch (e) {
+            if (typeof showToast === "function") showToast("تعذّر النسخ التلقائي — حدد النص يدوياً");
+          }
+        });
+        panel.scrollIntoView({ behavior: "smooth", block: "nearest" });
+      };
+
+      // Live preview listeners
+      ["req-title", "req-category", "req-village", "req-urgent"].forEach(id => {
+        const node = document.getElementById(id);
+        if (!node) return;
+        node.addEventListener("input", window.updateReqMatchPreview);
+        node.addEventListener("change", window.updateReqMatchPreview);
+      });
+      document.querySelectorAll(".req-quick-chip").forEach(chip => {
+        chip.addEventListener("click", () => setTimeout(window.updateReqMatchPreview, 40));
+      });
+
+      // Enhance existing open request cards with a quick "🎯 توجيه ذكي" button
+      function decorateRequestCards() {
+        const list = document.getElementById("requests-list");
+        if (!list || typeof state === "undefined") return;
+        list.querySelectorAll("[data-req-id]").forEach(card => {
+          if (card.querySelector(".rd-card-trigger")) return;
+          const rid = card.dataset.reqId;
+          const rec = (state.requests || []).find(r => r.id === rid);
+          if (!rec || rec.status === "closed") return;
+          const matches = window.findTargetedMatchesForRequest(rec, 5);
+          if (!matches.length) return;
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "rd-card-trigger";
+          btn.textContent = `🎯 ${matches.length} نشاط مطابق — توجيه واتساب`;
+          btn.addEventListener("click", e => {
+            e.stopPropagation();
+            window.showReqDispatchPanel(rec);
+          });
+          card.appendChild(btn);
+        });
+      }
+      const reqListEl = document.getElementById("requests-list");
+      if (reqListEl && window.MutationObserver) {
+        new MutationObserver(decorateRequestCards).observe(reqListEl, { childList: true });
+      }
+      setTimeout(decorateRequestCards, 600);
+    })();
+  </script>
+
+  <!-- GARAK CROSS-SECTION SMART AI ENGINE v38 -->
+  <script>
+    (() => {
+      const GARAK_URL = "https://rawad-store.github.io/garak/";
+      const escFn = typeof esc === "function" ? esc : (s => String(s || "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c])));
+      const normPhone = raw => {
+        let p = String(raw || "").replace(/\D/g, "");
+        if (!p) return "";
+        if (p.startsWith("00")) p = p.slice(2);
+        if (p.startsWith("0")) p = "2" + p;
+        else if (!p.startsWith("20") && p.length === 10) p = "20" + p;
+        return p;
+      };
+
+      // A) Directory Search -> One-Tap Bridge to "مين عنده؟" Targeted WhatsApp Dispatch
+      function updateDirSmartCta() {
+        const box = document.getElementById("dir-smart-cta");
+        const inp = document.getElementById("ai-search-input");
+        const grid = document.getElementById("listings-grid");
+        if (!box || !inp) return;
+        const q = (inp.value || "").trim();
+        if (q.length < 2) {
+          box.hidden = true;
+          return;
+        }
+        const count = grid ? grid.children.length : 0;
+        box.hidden = false;
+        box.innerHTML = `
+          <div class="sx-cta-text">
+            <strong>${count > 0 ? `🎯 وجدنا ${count} نتيجة لـ «${escFn(q)}»` : `ما لقيناش نتيجة مطابقة لـ «${escFn(q)}»`}</strong>
+            <span>${count > 0 ? "تحب توجّه طلبك مباشرة لأقرب المطابقين عبر واتساب؟" : "انشرها في «مين عنده؟» ليرد عليك أهل منطقتك والتجار فوراً."}</span>
+          </div>
+          <button type="button" class="sx-cta-btn" data-sx-to-req>📣 اسأل البلد ووجّه عبر واتساب</button>`;
+        box.querySelector("[data-sx-to-req]")?.addEventListener("click", () => {
+          if (typeof switchMode === "function") switchMode("requests");
+          setTimeout(() => {
+            const rt = document.getElementById("req-title");
+            if (rt) {
+              rt.value = q;
+              rt.focus();
+            }
+            if (typeof window.updateReqMatchPreview === "function") window.updateReqMatchPreview();
+          }, 180);
+        });
+      }
+      const searchInp = document.getElementById("ai-search-input");
+      if (searchInp) {
+        searchInp.addEventListener("input", () => setTimeout(updateDirSmartCta, 120));
+        searchInp.addEventListener("change", () => setTimeout(updateDirSmartCta, 120));
+      }
+      document.getElementById("btn-clear-ai")?.addEventListener("click", () => setTimeout(updateDirSmartCta, 120));
+      const gridEl = document.getElementById("listings-grid");
+      if (gridEl && window.MutationObserver) {
+        new MutationObserver(() => setTimeout(updateDirSmartCta, 40)).observe(gridEl, { childList: true });
+      }
+
+      // B) Delivery Section: Smart Best-Available Verified Couriers Strip
+      function renderSmartCourierStrip() {
+        const strip = document.getElementById("dlv-smart-strip");
+        if (!strip || typeof couriersData === "undefined") return;
+        const avail = (couriersData || [])
+          .filter(c => c && c.approved && !c.suspended && c.is_available && normPhone(c.phone))
+          .sort((a, b) => {
+            const ta = (a.id_verified ? 100 : 0) + (Number(a.rating_avg || 0) * 10) + Math.min(20, Number(a.completed_orders || 0));
+            const tb = (b.id_verified ? 100 : 0) + (Number(b.rating_avg || 0) * 10) + Math.min(20, Number(b.completed_orders || 0));
+            return tb - ta;
+          })
+          .slice(0, 3);
+        if (!avail.length) {
+          strip.hidden = true;
+          return;
+        }
+        strip.hidden = false;
+        strip.innerHTML = `
+          <div class="sx-dlv-head">
+            <span class="sx-dlv-title">🛵 أسرع المندوبين المتاحين الآن (${avail.length})</span>
+            <span class="sx-dlv-sub">مرتبون تلقائياً بالتوثيق والتقييم</span>
+          </div>
+          <div class="sx-dlv-list">
+            ${avail.map(c => {
+              const verified = !!c.id_verified;
+              const rating = Number(c.rating_avg || 0);
+              const done = Number(c.completed_orders || 0);
+              const badge = (verified && done >= 10 && rating >= 4.5)
+                ? "🛡️ موثوق"
+                : (verified ? "✓ موثّق" : "جديد — عاين الطلب");
+              const msg = [
+                `🛵 طلب توصيل سريع عبر منصة جارك`,
+                `أهلاً كابتن ${c.name || ""}،`,
+                `محتاج مندوب توصيل متاح الآن — رد عليّ بالتكلفة والوقت المتاح 🙏`
+              ].join("\n");
+              const wa = `https://wa.me/${normPhone(c.phone)}?text=${encodeURIComponent(msg)}`;
+              return `
+              <div class="sx-dlv-item">
+                <div class="sx-dlv-info">
+                  <p class="sx-dlv-name">${escFn(c.name || "مندوب")}</p>
+                  <p class="sx-dlv-meta">${badge}${rating > 0 ? ` • ⭐ ${rating.toFixed(1)}` : ""}${done > 0 ? ` • ${done} طلب` : ""}</p>
+                </div>
+                <a href="${escFn(wa)}" target="_blank" rel="noopener noreferrer" class="sx-btn-wa">اطلب واتساب</a>
+              </div>`;
+            }).join("")}
+          </div>`;
+      }
+      setInterval(() => {
+        const dv = document.getElementById("view-delivery");
+        if (dv && !dv.classList.contains("hidden")) renderSmartCourierStrip();
+      }, 2500);
+      document.addEventListener("click", e => {
+        if (e.target.closest('[data-mode="delivery"]')) setTimeout(renderSmartCourierStrip, 220);
+      });
+
+      // C) Provider Section: Smart WhatsApp Share & Link Copy
+      const provWa = document.getElementById("sx-prov-wa");
+      const provCopy = document.getElementById("sx-prov-copy");
+      function buildProvShareText() {
+        const sel = document.getElementById("prov-listing-select");
+        const shopName = (sel && sel.options && sel.selectedIndex >= 0 && sel.options[sel.selectedIndex]?.text)
+          ? sel.options[sel.selectedIndex].text.trim()
+          : "";
+        return shopName
+          ? `🌟 تقدر تلاقينا الآن على منصة جارك — ${shopName}
+تصفح الأسعار والتواصل المباشر على واتساب بدون عمولة:
+${GARAK_URL}`
+          : `🌟 اكتشف منصة «جارك» — الدليل الذكي لمحلات وحرفيي وخدمات منطقتك + أسعار اليوم والتوصيل المباشر:
+${GARAK_URL}`;
+      }
+      if (provWa) {
+        provWa.addEventListener("click", () => {
+          provWa.href = `https://wa.me/?text=${encodeURIComponent(buildProvShareText())}`;
+        });
+        provWa.href = `https://wa.me/?text=${encodeURIComponent(buildProvShareText())}`;
+      }
+      provCopy?.addEventListener("click", async () => {
+        try {
+          await navigator.clipboard.writeText(GARAK_URL);
+          if (typeof showToast === "function") showToast("تم نسخ رابط جارك بنجاح ✓");
+        } catch (e) {
+          if (typeof showToast === "function") showToast("تعذّر النسخ التلقائي");
+        }
+      });
     })();
   </script>
 </body>
