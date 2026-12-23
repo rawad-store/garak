@@ -1,4 +1,4 @@
-const CACHE_NAME = "garak-pwa-v33";
+const CACHE_NAME = "garak-pwa-v35";
 const APP_SHELL = [
   "./",
   "./index.html",

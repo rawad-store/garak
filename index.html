@@ -5715,5 +5715,86 @@ html[data-theme="dark"] #btn-ai-search{background:var(--brand)!important;color:#
 </script>
 <script src="motion.js"></script>
 <script src="subscriptions.js"></script>
+
+  <!-- GARAK UX DELIGHT v35: Top Progress Bar, Scroll-to-Top w/ Progress Ring, Offline Status Pill -->
+  <div id="garak-scroll-progress" aria-hidden="true"></div>
+  <div id="garak-net-banner" role="status" aria-live="polite" hidden></div>
+  <button id="btn-scroll-top" type="button" aria-label="العودة لأعلى الصفحة" title="العودة لأعلى الصفحة">
+    <svg class="st-ring" viewBox="0 0 48 48" aria-hidden="true">
+      <circle class="st-ring-bg" cx="24" cy="24" r="21" />
+      <circle class="st-ring-fg" cx="24" cy="24" r="21" />
+    </svg>
+    <span class="st-arrow" aria-hidden="true">↑</span>
+  </button>
+  <script>
+    (() => {
+      const btn = document.getElementById("btn-scroll-top");
+      const bar = document.getElementById("garak-scroll-progress");
+      const ring = btn ? btn.querySelector(".st-ring-fg") : null;
+      const netEl = document.getElementById("garak-net-banner");
+      const circ = 2 * Math.PI * 21;
+      if (ring) {
+        ring.style.strokeDasharray = `${circ}`;
+        ring.style.strokeDashoffset = `${circ}`;
+      }
+
+      let ticking = false;
+      function updateScrollUI() {
+        ticking = false;
+        const y = window.scrollY || document.documentElement.scrollTop || 0;
+        const max = Math.max(1, (document.documentElement.scrollHeight || 0) - window.innerHeight);
+        const pct = Math.min(1, Math.max(0, y / max));
+        if (bar) bar.style.transform = `scaleX(${pct})`;
+        if (ring) ring.style.strokeDashoffset = `${circ * (1 - pct)}`;
+        if (btn) btn.classList.toggle("is-visible", y > 260);
+      }
+      window.addEventListener("scroll", () => {
+        if (!ticking) {
+          ticking = true;
+          requestAnimationFrame(updateScrollUI);
+        }
+      }, { passive: true });
+      window.addEventListener("resize", updateScrollUI, { passive: true });
+      updateScrollUI();
+
+      if (btn) {
+        btn.addEventListener("click", () => {
+          const reduced = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+          window.scrollTo({ top: 0, behavior: reduced ? "auto" : "smooth" });
+        });
+      }
+
+      // Active bottom-tab tap scrolls smoothly back to top (native-app behavior)
+      document.addEventListener("click", e => {
+        const navBtn = e.target.closest(".mob-nav-btn, #garak-bottom-nav button, nav button[data-mode]");
+        if (!navBtn) return;
+        const active = navBtn.classList.contains("is-active") || navBtn.getAttribute("aria-current") === "page";
+        if (active && (window.scrollY || 0) > 120) {
+          const reduced = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+          window.scrollTo({ top: 0, behavior: reduced ? "auto" : "smooth" });
+        }
+      });
+
+      // Subtle offline / back-online status pill
+      let netTimer = null;
+      function showNetState(online) {
+        if (!netEl) return;
+        clearTimeout(netTimer);
+        if (!online) {
+          netEl.textContent = "أنت غير متصل — تُعرض آخر بيانات محفوظة";
+          netEl.className = "is-offline";
+          netEl.hidden = false;
+        } else {
+          netEl.textContent = "عاد الاتصال بالإنترنت ✓";
+          netEl.className = "is-online";
+          netEl.hidden = false;
+          netTimer = setTimeout(() => { netEl.hidden = true; }, 2800);
+        }
+      }
+      window.addEventListener("offline", () => showNetState(false));
+      window.addEventListener("online", () => showNetState(true));
+      if (!navigator.onLine) showNetState(false);
+    })();
+  </script>
 </body>
 </html>
