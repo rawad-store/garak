@@ -1,4 +1,4 @@
-const CACHE_NAME = "garak-pwa-v16";
+const CACHE_NAME = "garak-pwa-v20";
 const APP_SHELL = [
   "./",
   "./index.html",
@@ -7,7 +7,6 @@ const APP_SHELL = [
   "./motion.js",
   "./vendor/tailwind.css",
   "./vendor/lucide.js",
-  "./vendor/chart.js",
   "./vendor/supabase.js",
   "./manifest.json",
   "./icon-192.png",
@@ -39,13 +38,19 @@ self.addEventListener("fetch", event => {
   if (url.hostname.includes("supabase.co")) return;
 
   if (url.hostname.startsWith("fonts.g")) {
-    event.respondWith(caches.match(req).then(hit => hit || fetch(req).then(res => {
-      const copy = res.clone(); caches.open(CACHE_NAME).then(c => c.put(req, copy)); return res;
-    })));
+    event.respondWith(
+      caches.match(req).then(hit => hit || fetch(req).then(res => {
+        if (res && res.ok) {
+          const copy = res.clone();
+          caches.open(CACHE_NAME).then(c => c.put(req, copy)).catch(() => {});
+        }
+        return res;
+      }).catch(() => hit))
+    );
     return;
   }
 
-  // Network-first for HTML/JS/config so updates appear immediately, fallback to cache offline
+  // Network-first for same-origin assets so updates appear immediately
   if (url.origin === self.location.origin) {
     event.respondWith(
       fetch(req)
@@ -56,7 +61,11 @@ self.addEventListener("fetch", event => {
           }
           return res;
         })
-        .catch(() => caches.match(req).then(cached => cached || caches.match("./index.html")))
+        .catch(() => caches.match(req).then(cached => {
+          if (cached) return cached;
+          if (req.mode === "navigate") return caches.match("./index.html");
+          return new Response("", { status: 504, statusText: "Offline" });
+        }))
     );
   }
 });

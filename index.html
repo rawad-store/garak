@@ -27,8 +27,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="جارك">
-    <script src="vendor/chart.js"></script>
-  <script src="vendor/lucide.js"></script>
+    <script src="vendor/lucide.js"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Alexandria:wght@600;700;800;900&family=Cairo:wght@700;900&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -342,6 +341,16 @@
   @media (prefers-reduced-motion: reduce) {
     #garak-live-alert { transition: opacity .15s ease; transform: translate(-50%, 0); }
   }
+
+  .no-scrollbar::-webkit-scrollbar { display: none; }
+  .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+  .notif-card-interactive { cursor: pointer; transition: transform .18s ease, box-shadow .18s ease, border-color .18s ease; }
+  .notif-card-interactive:hover { border-color: #0F2342 !important; box-shadow: 0 6px 18px rgba(15,35,66,.08); }
+  .notif-card-interactive:active { transform: scale(.985); }
+  #garak-auth-bar-inner { border-bottom: 1px solid rgba(15,35,66,.08); padding: 7px 12px !important; }
+  @media (max-width: 640px) {
+    #search-input { padding-left: 3rem !important; padding-right: 2.3rem !important; }
+  }
 </style>
 <style id="garak-redesign">
 :root{--ink:#10213F;--sign:#164A8A;--sign-deep:#0F3666;--wall:#F3F5F4;--line:#DCE2E4;--brand:#F6B21B;--brand-ink:#10213F}
@@ -513,6 +522,9 @@ html[data-theme="dark"] #btn-ai-search{background:var(--brand)!important;color:#
         <button data-mode="requests" class="mode-btn px-3.5 py-1.5 rounded-xl text-sm font-bold flex items-center gap-1.5 transition">
           <i data-lucide="megaphone" class="w-4 h-4"></i><span>مين عنده؟</span>
         </button>
+        <button data-mode="delivery" class="mode-btn px-3.5 py-1.5 rounded-xl text-sm font-bold flex items-center gap-1.5 transition">
+          <i data-lucide="bike" class="w-4 h-4"></i><span>التوصيل</span>
+        </button>
         <button data-mode="provider" class="mode-btn px-3.5 py-1.5 rounded-xl text-sm font-bold flex items-center gap-1.5 transition">
           <i data-lucide="store" class="w-4 h-4"></i><span>أضف نشاطك</span>
         </button>
@@ -546,11 +558,12 @@ html[data-theme="dark"] #btn-ai-search{background:var(--brand)!important;color:#
   </header>
 
   <!-- Mobile Sticky Sub-Navigation (Avoids bottom floating icon overlap) -->
-  <nav class="md:hidden sticky top-16 z-30 bg-white/95 backdrop-blur border-b border-zinc-200 grid grid-cols-4 h-12 shadow-sm" aria-label="التنقل الرئيسي">
-    <button data-mode="directory" class="mob-btn flex items-center justify-center gap-1 text-xs font-bold"><i data-lucide="flame" class="w-3.5 h-3.5"></i><span>نبض البلد</span></button>
-    <button data-mode="requests" class="mob-btn flex items-center justify-center gap-1 text-xs font-bold"><i data-lucide="megaphone" class="w-3.5 h-3.5"></i><span>مين عنده؟</span></button>
-    <button data-mode="provider" class="mob-btn flex items-center justify-center gap-1 text-xs font-bold"><i data-lucide="store" class="w-3.5 h-3.5"></i><span>أضف نشاطك</span></button>
-    <button data-mode="admin" class="mob-btn flex items-center justify-center gap-1 text-xs font-bold"><i data-lucide="layout-dashboard" class="w-3.5 h-3.5"></i><span>الإدارة</span></button>
+  <nav class="md:hidden sticky top-16 z-30 bg-white/95 backdrop-blur border-b border-zinc-200 flex items-stretch overflow-x-auto no-scrollbar h-12 shadow-sm" aria-label="التنقل الرئيسي">
+    <button data-mode="directory" class="mob-btn flex-1 min-w-[76px] flex items-center justify-center gap-1 text-xs font-bold whitespace-nowrap px-2"><i data-lucide="flame" class="w-3.5 h-3.5"></i><span>نبض البلد</span></button>
+    <button data-mode="delivery" class="mob-btn flex-1 min-w-[72px] flex items-center justify-center gap-1 text-xs font-bold whitespace-nowrap px-2"><i data-lucide="bike" class="w-3.5 h-3.5"></i><span>التوصيل</span></button>
+    <button data-mode="requests" class="mob-btn flex-1 min-w-[74px] flex items-center justify-center gap-1 text-xs font-bold whitespace-nowrap px-2"><i data-lucide="megaphone" class="w-3.5 h-3.5"></i><span>مين عنده؟</span></button>
+    <button data-mode="provider" class="mob-btn flex-1 min-w-[74px] flex items-center justify-center gap-1 text-xs font-bold whitespace-nowrap px-2"><i data-lucide="store" class="w-3.5 h-3.5"></i><span>أضف نشاطك</span></button>
+    <button data-mode="admin" class="mob-btn flex-1 min-w-[66px] flex items-center justify-center gap-1 text-xs font-bold whitespace-nowrap px-2"><i data-lucide="layout-dashboard" class="w-3.5 h-3.5"></i><span>الإدارة</span></button>
   </nav>
 
   <!-- Live Interactive News & Prices Ticker -->
@@ -830,6 +843,127 @@ html[data-theme="dark"] #btn-ai-search{background:var(--brand)!important;color:#
 
     <!-- ==================== 2. PROVIDER / MERCHANT VIEW ==================== -->
     <!-- ==================== LIVE REQUESTS VIEW ("مين عنده؟") ==================== -->
+    <!-- ================= DELIVERY & COURIERS VIEW ================= -->
+    <section id="view-delivery" class="hidden space-y-5 fade-in">
+      <div class="rounded-3xl bg-gradient-to-l from-[#0F2342] via-[#133A72] to-[#0F2342] text-white p-5 sm:p-7 shadow-lg border border-white/10">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div class="space-y-1.5">
+            <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-white/15 text-[#F6B21B] text-xs font-black">🛵 شبكة التوصيل المحلية</span>
+            <h2 class="text-xl sm:text-2xl font-black leading-snug">اطلب توصيل سريع في الصوة وأبوحماد</h2>
+            <p class="text-xs sm:text-sm text-blue-100/90 max-w-xl leading-relaxed">
+              تواصل مباشرةً مع أقرب مندوب متاح (موتوسيكل، توك توك، تروسكل، أو سيارة) لتوصيل طلبات الصيدلية، السوبر ماركت، المطاعم، أو أي مشوار — الدفع عند الاستلام.
+            </p>
+          </div>
+          <div class="flex flex-wrap gap-2 shrink-0">
+            <button type="button" id="btn-deliv-tab-order" class="px-4 py-2.5 rounded-xl bg-[#F6B21B] text-[#0F2342] text-xs sm:text-sm font-black shadow">اطلب توصيل الآن</button>
+            <button type="button" id="btn-deliv-tab-courier" class="px-4 py-2.5 rounded-xl bg-white/15 hover:bg-white/25 text-white border border-white/25 text-xs sm:text-sm font-black">سجّل كمندوب</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Available Couriers Grid -->
+      <div class="space-y-3">
+        <div class="flex items-center justify-between flex-wrap gap-2">
+          <h3 class="font-black text-base text-zinc-950 flex items-center gap-2">
+            <span>المندوبون المتاحون</span>
+            <span id="couriers-online-badge" class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-xs font-black">0 متاح</span>
+          </h3>
+          <span class="text-xs text-zinc-500 font-bold">الترتيب: المتاحون الآن والمميّزون أولاً</span>
+        </div>
+        <div id="couriers-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5"></div>
+      </div>
+
+      <!-- Order Delivery Form -->
+      <form id="form-delivery-order" class="bg-white rounded-3xl border border-zinc-200 p-4 sm:p-6 shadow-sm space-y-3.5">
+        <div class="flex items-center justify-between flex-wrap gap-2 border-b border-zinc-100 pb-3">
+          <div>
+            <h3 class="font-black text-base text-zinc-950">اطلب توصيل الآن</h3>
+            <p class="text-xs text-zinc-500">يُسجّل طلبك بأمان (رقمك يظهر للمندوب المعيّن والإدارة فقط) ويفتح لك واتساب فوراً للتأكيد.</p>
+          </div>
+          <span class="px-2.5 py-1 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs font-black">الدفع عند الاستلام</span>
+        </div>
+        <input id="deliv-listing-id" type="hidden">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-bold text-zinc-700 mb-1">اسم المحل أو مكان الاستلام *</label>
+            <input id="deliv-pickup" type="text" required placeholder="مثال: صيدلية د. عماد أو سوبر ماركت..." class="w-full rounded-xl border border-zinc-300 px-3 py-2 text-sm brand-focus">
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-zinc-700 mb-1">القرية / عنوان التسليم *</label>
+            <input id="deliv-dropoff" type="text" required placeholder="مثال: الصوة - بجوار المسجد..." class="w-full rounded-xl border border-zinc-300 px-3 py-2 text-sm brand-focus">
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-zinc-700 mb-1">اسمك *</label>
+            <input id="deliv-cust-name" type="text" required placeholder="الاسم" class="w-full rounded-xl border border-zinc-300 px-3 py-2 text-sm brand-focus">
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-zinc-700 mb-1">رقم هاتفك / واتساب *</label>
+            <input id="deliv-cust-phone" type="tel" required placeholder="010..." class="w-full rounded-xl border border-zinc-300 px-3 py-2 text-sm brand-focus" dir="ltr">
+          </div>
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-zinc-700 mb-1">تفاصيل الطلب / المشوار *</label>
+          <textarea id="deliv-items" rows="2" required placeholder="اكتب الأصناف المطلوبة أو وصف المشوار..." class="w-full rounded-xl border border-zinc-300 px-3 py-2 text-sm brand-focus"></textarea>
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-zinc-700 mb-1">اختر مندوباً (اختياري)</label>
+          <select id="deliv-courier-select" class="w-full rounded-xl border border-zinc-300 px-3 py-2 text-sm font-bold bg-white brand-focus">
+            <option value="">أقرب مندوب متاح (تنسيق عبر الإدارة)</option>
+          </select>
+        </div>
+        <button type="submit" class="w-full sm:w-auto px-6 py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-black text-sm shadow-sm flex items-center justify-center gap-2">
+          <i data-lucide="send" class="w-4 h-4"></i> إرسال الطلب وفتح واتساب
+        </button>
+      </form>
+
+      <!-- Register as Courier Form -->
+      <form id="form-register-courier" class="hidden bg-white rounded-3xl border border-zinc-200 p-4 sm:p-6 shadow-sm space-y-3.5">
+        <div class="border-b border-zinc-100 pb-3">
+          <h3 class="font-black text-base text-zinc-950">سجّل كمندوب توصيل في جارك</h3>
+          <p class="text-xs text-zinc-500">يظهر حسابك للجميع بعد مراجعة الإدارة، وتتحكم بنفسك في زر «متاح الآن».</p>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-bold text-zinc-700 mb-1">الاسم بالكامل *</label>
+            <input id="cour-name" type="text" required placeholder="مثال: أحمد محمد" class="w-full rounded-xl border border-zinc-300 px-3 py-2 text-sm brand-focus">
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-zinc-700 mb-1">رقم واتساب *</label>
+            <input id="cour-phone" type="tel" required placeholder="010..." class="w-full rounded-xl border border-zinc-300 px-3 py-2 text-sm brand-focus" dir="ltr">
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-zinc-700 mb-1">نوع المركبة *</label>
+            <select id="cour-vehicle" class="w-full rounded-xl border border-zinc-300 px-3 py-2 text-sm font-bold bg-white brand-focus">
+              <option value="موتوسيكل">موتوسيكل</option>
+              <option value="توك توك">توك توك</option>
+              <option value="تروسكل">تروسكل</option>
+              <option value="سيارة">سيارة</option>
+              <option value="عجلة/مشي">عجلة/مشي</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-zinc-700 mb-1">القرية الأساسية *</label>
+            <input id="cour-village" type="text" required value="الصوة" class="w-full rounded-xl border border-zinc-300 px-3 py-2 text-sm brand-focus">
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-zinc-700 mb-1">نطاق التوصيل</label>
+            <input id="cour-area" type="text" placeholder="مثال: الصوة وأبوحماد والقرى المجاورة" class="w-full rounded-xl border border-zinc-300 px-3 py-2 text-sm brand-focus">
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-zinc-700 mb-1">ملاحظة التسعيرة</label>
+            <input id="cour-rate" type="text" placeholder="مثال: حسب المسافة" class="w-full rounded-xl border border-zinc-300 px-3 py-2 text-sm brand-focus">
+          </div>
+        </div>
+        <button type="submit" class="w-full sm:w-auto px-6 py-3 rounded-xl bg-[#0F2342] text-[#F6B21B] font-black text-sm shadow-sm">إرسال طلب التسجيل كمندوب</button>
+      </form>
+
+      <!-- My Recent Delivery Orders (Visible only to owner / assigned courier / admin) -->
+      <div id="my-delivery-orders-wrap" class="hidden space-y-2.5">
+        <h3 class="font-black text-base text-zinc-950">طلبات التوصيل الخاصة بك</h3>
+        <div id="my-delivery-orders-list" class="space-y-2.5"></div>
+      </div>
+    </section>
+
     <section id="view-requests" class="hidden space-y-5 fade-in">
       <div class="pulse-card rounded-3xl p-5 sm:p-6 shadow-md space-y-2">
         <div class="inline-flex items-center gap-1.5 text-xs font-black bg-white/15 px-3 py-1 rounded-full">
@@ -904,7 +1038,7 @@ html[data-theme="dark"] #btn-ai-search{background:var(--brand)!important;color:#
       <div class="bg-white rounded-3xl p-5 sm:p-6 border border-zinc-200 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
           <h2 class="text-xl sm:text-2xl font-black text-zinc-950">بوابة التجار ومقدمي الخدمات</h2>
-          <p class="text-xs sm:text-sm text-zinc-500 mt-1">اعرض محلك أو مهنتك بدون أي عمولة توصيل — وتابع الزيارات ونقرات واتساب وانشر إعلانك في جروبات القرية.</p>
+          <p class="text-xs sm:text-sm text-zinc-500 mt-1">اعرض محلك أو مهنتك بعمولة 0% على المبيعات — وتابع الزيارات ونقرات واتساب وخدمة التوصيل المباشر.</p>
         </div>
         <div class="grid grid-cols-2 sm:flex gap-1.5 bg-zinc-100 p-1 rounded-2xl w-full sm:w-auto border border-zinc-200/70">
           <button id="prov-tab-manage" class="px-3 py-2 rounded-xl text-xs sm:text-sm font-bold bg-zinc-950 text-[#FFD100] whitespace-nowrap">إحصائياتي ومنتجاتي</button>
@@ -1108,7 +1242,7 @@ html[data-theme="dark"] #btn-ai-search{background:var(--brand)!important;color:#
         <div class="space-y-1">
           <div class="inline-flex items-center gap-1.5 bg-[#FFD100] text-zinc-950 text-xs font-black px-2.5 py-0.5 rounded-full">
             <i data-lucide="crown" class="w-3.5 h-3.5"></i>
-            نموذج الربح بدون توصيل
+            نموذج الربح: اشتراكات وتوصيل مباشر
           </div>
           <h2 class="text-xl sm:text-2xl font-black">لوحة الإدارة، الاشتراكات، وخطة توسع الشرقية</h2>
           <p class="text-xs sm:text-sm text-zinc-400">تابع الدخل الشهري المتكرر (MRR) من الباقات المميزة والتوثيق، ونسبة تغطية الوحدات الـ 9 الرسمية لمركز أبوحماد.</p>
@@ -1148,6 +1282,8 @@ html[data-theme="dark"] #btn-ai-search{background:var(--brand)!important;color:#
             <button data-atab="notifs" class="adm-tab-btn px-3 py-2 rounded-xl text-xs font-bold text-zinc-600 bg-zinc-100 sm:bg-transparent whitespace-nowrap">🔔 الإشعارات <span id="adm-notif-count" class="inline-block mr-1 text-xs font-black bg-red-600 text-white px-1.5 rounded-full hidden">0</span></button>
             <button data-atab="units" class="adm-tab-btn px-3 py-2 rounded-xl text-xs font-bold text-zinc-600 bg-zinc-100 sm:bg-transparent whitespace-nowrap">خطة الوحدات (9)</button>
             <button data-atab="reviews" class="adm-tab-btn px-3 py-2 rounded-xl text-xs font-bold text-zinc-600 bg-zinc-100 sm:bg-transparent whitespace-nowrap">التقييمات</button>
+            <button data-atab="couriers" class="adm-tab-btn px-3 py-2 rounded-xl text-xs font-bold text-zinc-600 bg-zinc-100 sm:bg-transparent whitespace-nowrap">🛵 المندوبون</button>
+            <button data-atab="orders" class="adm-tab-btn px-3 py-2 rounded-xl text-xs font-bold text-zinc-600 bg-zinc-100 sm:bg-transparent whitespace-nowrap">📦 طلبات التوصيل</button>
             <button data-atab="settings" class="adm-tab-btn px-3 py-2 rounded-xl text-xs font-bold text-zinc-600 bg-zinc-100 sm:bg-transparent whitespace-nowrap">⚙️ إعدادات الموقع</button>
           </div>
           <div class="flex items-center gap-2 flex-wrap">
@@ -1185,6 +1321,8 @@ html[data-theme="dark"] #btn-ai-search{background:var(--brand)!important;color:#
           <div id="panel-notifs" class="hidden p-4 space-y-3"></div>
           <div id="panel-units" class="hidden p-4 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3"></div>
           <div id="panel-reviews" class="hidden p-4 space-y-2.5"></div>
+          <div id="panel-couriers" class="hidden p-4 space-y-2.5"></div>
+          <div id="panel-orders" class="hidden p-4 space-y-2.5"></div>
           <div id="panel-settings" class="hidden p-5 space-y-5">
             <form id="form-site-settings" class="grid grid-cols-1 lg:grid-cols-2 gap-4">
               <div class="space-y-3 bg-zinc-50 p-4 rounded-2xl border border-zinc-200">
@@ -1390,6 +1528,9 @@ html[data-theme="dark"] #btn-ai-search{background:var(--brand)!important;color:#
           <a id="det-wa-share-btn" href="#" target="_blank" rel="noopener" class="col-span-2 sm:col-span-1 border border-zinc-300 hover:bg-zinc-50 text-zinc-800 font-black py-2.5 rounded-xl text-xs flex items-center justify-center gap-1.5">
             <i data-lucide="send" class="w-3.5 h-3.5 text-emerald-600"></i> أرسل لصديق
           </a>
+          <button id="det-delivery-btn" type="button" class="col-span-2 sm:col-span-3 bg-amber-50 hover:bg-amber-100 border border-amber-300 text-amber-950 font-black py-2.5 rounded-xl text-xs sm:text-sm flex items-center justify-center gap-1.5 transition">
+            🛵 اطلب توصيل من هذا النشاط
+          </button>
         </div>
 
         <div class="space-y-2.5">
@@ -1456,24 +1597,26 @@ html[data-theme="dark"] #btn-ai-search{background:var(--brand)!important;color:#
         <button id="btn-close-notifs" class="w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center"><i data-lucide="x" class="w-4 h-4"></i></button>
       </div>
 
-      <div class="px-4 py-2.5 border-b border-zinc-200 bg-zinc-50 flex flex-wrap items-center justify-between gap-2 shrink-0">
-        <div class="flex items-center gap-1.5 flex-wrap">
-          <button type="button" data-nf="all" class="nf-btn px-2.5 py-1 rounded-full text-xs font-black bg-zinc-950 text-[#FFD100]">الكل</button>
-          <button type="button" data-nf="signup" class="nf-btn px-2.5 py-1 rounded-full text-xs font-bold bg-white border border-zinc-200 text-zinc-700">تسجيلات</button>
-          <button type="button" data-nf="activity" class="nf-btn px-2.5 py-1 rounded-full text-xs font-bold bg-white border border-zinc-200 text-zinc-700">أنشطة ومنتجات</button>
-          <button type="button" data-nf="engage" class="nf-btn px-2.5 py-1 rounded-full text-xs font-bold bg-white border border-zinc-200 text-zinc-700">تقييمات وتواصل</button>
+      <div class="px-3.5 py-2.5 border-b border-zinc-200 bg-zinc-50 space-y-2 shrink-0">
+        <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5">
+          <button type="button" data-nf="all" class="nf-btn shrink-0 px-3 py-1.5 rounded-full text-xs font-black bg-zinc-950 text-[#FFD100]">الكل</button>
+          <button type="button" data-nf="signup" class="nf-btn shrink-0 px-3 py-1.5 rounded-full text-xs font-bold bg-white border border-zinc-200 text-zinc-700">تسجيلات</button>
+          <button type="button" data-nf="activity" class="nf-btn shrink-0 px-3 py-1.5 rounded-full text-xs font-bold bg-white border border-zinc-200 text-zinc-700">أنشطة ومنتجات</button>
+          <button type="button" data-nf="engage" class="nf-btn shrink-0 px-3 py-1.5 rounded-full text-xs font-bold bg-white border border-zinc-200 text-zinc-700">تقييمات وتواصل</button>
         </div>
-        <div class="flex items-center gap-1.5">
-          <button type="button" id="btn-enable-browser-notif" class="px-2.5 py-1 rounded-lg bg-blue-50 border border-blue-200 text-blue-800 text-xs font-black">تفعيل إشعار المتصفح</button>
-          <button type="button" id="btn-mark-all-read" class="px-2.5 py-1 rounded-lg border border-zinc-300 bg-white text-zinc-700 text-xs font-bold">قراءة الكل</button>
-          <button type="button" id="btn-clear-notifs" class="px-2 py-1 rounded-lg text-red-600 text-xs font-bold hover:underline">مسح</button>
+        <div class="flex items-center justify-between gap-1.5">
+          <button type="button" id="btn-enable-browser-notif" class="px-2.5 py-1 rounded-lg bg-blue-50 border border-blue-200 text-blue-800 text-xs font-black whitespace-nowrap">تفعيل إشعار المتصفح</button>
+          <div class="flex items-center gap-1.5">
+            <button type="button" id="btn-mark-all-read" class="px-2.5 py-1 rounded-lg border border-zinc-300 bg-white text-zinc-700 text-xs font-bold whitespace-nowrap">قراءة الكل</button>
+            <button type="button" id="btn-clear-notifs" class="px-2 py-1 rounded-lg text-red-600 text-xs font-bold hover:underline whitespace-nowrap">مسح</button>
+          </div>
         </div>
       </div>
 
       <div id="notif-list" class="flex-1 overflow-y-auto p-4 space-y-2.5 min-h-[240px]"></div>
 
       <div class="p-3 bg-amber-50/80 border-t border-amber-200 text-xs text-amber-950 flex flex-wrap items-center justify-between gap-2 shrink-0">
-        <span class="font-bold">تنبيهاتك موجهة إلى: <strong id="notif-owner-target">+20 1126630356</strong></span>
+        <span class="font-bold">تنبيهاتك موجهة إلى: <strong id="notif-owner-target" dir="ltr" class="inline-block">+20 1126630356</strong></span>
         <button type="button" id="btn-test-notif-modal" class="px-3 py-1.5 rounded-xl bg-zinc-950 text-[#FFD100] font-black text-xs">تجربة إشعار + صوت</button>
       </div>
     </div>
@@ -1521,7 +1664,7 @@ html[data-theme="dark"] #btn-ai-search{background:var(--brand)!important;color:#
       <a href="https://www.instagram.com/tarekyahiaalmoghrapy?igsh=MW5teXV6NGg5aTk1aQ==" target="_blank" rel="noopener" class="px-3 py-1.5 rounded-full bg-pink-50 border border-pink-200 text-pink-800 hover:bg-pink-100">إنستغرام</a>
     </div>
     <p class="font-bold text-zinc-700">جارك (Garak) — دليلك الذكي للتواصل المباشر في الصوة وأبوحماد والشرقية</p>
-    <p class="text-xs text-zinc-400">منصة بدون توصيل • التقسيم الإداري للوحدات الـ 9 والـ 34 قرية وفق بيانات محافظة الشرقية الرسمية • بإشراف مكتبة الرواد - الصوة</p>
+    <p class="text-xs text-zinc-400">دليل وتوصيل محلي مباشر • التقسيم الإداري للوحدات الـ 9 والـ 34 قرية وفق بيانات محافظة الشرقية الرسمية • بإشراف مكتبة الرواد - الصوة</p>
   </footer>
 
   <!-- Privacy Policy Modal -->
@@ -2155,10 +2298,10 @@ html[data-theme="dark"] #btn-ai-search{background:var(--brand)!important;color:#
       if (tgt) tgt.textContent = s.ownerWhatsApp || "201126630356";
     }
 
-    function pushNotification(type, title, detail) {
+    function pushNotification(type, title, detail, meta) {
       const n = {
         id: `n-${Date.now()}-${Math.floor(Math.random()*999)}`,
-        type, title, detail,
+        type, title, detail, ...(meta || {}),
         ts: new Date().toISOString(),
         read: false
       };
@@ -2177,6 +2320,52 @@ html[data-theme="dark"] #btn-ai-search{background:var(--brand)!important;color:#
       if (!document.getElementById("modal-notifications").classList.contains("hidden")) renderNotificationsModal();
     }
 
+    function notifActionLabel(n) {
+      if (n.revId || (n.type === "engage" && String(n.title || "").includes("تقييم"))) return "مراجعة التقييم ←";
+      if (n.listingId || n.type === "activity") return "فتح النشاط ←";
+      return "عرض التفاصيل ←";
+    }
+
+    function openNotificationTarget(id) {
+      const n = (state.notifications || []).find(x => x.id === id);
+      if (!n) return;
+      n.read = true;
+      saveState();
+      updateNotifBadges();
+      document.getElementById("modal-notifications")?.classList.add("hidden");
+
+      const isReview = !!(n.revId || (n.type === "engage" && String(n.title || "").includes("تقييم")));
+      if (isReview) {
+        if (window.GARAK_CLOUD?.enabled && !window.GARAK_CLOUD.isAdmin) {
+          if (n.listingId) { openDetail(n.listingId); return; }
+          showToast("مراجعة التقييمات متاحة للمشرف فقط");
+          return;
+        }
+        switchMode("admin");
+        setTimeout(() => {
+          document.querySelector('[data-atab="reviews"]')?.click();
+          document.getElementById("panel-reviews")?.scrollIntoView({ behavior: "smooth", block: "start" });
+        }, 80);
+        return;
+      }
+
+      if (n.listingId && state.listings.some(l => l.id === n.listingId)) {
+        openDetail(n.listingId);
+        return;
+      }
+
+      if (n.type === "activity" || n.type === "signup") {
+        if (!window.GARAK_CLOUD?.enabled || window.GARAK_CLOUD.isAdmin) {
+          switchMode("admin");
+          const tab = n.type === "signup" ? "notifs" : "listings";
+          setTimeout(() => document.querySelector(`[data-atab="${tab}"]`)?.click(), 80);
+          return;
+        }
+      }
+
+      switchMode("directory");
+    }
+
     function notifCardHtml(n) {
       const s = { ...DEFAULT_SETTINGS, ...(state.settings || {}) };
       const waTarget = String(s.ownerWhatsApp || "201126630356").replace(/\D/g, "");
@@ -2189,28 +2378,41 @@ html[data-theme="dark"] #btn-ai-search{background:var(--brand)!important;color:#
         engage: "bg-emerald-50 text-emerald-800 border-emerald-200"
       };
       const typeLabels = { signup: "تسجيل مستخدم/نشاط", activity: "منتج/عرض", engage: "تقييم/تواصل" };
+      const actLabel = notifActionLabel(n);
       return `
-        <div class="p-3 rounded-2xl border ${n.read ? 'border-zinc-200 bg-white' : 'border-red-200 bg-red-50/40'} space-y-2">
+        <div role="button" tabindex="0" data-notif-id="${esc(n.id)}" class="notif-card-interactive p-3.5 rounded-2xl border ${n.read ? 'border-zinc-200 bg-white' : 'border-red-200 bg-red-50/40'} space-y-2.5 text-right">
           <div class="flex items-start justify-between gap-2">
-            <div class="space-y-0.5">
+            <div class="space-y-1 flex-1 min-w-0">
               <div class="flex items-center gap-1.5 flex-wrap">
                 <span class="text-xs font-black px-2 py-0.5 rounded-full border ${typeColors[n.type] || typeColors.activity}">${typeLabels[n.type] || "إشعار"}</span>
-                ${!n.read ? '<span class="w-2 h-2 rounded-full bg-red-600 inline-block"></span>' : ''}
+                ${!n.read ? '<span class="w-2 h-2 rounded-full bg-red-600 inline-block shrink-0" aria-label="غير مقروء"></span>' : ''}
                 <span class="text-xs text-zinc-400 font-bold">${timeStr}</span>
               </div>
-              <p class="font-black text-xs text-zinc-950">${esc(n.title)}</p>
+              <p class="font-black text-xs sm:text-sm text-zinc-950 leading-snug">${esc(n.title)}</p>
               <p class="text-xs text-zinc-600 leading-relaxed">${esc(n.detail)}</p>
             </div>
           </div>
-          <div class="flex items-center gap-2 pt-1">
-            <a href="https://wa.me/${waTarget}?text=${encodeURIComponent(msg)}" target="_blank" rel="noopener" class="px-2.5 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-black flex items-center gap-1">
-              <i data-lucide="message-circle" class="w-3 h-3"></i> إرسال لواتسابي
-            </a>
-            <a href="mailto:${encodeURIComponent(emailTarget)}?subject=${encodeURIComponent('إشعار جارك: ' + n.title)}&body=${encodeURIComponent(msg)}" class="px-2.5 py-1 rounded-lg border border-zinc-300 bg-white text-zinc-800 text-xs font-black flex items-center gap-1">
-              <i data-lucide="mail" class="w-3 h-3"></i> إرسال لبريدي
-            </a>
+          <div class="flex items-center justify-between gap-2 flex-wrap pt-1.5 border-t border-zinc-100">
+            <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-xl bg-[#0F2342] text-[#F6B21B] text-xs font-black whitespace-nowrap">${actLabel}</span>
+            <div class="flex items-center gap-1.5">
+              <a href="https://wa.me/${waTarget}?text=${encodeURIComponent(msg)}" target="_blank" rel="noopener" onclick="event.stopPropagation()" class="px-2.5 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-black flex items-center gap-1 whitespace-nowrap">
+                <i data-lucide="message-circle" class="w-3 h-3"></i> واتسابي
+              </a>
+              <a href="mailto:${encodeURIComponent(emailTarget)}?subject=${encodeURIComponent('إشعار جارك: ' + n.title)}&body=${encodeURIComponent(msg)}" onclick="event.stopPropagation()" class="px-2.5 py-1 rounded-lg border border-zinc-300 bg-white text-zinc-800 text-xs font-black flex items-center gap-1 whitespace-nowrap">
+                <i data-lucide="mail" class="w-3 h-3"></i> بريدي
+              </a>
+            </div>
           </div>
         </div>`;
+    }
+
+    function bindNotifCardClicks(container) {
+      if (!container) return;
+      container.querySelectorAll("[data-notif-id]").forEach(card => {
+        const go = () => openNotificationTarget(card.dataset.notifId);
+        card.onclick = go;
+        card.onkeydown = e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); go(); } };
+      });
     }
 
     function renderNotificationsModal() {
@@ -2219,6 +2421,7 @@ html[data-theme="dark"] #btn-ai-search{background:var(--brand)!important;color:#
       box.innerHTML = list.length
         ? list.map(notifCardHtml).join("")
         : `<div class="text-center py-10 text-xs text-zinc-400 font-bold">لا توجد إشعارات في هذا التصنيف حالياً.</div>`;
+      bindNotifCardClicks(box);
       lucide.createIcons();
     }
 
@@ -2497,10 +2700,12 @@ html[data-theme="dark"] #btn-ai-search{background:var(--brand)!important;color:#
       if (reqView) reqView.classList.toggle("hidden", m !== "requests");
       document.getElementById("view-provider").classList.toggle("hidden", m !== "provider");
       document.getElementById("view-admin").classList.toggle("hidden", m !== "admin");
+      document.getElementById("view-delivery")?.classList.toggle("hidden", m !== "delivery");
 
       populateDropdowns();
       if (m === "directory") renderDirectory();
       if (m === "requests") renderRequests();
+      if (m === "delivery") renderDeliveryView();
       if (m === "provider") renderProvider();
       if (m === "admin") {
         if (window.GARAK_CLOUD?.enabled && !window.GARAK_CLOUD.isAdmin) {
@@ -2727,7 +2932,7 @@ html[data-theme="dark"] #btn-ai-search{background:var(--brand)!important;color:#
       activeDetailId = id;
       detItemFilter = "";
       l.views = (Number(l.views) || 0) + 1;
-      if (window.GARAK_CLOUD?.bumpMetric) window.GARAK_CLOUD.bumpMetric(l.id, "view");
+      if (window.GARAK_CLOUD?.bumpMetric) window.GARAK_CLOUD.bumpMetric(l.id, "view"); refreshGlobalCounters();
       saveState();
 
       document.getElementById("det-img").src = safeUrl(l.image);
@@ -2786,6 +2991,18 @@ html[data-theme="dark"] #btn-ai-search{background:var(--brand)!important;color:#
       const shareMsg = buildShareMessage(l);
       document.getElementById("det-wa-share-btn").href = `https://wa.me/?text=${encodeURIComponent(shareMsg)}`;
       document.getElementById("btn-share-detail").onclick = () => copyText(shareMsg, "تم نسخ بطاقة النشاط للمشاركة ✓");
+      const _detDelivBtn = document.getElementById("det-delivery-btn");
+      if (_detDelivBtn) {
+        _detDelivBtn.onclick = () => {
+          document.getElementById("modal-detail")?.classList.add("hidden");
+          const lidEl = document.getElementById("deliv-listing-id");
+          const pickEl = document.getElementById("deliv-pickup");
+          if (lidEl) lidEl.value = l.id || "";
+          if (pickEl) pickEl.value = l.name || "";
+          switchMode("delivery");
+          setTimeout(() => document.getElementById("form-delivery-order")?.scrollIntoView({ behavior: "smooth", block: "start" }), 120);
+        };
+      }
 
       const itemSearch = document.getElementById("det-item-search");
       itemSearch.value = "";
@@ -2932,20 +3149,28 @@ html[data-theme="dark"] #btn-ai-search{background:var(--brand)!important;color:#
       const vViews = vills.map(v => state.listings.filter(l => l.village === v).reduce((a, x) => a + x.views, 0));
       const vClicks = vills.map(v => state.listings.filter(l => l.village === v).reduce((a, x) => a + x.clicks, 0));
 
-      if (chartVillages) chartVillages.destroy();
-      chartVillages = new Chart(document.getElementById("chart-villages"), {
-        type: "bar",
-        data: { labels: vills, datasets: [{ label: "مشاهدات", data: vViews, backgroundColor: "#18181B", borderRadius: 8 }, { label: "نقرات واتساب/اتصال", data: vClicks, backgroundColor: "#FFD100", borderRadius: 8 }] },
-        options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: "bottom" } } }
-      });
-
       const cats = [...new Set(state.listings.map(l => l.category))];
-      if (chartCats) chartCats.destroy();
-      chartCats = new Chart(document.getElementById("chart-cats"), {
-        type: "doughnut",
-        data: { labels: cats, datasets: [{ data: cats.map(c => state.listings.filter(l => l.category === c).length), backgroundColor: ["#FFD100", "#18181B", "#10B981", "#F59E0B", "#3B82F6", "#8B5CF6", "#EC4899"] }] },
-        options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: "bottom" } } }
-      });
+      ensureChartJs().then(() => {
+        if (!window.Chart) return;
+        const cv = document.getElementById("chart-villages");
+        const cc = document.getElementById("chart-cats");
+        if (cv) {
+          if (chartVillages) chartVillages.destroy();
+          chartVillages = new Chart(cv, {
+            type: "bar",
+            data: { labels: vills, datasets: [{ label: "مشاهدات", data: vViews, backgroundColor: "#18181B", borderRadius: 8 }, { label: "نقرات واتساب/اتصال", data: vClicks, backgroundColor: "#FFD100", borderRadius: 8 }] },
+            options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: "bottom" } } }
+          });
+        }
+        if (cc) {
+          if (chartCats) chartCats.destroy();
+          chartCats = new Chart(cc, {
+            type: "doughnut",
+            data: { labels: cats, datasets: [{ data: cats.map(c => state.listings.filter(l => l.category === c).length), backgroundColor: ["#FFD100", "#18181B", "#10B981", "#F59E0B", "#3B82F6", "#8B5CF6", "#EC4899"] }] },
+            options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: "bottom" } } }
+          });
+        }
+      }).catch(() => {});
 
       renderAdminContent();
     }
@@ -2972,7 +3197,7 @@ html[data-theme="dark"] #btn-ai-search{background:var(--brand)!important;color:#
             </select>
           </td>
           <td class="px-4 py-3"><button class="btn-verify px-2.5 py-1 rounded-lg border text-xs font-bold ${l.verified ? 'bg-blue-50 border-blue-200 text-blue-700' : 'border-zinc-300 text-zinc-500'}" data-id="${l.id}">${l.verified ? "موثق ✓" : "توثيق"}</button></td>
-          <td class="px-4 py-3">${l.ownerClaimed ? `<button class="btn-reset-claim px-2 py-1 rounded-lg bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs font-bold" data-id="${l.id}" title="اضغط لفك القفل وإعادة ضبط الملكية">مُطالب به ✓ (فك)</button>` : `<span class="text-xs text-zinc-400 font-bold">غير مُطالب</span>`}</td>
+          <td class="px-4 py-3">${l.ownerClaimed ? `<button class="btn-reset-claim px-2 py-1 rounded-lg bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs font-bold whitespace-nowrap" data-id="${esc(l.id)}" title="اضغط لفك القفل وإعادة ضبط الملكية">مُرتبط ✓ (فك)</button>` : `<button class="btn-assign-owner px-2 py-1 rounded-lg bg-blue-50 border border-blue-200 text-blue-800 text-xs font-bold whitespace-nowrap" data-id="${esc(l.id)}" data-name="${esc(l.name)}">ربط بمالك</button>`}</td>
           <td class="px-4 py-3">${l._cloud && l._approved === false ? `<button class="btn-approve px-2.5 py-1 rounded-lg border text-xs font-bold bg-amber-50 border-amber-300 text-amber-900" data-id="${esc(l.id)}">بانتظار الموافقة</button>` : `<button class="btn-active px-2.5 py-1 rounded-lg border text-xs font-bold ${l.active ? 'bg-emerald-50 border-emerald-200 text-emerald-700' : 'bg-red-50 border-red-200 text-red-700'}" data-id="${esc(l.id)}">${l.active ? "نشط" : "موقوف"}</button>`}</td>
           <td class="px-4 py-3 flex items-center gap-1.5">
             <button class="btn-adm-edit-biz px-2 py-1 rounded-lg bg-zinc-950 text-[#FFD100] text-xs font-bold" data-id="${l.id}">إدارة</button>
@@ -2995,6 +3220,25 @@ html[data-theme="dark"] #btn-ai-search{background:var(--brand)!important;color:#
       }));
       document.querySelectorAll(".btn-active").forEach(b => b.addEventListener("click", () => {
         const l = state.listings.find(x => x.id === b.dataset.id); if (l) { l.active = !l.active; saveState(); renderAdmin(); }
+      }));
+      document.querySelectorAll(".btn-assign-owner").forEach(b => b.addEventListener("click", async () => {
+        const email = prompt(`أدخل البريد الإلكتروني المسجل لصاحب «${b.dataset.name}»:`);
+        if (!email || !email.trim()) return;
+        const cleanEmail = email.trim().toLowerCase();
+        if (!window.GARAK_CLOUD?.enabled || !window.GARAK_CLOUD?.assignOwner) {
+          showToast("ربط الملكية متاح في الوضع السحابي للمشرف فقط");
+          return;
+        }
+        const res = await window.GARAK_CLOUD.assignOwner(b.dataset.id, cleanEmail);
+        if (!res?.ok) {
+          showToast("تعذّر ربط الملكية: " + (res?.error || "تأكد من تشغيل assign-owner.sql"));
+          return;
+        }
+        const l = state.listings.find(x => x.id === b.dataset.id);
+        if (l) l.ownerClaimed = true;
+        saveState();
+        renderAdminContent();
+        showToast(`تم ربط «${b.dataset.name}» بحساب ${cleanEmail} بنجاح ✓`);
       }));
       document.querySelectorAll(".btn-reset-claim").forEach(b => b.addEventListener("click", () => {
         const l = state.listings.find(x => x.id === b.dataset.id);
@@ -3023,6 +3267,7 @@ html[data-theme="dark"] #btn-ai-search{background:var(--brand)!important;color:#
         pNotifs.innerHTML = (state.notifications || []).length
           ? (state.notifications || []).map(notifCardHtml).join("")
           : `<p class="text-xs text-zinc-400 text-center py-6">لا توجد إشعارات مسجلة بعد.</p>`;
+        bindNotifCardClicks(pNotifs);
       }
 
       document.getElementById("panel-units").innerHTML = ABU_HAMMAD_UNITS.map((u, idx) => {
@@ -3090,6 +3335,10 @@ html[data-theme="dark"] #btn-ai-search{background:var(--brand)!important;color:#
       document.getElementById("panel-notifs").classList.toggle("hidden", activeAdminTab !== "notifs");
       document.getElementById("panel-units").classList.toggle("hidden", activeAdminTab !== "units");
       document.getElementById("panel-reviews").classList.toggle("hidden", activeAdminTab !== "reviews");
+      document.getElementById("panel-couriers")?.classList.toggle("hidden", activeAdminTab !== "couriers");
+      document.getElementById("panel-orders")?.classList.toggle("hidden", activeAdminTab !== "orders");
+      if (activeAdminTab === "couriers") renderAdminCouriers();
+      if (activeAdminTab === "orders") renderAdminOrders();
       document.getElementById("panel-settings").classList.toggle("hidden", activeAdminTab !== "settings");
     }
 
@@ -3109,7 +3358,7 @@ html[data-theme="dark"] #btn-ai-search{background:var(--brand)!important;color:#
     document.getElementById("btn-toggle-24h").addEventListener("click", () => { only24hBtn = !only24hBtn; renderDirectory(); });
     document.getElementById("btn-toggle-favs-only").addEventListener("click", () => { favsOnly = !favsOnly; document.getElementById("btn-toggle-favs-only").classList.toggle("bg-rose-50", favsOnly); renderDirectory(); });
     document.getElementById("btn-share-platform").addEventListener("click", () => {
-      const msg = `🌟 جرّب منصة *${state.settings.brandName || "جارك"}* — الدليل الذكي لمحلات وحرفيي وخدمات قرية الصوة ومركز أبوحماد والشرقية!\nابحث بالذكاء الاصطناعي وتواصل واتساب مباشرة بدون أي عمولة توصيل.`;
+      const msg = `🌟 جرّب منصة *${state.settings.brandName || "جارك"}* — الدليل الذكي لمحلات وحرفيي وخدمات قرية الصوة ومركز أبوحماد والشرقية!\nابحث بالذكاء الاصطناعي وتواصل واتساب أو اطلب التوصيل المباشر في منطقتك.`;
       copyText(msg, "تم نسخ رسالة الدعوة لمشاركة المنصة ✓");
     });
 
@@ -3186,6 +3435,7 @@ html[data-theme="dark"] #btn-ai-search{background:var(--brand)!important;color:#
             state.notifications.unshift({
               id: `rev-${r.id}`,
               revId: r.id,
+              listingId: l.id,
               type: "engage",
               title: `تقييم بانتظار الموافقة (${r.stars} ★) على ${l.name}`,
               detail: `${r.author}: ${r.text}`,
@@ -3202,6 +3452,31 @@ html[data-theme="dark"] #btn-ai-search{background:var(--brand)!important;color:#
         localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
         updateNotifBadges();
       }
+    }
+    let _chartJsPromise = null;
+    function ensureChartJs() {
+      if (window.Chart) return Promise.resolve();
+      if (_chartJsPromise) return _chartJsPromise;
+      _chartJsPromise = new Promise((resolve, reject) => {
+        const sc = document.createElement("script");
+        sc.src = "vendor/chart.js";
+        sc.async = true;
+        sc.onload = () => resolve();
+        sc.onerror = () => reject(new Error("chart.js failed to load"));
+        document.head.appendChild(sc);
+      });
+      return _chartJsPromise;
+    }
+
+    function refreshGlobalCounters() {
+      const totalViews = (state.listings || []).reduce((a, x) => a + (Number(x.views) || 0), 0);
+      const totalClicks = (state.listings || []).reduce((a, x) => a + (Number(x.clicks) || 0), 0);
+      const hViews = document.getElementById("hero-stat-views");
+      if (hViews) hViews.textContent = totalViews.toLocaleString("en-US");
+      const aViews = document.getElementById("adm-kpi-views");
+      if (aViews) aViews.textContent = totalViews.toLocaleString("en-US");
+      const aClicks = document.getElementById("adm-kpi-clicks");
+      if (aClicks) aClicks.textContent = totalClicks.toLocaleString("en-US");
     }
     function openCloudLoginForm(msg) {
       document.getElementById("modal-detail")?.classList.add("hidden");
@@ -3664,6 +3939,300 @@ html[data-theme="dark"] #btn-ai-search{background:var(--brand)!important;color:#
       lucide.createIcons();
     }
 
+
+    // ================= DELIVERY & COURIERS ENGINE (v19) =================
+    let couriersData = [];
+    let deliveryOrdersData = [];
+    const ORDER_STATUS_AR = {
+      new: { label: "طلب جديد", cls: "bg-blue-50 text-blue-800 border-blue-200" },
+      accepted: { label: "تم القبول", cls: "bg-amber-50 text-amber-900 border-amber-200" },
+      on_the_way: { label: "في الطريق", cls: "bg-purple-50 text-purple-800 border-purple-200" },
+      delivered: { label: "تم التسليم ✓", cls: "bg-emerald-50 text-emerald-800 border-emerald-200" },
+      cancelled: { label: "ملغي", cls: "bg-red-50 text-red-700 border-red-200" }
+    };
+
+    function renderDeliveryView() {
+      const grid = document.getElementById("couriers-grid");
+      const badge = document.getElementById("couriers-online-badge");
+      const sel = document.getElementById("deliv-courier-select");
+      if (!grid) return;
+
+      const approved = [...(couriersData || [])]
+        .filter(c => c.approved)
+        .sort((a, b) => (Number(!!b.is_available) - Number(!!a.is_available)) || (Number(b.plan === "مميز") - Number(a.plan === "مميز")));
+      const availCount = approved.filter(c => c.is_available).length;
+      if (badge) badge.textContent = `${availCount} متاح الآن`;
+
+      if (sel) {
+        const curVal = sel.value;
+        sel.innerHTML = `<option value="">أقرب مندوب متاح (تنسيق عبر الإدارة)</option>` +
+          approved.map(c => `<option value="${esc(c.id)}">${esc(c.name)} — ${esc(c.vehicle)} (${c.is_available ? "متاح الآن" : "غير متاح"})</option>`).join("");
+        if (curVal) sel.value = curVal;
+      }
+
+      const myUid = window.GARAK_CLOUD?.user?.id || null;
+      const isAdm = !!window.GARAK_CLOUD?.isAdmin;
+
+      if (!approved.length) {
+        grid.innerHTML = `<div class="col-span-full bg-white border border-dashed border-zinc-300 rounded-2xl p-6 text-center space-y-2">
+          <p class="font-black text-sm text-zinc-800">لا يوجد مندوبون معتمدون بعد</p>
+          <p class="text-xs text-zinc-500">يمكنك إرسال طلب التوصيل في النموذج بالأسفل وسيتم التنسيق عبر الإدارة، أو سجّل كمندوب لتكون الأول!</p>
+        </div>`;
+      } else {
+        grid.innerHTML = approved.map(c => {
+          const canToggle = isAdm || (myUid && c.owner === myUid);
+          const wa = waLink(c.phone, `مرحباً ${c.name}، أريد طلب توصيل عبر منصة جارك`);
+          return `<div class="bg-white rounded-2xl border ${c.plan === 'مميز' ? 'border-amber-300 shadow-md' : 'border-zinc-200 shadow-sm'} p-4 space-y-3">
+            <div class="flex items-start justify-between gap-2">
+              <div>
+                <div class="flex items-center gap-1.5 flex-wrap">
+                  <h4 class="font-black text-sm text-zinc-950">${esc(c.name)}</h4>
+                  ${c.plan === 'مميز' ? '<span class="px-2 py-0.5 rounded-full bg-amber-100 text-amber-900 text-xs font-black">⭐ مميز</span>' : ''}
+                </div>
+                <p class="text-xs text-zinc-600 font-bold mt-0.5">${esc(c.vehicle)} • ${esc(c.village)}</p>
+                ${c.service_area ? `<p class="text-xs text-zinc-500 mt-0.5">${esc(c.service_area)}</p>` : ''}
+                ${c.rate_note ? `<p class="text-xs text-emerald-700 font-bold mt-0.5">${esc(c.rate_note)}</p>` : ''}
+                ${Number(c.completed_orders) > 0 ? `<p class="text-xs text-zinc-500 font-bold mt-0.5">✓ ${Number(c.completed_orders)} توصيلة منجزة</p>` : ''}
+              </div>
+              <span class="px-2.5 py-1 rounded-full text-xs font-black whitespace-nowrap ${c.is_available ? 'bg-emerald-100 text-emerald-800' : 'bg-zinc-100 text-zinc-500'}">${c.is_available ? '🟢 متاح الآن' : 'غير متاح'}</span>
+            </div>
+            <div class="flex flex-wrap gap-2 pt-2 border-t border-zinc-100">
+              ${wa ? `<a href="${esc(wa)}" target="_blank" rel="noopener" class="flex-1 text-center px-3 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-black">واتساب</a>` : ''}
+              <a href="tel:${esc(cleanDigits(c.phone))}" class="px-3 py-2 rounded-xl bg-[#0F2342] text-[#F6B21B] text-xs font-black">اتصال</a>
+              <button type="button" data-pick-courier="${esc(c.id)}" class="px-3 py-2 rounded-xl border border-zinc-300 bg-zinc-50 text-zinc-800 text-xs font-black">اطلب منه</button>
+              ${canToggle ? `<button type="button" data-toggle-avail="${esc(c.id)}" data-cur="${c.is_available ? '1' : '0'}" class="w-full px-3 py-1.5 rounded-xl border ${c.is_available ? 'border-amber-300 bg-amber-50 text-amber-900' : 'border-emerald-300 bg-emerald-50 text-emerald-900'} text-xs font-black">${c.is_available ? 'تغيير إلى غير متاح' : '✓ أنا متاح الآن للتوصيل'}</button>` : ''}
+            </div>
+          </div>`;
+        }).join("");
+
+        grid.querySelectorAll("[data-pick-courier]").forEach(btn => {
+          btn.onclick = () => {
+            if (sel) sel.value = btn.dataset.pickCourier;
+            document.getElementById("form-delivery-order")?.classList.remove("hidden");
+            document.getElementById("form-register-courier")?.classList.add("hidden");
+            document.getElementById("form-delivery-order")?.scrollIntoView({ behavior: "smooth", block: "start" });
+          };
+        });
+        grid.querySelectorAll("[data-toggle-avail]").forEach(btn => {
+          btn.onclick = async () => {
+            const nextVal = btn.dataset.cur !== "1";
+            const res = await window.GARAK_CLOUD?.toggleCourierAvail?.(btn.dataset.toggleAvail, nextVal);
+            if (!res?.ok) { showToast("تعذّر تحديث الحالة: " + (res?.error || "")); return; }
+            const c = couriersData.find(x => x.id === btn.dataset.toggleAvail);
+            if (c) c.is_available = nextVal;
+            renderDeliveryView();
+            if (typeof renderLiveTicker === "function") renderLiveTicker();
+            showToast(nextVal ? "أصبحت متاحاً الآن للتوصيل 🟢" : "تم تحديث حالتك إلى غير متاح");
+          };
+        });
+      }
+
+      // My Delivery Orders
+      const myWrap = document.getElementById("my-delivery-orders-wrap");
+      const myList = document.getElementById("my-delivery-orders-list");
+      if (myWrap && myList) {
+        if (deliveryOrdersData.length) {
+          myWrap.classList.remove("hidden");
+          myList.innerHTML = deliveryOrdersData.map(o => {
+            const st = ORDER_STATUS_AR[o.status] || ORDER_STATUS_AR.new;
+            return `<div class="bg-white rounded-2xl border border-zinc-200 p-3.5 text-xs space-y-1.5">
+              <div class="flex items-center justify-between gap-2 flex-wrap">
+                <strong class="text-zinc-950">${esc(o.pickup_place)} ← ${esc(o.dropoff_area)}</strong>
+                <span class="px-2 py-0.5 rounded-full border font-black ${st.cls}">${st.label}</span>
+              </div>
+              <p class="text-zinc-600">${esc(o.items_text)}</p>
+              <p class="text-zinc-400 font-bold">${new Date(o.created_at).toLocaleString("ar-EG", { dateStyle: "short", timeStyle: "short" })} • الدفع عند الاستلام</p>
+            </div>`;
+          }).join("");
+        } else {
+          myWrap.classList.add("hidden");
+        }
+      }
+      lucide.createIcons();
+    }
+
+    function renderAdminCouriers() {
+      const box = document.getElementById("panel-couriers");
+      if (!box) return;
+      if (!couriersData.length) {
+        box.innerHTML = `<p class="text-xs text-zinc-400 text-center py-6">لا يوجد مندوبون مسجلون بعد.</p>`;
+        return;
+      }
+      box.innerHTML = couriersData.map(c => `
+        <div class="p-3.5 rounded-2xl border ${c.approved ? 'border-zinc-200 bg-zinc-50/60' : 'border-amber-300 bg-amber-50/40'} text-xs flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <div class="flex items-center gap-1.5 flex-wrap">
+              <strong class="text-zinc-950">${esc(c.name)}</strong>
+              <span class="text-zinc-500 font-bold">(${esc(c.vehicle)} • ${esc(c.village)})</span>
+              <span class="px-2 py-0.5 rounded-full text-xs font-black ${c.approved ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-200 text-amber-950'}">${c.approved ? 'معتمد' : 'بانتظار الموافقة'}</span>
+              ${c.plan === 'مميز' ? '<span class="px-2 py-0.5 rounded-full bg-amber-100 text-amber-900 font-black">⭐ مميز</span>' : ''}
+            </div>
+            <p class="text-zinc-600 mt-0.5" dir="ltr" style="text-align:right">${esc(c.phone)} ${c.service_area ? '• ' + esc(c.service_area) : ''}</p>
+          </div>
+          <div class="flex items-center gap-1.5 flex-wrap">
+            ${!c.approved ? `<button type="button" data-adm-cour-approve="${esc(c.id)}" class="px-2.5 py-1 rounded-lg bg-emerald-600 text-white font-black">اعتماد</button>` : ''}
+            <button type="button" data-adm-cour-plan="${esc(c.id)}" data-cur="${esc(c.plan)}" class="px-2.5 py-1 rounded-lg bg-amber-100 border border-amber-300 text-amber-950 font-black">${c.plan === 'مميز' ? 'تحويل لمجاني' : 'ترقية لمميز ⭐'}</button>
+            <button type="button" data-adm-cour-del="${esc(c.id)}" class="px-2.5 py-1 rounded-lg bg-red-50 border border-red-200 text-red-700 font-black">حذف</button>
+          </div>
+        </div>
+      `).join("");
+
+      box.querySelectorAll("[data-adm-cour-approve]").forEach(b => b.onclick = async () => {
+        const res = await window.GARAK_CLOUD?.updateCourier?.(b.dataset.admCourApprove, { approved: true });
+        if (!res?.ok) return showToast("تعذّر الاعتماد: " + (res?.error || ""));
+        const c = couriersData.find(x => x.id === b.dataset.admCourApprove);
+        if (c) c.approved = true;
+        renderAdminCouriers(); renderDeliveryView(); showToast("تم اعتماد المندوب بنجاح ✓");
+      });
+      box.querySelectorAll("[data-adm-cour-plan]").forEach(b => b.onclick = async () => {
+        const nextPlan = b.dataset.cur === "مميز" ? "مجاني" : "مميز";
+        const res = await window.GARAK_CLOUD?.updateCourier?.(b.dataset.admCourPlan, { plan: nextPlan });
+        if (!res?.ok) return showToast("تعذّر تحديث الباقة: " + (res?.error || ""));
+        const c = couriersData.find(x => x.id === b.dataset.admCourPlan);
+        if (c) c.plan = nextPlan;
+        renderAdminCouriers(); renderDeliveryView(); showToast(`تم تغيير باقة المندوب إلى ${nextPlan}`);
+      });
+      box.querySelectorAll("[data-adm-cour-del]").forEach(b => b.onclick = async () => {
+        const res = await window.GARAK_CLOUD?.deleteCourier?.(b.dataset.admCourDel);
+        if (!res?.ok) return showToast("تعذّر الحذف: " + (res?.error || ""));
+        couriersData = couriersData.filter(x => x.id !== b.dataset.admCourDel);
+        renderAdminCouriers(); renderDeliveryView(); showToast("تم حذف المندوب");
+      });
+    }
+
+    function renderAdminOrders() {
+      const box = document.getElementById("panel-orders");
+      if (!box) return;
+      if (!deliveryOrdersData.length) {
+        box.innerHTML = `<p class="text-xs text-zinc-400 text-center py-6">لا توجد طلبات توصيل بعد.</p>`;
+        return;
+      }
+      const approvedCouriers = (couriersData || []).filter(c => c.approved);
+      box.innerHTML = deliveryOrdersData.map(o => {
+        const st = ORDER_STATUS_AR[o.status] || ORDER_STATUS_AR.new;
+        const assigned = (couriersData || []).find(c => c.id === o.courier_id);
+        return `<div class="p-3.5 rounded-2xl border border-zinc-200 bg-white text-xs space-y-2">
+          <div class="flex items-start justify-between gap-2 flex-wrap">
+            <div>
+              <strong class="text-zinc-950">${esc(o.pickup_place)} ← ${esc(o.dropoff_area)}</strong>
+              <p class="text-zinc-600 mt-0.5">${esc(o.customer_name)} • <span dir="ltr">${esc(o.customer_phone)}</span></p>
+              <p class="text-zinc-700 mt-0.5 font-semibold">${esc(o.items_text)}</p>
+              <p class="text-zinc-500 mt-0.5 font-bold">المندوب: ${assigned ? esc(assigned.name) + ' (' + esc(assigned.vehicle) + ')' : 'لم يُسند بعد'}</p>
+            </div>
+            <span class="px-2 py-0.5 rounded-full border font-black ${st.cls}">${st.label}</span>
+          </div>
+          <div class="flex items-center gap-2 flex-wrap pt-1 border-t border-zinc-100">
+            <select data-ord-status="${esc(o.id)}" class="rounded-lg border border-zinc-300 px-2 py-1 text-xs font-bold bg-zinc-50">
+              ${Object.entries(ORDER_STATUS_AR).map(([k, v]) => `<option value="${k}" ${o.status === k ? 'selected' : ''}>${v.label}</option>`).join("")}
+            </select>
+            <select data-ord-courier="${esc(o.id)}" class="rounded-lg border border-zinc-300 px-2 py-1 text-xs font-bold bg-white">
+              <option value="">إسناد لمندوب...</option>
+              ${approvedCouriers.map(c => `<option value="${esc(c.id)}" ${o.courier_id === c.id ? 'selected' : ''}>${esc(c.name)} (${esc(c.vehicle)})</option>`).join("")}
+            </select>
+            <a href="${esc(waLink(o.customer_phone, 'مرحباً بخصوص طلب التوصيل الخاص بك من جارك'))}" target="_blank" rel="noopener" class="px-2.5 py-1 rounded-lg bg-emerald-600 text-white font-black">واتساب العميل</a>
+            ${assigned ? `<a href="${esc(waLink(assigned.phone, `🛵 طلب توصيل جديد:
+من: ${o.pickup_place}
+إلى: ${o.dropoff_area}
+الطلب: ${o.items_text}
+العميل: ${o.customer_name} (${o.customer_phone})`))}" target="_blank" rel="noopener" class="px-2.5 py-1 rounded-lg bg-[#0F2342] text-[#F6B21B] font-black">واتساب المندوب</a>` : ''}
+          </div>
+        </div>`;
+      }).join("");
+      box.querySelectorAll("[data-ord-status]").forEach(sel => sel.onchange = async () => {
+        const res = await window.GARAK_CLOUD?.updateOrderStatus?.(sel.dataset.ordStatus, sel.value);
+        if (!res?.ok) return showToast("تعذّر تحديث الحالة: " + (res?.error || ""));
+        const o = deliveryOrdersData.find(x => x.id === sel.dataset.ordStatus);
+        if (o) o.status = sel.value;
+        renderAdminOrders(); renderDeliveryView(); showToast("تم تحديث حالة الطلب ✓");
+      });
+      box.querySelectorAll("[data-ord-courier]").forEach(sel => sel.onchange = async () => {
+        const cid = sel.value || null;
+        const res = await window.GARAK_CLOUD?.assignOrderCourier?.(sel.dataset.ordCourier, cid);
+        if (!res?.ok) return showToast("تعذّر إسناد المندوب: " + (res?.error || ""));
+        const o = deliveryOrdersData.find(x => x.id === sel.dataset.ordCourier);
+        if (o) o.courier_id = cid;
+        renderAdminOrders(); renderDeliveryView(); showToast(cid ? "تم إسناد الطلب للمندوب ✓" : "تم إلغاء إسناد المندوب");
+      });
+    }
+
+    document.getElementById("btn-deliv-tab-order")?.addEventListener("click", () => {
+      document.getElementById("form-delivery-order")?.classList.remove("hidden");
+      document.getElementById("form-register-courier")?.classList.add("hidden");
+      document.getElementById("form-delivery-order")?.scrollIntoView({ behavior: "smooth", block: "start" });
+    });
+    document.getElementById("btn-deliv-tab-courier")?.addEventListener("click", () => {
+      document.getElementById("form-register-courier")?.classList.remove("hidden");
+      document.getElementById("form-delivery-order")?.classList.add("hidden");
+      document.getElementById("form-register-courier")?.scrollIntoView({ behavior: "smooth", block: "start" });
+    });
+
+    document.getElementById("form-delivery-order")?.addEventListener("submit", async e => {
+      e.preventDefault();
+      if (window.GARAK_CLOUD?.enabled && !window.GARAK_CLOUD.user) {
+        openCloudLoginForm("سجّل دخولك أولاً لإرسال طلب توصيل محفوظ");
+        return;
+      }
+      const courierId = document.getElementById("deliv-courier-select").value || null;
+      const listingId = document.getElementById("deliv-listing-id").value || null;
+      const linkedListing = listingId ? (state.listings || []).find(l => l.id === listingId) : null;
+      const rec = {
+        id: "ord-" + Date.now(),
+        listing_id: listingId,
+        listing_name: linkedListing ? String(linkedListing.name || "").slice(0, 120) : "",
+        pickup_place: document.getElementById("deliv-pickup").value.trim(),
+        dropoff_area: document.getElementById("deliv-dropoff").value.trim(),
+        customer_name: document.getElementById("deliv-cust-name").value.trim(),
+        customer_phone: document.getElementById("deliv-cust-phone").value.trim(),
+        items_text: document.getElementById("deliv-items").value.trim(),
+        courier_id: courierId,
+        status: "new",
+        created_at: new Date().toISOString()
+      };
+      if (window.GARAK_CLOUD?.addDeliveryOrder) {
+        const res = await window.GARAK_CLOUD.addDeliveryOrder(rec);
+        if (!res?.ok) { showToast("تعذّر حفظ الطلب: " + (res?.error || "تأكد من تشغيل delivery-setup.sql")); return; }
+      }
+      deliveryOrdersData.unshift(rec);
+      const chosen = couriersData.find(c => c.id === courierId);
+      const targetWa = chosen ? chosen.phone : (state.settings?.ownerWhatsApp || "201126630356");
+      const msg = `🛵 طلب توصيل جديد عبر جارك\n📍 من: ${rec.pickup_place}\n🏠 إلى: ${rec.dropoff_area}\n📦 الطلب: ${rec.items_text}\n👤 العميل: ${rec.customer_name} (${rec.customer_phone})\n💵 الدفع عند الاستلام`;
+      e.target.reset();
+      document.getElementById("deliv-listing-id").value = "";
+      renderDeliveryView();
+      showToast("تم تسجيل طلب التوصيل بنجاح! جارٍ فتح واتساب للتنسيق ✓");
+      const href = waLink(targetWa, msg);
+      if (href) window.open(href, "_blank", "noopener");
+    });
+
+    document.getElementById("form-register-courier")?.addEventListener("submit", async e => {
+      e.preventDefault();
+      if (window.GARAK_CLOUD?.enabled && !window.GARAK_CLOUD.user) {
+        openCloudLoginForm("سجّل دخولك أولاً للتسجيل كمندوب توصيل");
+        return;
+      }
+      const rec = {
+        id: "cour-" + Date.now(),
+        name: document.getElementById("cour-name").value.trim(),
+        phone: document.getElementById("cour-phone").value.trim(),
+        vehicle: document.getElementById("cour-vehicle").value,
+        village: document.getElementById("cour-village").value.trim() || "الصوة",
+        service_area: document.getElementById("cour-area").value.trim(),
+        rate_note: document.getElementById("cour-rate").value.trim(),
+        is_available: true,
+        approved: false,
+        plan: "مجاني",
+        created_at: new Date().toISOString()
+      };
+      if (window.GARAK_CLOUD?.registerCourier) {
+        const res = await window.GARAK_CLOUD.registerCourier(rec);
+        if (!res?.ok) { showToast("تعذّر تسجيل المندوب: " + (res?.error || "تأكد من تشغيل delivery-setup.sql")); return; }
+      }
+      couriersData.unshift(rec);
+      e.target.reset();
+      renderDeliveryView();
+      showLiveAlert("تم استلام طلبك كمندوب", "سيظهر ملفك للجميع فور موافقة الإدارة ✓", "حسناً", () => {});
+    });
+
     // Bind Pulse Controls
     document.getElementById("btn-toggle-live")?.addEventListener("click", () => { onlyLiveBtn = !onlyLiveBtn; renderDirectory(); });
     document.getElementById("btn-toggle-gov")?.addEventListener("click", () => {
@@ -3797,6 +4366,12 @@ html[data-theme="dark"] #btn-ai-search{background:var(--brand)!important;color:#
         });
       }
 
+      // 2.5) Available Couriers in Live Ticker
+      const onlineCouriers = (typeof couriersData !== "undefined" ? couriersData : []).filter(c => c.approved && c.is_available).length;
+      if (onlineCouriers > 0) {
+        items.push({ action: "delivery", html: `🛵 <span class="garak-ticker-live">${onlineCouriers} مندوب متاح الآن</span> للتوصيل السريع` });
+      }
+
       // 3) Live Check-ins count
       const liveNowCount = (state.listings || []).filter(l => l.active && isLiveNow(l)).length;
       if (liveNowCount > 0) {
@@ -3866,6 +4441,8 @@ html[data-theme="dark"] #btn-ai-search{background:var(--brand)!important;color:#
           if (act === "prices") {
             switchMode("directory");
             setTimeout(() => document.getElementById("prices-section")?.scrollIntoView({ behavior: "smooth", block: "center" }), 60);
+          } else if (act === "delivery") {
+            switchMode("delivery");
           } else if (act === "requests") {
             switchMode("requests");
           } else if (act === "live") {
@@ -4016,6 +4593,84 @@ html[data-theme="dark"] #btn-ai-search{background:var(--brand)!important;color:#
         return { ok: false, error: e?.message || "تعذّر نشر الطلب في قاعدة البيانات" };
       }
     },
+    async assignOwner(listingId, email) {
+      try {
+        if (!user || !admin) return { ok: false, error: "متاح للمشرف فقط" };
+        const { data, error } = await db.rpc("assign_listing_owner", { p_listing_id: listingId, p_email: email });
+        if (error) throw error;
+        if (data !== "OK") return { ok: false, error: String(data || "لم يُعثر على الحساب") };
+        return { ok: true };
+      } catch (e) {
+        return { ok: false, error: e?.message || "تعذّر ربط الملكية" };
+      }
+    },
+    async registerCourier(rec) {
+      try {
+        if (!user) return { ok: false, error: "سجّل الدخول أولاً" };
+        const { error } = await db.from("couriers").insert({
+          id: rec.id, owner: user.id, name: rec.name, phone: rec.phone,
+          vehicle: rec.vehicle, village: rec.village,
+          service_area: rec.service_area || "", rate_note: rec.rate_note || "",
+          is_available: !!rec.is_available, approved: false, plan: "مجاني"
+        });
+        if (error) throw error;
+        return { ok: true };
+      } catch (e) { return { ok: false, error: e?.message || "تعذّر التسجيل" }; }
+    },
+    async toggleCourierAvail(id, avail) {
+      try {
+        const { data, error } = await db.from("couriers").update({ is_available: !!avail, last_active_at: new Date().toISOString() }).eq("id", id).select("id");
+        if (error) throw error;
+        if (!Array.isArray(data) || !data.length) return { ok: false, error: "غير مسموح" };
+        return { ok: true };
+      } catch (e) { return { ok: false, error: e?.message || "تعذّر التحديث" }; }
+    },
+    async updateCourier(id, patch) {
+      try {
+        if (!user || !admin) return { ok: false, error: "للمشرف فقط" };
+        const { error } = await db.from("couriers").update(patch).eq("id", id);
+        if (error) throw error;
+        return { ok: true };
+      } catch (e) { return { ok: false, error: e?.message || "تعذّر التحديث" }; }
+    },
+    async deleteCourier(id) {
+      try {
+        if (!user || !admin) return { ok: false, error: "للمشرف فقط" };
+        const { error } = await db.from("couriers").delete().eq("id", id);
+        if (error) throw error;
+        return { ok: true };
+      } catch (e) { return { ok: false, error: e?.message || "تعذّر الحذف" }; }
+    },
+    async addDeliveryOrder(rec) {
+      try {
+        if (!user) return { ok: false, error: "سجّل الدخول أولاً" };
+        const { error } = await db.from("delivery_orders").insert({
+          id: rec.id, owner: user.id, listing_id: rec.listing_id || null,
+          listing_name: rec.listing_name || "",
+          courier_id: rec.courier_id || null, customer_name: rec.customer_name,
+          customer_phone: rec.customer_phone, pickup_place: rec.pickup_place,
+          dropoff_area: rec.dropoff_area, items_text: rec.items_text, status: "new"
+        });
+        if (error) throw error;
+        return { ok: true };
+      } catch (e) { return { ok: false, error: e?.message || "تعذّر حفظ الطلب" }; }
+    },
+    async updateOrderStatus(id, status) {
+      try {
+        const { data, error } = await db.from("delivery_orders").update({ status, updated_at: new Date().toISOString() }).eq("id", id).select("id");
+        if (error) throw error;
+        if (!Array.isArray(data) || !data.length) return { ok: false, error: "غير مسموح بتعديل حالة هذا الطلب" };
+        return { ok: true };
+      } catch (e) { return { ok: false, error: e?.message || "تعذّر التحديث" }; }
+    },
+    async assignOrderCourier(id, courierId) {
+      try {
+        if (!user || !admin) return { ok: false, error: "للمشرف فقط" };
+        const { error } = await db.from("delivery_orders").update({ courier_id: courierId || null, updated_at: new Date().toISOString() }).eq("id", id);
+        if (error) throw error;
+        return { ok: true };
+      } catch (e) { return { ok: false, error: e?.message || "تعذّر الإسناد" }; }
+    },
     async closeRequest(id) {
       try {
         const { data: hit, error } = await db.from("requests").update({ status: "closed" }).eq("id", id).select("id");
@@ -4057,8 +4712,7 @@ html[data-theme="dark"] #btn-ai-search{background:var(--brand)!important;color:#
   // Hide Admin navigation tabs for non-admins in cloud mode
   if (!admin) {
     document.querySelectorAll('[data-mode="admin"]').forEach(el => el.classList.add("hidden"));
-    const mobNav = document.querySelector("nav.md\\:hidden");
-    if (mobNav) { mobNav.classList.remove("grid-cols-4"); mobNav.classList.add("grid-cols-3"); }
+    // Mobile nav uses flexible horizontal scroll strip so hiding Admin keeps balanced tabs
   }
 
   const clean = l => {
@@ -4080,6 +4734,10 @@ html[data-theme="dark"] #btn-ai-search{background:var(--brand)!important;color:#
          <input id="cl-pass" type="password" placeholder="كلمة المرور (6 أحرف على الأقل)" style="padding:7px 10px;border:1px solid #ccc;border-radius:8px;max-width:100%">
          <button id="cl-login" type="button" style="padding:7px 14px;background:var(--brand);color:var(--brand-ink);border-radius:8px;font-weight:700">دخول</button>
          <button id="cl-signup" type="button" style="padding:7px 14px;border:1px solid #0F2342;border-radius:8px;font-weight:700">إنشاء حساب جديد</button>
+         <button id="cl-google" type="button" style="padding:7px 14px;background:#fff;color:#0F2342;border:1px solid #CBD5E1;border-radius:8px;font-weight:700;display:inline-flex;align-items:center;gap:6px">
+           <span style="display:inline-flex;width:16px;height:16px;border-radius:999px;background:#4285F4;color:#fff;font-size:11px;font-weight:900;align-items:center;justify-content:center">G</span>
+           الدخول بحساب Google
+         </button>
        </div>`;
   if (location.hash.includes("type=signup") || location.hash.includes("access_token=")) {
     setTimeout(() => showToast("تم تأكيد بريدك الإلكتروني بنجاح! أهلاً بك في جارك 🎉"), 400);
@@ -4107,6 +4765,14 @@ html[data-theme="dark"] #btn-ai-search{background:var(--brand)!important;color:#
       if (!r.data.session) return showToast("تم إنشاء الحساب! افحص بريدك الإلكتروني لتأكيد التسجيل ثم سجّل الدخول");
       location.reload();
     };
+    const _gBtn = $("cl-google");
+    if (_gBtn) {
+      _gBtn.onclick = async () => {
+        const redirectUrl = window.location.origin + window.location.pathname;
+        const { error } = await db.auth.signInWithOAuth({ provider: "google", options: { redirectTo: redirectUrl } });
+        if (error) showToast("الدخول بحساب Google غير مفعّل بعد في لوحة Supabase");
+      };
+    }
   }
 
   const { data: rows, error } = await db.from("listings").select("id,owner,data,approved,views,clicks");
@@ -4208,7 +4874,18 @@ html[data-theme="dark"] #btn-ai-search{background:var(--brand)!important;color:#
     const localSave = saveState;
   saveState = () => { localSave(); queue = queue.then(push); };
 
+  try {
+    const { data: cRows } = await db.from("couriers").select("*").order("created_at", { ascending: false });
+    if (Array.isArray(cRows)) couriersData = cRows;
+  } catch (e) {}
+  if (user) {
+    try {
+      const { data: oRows } = await db.from("delivery_orders").select("*").order("created_at", { ascending: false }).limit(60);
+      if (Array.isArray(oRows)) deliveryOrdersData = oRows;
+    } catch (e) {}
+  }
   syncPendingReviewsToNotifs();
+  refreshGlobalCounters();
   renderDirectory(); populateDropdowns();
   if (typeof renderLiveTicker === "function") renderLiveTicker();
   lucide.createIcons();
@@ -4225,7 +4902,7 @@ html[data-theme="dark"] #btn-ai-search{background:var(--brand)!important;color:#
         if (shop && !shop.reviews.some(x => x.id === rv.id)) {
           shop.reviews.unshift({ id: rv.id, author: rv.author, stars: rv.stars, text: rv.text, approved: !!rv.approved });
         }
-        pushNotification("engage", `تقييم جديد (${rv.stars} ★) على ${shopName}`, `${rv.author}: ${rv.text}`);
+        pushNotification("engage", `تقييم جديد (${rv.stars} ★) على ${shopName}`, `${rv.author}: ${rv.text}`, { revId: rv.id, listingId: rv.listing_id });
         showLiveAlert(
           `تقييم جديد بانتظار موافقتك (${rv.stars} ★)`,
           `${shopName} — ${rv.author}: ${rv.text}`,
@@ -4255,6 +4932,51 @@ html[data-theme="dark"] #btn-ai-search{background:var(--brand)!important;color:#
           "مشاهدة النشاط",
           () => openDetail(rv.listing_id)
         );
+      })
+      .subscribe();
+
+    db.channel("garak-live-delivery")
+      .on("postgres_changes", { event: "*", schema: "public", table: "couriers" }, payload => {
+        const row = payload.new;
+        if (payload.eventType === "DELETE" && payload.old?.id) {
+          couriersData = couriersData.filter(c => c.id !== payload.old.id);
+        } else if (row && row.id) {
+          const idx = couriersData.findIndex(c => c.id === row.id);
+          if (idx >= 0) couriersData[idx] = { ...couriersData[idx], ...row };
+          else couriersData.unshift(row);
+          if (payload.eventType === "INSERT" && admin && !row.approved) {
+            pushNotification("register", `مندوب توصيل جديد بانتظار الاعتماد`, `${row.name} — ${row.vehicle} (${row.village})`, { courierId: row.id });
+            showLiveAlert("طلب تسجيل مندوب جديد", `${row.name} • ${row.vehicle} (${row.village})`, "مراجعة الآن", () => {
+              switchMode("admin");
+              document.querySelector('[data-atab="couriers"]')?.click();
+            });
+          }
+        }
+        renderDeliveryView();
+        if (admin && activeAdminTab === "couriers") renderAdminCouriers();
+        if (typeof renderLiveTicker === "function") renderLiveTicker();
+      })
+      .on("postgres_changes", { event: "*", schema: "public", table: "delivery_orders" }, payload => {
+        const row = payload.new;
+        if (payload.eventType === "DELETE" && payload.old?.id) {
+          deliveryOrdersData = deliveryOrdersData.filter(o => o.id !== payload.old.id);
+        } else if (row && row.id) {
+          const idx = deliveryOrdersData.findIndex(o => o.id === row.id);
+          if (idx >= 0) deliveryOrdersData[idx] = { ...deliveryOrdersData[idx], ...row };
+          else deliveryOrdersData.unshift(row);
+          if (payload.eventType === "INSERT" && (admin || row.owner !== user?.id)) {
+            showLiveAlert("طلب توصيل جديد 🛵", `${row.pickup_place} ← ${row.dropoff_area}`, "عرض الطلبات", () => {
+              if (admin) {
+                switchMode("admin");
+                document.querySelector('[data-atab="orders"]')?.click();
+              } else {
+                switchMode("delivery");
+              }
+            });
+          }
+        }
+        renderDeliveryView();
+        if (admin && activeAdminTab === "orders") renderAdminOrders();
       })
       .subscribe();
   } catch (e) {}
