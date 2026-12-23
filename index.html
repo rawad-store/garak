@@ -4644,34 +4644,38 @@ html[data-theme="dark"] #btn-ai-search{background:var(--brand)!important;color:#
           const rAvg = Number(c.rating_avg) || 0;
           const rCnt = Number(c.rating_count) || 0;
           const trustBadge = (c.id_verified && done >= 10 && rAvg >= 4.5)
-            ? '<span class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-900 text-[11px] font-black">🛡️ موثوق</span>'
+            ? '<span class="gk-cour-trust is-gold">🛡️ موثوق</span>'
             : c.id_verified
-              ? '<span class="px-2 py-0.5 rounded-full bg-blue-100 text-blue-900 text-[11px] font-black">✓ موثّق بالمعاينة</span>'
-              : '<span class="px-2 py-0.5 rounded-full bg-amber-100 text-amber-900 text-[11px] font-black">⚠ جديد — عاين الطلب</span>';
-          return `<div class="bg-white rounded-2xl border ${c.plan === 'مميز' ? 'border-amber-300 shadow-md' : 'border-zinc-200 shadow-sm'} p-4 space-y-3">
-            <div class="flex items-start justify-between gap-2">
-              <div class="min-w-0">
-                <div class="flex items-center gap-1.5 flex-wrap">
-                  <h4 class="font-black text-sm text-zinc-950">${esc(c.name)}</h4>
-                  ${c.plan === 'مميز' ? '<span class="px-2 py-0.5 rounded-full bg-amber-100 text-amber-900 text-[11px] font-black">⭐ مميز</span>' : ''}
+              ? '<span class="gk-cour-trust is-blue">✓ موثّق بالمعاينة</span>'
+              : '<span class="gk-cour-trust is-amber">⚠ جديد — عاين الطلب</span>';
+          return `<div class="gk-cour-card ${c.plan === 'مميز' ? 'is-featured' : ''}">
+            <div class="gk-cour-head">
+              <div class="gk-cour-id">
+                <h4 class="gk-cour-name">${esc(c.name)}</h4>
+                <div class="gk-cour-badges">
+                  ${c.plan === 'مميز' ? '<span class="gk-cour-trust is-star">⭐ مميز</span>' : ''}
                   ${trustBadge}
                 </div>
-                <p class="text-xs text-zinc-600 font-bold mt-1">${esc(c.vehicle)} • ${esc(c.village)}</p>
-                ${rCnt > 0 ? `<p class="text-xs font-black text-amber-600 mt-0.5">★ ${rAvg.toFixed(1)} <span class="text-zinc-500 font-bold">(${rCnt} تقييم)</span></p>` : ''}
-                ${c.service_area ? `<p class="text-xs text-zinc-500 mt-0.5">${esc(c.service_area)}</p>` : ''}
-                ${c.rate_note ? `<p class="text-xs text-emerald-700 font-bold mt-0.5">${esc(c.rate_note)}</p>` : ''}
-                ${done > 0 ? `<p class="text-xs text-zinc-500 font-bold mt-0.5">✓ ${done} توصيلة منجزة</p>` : ''}
               </div>
-              <span class="px-2.5 py-1 rounded-full text-xs font-black whitespace-nowrap shrink-0 ${c.is_available ? 'bg-emerald-100 text-emerald-800' : 'bg-zinc-100 text-zinc-500'}">${c.is_available ? '🟢 متاح الآن' : 'غير متاح'}</span>
+              <span class="gk-cour-status ${c.is_available ? 'is-on' : 'is-off'}">${c.is_available ? '<span class="gk-live-dot"></span> متاح الآن' : 'غير متاح'}</span>
             </div>
-            <div class="flex flex-wrap gap-2 pt-2 border-t border-zinc-100">
-              ${wa ? `<a href="${esc(wa)}" target="_blank" rel="noopener noreferrer" class="flex-1 text-center px-3 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-black">واتساب</a>` : ''}
-              <a href="tel:${esc(cleanDigits(c.phone))}" class="px-3 py-2 rounded-xl bg-[#0F2342] text-[#F6B21B] text-xs font-black">اتصال</a>
-              <button type="button" data-pick-courier="${esc(c.id)}" class="px-3 py-2 rounded-xl border border-zinc-300 bg-zinc-50 text-zinc-800 text-xs font-black">اطلب منه</button>
-              <button type="button" data-rate-courier="${esc(c.id)}" data-rate-name="${esc(c.name)}" class="px-2.5 py-1.5 rounded-xl border border-amber-200 bg-amber-50 text-amber-900 text-xs font-black">⭐ قيّم</button>
-              ${reportWa ? `<a href="${esc(reportWa)}" target="_blank" rel="noopener noreferrer" class="px-2.5 py-1.5 rounded-xl border border-red-200 bg-red-50 text-red-700 text-xs font-black">⚠ إبلاغ</a>` : ''}
-              ${canToggle ? `<button type="button" data-toggle-avail="${esc(c.id)}" data-cur="${c.is_available ? '1' : '0'}" class="w-full px-3 py-1.5 rounded-xl border ${c.is_available ? 'border-amber-300 bg-amber-50 text-amber-900' : 'border-emerald-300 bg-emerald-50 text-emerald-900'} text-xs font-black">${c.is_available ? 'تغيير إلى غير متاح' : '✓ أنا متاح الآن للتوصيل'}</button>` : ''}
+            <div class="gk-cour-meta">
+              <span class="gk-cour-chip">🛵 ${esc(c.vehicle)} • ${esc(c.village)}</span>
+              ${c.service_area ? `<span class="gk-cour-chip">📍 ${esc(c.service_area)}</span>` : ''}
+              ${c.rate_note ? `<span class="gk-cour-chip is-rate">💰 ${esc(c.rate_note)}</span>` : ''}
+              ${rCnt > 0 ? `<span class="gk-cour-chip is-rating">★ ${rAvg.toFixed(1)} (${rCnt})</span>` : ''}
+              ${done > 0 ? `<span class="gk-cour-chip is-done">✓ ${done} توصيلة منجزة</span>` : ''}
             </div>
+            <div class="gk-cour-actions-primary">
+              ${wa ? `<a href="${esc(wa)}" target="_blank" rel="noopener noreferrer" class="gk-cbtn gk-cbtn-wa">واتساب</a>` : ''}
+              <a href="tel:${esc(cleanDigits(c.phone))}" class="gk-cbtn gk-cbtn-call">اتصال</a>
+            </div>
+            <div class="gk-cour-actions-secondary">
+              <button type="button" data-pick-courier="${esc(c.id)}" class="gk-cbtn gk-cbtn-sub">اطلب منه</button>
+              <button type="button" data-rate-courier="${esc(c.id)}" data-rate-name="${esc(c.name)}" class="gk-cbtn gk-cbtn-rate">⭐ قيّم</button>
+              ${reportWa ? `<a href="${esc(reportWa)}" target="_blank" rel="noopener noreferrer" class="gk-cbtn gk-cbtn-rep">⚠ إبلاغ</a>` : ''}
+            </div>
+            ${canToggle ? `<div class="gk-cour-owner"><button type="button" data-toggle-avail="${esc(c.id)}" data-cur="${c.is_available ? '1' : '0'}" class="gk-cbtn gk-cbtn-toggle ${c.is_available ? 'is-busy' : 'is-free'}">${c.is_available ? 'تغيير إلى غير متاح' : '✓ أنا متاح الآن للتوصيل'}</button></div>` : ''}
           </div>`;
         }).join("");
 
