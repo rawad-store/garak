@@ -18,9 +18,11 @@
   const ar = d => new Date(d + "T12:00:00").toLocaleDateString("ar-EG", { day: "numeric", month: "long", year: "numeric" });
   const free = new Date(cfg.free_until + "T23:59:59") >= new Date();
   const note = el('<p class="rounded-2xl border border-amber-200 bg-amber-50 text-amber-900 p-3 text-xs font-bold"></p>');
+  const pf = Number(cfg.price_featured) || 0;
+  const pfLabel = pf > 0 ? `${pf} ج شهرياً` : "تُحدّد لاحقاً من الإدارة";
   note.textContent = free
-    ? `كل المزايا مجانية حتى ${ar(cfg.free_until)}. بعدها تبقى إضافة نشاطك مجانية، وباقة «مميز» ${cfg.price_featured} ج شهرياً.`
-    : `إضافة نشاطك مجانية. باقة «مميز» ${cfg.price_featured} ج شهرياً.`;
+    ? `كل المزايا مجانية حتى ${ar(cfg.free_until)}. بعدها تبقى إضافة نشاطك مجانية، وباقة «مميز» ${pfLabel}.`
+    : `إضافة نشاطك مجانية. باقة «مميز» ${pfLabel}.`;
   document.getElementById("view-provider")?.prepend(note);
 
   let panel;
