@@ -6360,6 +6360,26 @@ html[data-theme="dark"] #btn-ai-search{background:var(--brand)!important;color:#
       })
       .subscribe();
 
+    db.channel("garak-live-requests")
+      .on("postgres_changes", { event: "*", schema: "public", table: "requests" }, payload => {
+        const row = payload.new;
+        if (payload.eventType === "DELETE" && payload.old?.id) {
+          state.requests = (state.requests || []).filter(r => r.id !== payload.old.id);
+        } else if (row && row.id) {
+          if (row.status !== "open") {
+            state.requests = (state.requests || []).filter(r => r.id !== row.id);
+          } else {
+            const idx = (state.requests || []).findIndex(r => r.id === row.id);
+            if (idx >= 0) state.requests[idx] = { ...state.requests[idx], ...row };
+            else state.requests.unshift(row);
+          }
+        }
+        if (typeof saveState === "function") saveState();
+        if (typeof renderRequests === "function") renderRequests();
+        if (typeof updateOpenRequestsBadge === "function") updateOpenRequestsBadge();
+      })
+      .subscribe();
+
     // Auto re-sync whenever app returns to foreground (Android may pause idle WebSockets)
     let lastResyncAt = 0;
     document.addEventListener("visibilitychange", async () => {
@@ -6368,14 +6388,21 @@ html[data-theme="dark"] #btn-ai-search{background:var(--brand)!important;color:#
       if (now - lastResyncAt < 4000) return;
       lastResyncAt = now;
       try {
-        const [cRes, crRes, oRes] = await Promise.all([
+        const [cRes, crRes, oRes, reqRes] = await Promise.all([
           db.from("couriers").select("*").order("created_at", { ascending: false }),
           db.from("courier_reviews").select("*").order("created_at", { ascending: false }).limit(100),
-          user ? db.from("delivery_orders").select("*").order("created_at", { ascending: false }).limit(60) : Promise.resolve({ data: null })
+          user ? db.from("delivery_orders").select("*").order("created_at", { ascending: false }).limit(60) : Promise.resolve({ data: null }),
+          db.from("requests").select("*").eq("status", "open").order("created_at", { ascending: false }).limit(50)
         ]);
         if (Array.isArray(cRes.data)) couriersData = cRes.data;
         if (Array.isArray(crRes.data)) courierReviewsData = crRes.data;
         if (Array.isArray(oRes.data)) deliveryOrdersData = oRes.data;
+        if (Array.isArray(reqRes.data)) {
+          state.requests = reqRes.data;
+          if (typeof saveState === "function") saveState();
+          if (typeof renderRequests === "function") renderRequests();
+          if (typeof updateOpenRequestsBadge === "function") updateOpenRequestsBadge();
+        }
         renderDeliveryView();
         refreshBadgesNow();
         refreshAdminNow();
