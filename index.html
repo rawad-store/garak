@@ -603,6 +603,7 @@ html[data-theme="dark"] #btn-ai-search{background:var(--brand)!important;color:#
                 <i data-lucide="bot" class="w-3.5 h-3.5 text-amber-600"></i>
                 <span>اسأل المساعد الذكي</span>
               </button>
+              <a href="https://www.facebook.com/share/r/1EVVYx2LK1/" target="_blank" rel="noopener noreferrer" class="gk-vid-pill is-hero">▶ إيه هو جارك؟ (فيديو)</a>
             </div>
 
             <!-- Balanced Editorial Headline -->
@@ -871,6 +872,7 @@ html[data-theme="dark"] #btn-ai-search{background:var(--brand)!important;color:#
           <div class="flex flex-wrap gap-2 shrink-0">
             <button type="button" id="btn-deliv-tab-order" class="px-4 py-2.5 rounded-xl bg-[#F6B21B] text-[#0F2342] text-xs sm:text-sm font-black shadow">اطلب توصيل الآن</button>
             <button type="button" id="btn-deliv-tab-courier" class="px-4 py-2.5 rounded-xl bg-white/15 hover:bg-white/25 text-white border border-white/25 text-xs sm:text-sm font-black">سجّل كمندوب</button>
+            <a href="https://www.facebook.com/share/r/19jc6pzYmY/" target="_blank" rel="noopener noreferrer" class="gk-vid-pill is-glass">▶ اشتغل بوقتك (فيديو)</a>
           </div>
         </div>
       </div>
@@ -1024,6 +1026,7 @@ html[data-theme="dark"] #btn-ai-search{background:var(--brand)!important;color:#
         </div>
         <h2 class="font-black text-xl sm:text-2xl">مين عنده؟ / اطلب خدمة في ثانية</h2>
         <p class="text-xs sm:text-sm text-blue-100 leading-relaxed max-w-2xl">بدل ما سؤالك يضيع وسط تعليقات فيسبوك — اكتبه هنا عشان التجار والحرفيين في قريتك يشوفوه ويتواصلوا معاك مباشرةً على واتساب.</p>
+        <a href="https://www.facebook.com/share/r/1EUikSSNzn/" target="_blank" rel="noopener noreferrer" class="gk-vid-pill is-glass">▶ شاهد شرح «مين عنده؟» بالفيديو</a>
       </div>
 
       <!-- Post New Request Form -->
@@ -1103,6 +1106,7 @@ html[data-theme="dark"] #btn-ai-search{background:var(--brand)!important;color:#
         <div class="sx-prov-actions">
           <a id="sx-prov-wa" href="#" target="_blank" rel="noopener noreferrer" class="sx-btn-wa">مشاركة واتساب</a>
           <button id="sx-prov-copy" type="button" class="sx-btn-copy">نسخ الرابط</button>
+          <a href="https://www.facebook.com/share/r/1dBd5PF31A/" target="_blank" rel="noopener noreferrer" class="gk-vid-pill is-light">▶ شرح التسجيل بالفيديو</a>
         </div>
       </div>
       <div class="bg-white rounded-3xl p-5 sm:p-6 border border-zinc-200 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-4">
@@ -3253,8 +3257,23 @@ html[data-theme="dark"] #btn-ai-search{background:var(--brand)!important;color:#
     }
 
     function buildShareMessage(l) {
-      const itemsText = l.items.slice(0, 3).map(it => `• ${it.name} (${it.price})`).join("\n");
-      return `✨ شوف النشاط ده على منصة *${state.settings.brandName || "جارك"}*\n🏪 *${l.name}*\n📍 ${l.village} — ${l.address}\n⏰ ${l.hours}\n${l.offer ? `🔥 عرض حالي: ${l.offer}\n` : ""}${itemsText ? `\nأبرز المنتجات/الخدمات:\n${itemsText}\n` : ""}\n📞 للتواصل: ${l.phone}`;
+      const itemsText = (l.items || []).slice(0, 3).map(it => `• ${it.name} (${it.price})`).join("\n");
+      const baseUrl = (window.location.origin && window.location.origin !== "null")
+        ? window.location.origin + window.location.pathname
+        : "https://rawad-store.github.io/garak/";
+      const pageUrl = `${baseUrl}?id=${encodeURIComponent(l.id || "")}`;
+      const locLine = [l.village, l.address].filter(Boolean).join(" — ");
+      const lines = [
+        `✨ شوف النشاط ده على منصة *${state.settings.brandName || "جارك"}*`,
+        `🏪 *${l.name}*`
+      ];
+      if (locLine) lines.push(`📍 ${locLine}`);
+      if (l.hours) lines.push(`⏰ ${l.hours}`);
+      if (l.offer) lines.push(`🔥 عرض حالي: ${l.offer}`);
+      if (itemsText) lines.push(`\nأبرز المنتجات/الخدمات:\n${itemsText}`);
+      if (l.phone) lines.push(`\n📞 للتواصل: ${l.phone}`);
+      lines.push(`\n🔗 افتح الصفحة على جارك:\n${pageUrl}`);
+      return lines.join("\n");
     }
 
     function renderDetailItems(l) {
@@ -6138,6 +6157,15 @@ html[data-theme="dark"] #btn-ai-search{background:var(--brand)!important;color:#
         <button id="gg-skip" type="button" class="gg-skip">تخطي</button>
       </div>
       <div id="gg-body" class="gg-body"></div>
+      <div class="gk-vid-box">
+        <p class="gk-vid-box-title">🎬 شروحات فيديو سريعة (افهم جارك في ثواني)</p>
+        <div class="gk-vid-grid">
+          <a href="https://www.facebook.com/share/r/1EVVYx2LK1/" target="_blank" rel="noopener noreferrer" class="gk-vid-card"><span>✨</span><strong>إيه هو جارك؟</strong></a>
+          <a href="https://www.facebook.com/share/r/1EUikSSNzn/" target="_blank" rel="noopener noreferrer" class="gk-vid-card"><span>📣</span><strong>شرح «مين عنده؟»</strong></a>
+          <a href="https://www.facebook.com/share/r/1dBd5PF31A/" target="_blank" rel="noopener noreferrer" class="gk-vid-card"><span>🛠️</span><strong>لو عندك حرفة أو محل</strong></a>
+          <a href="https://www.facebook.com/share/r/19jc6pzYmY/" target="_blank" rel="noopener noreferrer" class="gk-vid-card"><span>🛵</span><strong>اشتغل بوقتك</strong></a>
+        </div>
+      </div>
       <div class="gg-foot">
         <div id="gg-dots" class="gg-dots"></div>
         <div class="gg-nav">
@@ -6665,6 +6693,28 @@ ${GARAK_URL}`;
         if (typeof showToast === "function") showToast(res?.error || "تعذّر عرض الكود");
       }
     });
+  </script>
+
+  <script>
+    (function () {
+      try {
+        const params = new URLSearchParams(window.location.search);
+        const targetId = params.get("id");
+        if (!targetId) return;
+        let tries = 0;
+        const timer = setInterval(() => {
+          tries++;
+          const exists = typeof state !== "undefined" && Array.isArray(state.listings)
+            && state.listings.some(x => String(x.id) === targetId);
+          if (exists && typeof openDetail === "function") {
+            clearInterval(timer);
+            openDetail(targetId);
+          } else if (tries >= 24) {
+            clearInterval(timer);
+          }
+        }, 350);
+      } catch (e) {}
+    })();
   </script>
 </body>
 </html>
