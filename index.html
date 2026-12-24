@@ -4805,7 +4805,7 @@ html[data-theme="dark"] #btn-ai-search{background:var(--brand)!important;color:#
             <div class="flex flex-wrap gap-2 pt-2 border-t border-zinc-100">
               ${waHref ? `<a href="${esc(waHref)}" target="_blank" rel="noopener noreferrer" class="flex-1 text-center px-3 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-black transition">رد على واتساب</a>` : ''}
               ${cleanPh ? `<a href="tel:${esc(cleanPh)}" class="px-3 py-2 rounded-xl bg-[#0F2342] text-[#F6B21B] text-xs font-black">اتصال</a>` : ''}
-              <button type="button" data-close-req="${esc(r.id)}" class="px-2.5 py-2 rounded-xl border border-zinc-200 hover:bg-zinc-100 text-xs font-bold text-zinc-600">تم ✓</button>
+              ${(window.GARAK_CLOUD?.isAdmin || (window.GARAK_CLOUD?.user?.id && r.owner === window.GARAK_CLOUD.user.id)) ? `<button type="button" data-close-req="${esc(r.id)}" class="px-2.5 py-2 rounded-xl border border-zinc-200 hover:bg-zinc-100 text-xs font-bold text-zinc-600">تم ✓</button>` : ''}
             </div>
           </div>
         `;
@@ -4813,6 +4813,7 @@ html[data-theme="dark"] #btn-ai-search{background:var(--brand)!important;color:#
       list.querySelectorAll("[data-close-req]").forEach(btn => {
         btn.onclick = async () => {
           const id = btn.dataset.closeReq;
+          if (!window.confirm("هل تم تنفيذ هذا الطلب وتريد إغلاقه؟")) return;
           if (window.GARAK_CLOUD?.enabled && window.GARAK_CLOUD?.closeRequest) {
             const res = await window.GARAK_CLOUD.closeRequest(id);
             if (!res?.ok) {
@@ -5900,8 +5901,10 @@ html[data-theme="dark"] #btn-ai-search{background:var(--brand)!important;color:#
     },
     async deleteCourierReview(id) {
       try {
-        const { error } = await db.from("courier_reviews").delete().eq("id", id);
+        if (!user || !admin) return { ok: false, error: "للمشرف فقط" };
+        const { data: hit, error } = await db.from("courier_reviews").delete().eq("id", id).select("id");
         if (error) throw error;
+        if (!Array.isArray(hit) || !hit.length) return { ok: false, error: "غير مسموح بالحذف" };
         return { ok: true };
       } catch (e) { return { ok: false, error: e?.message || "تعذّر الحذف" }; }
     },
