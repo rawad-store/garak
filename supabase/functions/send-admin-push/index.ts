@@ -15,9 +15,21 @@ if (VAPID_PUBLIC_KEY && VAPID_PRIVATE_KEY) {
   webpush.setVapidDetails(VAPID_SUBJECT, VAPID_PUBLIC_KEY, VAPID_PRIVATE_KEY);
 }
 
+
+function timingSafeEqualStr(a: string, b: string): boolean {
+  const enc = new TextEncoder();
+  const ab = enc.encode(a);
+  const bb = enc.encode(b);
+  if (ab.length !== bb.length) return false;
+  let diff = 0;
+  for (let i = 0; i < ab.length; i++) diff |= ab[i] ^ bb[i];
+  return diff === 0;
+}
+
 Deno.serve(async (req) => {
-  // بلا سر مضبوط تُرفض كل الطلبات
-  if (!WEBHOOK_SECRET || req.headers.get("x-garak-webhook-secret") !== WEBHOOK_SECRET) {
+  // بلا سر مضبوط تُرفض كل الطلبات (مقارنة ثابتة الزمن)
+  const providedSecret = req.headers.get("x-garak-webhook-secret") || "";
+  if (!WEBHOOK_SECRET || !timingSafeEqualStr(providedSecret, WEBHOOK_SECRET)) {
     return new Response("Unauthorized", { status: 401 });
   }
   if (!VAPID_PUBLIC_KEY || !VAPID_PRIVATE_KEY || !SUPABASE_URL || !SERVICE_KEY) {
@@ -48,7 +60,7 @@ Deno.serve(async (req) => {
 
   const supabase = createClient(SUPABASE_URL, SERVICE_KEY);
   const { data: subs, error } = await supabase.from("push_subscriptions").select("endpoint,p256dh,auth");
-  if (error) return new Response(error.message, { status: 500 });
+  if (error) { console.error("push_subscriptions query failed:", error.message); return new Response("Database error", { status: 500 }); }
 
   const payload = JSON.stringify({ title, body: text, url: "./", tag: `garak-${table}` });
   let sent = 0;
