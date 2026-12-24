@@ -47,9 +47,9 @@ document.addEventListener("click", e => { if (e.target.closest?.(".mob-btn")) sc
   document.querySelectorAll('[id^="modal-"].fixed').forEach(m => { m.setAttribute("role", "dialog"); m.setAttribute("aria-modal", "true"); });
   // صورة تعذّر تحميلها: خلفية هادئة بدل أيقونة الصورة المكسورة
   const broken = img => img.classList.add("img-failed");
-  addEventListener("error", e => { if (e.target.tagName === "IMG") broken(e.target); }, true);
+  addEventListener("error", e => { if (e.target.tagName === "IMG" && e.target.id !== "det-img") broken(e.target); }, true);
   addEventListener("load", e => { if (e.target.tagName === "IMG") e.target.classList.remove("img-failed"); }, true);
-  document.querySelectorAll("img[src]").forEach(i => { if (i.complete && !i.naturalWidth) broken(i); });
+  document.querySelectorAll("img[src]").forEach(i => { if (i.getAttribute("src") && i.id !== "det-img" && i.complete && !i.naturalWidth) broken(i); });
   // لون شريط المتصفح يتبع الوضع
   const meta = document.querySelector('meta[name="theme-color"]');
   const paint = () => meta && (meta.content = document.documentElement.dataset.theme === "dark" ? "#091321" : "#164A8A");

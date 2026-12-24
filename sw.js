@@ -1,4 +1,4 @@
-const CACHE_NAME = "garak-pwa-v63";
+const CACHE_NAME = "garak-pwa-v66";
 const NETWORK_TIMEOUT_MS = 3000;
 const APP_SHELL = [
   "./",
@@ -65,6 +65,23 @@ self.addEventListener("fetch", event => {
           }
           return res;
         }).catch(() => new Response("", { status: 504, statusText: "Offline" }));
+      })
+    );
+    return;
+  }
+
+  // Cache-first (no timeout abort) for same-origin images so slow mobile internet never breaks them
+  if (url.origin === self.location.origin && (req.destination === "image" || /\.(webp|png|jpe?g|gif|svg|ico)$/i.test(url.pathname))) {
+    event.respondWith(
+      caches.match(req).then(hit => {
+        if (hit) return hit;
+        return fetch(req).then(res => {
+          if (res && res.ok) {
+            const copy = res.clone();
+            caches.open(CACHE_NAME).then(c => c.put(req, copy)).catch(() => {});
+          }
+          return res;
+        }).catch(() => caches.match("./images/a5635623.webp").then(fb => fb || new Response("", { status: 504, statusText: "Offline" })));
       })
     );
     return;

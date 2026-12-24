@@ -1634,7 +1634,7 @@ html[data-theme="dark"] #btn-ai-search{background:var(--brand)!important;color:#
   <div id="modal-detail" class="hidden fixed inset-0 z-50 modal-backdrop flex items-center justify-center p-3 sm:p-4">
     <div class="bg-white rounded-3xl w-full max-w-2xl max-h-[90vh] flex flex-col overflow-hidden shadow-2xl modal-pop">
       <div class="relative h-56 sm:h-72 bg-[#0F2342] shrink-0 flex items-center justify-center overflow-hidden">
-        <img id="det-img" src="" alt="" title="اضغط لتكبير الصورة" class="w-full h-full object-contain cursor-zoom-in">
+        <img id="det-img" src="images/a5635623.webp" alt="" title="اضغط لتكبير الصورة" class="w-full h-full object-contain cursor-zoom-in">
         <button id="btn-close-detail" class="absolute top-4 left-4 w-9 h-9 rounded-full bg-white/95 text-zinc-900 flex items-center justify-center shadow hover:bg-white">
           <i data-lucide="x" class="w-5 h-5"></i>
         </button>
@@ -3484,7 +3484,16 @@ html[data-theme="dark"] #btn-ai-search{background:var(--brand)!important;color:#
       if (window.GARAK_CLOUD?.bumpMetric) window.GARAK_CLOUD.bumpMetric(l.id, "view"); refreshGlobalCounters();
       saveState();
 
-      document.getElementById("det-img").src = safeUrl(l.image);
+      const detImgEl = document.getElementById("det-img");
+      detImgEl.classList.remove("img-failed");
+      detImgEl.onerror = function() {
+        if (!this.src.endsWith("images/a5635623.webp")) {
+          this.onerror = null;
+          this.classList.remove("img-failed");
+          this.src = "images/a5635623.webp";
+        }
+      };
+      detImgEl.src = safeUrl(l.image);
       document.getElementById("det-name").textContent = l.name;
       document.getElementById("det-village").textContent = l.village;
       document.getElementById("det-verified").classList.toggle("hidden", !l.verified);
@@ -6175,47 +6184,106 @@ html[data-theme="dark"] #btn-ai-search{background:var(--brand)!important;color:#
   lucide.createIcons();
   queue = queue.then(push);
 
-  // Realtime live review alerts (for Admin on INSERT & Everyone on APPROVED UPDATE)
+  // Realtime live updates for ALL tables (reviews, courier_reviews, couriers, delivery_orders, listings)
   try {
+    const refreshBadgesNow = () => { if (typeof updateNotifBadges === "function") updateNotifBadges(); };
+    const refreshAdminNow = () => {
+      if (!admin || typeof mode === "undefined" || mode !== "admin") return;
+      if (typeof renderAdminContent === "function") renderAdminContent();
+      else {
+        if (activeAdminTab === "couriers" && typeof renderAdminCouriers === "function") renderAdminCouriers();
+        if (activeAdminTab === "orders" && typeof renderAdminOrders === "function") renderAdminOrders();
+      }
+    };
+
     db.channel("garak-live-reviews")
       .on("postgres_changes", { event: "INSERT", schema: "public", table: "reviews" }, payload => {
         const rv = payload.new;
-        if (!rv || !admin) return;
+        if (!rv) return;
         const shop = state.listings.find(x => x.id === rv.listing_id);
         const shopName = shop ? shop.name : "نشاط";
         if (shop && !shop.reviews.some(x => x.id === rv.id)) {
           shop.reviews.unshift({ id: rv.id, author: rv.author, stars: rv.stars, text: rv.text, approved: !!rv.approved });
         }
-        pushNotification("engage", `تقييم جديد (${rv.stars} ★) على ${shopName}`, `${rv.author}: ${rv.text}`, { revId: rv.id, listingId: rv.listing_id });
-        showLiveAlert(
-          `تقييم جديد بانتظار موافقتك (${rv.stars} ★)`,
-          `${shopName} — ${rv.author}: ${rv.text}`,
-          "مراجعة الآن",
-          () => {
-            switchMode("admin");
-            document.querySelector('[data-atab="reviews"]')?.click();
-          }
-        );
+        refreshBadgesNow();
+        if (admin) {
+          pushNotification("engage", `تقييم جديد (${rv.stars} ★) على ${shopName}`, `${rv.author}: ${rv.text}`, { revId: rv.id, listingId: rv.listing_id });
+          refreshAdminNow();
+          showLiveAlert(
+            `تقييم جديد بانتظار موافقتك (${rv.stars} ★)`,
+            `${shopName} — ${rv.author}: ${rv.text}`,
+            "مراجعة الآن",
+            () => {
+              switchMode("admin");
+              document.querySelector('[data-atab="reviews"]')?.click();
+            }
+          );
+        } else if (rv.approved) {
+          renderDirectory();
+          if (activeDetailId === rv.listing_id) openDetail(rv.listing_id);
+        }
       })
       .on("postgres_changes", { event: "UPDATE", schema: "public", table: "reviews" }, payload => {
         const rv = payload.new;
-        if (!rv || rv.approved !== true) return;
+        if (!rv) return;
         const shop = state.listings.find(x => x.id === rv.listing_id);
         const shopName = shop ? shop.name : "نشاط";
         if (shop) {
           const ex = (shop.reviews || []).find(x => x.id === rv.id);
-          if (ex) ex.approved = true;
-          else shop.reviews.unshift({ id: rv.id, author: rv.author, stars: rv.stars, text: rv.text, approved: true });
+          if (ex) { ex.approved = !!rv.approved; ex.text = rv.text; ex.stars = rv.stars; }
+          else if (rv.approved) shop.reviews.unshift({ id: rv.id, author: rv.author, stars: rv.stars, text: rv.text, approved: true });
         }
         renderDirectory();
+        refreshBadgesNow();
+        refreshAdminNow();
         if (typeof renderLiveTicker === "function") renderLiveTicker();
         if (activeDetailId === rv.listing_id) openDetail(rv.listing_id);
-        showLiveAlert(
-          `تقييم جديد معتمد (${rv.stars} ★)`,
-          `${shopName} — ${rv.author}: ${rv.text}`,
-          "مشاهدة النشاط",
-          () => openDetail(rv.listing_id)
-        );
+        if (rv.approved === true) {
+          showLiveAlert(
+            `تقييم جديد معتمد (${rv.stars} ★)`,
+            `${shopName} — ${rv.author}: ${rv.text}`,
+            "مشاهدة النشاط",
+            () => openDetail(rv.listing_id)
+          );
+        }
+      })
+      .on("postgres_changes", { event: "DELETE", schema: "public", table: "reviews" }, payload => {
+        const oldId = payload.old?.id;
+        if (!oldId) return;
+        state.listings.forEach(sh => { if (Array.isArray(sh.reviews)) sh.reviews = sh.reviews.filter(x => x.id !== oldId); });
+        renderDirectory();
+        refreshBadgesNow();
+        refreshAdminNow();
+      })
+      .subscribe();
+
+    db.channel("garak-live-courier-reviews")
+      .on("postgres_changes", { event: "*", schema: "public", table: "courier_reviews" }, payload => {
+        const row = payload.new;
+        if (payload.eventType === "DELETE" && payload.old?.id) {
+          courierReviewsData = courierReviewsData.filter(r => r.id !== payload.old.id);
+        } else if (row && row.id) {
+          const idx = courierReviewsData.findIndex(r => r.id === row.id);
+          if (idx >= 0) courierReviewsData[idx] = { ...courierReviewsData[idx], ...row };
+          else courierReviewsData.unshift(row);
+          if (payload.eventType === "INSERT" && admin) {
+            const c = couriersData.find(x => x.id === row.courier_id);
+            const cName = c ? c.name : "مندوب";
+            pushNotification("engage", `تقييم مندوب جديد (${row.stars || 5} ★) — ${cName}`, `${row.author || "عميل"}: ${row.text || ""}`, { courierId: row.courier_id });
+            showLiveAlert(
+              `تقييم مندوب جديد (${row.stars || 5} ★)`,
+              `${cName} — ${row.author || "عميل"}: ${row.text || ""}`,
+              "مراجعة الآن",
+              () => {
+                switchMode("admin");
+                document.querySelector('[data-atab="reviews"]')?.click();
+              }
+            );
+          }
+        }
+        renderDeliveryView();
+        refreshBadgesNow();
+        refreshAdminNow();
       })
       .subscribe();
 
@@ -6237,7 +6305,8 @@ html[data-theme="dark"] #btn-ai-search{background:var(--brand)!important;color:#
           }
         }
         renderDeliveryView();
-        if (admin && activeAdminTab === "couriers") renderAdminCouriers();
+        refreshBadgesNow();
+        refreshAdminNow();
         if (typeof renderLiveTicker === "function") renderLiveTicker();
       })
       .on("postgres_changes", { event: "*", schema: "public", table: "delivery_orders" }, payload => {
@@ -6260,9 +6329,55 @@ html[data-theme="dark"] #btn-ai-search{background:var(--brand)!important;color:#
           }
         }
         renderDeliveryView();
-        if (admin && activeAdminTab === "orders") renderAdminOrders();
+        refreshBadgesNow();
+        refreshAdminNow();
       })
       .subscribe();
+
+    db.channel("garak-live-listings")
+      .on("postgres_changes", { event: "*", schema: "public", table: "listings" }, payload => {
+        if (payload.eventType === "DELETE" && payload.old?.id) {
+          state.listings = state.listings.filter(x => x.id !== payload.old.id);
+        } else if (payload.new && payload.new.data) {
+          const item = { ...payload.new.data, id: payload.new.id };
+          const idx = state.listings.findIndex(x => x.id === item.id);
+          if (idx >= 0) {
+            const oldRevs = state.listings[idx].reviews || [];
+            state.listings[idx] = { ...state.listings[idx], ...item, reviews: item.reviews || oldRevs };
+          } else {
+            state.listings.unshift({ ...item, reviews: item.reviews || [] });
+          }
+        }
+        renderDirectory();
+        refreshGlobalCounters();
+        refreshBadgesNow();
+        refreshAdminNow();
+        if (typeof renderLiveTicker === "function") renderLiveTicker();
+        if (activeDetailId && payload.new?.id === activeDetailId) openDetail(activeDetailId);
+      })
+      .subscribe();
+
+    // Auto re-sync whenever app returns to foreground (Android may pause idle WebSockets)
+    let lastResyncAt = 0;
+    document.addEventListener("visibilitychange", async () => {
+      if (document.visibilityState !== "visible") return;
+      const now = Date.now();
+      if (now - lastResyncAt < 4000) return;
+      lastResyncAt = now;
+      try {
+        const [cRes, crRes, oRes] = await Promise.all([
+          db.from("couriers").select("*").order("created_at", { ascending: false }),
+          db.from("courier_reviews").select("*").order("created_at", { ascending: false }).limit(100),
+          user ? db.from("delivery_orders").select("*").order("created_at", { ascending: false }).limit(60) : Promise.resolve({ data: null })
+        ]);
+        if (Array.isArray(cRes.data)) couriersData = cRes.data;
+        if (Array.isArray(crRes.data)) courierReviewsData = crRes.data;
+        if (Array.isArray(oRes.data)) deliveryOrdersData = oRes.data;
+        renderDeliveryView();
+        refreshBadgesNow();
+        refreshAdminNow();
+      } catch (e) {}
+    });
   } catch (e) {}
 })();
 </script>

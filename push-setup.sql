@@ -24,6 +24,7 @@ create policy push_subs_admin_all on public.push_subscriptions
 
 revoke all on public.push_subscriptions from anon, authenticated;
 grant select, insert, update, delete on public.push_subscriptions to authenticated;
+grant select, delete on public.push_subscriptions to service_role;
 
 commit;
 
