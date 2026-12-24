@@ -1,4 +1,4 @@
-const CACHE_NAME = "garak-pwa-v62";
+const CACHE_NAME = "garak-pwa-v63";
 const NETWORK_TIMEOUT_MS = 3000;
 const APP_SHELL = [
   "./",
@@ -117,7 +117,12 @@ self.addEventListener("push", event => {
 
 self.addEventListener("notificationclick", event => {
   event.notification.close();
-  const targetUrl = (event.notification.data && event.notification.data.url) || "./";
+  let targetUrl = "./";
+  try {
+    const raw = (event.notification.data && event.notification.data.url) || "./";
+    const resolved = new URL(raw, self.location.origin);
+    if (resolved.origin === self.location.origin) targetUrl = resolved.href;
+  } catch (_) {}
   event.waitUntil(
     clients.matchAll({ type: "window", includeUncontrolled: true }).then(list => {
       for (const client of list) {

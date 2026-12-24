@@ -5177,7 +5177,7 @@ html[data-theme="dark"] #btn-ai-search{background:var(--brand)!important;color:#
         const res = await window.GARAK_CLOUD?.deleteCourier?.(b.dataset.admCourDel);
         if (!res?.ok) return showToast("تعذّر الحذف: " + (res?.error || ""));
         couriersData = couriersData.filter(x => x.id !== b.dataset.admCourDel);
-        renderAdminCouriers(); renderDeliveryView(); showToast("تم حذف المندوب");
+        renderAdminCouriers(); renderDeliveryView(); if (typeof updateNotifBadges === "function") updateNotifBadges(); showToast("تم حذف المندوب");
       });
     }
 
@@ -5264,7 +5264,7 @@ html[data-theme="dark"] #btn-ai-search{background:var(--brand)!important;color:#
         if (!res?.ok) return showToast("تعذّر الحذف: " + (res?.error || ""));
         deliveryOrdersData = deliveryOrdersData.filter(o => o.status !== "cancelled");
         if (adminOrderFilter === "cancelled") adminOrderFilter = "all";
-        renderAdminOrders(); renderDeliveryView();
+        renderAdminOrders(); renderDeliveryView(); if (typeof updateNotifBadges === "function") updateNotifBadges();
         showToast(`تم حذف ${counts.cancelled} طلب ملغي بنجاح ✓`);
       });
       box.querySelectorAll("[data-ord-del]").forEach(btn => btn.onclick = async () => {
@@ -5273,7 +5273,7 @@ html[data-theme="dark"] #btn-ai-search{background:var(--brand)!important;color:#
         const res = await window.GARAK_CLOUD?.deleteDeliveryOrder?.(oid);
         if (!res?.ok) return showToast("تعذّر الحذف: " + (res?.error || ""));
         deliveryOrdersData = deliveryOrdersData.filter(o => o.id !== oid);
-        renderAdminOrders(); renderDeliveryView();
+        renderAdminOrders(); renderDeliveryView(); if (typeof updateNotifBadges === "function") updateNotifBadges();
         showToast("تم حذف الطلب نهائياً ✓");
       });
       box.querySelectorAll("[data-ord-status]").forEach(sel => sel.onchange = async () => {
@@ -6168,6 +6168,7 @@ html[data-theme="dark"] #btn-ai-search{background:var(--brand)!important;color:#
     } catch (e) {}
   }
   syncPendingReviewsToNotifs();
+  if (typeof updateNotifBadges === "function") updateNotifBadges();
   refreshGlobalCounters();
   renderDirectory(); populateDropdowns();
   if (typeof renderLiveTicker === "function") renderLiveTicker();

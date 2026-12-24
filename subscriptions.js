@@ -4,8 +4,11 @@
   try {
     const todayKey = new Date().toLocaleDateString("en-CA", { timeZone: "Africa/Cairo" });
     if (localStorage.getItem("garak_expire_day") !== todayKey) {
-      await db.rpc("expire_plans");
-      localStorage.setItem("garak_expire_day", todayKey);
+      const { data: canExpire } = await db.rpc("is_admin");
+      if (canExpire) {
+        await db.rpc("expire_plans");
+        localStorage.setItem("garak_expire_day", todayKey);
+      }
     }
   } catch (e) {}
   const { data: cfg, error } = await db.from("platform_settings").select("*").single();
