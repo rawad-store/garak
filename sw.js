@@ -1,4 +1,4 @@
-const CACHE_NAME = "garak-pwa-v66";
+const CACHE_NAME = "garak-pwa-v67";
 const NETWORK_TIMEOUT_MS = 3000;
 const APP_SHELL = [
   "./",
@@ -125,9 +125,12 @@ self.addEventListener("push", event => {
       badge: "./icon-192.png",
       dir: "rtl",
       lang: "ar",
-      vibrate: [180, 80, 180],
+      vibrate: [200, 100, 200, 100, 200],
+      renotify: true,
+      requireInteraction: true,
+      timestamp: Date.now(),
       data: { url: payload.url || "./" },
-      tag: payload.tag || "garak-admin-alert"
+      tag: payload.tag || ("garak-admin-" + Date.now())
     })
   );
 });
