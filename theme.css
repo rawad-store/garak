@@ -2953,3 +2953,15 @@ html[data-theme="dark"] .gk-prices-fold > summary::after { color: #fde68a; }
   #deals-section .deal-card { padding: 8px 10px !important; }
   #gk-prices-fold summary { padding: 9px 12px !important; font-size: 12px !important; }
 }
+
+/* v71: dismiss button inside #garak-net-banner */
+#garak-net-banner { display: inline-flex; align-items: center; gap: 8px; padding-inline-start: 14px; padding-inline-end: 8px; }
+#garak-net-banner[hidden] { display: none !important; }
+#garak-net-banner .gn-close {
+  width: 22px; height: 22px; border-radius: 999px; border: 0;
+  background: rgba(255,255,255,0.2); color: inherit;
+  font-size: 16px; line-height: 1; font-weight: 900;
+  display: inline-flex; align-items: center; justify-content: center;
+  cursor: pointer; flex-shrink: 0;
+}
+#garak-net-banner .gn-close:active { background: rgba(255,255,255,0.35); }

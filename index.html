@@ -30,6 +30,8 @@
   <meta name="apple-mobile-web-app-title" content="جارك">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="preconnect" href="https://qadpatuwiddjufhpiiog.supabase.co" crossorigin>
+  <link rel="dns-prefetch" href="https://qadpatuwiddjufhpiiog.supabase.co">
   <link href="https://fonts.googleapis.com/css2?family=Alexandria:wght@600;700;800;900&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
   <style>
     * { font-family: 'IBM Plex Sans Arabic', system-ui, -apple-system, sans-serif; -webkit-tap-highlight-color: transparent; }
@@ -4834,8 +4836,14 @@ html[data-theme="dark"] #btn-ai-search{background:var(--brand)!important;color:#
 
 
     // ================= DELIVERY & COURIERS ENGINE (v19) =================
-    let couriersData = [];
-    let courierReviewsData = [];
+    let couriersData = (() => { try { const r = JSON.parse(localStorage.getItem("garak_couriers_cache_v1") || "[]"); return Array.isArray(r) ? r : []; } catch (_) { return []; } })();
+    let courierReviewsData = (() => { try { const r = JSON.parse(localStorage.getItem("garak_crevs_cache_v1") || "[]"); return Array.isArray(r) ? r : []; } catch (_) { return []; } })();
+    function cacheDeliveryLocal() {
+      try {
+        localStorage.setItem("garak_couriers_cache_v1", JSON.stringify(couriersData || []));
+        localStorage.setItem("garak_crevs_cache_v1", JSON.stringify(courierReviewsData || []));
+      } catch (_) {}
+    }
     let deliveryOrdersData = [];
     const ORDER_STATUS_AR = {
       new: { label: "طلب جديد", cls: "bg-blue-50 text-blue-800 border-blue-200" },
@@ -5974,30 +5982,38 @@ html[data-theme="dark"] #btn-ai-search{background:var(--brand)!important;color:#
     }
   };
 
-  // Silently hydrate Live Pulse tables (daily_prices & requests) if pulse-setup.sql was run
+  // Parallel fast-hydrate for Pulse + Delivery tables (cuts startup wait ~3x-4x)
   try {
-    const { data: prRows } = await db.from("daily_prices").select("*");
-    if (Array.isArray(prRows) && prRows.length) {
+    const [prRes, reqRes, cFastRes, crFastRes, oFastRes] = await Promise.all([
+      db.from("daily_prices").select("*"),
+      db.from("requests").select("*").eq("status", "open").order("created_at", { ascending: false }).limit(50),
+      db.from("couriers").select("*").order("created_at", { ascending: false }),
+      db.from("courier_reviews").select("*").order("created_at", { ascending: false }).limit(100),
+      user ? db.from("delivery_orders").select("*").order("created_at", { ascending: false }).limit(60) : Promise.resolve({ data: null })
+    ]);
+    if (Array.isArray(prRes.data) && prRes.data.length) {
       ensurePulseState();
-      for (const r of prRows) {
+      for (const r of prRes.data) {
         const idx = state.dailyPrices.findIndex(p => p.id === r.id);
         const rec = { id: r.id, item: r.item, unit: r.unit, price: r.price, source_shop: r.source_shop, village: r.village, updated_at: r.updated_at };
         if (idx >= 0) state.dailyPrices[idx] = rec; else state.dailyPrices.push(rec);
       }
       renderDailyPrices();
-      if (typeof renderLiveTicker === "function") renderLiveTicker();
     }
-  } catch (e) {}
-  try {
-    const { data: reqRows } = await db.from("requests").select("*").eq("status", "open").order("created_at", { ascending: false }).limit(50);
-    if (Array.isArray(reqRows)) {
+    if (Array.isArray(reqRes.data)) {
       ensurePulseState();
-      state.requests = reqRows;
+      state.requests = reqRes.data;
       if (typeof saveState === "function") localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
       updateOpenRequestsBadge();
       if (mode === "requests") renderRequests();
-      if (typeof renderLiveTicker === "function") renderLiveTicker();
     }
+    if (Array.isArray(cFastRes.data)) couriersData = cFastRes.data;
+    if (Array.isArray(crFastRes.data)) courierReviewsData = crFastRes.data;
+    if (Array.isArray(oFastRes.data)) deliveryOrdersData = oFastRes.data;
+    cacheDeliveryLocal();
+    if (typeof renderDeliveryView === "function") renderDeliveryView();
+    if (typeof updateNotifBadges === "function") updateNotifBadges();
+    if (typeof renderLiveTicker === "function") renderLiveTicker();
   } catch (e) {}
 
   // Hide Admin navigation tabs for non-admins in cloud mode
@@ -6165,20 +6181,9 @@ html[data-theme="dark"] #btn-ai-search{background:var(--brand)!important;color:#
     const localSave = saveState;
   saveState = () => { localSave(); queue = queue.then(push); };
 
-  try {
-    const { data: cRows } = await db.from("couriers").select("*").order("created_at", { ascending: false });
-    if (Array.isArray(cRows)) couriersData = cRows;
-  } catch (e) {}
-  try {
-    const { data: crRows } = await db.from("courier_reviews").select("*").order("created_at", { ascending: false }).limit(100);
-    if (Array.isArray(crRows)) courierReviewsData = crRows;
-  } catch (e) {}
-  if (user) {
-    try {
-      const { data: oRows } = await db.from("delivery_orders").select("*").order("created_at", { ascending: false }).limit(60);
-      if (Array.isArray(oRows)) deliveryOrdersData = oRows;
-    } catch (e) {}
-  }
+  // Refresh delivery UI & local cache using parallel-loaded data
+  cacheDeliveryLocal();
+  if (typeof renderDeliveryView === "function") renderDeliveryView();
   syncPendingReviewsToNotifs();
   if (typeof updateNotifBadges === "function") updateNotifBadges();
   refreshGlobalCounters();
@@ -6380,10 +6385,9 @@ html[data-theme="dark"] #btn-ai-search{background:var(--brand)!important;color:#
       })
       .subscribe();
 
-    // Auto re-sync whenever app returns to foreground (Android may pause idle WebSockets)
+    // Auto re-sync whenever app returns to foreground or reconnects (Android may pause idle WebSockets)
     let lastResyncAt = 0;
-    document.addEventListener("visibilitychange", async () => {
-      if (document.visibilityState !== "visible") return;
+    const resyncAllLive = async () => {
       const now = Date.now();
       if (now - lastResyncAt < 4000) return;
       lastResyncAt = now;
@@ -6403,11 +6407,14 @@ html[data-theme="dark"] #btn-ai-search{background:var(--brand)!important;color:#
           if (typeof renderRequests === "function") renderRequests();
           if (typeof updateOpenRequestsBadge === "function") updateOpenRequestsBadge();
         }
+        cacheDeliveryLocal();
         renderDeliveryView();
         refreshBadgesNow();
         refreshAdminNow();
       } catch (e) {}
-    });
+    };
+    document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") resyncAllLive(); });
+    window.addEventListener("online", resyncAllLive);
   } catch (e) {}
 })();
 </script>
@@ -6545,17 +6552,27 @@ html[data-theme="dark"] #btn-ai-search{background:var(--brand)!important;color:#
 
       // Subtle offline / back-online status pill
       let netTimer = null;
+      function renderNetBanner(text, cls) {
+        netEl.innerHTML = "";
+        const span = document.createElement("span");
+        span.textContent = text;
+        const closeBtn = document.createElement("button");
+        closeBtn.type = "button";
+        closeBtn.className = "gn-close";
+        closeBtn.setAttribute("aria-label", "إغلاق الإشعار");
+        closeBtn.textContent = "×";
+        closeBtn.onclick = () => { clearTimeout(netTimer); netEl.hidden = true; };
+        netEl.append(span, closeBtn);
+        netEl.className = cls;
+        netEl.hidden = false;
+      }
       function showNetState(online) {
         if (!netEl) return;
         clearTimeout(netTimer);
         if (!online) {
-          netEl.textContent = "أنت غير متصل — تُعرض آخر بيانات محفوظة";
-          netEl.className = "is-offline";
-          netEl.hidden = false;
+          renderNetBanner("أنت غير متصل — تُعرض آخر بيانات محفوظة", "is-offline");
         } else {
-          netEl.textContent = "عاد الاتصال بالإنترنت ✓";
-          netEl.className = "is-online";
-          netEl.hidden = false;
+          renderNetBanner("عاد الاتصال بالإنترنت ✓", "is-online");
           netTimer = setTimeout(() => { netEl.hidden = true; }, 2800);
         }
       }
