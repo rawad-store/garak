@@ -511,7 +511,7 @@ html[data-theme="dark"] #btn-ai-search{background:var(--brand)!important;color:#
             <span id="site-brand-name" class="font-black text-base sm:text-lg text-zinc-950 tracking-tight">جارك</span>
             <span class="text-xs font-black bg-zinc-950 text-[#FFD100] px-1.5 py-0.5 rounded-md tracking-wide">AI</span>
           </div>
-          <p id="site-brand-sub" class="text-xs sm:text-xs text-zinc-500 font-semibold">قرى الصوة • مركز أبوحماد • الشرقية</p>
+          <p id="site-brand-sub" class="text-xs sm:text-xs text-zinc-500 font-semibold">أبوحماد وكل قراها • 34 قرية</p>
         </div>
       </div>
 
@@ -597,7 +597,7 @@ html[data-theme="dark"] #btn-ai-search{background:var(--brand)!important;color:#
             <div class="flex flex-wrap items-center justify-center sm:justify-start gap-2">
               <div class="inline-flex items-center gap-2 bg-zinc-950/95 text-[#FFD100] text-xs sm:text-xs font-black px-3.5 py-1.5 rounded-full shadow-sm">
                 <span class="relative flex h-2 w-2 shrink-0 rounded-full bg-emerald-400 pulse-ring"></span>
-                <span class="whitespace-nowrap">وحدة الصوة • مركز أبوحماد • 34 قرية</span>
+                <span class="whitespace-nowrap">مركز أبوحماد • 9 وحدات • 34 قرية</span>
               </div>
               <button id="btn-open-ai-concierge-mob" type="button" class="inline-flex md:hidden items-center gap-1.5 bg-white/95 text-zinc-950 text-xs font-black px-3 py-1.5 rounded-full shadow-sm border border-black/5">
                 <i data-lucide="bot" class="w-3.5 h-3.5 text-amber-600"></i>
@@ -679,7 +679,9 @@ html[data-theme="dark"] #btn-ai-search{background:var(--brand)!important;color:#
       </div>
 
       <!-- LIVE PULSE: Rotating Digital Price Board -->
-      <div id="prices-section" role="region" aria-label="لوحة أسعار اليوم في البلد" class="bg-white rounded-3xl border border-zinc-200/90 p-3.5 sm:p-4 shadow-sm space-y-3">
+      <details id="gk-prices-fold" class="gk-prices-fold">
+        <summary>📈 أسعار اليوم في أبوحماد — اضغط لعرض التفاصيل</summary>
+        <div id="prices-section" role="region" aria-label="لوحة أسعار اليوم في البلد" class="bg-white rounded-3xl border border-zinc-200/90 p-3.5 sm:p-4 shadow-sm space-y-3">
         <div class="flex flex-wrap items-center justify-between gap-2">
           <div class="flex items-center gap-2 min-w-[140px] flex-1">
             <span class="w-7 h-7 rounded-xl bg-amber-100 text-amber-700 flex items-center justify-center shrink-0"><i data-lucide="trending-up" class="w-4 h-4"></i></span>
@@ -705,6 +707,7 @@ html[data-theme="dark"] #btn-ai-search{background:var(--brand)!important;color:#
         <div id="prices-source-meta" aria-live="polite" class="-mt-1"></div>
         <div id="daily-prices-row"></div>
       </div>
+      </details>
 
       <!-- LIVE PULSE: Quick Request Banner ("مين عنده؟") -->
       <div id="requests-preview-bar" class="pulse-card rounded-3xl p-4 sm:p-5 shadow-md flex flex-col sm:flex-row sm:items-center justify-between gap-3">
@@ -773,7 +776,7 @@ html[data-theme="dark"] #btn-ai-search{background:var(--brand)!important;color:#
         <div class="flex items-center justify-between">
           <h2 class="font-black text-base sm:text-lg text-zinc-950 flex items-center gap-2">
             <span class="w-7 h-7 rounded-xl bg-orange-100 text-orange-600 flex items-center justify-center"><i data-lucide="flame" class="w-4 h-4"></i></span>
-            عروض اليوم الحصرية في الصوة وأبوحماد
+            عروض اليوم الحصرية في أبوحماد وكل قراها
           </h2>
           <span class="text-xs font-bold text-orange-700 bg-orange-50 px-2.5 py-1 rounded-full border border-orange-200/70">تواصل مباشر</span>
         </div>
@@ -869,7 +872,7 @@ html[data-theme="dark"] #btn-ai-search{background:var(--brand)!important;color:#
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div class="space-y-1.5">
             <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-white/15 text-[#F6B21B] text-xs font-black">🛵 شبكة التوصيل المحلية</span>
-            <h2 class="text-xl sm:text-2xl font-black leading-snug">اطلب توصيل سريع في الصوة وأبوحماد</h2>
+            <h2 class="text-xl sm:text-2xl font-black leading-snug">اطلب توصيل سريع في أبوحماد وكل قراها</h2>
             <p class="text-xs sm:text-sm text-blue-100/90 max-w-xl leading-relaxed">
               تواصل مباشرةً مع أقرب مندوب متاح (موتوسيكل، توك توك، تروسكل، أو سيارة) لتوصيل طلبات الصيدلية، السوبر ماركت، المطاعم، أو أي مشوار — الدفع عند الاستلام.
             </p>
@@ -1006,7 +1009,7 @@ html[data-theme="dark"] #btn-ai-search{background:var(--brand)!important;color:#
           </div>
           <div>
             <label class="block text-xs font-bold text-zinc-700 mb-1">نطاق التوصيل</label>
-            <input id="cour-area" type="text" placeholder="مثال: الصوة وأبوحماد والقرى المجاورة" class="w-full rounded-xl border border-zinc-300 px-3 py-2 text-sm brand-focus">
+            <input id="cour-area" type="text" placeholder="مثال: أبوحماد والقرى المجاورة" class="w-full rounded-xl border border-zinc-300 px-3 py-2 text-sm brand-focus">
           </div>
           <div>
             <label class="block text-xs font-bold text-zinc-700 mb-1">ملاحظة التسعيرة</label>
@@ -1031,21 +1034,23 @@ html[data-theme="dark"] #btn-ai-search{background:var(--brand)!important;color:#
         </div>
         <h2 class="font-black text-xl sm:text-2xl">مين عنده؟ / اطلب خدمة في ثانية</h2>
         <p class="text-xs sm:text-sm text-blue-100 leading-relaxed max-w-2xl">بدل ما سؤالك يضيع وسط تعليقات فيسبوك — اكتبه هنا عشان التجار والحرفيين في قريتك يشوفوه ويتواصلوا معاك مباشرةً على واتساب.</p>
-        <a href="https://www.facebook.com/share/r/1EUikSSNzn/" target="_blank" rel="noopener noreferrer" class="gk-vid-pill is-glass">▶ شاهد شرح «مين عنده؟» بالفيديو</a>
+        <div class="flex flex-wrap items-center gap-2 pt-1">
+          <button type="button" id="btn-jump-req-form" onclick="const f=document.getElementById('req-form'),t=document.getElementById('req-title');if(f){f.scrollIntoView({behavior:'smooth',block:'center'});}if(t){setTimeout(()=>t.focus(),300);}" class="px-4 py-2.5 rounded-xl bg-[#F6B21B] text-[#0F2342] text-xs sm:text-sm font-black shadow min-h-[44px]">+ انشر طلبك الآن</button>
+          <a href="https://www.facebook.com/share/r/1EUikSSNzn/" target="_blank" rel="noopener noreferrer" class="gk-vid-pill is-glass">▶ شاهد شرح «مين عنده؟» بالفيديو</a>
+        </div>
       </div>
 
-      <div id="gk-found-wrap" class="gk-fn-wrap">
-        <h3>📍 لقيناها — شارك توفر الحاجة مع جيرانك</h3>
-        <p class="gk-muted-note">لما تلاقي حاجة سألت عليها (زي بيض بلدي أو دواء أو أنبوبة)، سجّلها هنا. جارك يتحوّل لإجابة بكارت واتساب يفتح بدون تسجيل، ولو التأكيد قديم الكارت نفسه يقول «التوفر محتاج تأكيد».</p>
-        <form id="gk-found-form" class="gk-fn-form-grid">
-          <select id="gk-found-listing" class="full"></select>
-          <input id="gk-found-item" class="full" type="text" placeholder="لقيت إيه؟ (مثال: بيض بلدي، عسل، أنبوبة غاز) *" required>
-          <input id="gk-found-shop" type="text" placeholder="اسم المحل أو المكان *" required>
-          <input id="gk-found-village" type="text" placeholder="القرية (مثال: الصوة)">
-          <input id="gk-found-phone" class="full" type="tel" placeholder="رقم واتساب المحل (اختياري)" dir="ltr">
-          <button type="submit" class="gk-fn-btn is-ok full">✓ لقيته هنا — اعمل كارت واتساب</button>
-        </form>
-        <div id="gk-found-list" class="gk-fn-list"></div>
+      <!-- Open Requests List -->
+      <div class="space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <h3 class="font-black text-base text-zinc-950">الطلبات المفتوحة الآن</h3>
+          <span id="requests-list-count" class="text-xs font-black bg-zinc-100 text-zinc-700 px-3 py-1 rounded-full">0 طلب</span>
+        </div>
+        <div id="requests-list" class="grid grid-cols-1 md:grid-cols-2 gap-3.5"></div>
+        <div id="requests-empty" class="hidden bg-white rounded-3xl border border-dashed border-zinc-300 p-8 text-center space-y-2">
+          <p class="font-black text-sm text-zinc-800">لا توجد طلبات مفتوحة حالياً</p>
+          <p class="text-xs text-zinc-500">كن أول من ينشر طلباً هنا لتجرب سرعة تواصل أهل بلدك وتجارها.</p>
+        </div>
       </div>
 
       <!-- Post New Request Form -->
@@ -1095,25 +1100,30 @@ html[data-theme="dark"] #btn-ai-search{background:var(--brand)!important;color:#
           </label>
           <div id="req-match-preview" class="rd-preview" aria-live="polite" hidden></div>
         </div>
-        <button type="submit" class="w-full sm:w-auto px-6 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-black shadow-sm flex items-center justify-center gap-2 transition">
+        <p class="text-[11px] text-amber-800 bg-amber-50 border border-amber-200 rounded-xl px-3 py-2 font-bold mb-2">⚠️ تنبيه خصوصية: رقم هاتفك يظهر للزوار وأصحاب المحلات للتواصل معك بخصوص طلبك.</p>
+          <button type="submit" class="w-full sm:w-auto px-6 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-black shadow-sm flex items-center justify-center gap-2 transition">
           <i data-lucide="send" class="w-4 h-4"></i>
           <span>نشر الطلب وتوجيهه للمطابقين عبر واتساب</span>
         </button>
       </form>
       <div id="req-dispatch-panel" class="rd-panel" hidden></div>
 
-      <!-- Open Requests List -->
-      <div class="space-y-3">
-        <div class="flex flex-wrap items-center justify-between gap-2">
-          <h3 class="font-black text-base text-zinc-950">الطلبات المفتوحة الآن</h3>
-          <span id="requests-list-count" class="text-xs font-black bg-zinc-100 text-zinc-700 px-3 py-1 rounded-full">0 طلب</span>
+      <details id="gk-found-details" class="gk-found-collapse">
+        <summary>📍 لقيناها — شارك أو تصفح كروت توفر السلع</summary>
+        <div id="gk-found-wrap" class="gk-fn-wrap">
+        <h3>📍 لقيناها — شارك توفر الحاجة مع جيرانك</h3>
+        <p class="gk-muted-note">لما تلاقي حاجة سألت عليها (زي بيض بلدي أو دواء أو أنبوبة)، سجّلها هنا. جارك يتحوّل لإجابة بكارت واتساب يفتح بدون تسجيل، ولو التأكيد قديم الكارت نفسه يقول «التوفر محتاج تأكيد».</p>
+        <form id="gk-found-form" class="gk-fn-form-grid">
+          <select id="gk-found-listing" class="full"></select>
+          <input id="gk-found-item" class="full" type="text" placeholder="لقيت إيه؟ (بيض، دواء، أنبوبة) *" required>
+          <input id="gk-found-shop" type="text" placeholder="اسم المحل *" required>
+          <input id="gk-found-village" type="text" placeholder="القرية">
+          <input id="gk-found-phone" class="full" type="tel" placeholder="رقم واتساب المحل (اختياري)" dir="ltr">
+          <button type="submit" class="gk-fn-btn is-ok full">✓ لقيته هنا — اعمل كارت واتساب</button>
+        </form>
+        <div id="gk-found-list" class="gk-fn-list"></div>
         </div>
-        <div id="requests-list" class="grid grid-cols-1 md:grid-cols-2 gap-3.5"></div>
-        <div id="requests-empty" class="hidden bg-white rounded-3xl border border-dashed border-zinc-300 p-8 text-center space-y-2">
-          <p class="font-black text-sm text-zinc-800">لا توجد طلبات مفتوحة حالياً</p>
-          <p class="text-xs text-zinc-500">كن أول من ينشر طلباً هنا لتجرب سرعة تواصل أهل بلدك وتجارها.</p>
-        </div>
-      </div>
+      </details>
     </section>
 
     <section id="view-provider" class="hidden space-y-5 fade-in">
@@ -1133,10 +1143,10 @@ html[data-theme="dark"] #btn-ai-search{background:var(--brand)!important;color:#
         <p class="gk-muted-note">مثالي لعروض آخر اليوم، المطاعم، المخابز، الخضار، أو تحريك البيع في أوقات الهدوء. يظهر فوراً في الرئيسية مع عدّاد تنازلي وزرار مشاركة واتساب.</p>
         <form id="gk-flash-form" class="gk-flash-form-grid">
           <select id="gk-flash-listing" class="full"></select>
-          <input id="gk-flash-biz" type="text" placeholder="اسم المحل أو النشاط *" required>
-          <input id="gk-flash-village" type="text" placeholder="القرية (مثال: الصوة)">
-          <input id="gk-flash-title" class="full" type="text" placeholder="نص العرض (مثال: خصم 20% على المشويات لأول 10 طلبات) *" required>
-          <input id="gk-flash-phone" type="tel" placeholder="رقم واتساب للتواصل" dir="ltr">
+          <input id="gk-flash-biz" type="text" placeholder="اسم النشاط *" required>
+          <input id="gk-flash-village" type="text" placeholder="القرية">
+          <input id="gk-flash-title" class="full" type="text" placeholder="نص العرض (مثال: خصم 20% الآن) *" required>
+          <input id="gk-flash-phone" type="tel" placeholder="رقم واتساب" dir="ltr">
           <select id="gk-flash-hours">
             <option value="1">لمدة ساعة</option>
             <option value="2" selected>لمدة ساعتين</option>
@@ -1624,10 +1634,10 @@ html[data-theme="dark"] #btn-ai-search{background:var(--brand)!important;color:#
     <div class="bg-white rounded-3xl w-full max-w-2xl max-h-[90vh] flex flex-col overflow-hidden shadow-2xl modal-pop">
       <div class="relative h-48 sm:h-56 bg-zinc-200 shrink-0">
         <img id="det-img" src="" alt="" class="w-full h-full object-cover">
-        <button id="btn-close-detail" class="absolute top-3 left-3 w-9 h-9 rounded-full bg-white/95 text-zinc-900 flex items-center justify-center shadow hover:bg-white">
+        <button id="btn-close-detail" class="absolute top-4 left-4 w-9 h-9 rounded-full bg-white/95 text-zinc-900 flex items-center justify-center shadow hover:bg-white">
           <i data-lucide="x" class="w-5 h-5"></i>
         </button>
-        <button id="btn-share-detail" type="button" title="نسخ ومشاركة تفاصيل النشاط" class="absolute top-3 right-3 px-3 h-9 rounded-full bg-white/95 text-zinc-900 text-xs font-black flex items-center gap-1.5 shadow hover:bg-white">
+        <button id="btn-share-detail" type="button" title="نسخ ومشاركة تفاصيل النشاط" class="absolute top-4 right-4 px-3 h-9 rounded-full bg-white/95 text-zinc-900 text-xs font-black flex items-center gap-1.5 shadow hover:bg-white">
           <i data-lucide="share-2" class="w-3.5 h-3.5 text-emerald-600"></i>
           <span>مشاركة</span>
         </button>
@@ -1656,24 +1666,29 @@ html[data-theme="dark"] #btn-ai-search{background:var(--brand)!important;color:#
           <button type="button" id="btn-det-claim-owner" class="px-3 py-1.5 rounded-lg bg-zinc-950 text-[#FFD100] font-black whitespace-nowrap">هل أنت المالك؟ سجّل دخولك ←</button>
         </div>
 
-        <!-- Direct Contact Buttons (Track Leads!) -->
-        <div class="grid grid-cols-2 sm:grid-cols-3 gap-2">
+        <!-- Direct Contact Buttons (Primary Sticky Bar + Calm More Menu) -->
+        <div class="gk-det-primary-bar">
           <a id="det-wa-btn" href="#" target="_blank" rel="noopener noreferrer" class="bg-emerald-600 hover:bg-emerald-700 text-white font-black py-2.5 rounded-xl text-xs sm:text-sm flex items-center justify-center gap-1.5 shadow-sm">
             <i data-lucide="message-circle" class="w-4 h-4"></i> واتساب مباشر
           </a>
           <a id="det-call-btn" href="#" class="bg-zinc-950 hover:bg-zinc-800 text-[#FFD100] font-black py-2.5 rounded-xl text-xs sm:text-sm flex items-center justify-center gap-1.5 shadow-sm">
             <i data-lucide="phone" class="w-4 h-4"></i> اتصال الآن
           </a>
-          <a id="det-wa-share-btn" href="#" target="_blank" rel="noopener noreferrer" class="col-span-2 sm:col-span-1 border border-zinc-300 hover:bg-zinc-50 text-zinc-800 font-black py-2.5 rounded-xl text-xs flex items-center justify-center gap-1.5">
-            <i data-lucide="send" class="w-3.5 h-3.5 text-emerald-600"></i> أرسل لصديق
-          </a>
-          <button id="det-delivery-btn" type="button" class="col-span-2 sm:col-span-3 bg-amber-50 hover:bg-amber-100 border border-amber-300 text-amber-950 font-black py-2.5 rounded-xl text-xs sm:text-sm flex items-center justify-center gap-1.5 transition">
-            🛵 اطلب توصيل من هذا النشاط
-          </button>
-          <button id="btn-det-qr-card" type="button" class="col-span-2 sm:col-span-3 gk-qr-btn">🪪 بطاقة QR جاهزة للطباعة (علّقها على المحل أو المركبة)</button>
-          <button id="btn-det-found-here" type="button" class="col-span-2 sm:col-span-3 gk-fn-det-btn">✓ لقيت حاجة هنا؟ (سجّلها في «لقيناها» وشاركها)</button>
-          <div id="gk-choice-badge" class="col-span-2 sm:col-span-3 gk-choice-pill is-progress" hidden></div>
         </div>
+        <details class="gk-more-actions">
+          <summary>المزيد (توصيل • مشاركة • QR • لقيناها)</summary>
+          <div class="gk-more-actions-body">
+            <button id="det-delivery-btn" type="button" class="bg-amber-50 hover:bg-amber-100 border border-amber-300 text-amber-950 font-black py-2.5 rounded-xl text-xs sm:text-sm flex items-center justify-center gap-1.5 transition">
+              🛵 اطلب توصيل من هذا النشاط
+            </button>
+            <a id="det-wa-share-btn" href="#" target="_blank" rel="noopener noreferrer" class="border border-zinc-300 bg-white hover:bg-zinc-50 text-zinc-800 font-black py-2.5 rounded-xl text-xs flex items-center justify-center gap-1.5">
+              <i data-lucide="send" class="w-3.5 h-3.5 text-emerald-600"></i> أرسل لصديق
+            </a>
+            <button id="btn-det-qr-card" type="button" class="gk-qr-btn">🪪 بطاقة QR جاهزة للطباعة</button>
+            <button id="btn-det-found-here" type="button" class="gk-fn-det-btn">✓ لقيت حاجة هنا؟ (سجّلها في «لقيناها»)</button>
+            <div id="gk-choice-badge" class="gk-choice-pill is-progress" hidden></div>
+          </div>
+        </details>
 
         <div class="space-y-2.5">
           <div class="flex items-center justify-between gap-2">
@@ -1831,7 +1846,7 @@ html[data-theme="dark"] #btn-ai-search{background:var(--brand)!important;color:#
 
       <!-- Brand Sign-off -->
       <div class="gk-foot-brand">
-        <p class="gk-foot-title">جارك (Garak) — دليلك الذكي في الصوة وأبوحماد والشرقية</p>
+        <p class="gk-foot-title">جارك (Garak) — دليل وخدمات أبوحماد وكل قراها</p>
         <p class="gk-foot-sub">دليل وتوصيل محلي مباشر • 9 وحدات و34 قرية وفق بيانات محافظة الشرقية الرسمية<br>بإشراف مكتبة الرواد — الصوة</p>
       </div>
     </div>
@@ -1899,7 +1914,7 @@ html[data-theme="dark"] #btn-ai-search{background:var(--brand)!important;color:#
     };
     const DEFAULT_SETTINGS = {
       brandName: "جارك",
-      brandSub: "قرى الصوة • مركز أبوحماد • الشرقية",
+      brandSub: "أبوحماد وكل قراها • 34 قرية",
       heroTitle: "كل محلات وخدمات منطقتك في مكان واحد",
       bannerText: "بيانات حقيقية لمحلات وخدمات مركز أبوحماد وقراه من أدلة عامة رسمية • تواصل واتساب واتصال مباشر بدون عمولة",
       showBanner: true,
@@ -2024,7 +2039,7 @@ html[data-theme="dark"] #btn-ai-search{background:var(--brand)!important;color:#
       return {
         settings: { ...DEFAULT_SETTINGS },
         profile: null,
-        favorites: ["ab1", "ab10"],
+        favorites: [],
         customCategories: [],
         customVillages: [],
         listings: [
@@ -2048,7 +2063,7 @@ html[data-theme="dark"] #btn-ai-search{background:var(--brand)!important;color:#
           },
           {
             id: "ab3", name: "صيدلية د. عاطف محمد", category: "صيدليات وعيادات", village: "الصوة",
-            address: "54 مساكن طابا، قرية الصوة، مركز أبوحماد", phone: "", hours: "يومياً — يُرجى التحديث من المالك",
+            address: "54 مساكن طابا، قرية الصوة، مركز أبوحماد", phone: "", hours: "مواعيد العمل تُؤكَّد بالتواصل",
             open24h: false, verified: false, plan: "مجاني", active: true, views: 0, clicks: 0,
             source: "يلوبيدجز مصر", ownerClaimed: false, ownerPinHash: null, ownerSalt: null,
             offer: "", image: IMAGES.pharmacy,
@@ -2201,7 +2216,7 @@ html[data-theme="dark"] #btn-ai-search{background:var(--brand)!important;color:#
           },
           {
             id: "ab20", name: "صيدلية د. طارق حسين محمد المسلمي", category: "صيدليات وعيادات", village: "عمريط",
-            address: "ناحية عمريط، الوحدة المحلية بالصوة، أبوحماد، الشرقية", phone: "0553481122", hours: "يومياً — يُرجى التحديث من المالك",
+            address: "ناحية عمريط، الوحدة المحلية بالصوة، أبوحماد، الشرقية", phone: "0553481122", hours: "مواعيد العمل تُؤكَّد بالتواصل",
             open24h: false, verified: false, plan: "مجاني", active: true, views: 0, clicks: 0,
             source: "دليل 140 أونلاين الرسمي (140online.com)", ownerClaimed: false, ownerPinHash: null, ownerSalt: null,
             offer: "", image: IMAGES.pharmacy,
@@ -2327,7 +2342,7 @@ html[data-theme="dark"] #btn-ai-search{background:var(--brand)!important;color:#
           },
           {
             id: "ab34", name: "مكتبة وليد", category: "مكتبات وقرطاسية وطباعة", village: "مركز أبوحماد",
-            address: "شارع الزهور، أبوحماد، الشرقية", phone: "01228810146", hours: "يومياً — يُرجى التحديث من المالك",
+            address: "شارع الزهور، أبوحماد، الشرقية", phone: "01228810146", hours: "مواعيد العمل تُؤكَّد بالتواصل",
             open24h: false, verified: false, plan: "مجاني", active: true, views: 0, clicks: 0,
             source: "دليل 140 (dalil140.com)", ownerClaimed: false, ownerPinHash: null, ownerSalt: null,
             offer: "", image: IMAGES.bookstore,
@@ -2336,7 +2351,7 @@ html[data-theme="dark"] #btn-ai-search{background:var(--brand)!important;color:#
           },
           {
             id: "ab35", name: "مكتبة الفارابي", category: "مكتبات وقرطاسية وطباعة", village: "مركز أبوحماد",
-            address: "حي المغازي، شارع صيدلية د. منى بكري، أبوحماد", phone: "01012829207", hours: "يومياً — يُرجى التحديث من المالك",
+            address: "حي المغازي، شارع صيدلية د. منى بكري، أبوحماد", phone: "01012829207", hours: "مواعيد العمل تُؤكَّد بالتواصل",
             open24h: false, verified: false, plan: "مجاني", active: true, views: 0, clicks: 0,
             source: "صفحة الموزعين المعتمدين (mr-ahmed-adel.com)", ownerClaimed: false, ownerPinHash: null, ownerSalt: null,
             offer: "", image: IMAGES.bookstore,
@@ -2345,7 +2360,7 @@ html[data-theme="dark"] #btn-ai-search{background:var(--brand)!important;color:#
           },
           {
             id: "ab36", name: "مطعم القرش (مأكولات بحرية)", category: "مطاعم ومأكولات", village: "مركز أبوحماد",
-            address: "برج أباظة، مركز أبوحماد، الشرقية", phone: "0553418168", hours: "يومياً — يُرجى التحديث من المالك",
+            address: "برج أباظة، مركز أبوحماد، الشرقية", phone: "0553418168", hours: "مواعيد العمل تُؤكَّد بالتواصل",
             open24h: false, verified: false, plan: "مجاني", active: true, views: 0, clicks: 0,
             source: "دليل 140 أونلاين الرسمي (140online.com)", ownerClaimed: false, ownerPinHash: null, ownerSalt: null,
             offer: "", image: IMAGES.restaurant,
@@ -2354,7 +2369,7 @@ html[data-theme="dark"] #btn-ai-search{background:var(--brand)!important;color:#
           },
           {
             id: "ab37", name: "سوبر ماركت شيخون", category: "سوبر ماركت وتموين", village: "مركز أبوحماد",
-            address: "شارع سعد زغلول، مركز أبوحماد، الشرقية", phone: "0553414550", hours: "يومياً — يُرجى التحديث من المالك",
+            address: "شارع سعد زغلول، مركز أبوحماد، الشرقية", phone: "0553414550", hours: "مواعيد العمل تُؤكَّد بالتواصل",
             open24h: false, verified: false, plan: "مجاني", active: true, views: 0, clicks: 0,
             source: "دليل 140 أونلاين الرسمي (140online.com)", ownerClaimed: false, ownerPinHash: null, ownerSalt: null,
             offer: "", image: IMAGES.grocery,
@@ -2363,7 +2378,7 @@ html[data-theme="dark"] #btn-ai-search{background:var(--brand)!important;color:#
           },
           {
             id: "ab38", name: "صيدلية مصر (أبوحماد)", category: "صيدليات وعيادات", village: "مركز أبوحماد",
-            address: "شارع بورسعيد، مركز أبوحماد، الشرقية", phone: "0553400450", hours: "يومياً — يُرجى التحديث من المالك",
+            address: "شارع بورسعيد، مركز أبوحماد، الشرقية", phone: "0553400450", hours: "مواعيد العمل تُؤكَّد بالتواصل",
             open24h: false, verified: false, plan: "مجاني", active: true, views: 0, clicks: 0,
             source: "دليل 140 أونلاين الرسمي (140online.com)", ownerClaimed: false, ownerPinHash: null, ownerSalt: null,
             offer: "", image: IMAGES.pharmacy,
@@ -3260,8 +3275,8 @@ html[data-theme="dark"] #btn-ai-search{background:var(--brand)!important;color:#
               </div>
               <div class="space-y-2.5 pt-2 border-t border-zinc-100">
                 <div class="flex items-center justify-between text-xs font-semibold text-slate-500">
-                  <span class="inline-flex items-center gap-1"><i data-lucide="eye" class="w-3.5 h-3.5"></i> ${Number(l.views) || 0} مشاهدة</span>
-                  <span class="card-clicks-count inline-flex items-center gap-1"><i data-lucide="message-circle" class="w-3.5 h-3.5"></i> ${Number(l.clicks) || 0} تواصل مباشر</span>
+                  ${(Number(l.views) || 0) > 0 ? `<span class="inline-flex items-center gap-1"><i data-lucide="eye" class="w-3.5 h-3.5"></i> ${Number(l.views)} مشاهدة</span>` : ""}
+                  ${(Number(l.clicks) || 0) > 0 ? `<span class="card-clicks-count inline-flex items-center gap-1"><i data-lucide="message-circle" class="w-3.5 h-3.5"></i> ${Number(l.clicks)} تواصل مباشر</span>` : `<span class="card-clicks-count inline-flex items-center gap-1"></span>`}
                 </div>
                 <div class="flex items-center gap-1.5">
                   ${canWa ? `<a href="${esc(waHref)}" target="_blank" rel="noopener noreferrer" class="card-wa-btn flex-1 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-black py-2 rounded-xl flex items-center justify-center gap-1.5 transition" data-id="${esc(l.id)}"><i data-lucide="message-circle" class="w-3.5 h-3.5"></i> واتساب</a>` : ""}
@@ -3288,7 +3303,7 @@ html[data-theme="dark"] #btn-ai-search{background:var(--brand)!important;color:#
         if (l) {
           l.clicks = (Number(l.clicks) || 0) + 1;
           const cnt = a.closest(".listing-card")?.querySelector(".card-clicks-count");
-          if (cnt) cnt.innerHTML = `<i data-lucide="message-circle" class="w-3.5 h-3.5"></i> ${l.clicks} تواصل مباشر`; if (window.lucide) lucide.createIcons();
+          if (cnt) cnt.innerHTML = `<i data-lucide="message-circle" class="w-3.5 h-3.5"></i> ${Number(l.clicks) || 0} تواصل مباشر`; if (window.lucide) lucide.createIcons();
           if (window.GARAK_CLOUD?.bumpMetric) window.GARAK_CLOUD.bumpMetric(l.id, "click");
           pushNotification("engage", `نقرة تواصل جديدة على ${l.name}`, `قناة: ${a.classList.contains("card-wa-btn") ? "واتساب" : "اتصال"} • إجمالي التواصل: ${l.clicks}`);
           saveState();
@@ -3430,7 +3445,7 @@ html[data-theme="dark"] #btn-ai-search{background:var(--brand)!important;color:#
         const oldCheck = document.getElementById("live-checkin-wrap");
         if (oldCheck) oldCheck.remove();
         const isLive = isLiveNow(l);
-        const canCheckIn = !window.GARAK_CLOUD?.enabled || !!window.GARAK_CLOUD.isAdmin || (!!window.GARAK_CLOUD.user && l._owner === window.GARAK_CLOUD.user.id);
+        const canCheckIn = !!(window.GARAK_CLOUD?.enabled && (window.GARAK_CLOUD.isAdmin || (window.GARAK_CLOUD.user && l._owner === window.GARAK_CLOUD.user.id)));
         if (canCheckIn || isLive) {
           const wrap = document.createElement("div");
           wrap.id = "live-checkin-wrap";
@@ -3629,8 +3644,8 @@ html[data-theme="dark"] #btn-ai-search{background:var(--brand)!important;color:#
           <td class="px-4 py-3 font-bold text-zinc-950">${esc(l.name)}</td>
           <td class="px-4 py-3"><span class="inline-block bg-amber-50 text-amber-900 px-2 py-0.5 rounded-lg font-bold">${esc(l.category)}</span></td>
           <td class="px-4 py-3"><span class="inline-block bg-zinc-100 text-zinc-800 px-2.5 py-0.5 rounded-full font-bold">${esc(l.village)}</span></td>
-          <td class="px-4 py-3 font-black">${l.views}</td>
-          <td class="px-4 py-3 font-black text-emerald-700">${l.clicks}</td>
+          <td class="px-4 py-3 font-black">${esc(Number(l.views) || 0)}</td>
+          <td class="px-4 py-3 font-black text-emerald-700">${esc(Number(l.clicks) || 0)}</td>
           <td class="px-4 py-3">
             <select class="sel-plan rounded-lg border border-zinc-300 px-2 py-1 font-bold bg-white" data-id="${l.id}">
               ${Object.keys(PLAN_PRICES).map(p => `<option value="${p}" ${l.plan === p ? "selected" : ""}>${p} (${PLAN_PRICES[p]} ج.م)</option>`).join("")}
@@ -3652,7 +3667,7 @@ html[data-theme="dark"] #btn-ai-search{background:var(--brand)!important;color:#
         </tr>
       `).join("");
 
-      document.getElementById("tfoot-listings").innerHTML = `<tr><td colspan="3" class="px-4 py-3">الإجمالي (${list.length} نشاط)</td><td class="px-4 py-3">${list.reduce((a, l) => a + l.views, 0)}</td><td class="px-4 py-3 text-emerald-800">${list.reduce((a, l) => a + l.clicks, 0)}</td><td colspan="5" class="px-4 py-3 text-amber-800">MRR: ${list.reduce((a, l) => a + (PLAN_PRICES[l.plan] || 0), 0)} ج.م/شهر</td></tr>`;
+      document.getElementById("tfoot-listings").innerHTML = `<tr><td colspan="3" class="px-4 py-3">الإجمالي (${list.length} نشاط)</td><td class="px-4 py-3">${list.reduce((a, l) => a + (Number(l.views) || 0), 0)}</td><td class="px-4 py-3 text-emerald-800">${list.reduce((a, l) => a + (Number(l.clicks) || 0), 0)}</td><td colspan="5" class="px-4 py-3 text-amber-800">MRR: ${list.reduce((a, l) => a + (PLAN_PRICES[l.plan] || 0), 0)} ج.م/شهر</td></tr>`;
 
       document.querySelectorAll(".sel-plan").forEach(s => s.addEventListener("change", () => {
         const l = state.listings.find(x => x.id === s.dataset.id); if (l) { l.plan = s.value; saveState(); renderAdmin(); showToast(`تم تحديث باقة ${l.name}`); }
@@ -4762,7 +4777,19 @@ html[data-theme="dark"] #btn-ai-search{background:var(--brand)!important;color:#
           };
         });
         grid.querySelectorAll("[data-rate-courier]").forEach(btn => {
-          btn.onclick = () => openCourierReviewModal(btn.dataset.rateCourier, btn.dataset.rateName, "");
+          btn.onclick = () => {
+            const c = window.GARAK_CLOUD;
+            const o = (Array.isArray(deliveryOrdersData) ? deliveryOrdersData : []).find(x =>
+              x.courier_id === btn.dataset.rateCourier
+              && x.status === "delivered"
+              && x.owner === c?.user?.id
+              && !(Array.isArray(courierReviewsData) ? courierReviewsData : []).some(r => r.order_id === x.id)
+            );
+            if (c?.enabled && c.user && !c.isAdmin && !o) {
+              return showToast("التقييم متاح بعد طلب تم تسليمه مع هذا المندوب");
+            }
+            openCourierReviewModal(btn.dataset.rateCourier, btn.dataset.rateName, o?.id || "");
+          };
         });
         grid.querySelectorAll("[data-toggle-avail]").forEach(btn => {
           btn.onclick = async () => {
@@ -5324,7 +5351,7 @@ html[data-theme="dark"] #btn-ai-search{background:var(--brand)!important;color:#
       } else {
         items.push({
           action: "prices",
-          html: `📈 <span class="garak-ticker-val">أسعار اليوم</span> في الصوة وأبوحماد — اضغط هنا لإضافة أول سعر من السوق`
+          html: `📈 <span class="garak-ticker-val">أسعار اليوم</span> في أبوحماد وكل قراها — اضغط هنا لإضافة أول سعر من السوق`
         });
       }
 
@@ -5860,9 +5887,9 @@ html[data-theme="dark"] #btn-ai-search{background:var(--brand)!important;color:#
   const ids = new Set(rows.map(r => r.id));
   state.listings = [
     ...rows.map(r => ({
+      ...r.data,
       views: Number(r.views) || 0,
       clicks: Number(r.clicks) || 0,
-      ...r.data,
       id: r.id,
       reviews: reviewsByListing[r.id] || [],
       _cloud: true,
@@ -6760,5 +6787,11 @@ ${GARAK_URL}`;
   </script>
   <script src="./growth.js"></script>
   <script src="./found.js"></script>
+<script>
+  (function(){
+    var f=document.getElementById("gk-prices-fold");
+    if(f && window.innerWidth >= 1024) f.open = true;
+  })();
+</script>
 </body>
 </html>

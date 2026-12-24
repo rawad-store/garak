@@ -190,6 +190,8 @@
       if (navBtn) navBtn.click();
     } catch (_) {}
     setTimeout(() => {
+      const det = document.getElementById("gk-found-details");
+      if (det) det.open = true;
       const wrap = document.getElementById("gk-found-wrap");
       if (wrap) wrap.scrollIntoView({ behavior: "smooth", block: "start" });
       if (prefill) {
@@ -283,7 +285,7 @@
         <div class="gk-fn-strip is-empty">
           <div class="gk-fn-strip-text">
             <strong>📍 لقيناها — وفّر مشوارك ومشوار جارك</strong>
-            <span>لقيت سلعة أو خدمة في الصوة أو أبوحماد؟ سجّلها ككارت يتبعت على واتساب فوراً</span>
+            <span>لقيت سلعة أو خدمة في أبوحماد أو أي قرية؟ سجّلها ككارت يتبعت على واتساب فوراً</span>
           </div>
           <button type="button" id="gk-fn-home-add" class="gk-fn-btn is-ok">+ لقيته هنا</button>
         </div>`;
@@ -483,4 +485,19 @@
     refresh: renderAll,
     openFoundCard
   };
+})();
+
+/* v56: keep primary WhatsApp/Call bar pinned outside scroll container */
+(() => {
+  const moveBar = () => {
+    const bar = document.querySelector(".gk-det-primary-bar");
+    const modal = document.getElementById("modal-detail");
+    if (bar && modal && bar.parentElement && bar.parentElement.parentElement === modal.firstElementChild) {
+      bar.parentElement.after(bar);
+    } else if (bar && bar.parentElement && bar.parentElement.classList.contains("overflow-y-auto")) {
+      bar.parentElement.after(bar);
+    }
+  };
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", moveBar);
+  else moveBar();
 })();

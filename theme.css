@@ -554,7 +554,7 @@ html[data-theme="dark"] .pb-card {
   align-items: center;
   justify-content: center;
   cursor: pointer;
-  z-index: 80;
+  z-index: 30;
   opacity: 0;
   pointer-events: none;
   transform: translateY(14px) scale(0.86);
@@ -2099,6 +2099,7 @@ html[data-theme="dark"] .gk-vid-card {
 }
 .gk-digest-price-chip strong { font-size: 13px; color: #0f2342; font-weight: 900; font-variant-numeric: tabular-nums; }
 .gk-digest-editor { display: flex; flex-direction: column; gap: 7px; }
+.gk-digest-editor[hidden] { display: none !important; }
 .gk-digest-editor input {
   width: 100%;
   padding: 9px 11px;
@@ -2215,8 +2216,8 @@ html[data-theme="dark"] .gk-vid-card {
 }
 .gk-qr-close {
   position: absolute;
-  top: 10px;
-  left: 10px;
+  top: 22px;
+  left: 22px;
   width: 32px;
   height: 32px;
   border-radius: 999px;
@@ -2312,10 +2313,44 @@ html[data-theme="dark"] .gk-qr-btn {
 }
 
 @media print {
-  body * { visibility: hidden !important; }
-  #gk-qr-poster, #gk-qr-poster * { visibility: visible !important; }
-  #gk-qr-modal { position: fixed !important; inset: 0 !important; background: #fff !important; }
-  #gk-qr-poster { position: fixed !important; inset: 20mm auto auto 50% !important; transform: translateX(-50%) !important; width: 120mm !important; box-shadow: none !important; }
+  @page { size: A4 portrait; margin: 12mm; }
+  html, body {
+    height: auto !important;
+    min-height: 0 !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    background: #ffffff !important;
+    overflow: visible !important;
+  }
+  body > *:not(#gk-qr-modal) { display: none !important; }
+  #gk-qr-modal {
+    position: static !important;
+    inset: auto !important;
+    display: flex !important;
+    align-items: flex-start !important;
+    justify-content: center !important;
+    padding: 0 !important;
+    background: #ffffff !important;
+    backdrop-filter: none !important;
+  }
+  .gk-qr-dialog {
+    max-width: 100% !important;
+    max-height: none !important;
+    overflow: visible !important;
+    background: #ffffff !important;
+    box-shadow: none !important;
+    padding: 0 !important;
+    border-radius: 0 !important;
+  }
+  #gk-qr-poster {
+    position: static !important;
+    transform: none !important;
+    width: 130mm !important;
+    margin: 15mm auto !important;
+    box-shadow: none !important;
+    break-inside: avoid !important;
+    page-break-inside: avoid !important;
+  }
   .no-print { display: none !important; }
 }
 
@@ -2583,4 +2618,298 @@ html[data-theme="dark"] .gk-btn-mini.is-wa {
 }
 html[data-theme="dark"] .gk-muted-note {
   color: #94a3b8;
+}
+
+/* === GARAK v52 MOBILE MOTION & VISUAL CRAFT POLISH === */
+@keyframes gk-pop-in {
+  from { opacity: 0; transform: translateY(14px) scale(0.97); }
+  to   { opacity: 1; transform: translateY(0) scale(1); }
+}
+.gk-qr-dialog,
+.gk-fn-dialog,
+.gg-sheet {
+  animation: gk-pop-in 0.24s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+/* Native-feeling horizontal snap carousel for Flash Deals */
+.gk-flash-track {
+  scroll-snap-type: x proximity;
+  scrollbar-width: none;
+  padding-inline: 2px;
+}
+.gk-flash-track::-webkit-scrollbar { display: none; }
+.gk-flash-card { scroll-snap-align: start; }
+
+/* Tactile micro-interactions & 44px mobile touch targets */
+.gk-flash-cta,
+.gk-btn-wa-solid,
+.gk-btn-copy-soft,
+.gk-qr-btn,
+.gk-fn-det-btn,
+.gk-fn-btn {
+  min-height: 44px;
+  transition: transform 0.13s cubic-bezier(0.22, 1, 0.36, 1), filter 0.15s ease, box-shadow 0.15s ease;
+}
+.gk-flash-cta:active,
+.gk-btn-wa-solid:active,
+.gk-btn-copy-soft:active,
+.gk-qr-btn:active,
+.gk-fn-det-btn:active,
+.gk-fn-btn:active,
+.gk-vil-chip:active,
+.gk-flash-card:active {
+  transform: scale(0.975);
+}
+.gk-btn-wa-solid {
+  box-shadow: 0 8px 18px -10px rgba(16, 185, 129, 0.65);
+}
+.gk-flash-cta {
+  box-shadow: 0 8px 18px -10px rgba(15, 35, 66, 0.55);
+}
+
+/* Crisp accessible focus rings on forms */
+.gk-flash-form-grid input:focus-visible,
+.gk-flash-form-grid select:focus-visible,
+.gk-fn-form-grid input:focus-visible,
+.gk-fn-form-grid select:focus-visible,
+.gk-digest-editor input:focus-visible {
+  outline: none;
+  border-color: #164A8A;
+  box-shadow: 0 0 0 3px rgba(22, 74, 138, 0.18);
+  background: #ffffff;
+}
+html[data-theme="dark"] .gk-flash-form-grid input:focus-visible,
+html[data-theme="dark"] .gk-flash-form-grid select:focus-visible,
+html[data-theme="dark"] .gk-fn-form-grid input:focus-visible,
+html[data-theme="dark"] .gk-fn-form-grid select:focus-visible,
+html[data-theme="dark"] .gk-digest-editor input:focus-visible {
+  border-color: #f6b21b;
+  box-shadow: 0 0 0 3px rgba(246, 178, 27, 0.24);
+  background: #0f1c32;
+}
+
+/* Tabular numbers & balanced card rhythm */
+.gk-vil-count,
+.gk-digest-price-chip strong,
+.gk-flash-timer {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Safe-area bottom padding on mobile so footer never collides with bottom nav */
+@media (max-width: 767px) {
+  .gk-footer {
+    padding-bottom: calc(116px + env(safe-area-inset-bottom, 0px)) !important;
+  }
+  .gk-flash-card { min-width: 260px; }
+  .gk-vil-chip { padding: 10px 6px; }
+}
+
+/* Reduced motion respect */
+@media (prefers-reduced-motion: reduce) {
+  .gk-qr-dialog,
+  .gk-fn-dialog,
+  .gg-sheet { animation: none !important; }
+  .gk-flash-cta,
+  .gk-btn-wa-solid,
+  .gk-btn-copy-soft,
+  .gk-qr-btn,
+  .gk-fn-det-btn,
+  .gk-fn-btn,
+  .gk-vil-chip,
+  .gk-flash-card { transition: none !important; }
+}
+
+/* === GARAK v55 — MISSING TAILWIND POSITION UTILITIES FIX === */
+.top-1\.5 { top: 0.375rem; }
+.top-4 { top: 1rem; }
+.top-20 { top: 5rem; }
+.right-0\.5 { right: 0.125rem; }
+.right-1\.5 { right: 0.375rem; }
+.right-4 { right: 1rem; }
+.right-16 { right: 4rem; }
+.left-1 { left: 0.25rem; }
+.left-4 { left: 1rem; }
+.left-16 { left: 4rem; }
+.left-20 { left: 5rem; }
+.bottom-0\.5 { bottom: 0.125rem; }
+.bottom-5 { bottom: 1.25rem; }
+.bottom-16 { bottom: 4rem; }
+.bottom-24 { bottom: 6rem; }
+
+/* === GARAK v55 — DE-CLUTTER & CALM MOBILE UX === */
+html { scroll-behavior: smooth; }
+
+/* Sticky primary WhatsApp + Call row inside #modal-detail */
+.gk-det-primary-bar {
+  position: static;
+  flex-shrink: 0;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  padding: 10px 16px calc(10px + env(safe-area-inset-bottom, 0px));
+  background: #ffffff;
+  border-top: 1px solid #e2e8f0;
+}
+.gk-det-primary-bar a { min-height: 44px; }
+html[data-theme="dark"] .gk-det-primary-bar {
+  background: #0f1c32;
+  border-top-color: rgba(255, 255, 255, 0.14);
+}
+@media (max-width: 639px) {
+  body .hero-surface { padding: 16px 14px !important; }
+}
+
+/* Collapsible secondary actions inside #modal-detail */
+.gk-more-actions {
+  border: 1px solid #e2e8f0;
+  border-radius: 14px;
+  background: #f8fafc;
+  overflow: hidden;
+}
+.gk-more-actions > summary {
+  list-style: none;
+  cursor: pointer;
+  padding: 11px 14px;
+  font-size: 12.5px;
+  font-weight: 900;
+  color: #0f2342;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 44px;
+}
+.gk-more-actions > summary::-webkit-details-marker { display: none; }
+.gk-more-actions > summary::after { content: "▾"; font-size: 14px; transition: transform 0.2s ease; }
+.gk-more-actions[open] > summary::after { transform: rotate(180deg); }
+.gk-more-actions-body {
+  padding: 0 10px 10px;
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 7px;
+}
+html[data-theme="dark"] .gk-more-actions {
+  background: #152540;
+  border-color: rgba(255, 255, 255, 0.14);
+}
+html[data-theme="dark"] .gk-more-actions > summary { color: #f8fafc; }
+
+/* Collapsible «لقيناها» drawer inside #view-requests so open requests appear first */
+.gk-found-collapse {
+  border: 1px solid #6ee7b7;
+  border-radius: 20px;
+  background: #ecfdf5;
+  overflow: hidden;
+}
+.gk-found-collapse > summary {
+  list-style: none;
+  cursor: pointer;
+  padding: 13px 16px;
+  font-size: 13.5px;
+  font-weight: 900;
+  color: #065f46;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 48px;
+}
+.gk-found-collapse > summary::-webkit-details-marker { display: none; }
+.gk-found-collapse > summary::after { content: "فتح ▾"; font-size: 12px; opacity: 0.85; }
+.gk-found-collapse[open] > summary::after { content: "إغلاق ▴"; }
+.gk-found-collapse .gk-fn-wrap {
+  border: none;
+  border-top: 1px solid #a7f3d0;
+  border-radius: 0;
+  box-shadow: none;
+}
+html[data-theme="dark"] .gk-found-collapse {
+  background: rgba(16, 185, 129, 0.12);
+  border-color: rgba(52, 211, 153, 0.35);
+}
+html[data-theme="dark"] .gk-found-collapse > summary { color: #6ee7b7; }
+
+/* === GARAK v57 — COMPACT ABOVE-THE-FOLD MOBILE === */
+.gk-prices-fold {
+  border-radius: 18px;
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  overflow: hidden;
+}
+.gk-prices-fold > summary {
+  list-style: none;
+  cursor: pointer;
+  padding: 11px 14px;
+  font-size: 13px;
+  font-weight: 900;
+  color: #0f2342;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 46px;
+}
+.gk-prices-fold > summary::-webkit-details-marker { display: none; }
+.gk-prices-fold > summary::after { content: "عرض ▾"; font-size: 11.5px; color: #164a8a; }
+.gk-prices-fold[open] > summary::after { content: "إخفاء ▴"; }
+.gk-prices-fold[open] > #prices-section {
+  border: none !important;
+  border-top: 1px solid #e2e8f0 !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+}
+html[data-theme="dark"] .gk-prices-fold {
+  background: #0f1c32;
+  border-color: rgba(255, 255, 255, 0.14);
+}
+html[data-theme="dark"] .gk-prices-fold > summary { color: #f8fafc; }
+html[data-theme="dark"] .gk-prices-fold > summary::after { color: #fde68a; }
+
+@media (max-width: 639px) {
+  #view-directory { gap: 12px; }
+  body .hero-surface {
+    padding: 14px 12px !important;
+    border-radius: 20px !important;
+  }
+  body .hero-surface .space-y-4 > :not([hidden]) ~ :not([hidden]) {
+    margin-top: 0.55rem !important;
+  }
+  /* Hide long marketing subtitle & secondary KPI boxes on small phones so shops come up fast */
+  body .hero-surface p.opacity-90,
+  body .hero-surface .lg\:col-span-4 {
+    display: none !important;
+  }
+  #site-hero-title {
+    font-size: 19px !important;
+    line-height: 1.25 !important;
+  }
+  body .hero-surface .hero-search-dock {
+    padding: 4px !important;
+    flex-direction: row !important;
+    align-items: center !important;
+  }
+  body .hero-surface .hero-search-dock input {
+    padding-top: 8px !important;
+    padding-bottom: 8px !important;
+    font-size: 13px !important;
+  }
+  body .hero-surface #btn-ai-search {
+    padding: 8px 14px !important;
+    font-size: 12px !important;
+    white-space: nowrap !important;
+  }
+  /* Slim single-row home banners */
+  .gk-flash-empty,
+  .gk-fn-strip {
+    padding: 9px 12px !important;
+    gap: 6px !important;
+    border-radius: 14px !important;
+  }
+  .gk-flash-empty-text span,
+  .gk-fn-strip-text span {
+    display: none !important;
+  }
+  .gk-flash-cta,
+  .gk-fn-strip .gk-fn-btn {
+    min-height: 36px !important;
+    padding: 6px 12px !important;
+    font-size: 11.5px !important;
+  }
 }

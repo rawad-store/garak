@@ -292,7 +292,7 @@
       day: "numeric",
       month: "long"
     });
-    const lines = [`☀️ نشرة جارك اليومية — ${today}`, "📍 وحدة الصوة • مركز أبوحماد"];
+    const lines = [`☀️ نشرة جارك اليومية — ${today}`, "📍 مركز أبوحماد • 34 قرية"];
     if (note.pharmacy) lines.push(`💊 صيدلية المناوبة: ${note.pharmacy}`);
     if (note.notice) lines.push(`📣 تنبيه اليوم: ${note.notice}`);
 
@@ -322,7 +322,7 @@
       <div class="gk-digest-top">
         <div>
           <span class="gk-digest-pill">☀️ نشرة البلد • ${esc(today)}</span>
-          <h3 class="gk-digest-title">ملخص الصوة وأبوحماد في 10 ثواني</h3>
+          <h3 class="gk-digest-title">ملخص أبوحماد وكل قراها في 10 ثواني</h3>
         </div>
         ${isAdminUser() ? `<button type="button" id="gk-digest-edit-btn" class="gk-btn-mini">✏️ تعديل</button>` : ""}
       </div>

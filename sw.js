@@ -1,4 +1,5 @@
-const CACHE_NAME = "garak-pwa-v52";
+const CACHE_NAME = "garak-pwa-v57";
+const NETWORK_TIMEOUT_MS = 3000;
 const APP_SHELL = [
   "./",
   "./index.html",
@@ -34,6 +35,13 @@ self.addEventListener("activate", event => {
   self.clients.claim();
 });
 
+function fetchWithTimeout(req, ms) {
+  if (typeof AbortController === "undefined") return fetch(req);
+  const ctrl = new AbortController();
+  const tid = setTimeout(() => ctrl.abort(), ms);
+  return fetch(req, { signal: ctrl.signal }).finally(() => clearTimeout(tid));
+}
+
 self.addEventListener("fetch", event => {
   const req = event.request;
   if (req.method !== "GET") return;
@@ -55,10 +63,10 @@ self.addEventListener("fetch", event => {
     return;
   }
 
-  // Network-first for same-origin assets so updates appear immediately
+  // Network-first with 3s timeout for same-origin assets (fast on weak mobile data)
   if (url.origin === self.location.origin) {
     event.respondWith(
-      fetch(req)
+      fetchWithTimeout(req, NETWORK_TIMEOUT_MS)
         .then(res => {
           if (res && res.status === 200) {
             const copy = res.clone();
@@ -69,7 +77,7 @@ self.addEventListener("fetch", event => {
         .catch(() => caches.match(req).then(cached => {
           if (cached) return cached;
           if (req.mode === "navigate") return caches.match("./index.html");
-          return new Response("", { status: 504, statusText: "Offline" });
+          return fetch(req).catch(() => new Response("", { status: 504, statusText: "Offline" }));
         }))
     );
   }
