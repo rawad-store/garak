@@ -3,6 +3,7 @@
 -- الترتيب الكامل المعتمد في Supabase SQL Editor:
 --   1. setup.sql  2. delivery-setup.sql  3. subscriptions-setup.sql
 --   4. security-hardening.sql  5. trust-setup.sql  6. assign-owner.sql  7. enable-realtime.sql
+--   8. security-patch-v54.sql  9. security-patch-v58.sql
 
 -- إعداد قاعدة بيانات منصة جارك (Garak) على Supabase
 -- يُنفّذ هذا الملف مرة واحدة داخل SQL Editor في لوحة تحكم Supabase.
@@ -286,6 +287,7 @@ security definer
 set search_path = public
 as $$
 begin
+  if p_kind not in ('view', 'click') then return; end if;
   perform set_config('app.garak_metric_bump', '1', true);
   if p_kind = 'view' then
     update public.listings set views = views + 1 where id = p_id and approved = true;

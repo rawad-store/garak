@@ -11,6 +11,8 @@ create extension if not exists pgcrypto with schema extensions;
 --   5. trust-setup.sql  <-- هذا الملف
 --   6. assign-owner.sql
 --   7. enable-realtime.sql
+--   8. security-patch-v54.sql
+--   9. security-patch-v58.sql
 -- يشمل:
 --   - خزنة معزولة لكود الاستلام السري (delivery_order_secrets) لا يقرأها المندوب أبداً
 --   - منع تحويل الطلب إلى «تم التسليم» مباشرة بدون التحقق من الكود عبر RPC
@@ -182,7 +184,7 @@ begin
 
   if old.courier_id is not null then
     select exists (
-      select 1 from public.couriers c where c.id = old.courier_id and c.owner = auth.uid()
+      select 1 from public.couriers c where c.id = old.courier_id and c.owner = auth.uid() and c.approved = true
     ) into v_is_courier;
   end if;
 
@@ -272,7 +274,7 @@ begin
 
   if v_ord.courier_id is not null then
     select exists (
-      select 1 from public.couriers c where c.id = v_ord.courier_id and c.owner = auth.uid()
+      select 1 from public.couriers c where c.id = v_ord.courier_id and c.owner = auth.uid() and c.approved = true
     ) into v_is_courier;
   end if;
 

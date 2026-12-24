@@ -2,6 +2,7 @@
 <html lang="ar" dir="rtl">
 <head>
   <meta charset="UTF-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://*.supabase.co; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob: https:; connect-src 'self' https://*.supabase.co wss://*.supabase.co https://fonts.googleapis.com https://fonts.gstatic.com; object-src 'none'; base-uri 'self';">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>جارك | Garak — دليل وخدمات أبوحماد وكل قراها</title>
   <meta name="description" content="كل محلات وخدمات وحرفيي وتوصيل مركز أبوحماد و34 قرية • أسعار اليوم • مين عنده؟ • لقيناها — تواصل مباشر واتساب واتصال بدون عمولة.">
@@ -27,12 +28,11 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="جارك">
-    <script src="vendor/lucide.js"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Alexandria:wght@600;700;800;900&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
   <style>
-    * { font-family: 'Cairo', system-ui, -apple-system, sans-serif; -webkit-tap-highlight-color: transparent; }
+    * { font-family: 'IBM Plex Sans Arabic', system-ui, -apple-system, sans-serif; -webkit-tap-highlight-color: transparent; }
     html, body { overflow-x: hidden; max-width: 100vw; scroll-behavior: smooth; }
     :root {
       --brand: #FFD100;
@@ -354,7 +354,7 @@
 </style>
 <style id="garak-redesign">
 :root{--ink:#10213F;--sign:#164A8A;--sign-deep:#0F3666;--wall:#F3F5F4;--line:#DCE2E4;--brand:#F6B21B;--brand-ink:#10213F}
-*{font-family:'IBM Plex Sans Arabic','Cairo',system-ui,sans-serif}
+*{font-family:'IBM Plex Sans Arabic',system-ui,-apple-system,sans-serif}
 h1,h2,h3,#site-brand-name,#hero-stat-listings,#hero-stat-views{font-family:'Alexandria','IBM Plex Sans Arabic',sans-serif!important;letter-spacing:-0.01em}
 body{background:var(--wall);color:var(--ink);padding-bottom:calc(32px + env(safe-area-inset-bottom,0px))}
 body .text-\[10px\]{font-size:11px}
@@ -1868,6 +1868,7 @@ html[data-theme="dark"] #btn-ai-search{background:var(--brand)!important;color:#
     </div>
   </div>
 
+    <script src="vendor/lucide.js"></script>
   <script>
     const IMAGES = {
       restaurant: "images/dbe08933.webp",
@@ -1946,7 +1947,7 @@ html[data-theme="dark"] #btn-ai-search{background:var(--brand)!important;color:#
     function safeUrl(u, fallback = "images/a5635623.webp") {
       const s = String(u || "").trim();
       if (!s) return fallback;
-      if (s.startsWith("images/") || s.startsWith("https://") || s.startsWith("http://") || s.startsWith("data:image/")) return s;
+      if (s.startsWith("images/") || s.startsWith("https://") || s.startsWith("http://") || /^data:image\/(png|jpe?g|webp|gif);base64,/i.test(s)) return s;
       return fallback;
     }
 
@@ -6084,7 +6085,23 @@ html[data-theme="dark"] #btn-ai-search{background:var(--brand)!important;color:#
 (() => {
   if ("serviceWorker" in navigator) {
     window.addEventListener("load", () => {
-      navigator.serviceWorker.register("./sw.js").catch(() => {});
+      let refreshing = false;
+      navigator.serviceWorker.addEventListener("controllerchange", () => {
+        if (refreshing) return;
+        refreshing = true;
+        window.location.reload();
+      });
+      navigator.serviceWorker.register("./sw.js").then(reg => {
+        reg.addEventListener("updatefound", () => {
+          const nw = reg.installing;
+          if (!nw) return;
+          nw.addEventListener("statechange", () => {
+            if (nw.state === "installed" && navigator.serviceWorker.controller && typeof showToast === "function") {
+              showToast("تم تحديث جارك إلى أحدث نسخة");
+            }
+          });
+        });
+      }).catch(() => {});
     });
   }
 

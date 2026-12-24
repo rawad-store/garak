@@ -35,6 +35,7 @@ returns date language plpgsql security definer set search_path = public as $$
 declare v_end date;
 begin
   if not is_admin() then raise exception 'للمشرف فقط'; end if;
+  if p_kind not in ('listing','courier') then raise exception 'نوع اشتراك غير صالح'; end if;
   select (greatest((now() at time zone 'Africa/Cairo')::date,
             (select free_until from platform_settings),
             coalesce((select max(ends) from subscriptions where kind = p_kind and target_id = p_id), '-infinity'::date))
@@ -54,6 +55,9 @@ create or replace function public.expire_plans() returns void
 language plpgsql security definer set search_path = public as $$
 declare today date := (now() at time zone 'Africa/Cairo')::date;
 begin
+  if not (current_user in ('postgres','supabase_admin') or current_setting('role', true) = 'service_role' or is_admin()) then
+    raise exception 'للمشرف فقط';
+  end if;
   if today <= (select free_until from platform_settings) then return; end if;
   update listings l set data = l.data || '{"plan":"مجاني"}' where l.data->>'plan' = 'مميز'
     and not exists (select 1 from subscriptions s where s.kind='listing' and s.target_id=l.id and s.ends >= today);
@@ -62,5 +66,6 @@ begin
 end $$;
 revoke all on function public.admin_subscribe(text,text,int,numeric,text) from public, anon;
 grant execute on function public.admin_subscribe(text,text,int,numeric,text) to authenticated;
-grant execute on function public.expire_plans() to anon, authenticated;
+revoke all on function public.expire_plans() from public, anon;
+grant execute on function public.expire_plans() to authenticated;
 commit;
