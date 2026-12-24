@@ -1,0 +1,486 @@
+/* === GARAK v52 — «لقيناها» (Laqeenaha) ===
+   Shareable real-time availability sightings across Al-Sowa & Abu Hammad.
+   Encodes sighting payload directly into the share URL (?found=1&...) so ANY
+   neighbor opening the card from WhatsApp sees it immediately with zero login
+   and zero app install — plus freshness warning & one-tap "اسأل تاني".
+*/
+(function () {
+  "use strict";
+
+  const STORE_KEY = "garak_found_sightings_v1";
+  const BASE_URL = "https://rawad-store.github.io/garak/";
+  const FRESH_MS = 6 * 3600 * 1000;   // <= 6 hours: confirmed fresh
+  const STALE_MS = 24 * 3600 * 1000;  // > 24 hours: needs re-confirmation
+
+  function esc(s) {
+    return String(s == null ? "" : s)
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;")
+      .replace(/'/g, "&#39;");
+  }
+
+  function cleanDigits(p) {
+    return String(p || "").replace(/\D/g, "");
+  }
+
+  function waUrl(phone, text) {
+    let d = cleanDigits(phone);
+    if (!d) return "https://wa.me/?text=" + encodeURIComponent(text || "");
+    if (d.startsWith("01") && d.length === 11) d = "2" + d;
+    else if (d.startsWith("0") && d.length >= 10) d = "2" + d;
+    return `https://wa.me/${d}?text=${encodeURIComponent(text || "")}`;
+  }
+
+  function notify(msg) {
+    try {
+      if (typeof showToast === "function") return showToast(msg);
+    } catch (_) {}
+    alert(msg);
+  }
+
+  function getListings() {
+    try {
+      if (typeof state !== "undefined" && Array.isArray(state.listings)) return state.listings;
+      if (window.state && Array.isArray(window.state.listings)) return window.state.listings;
+    } catch (_) {}
+    return [];
+  }
+
+  function loadSightings() {
+    try {
+      const raw = localStorage.getItem(STORE_KEY);
+      const arr = raw ? JSON.parse(raw) : [];
+      return Array.isArray(arr) ? arr : [];
+    } catch (_) {
+      return [];
+    }
+  }
+
+  function saveSightings(arr) {
+    try {
+      localStorage.setItem(STORE_KEY, JSON.stringify((arr || []).slice(0, 40)));
+    } catch (_) {}
+  }
+
+  function timeAgo(ts) {
+    const diff = Math.max(0, Date.now() - Number(ts || 0));
+    const min = Math.floor(diff / 60000);
+    if (min < 1) return "الآن";
+    if (min < 60) return `منذ ${min} دقيقة`;
+    const hr = Math.floor(min / 60);
+    if (hr === 1) return "منذ ساعة";
+    if (hr === 2) return "منذ ساعتين";
+    if (hr <= 10) return `منذ ${hr} ساعات`;
+    if (hr < 24) return `منذ ${hr} ساعة`;
+    const days = Math.floor(hr / 24);
+    if (days === 1) return "منذ يوم";
+    if (days === 2) return "منذ يومين";
+    return `منذ ${days} أيام`;
+  }
+
+  function getStatusMeta(s) {
+    if (s.status === "out") {
+      return {
+        cls: "is-out",
+        badge: "✕ خلص من عنده",
+        note: "آخر تحديث أفاد بنفاد الكمية — اسأل تاني للتأكد من أماكن أخرى.",
+        needsAskAgain: true
+      };
+    }
+    const age = Date.now() - Number(s.ts || 0);
+    if (age > STALE_MS) {
+      return {
+        cls: "is-stale",
+        badge: "⚠ التوفر محتاج تأكيد",
+        note: `آخر تأكيد قديم (${timeAgo(s.ts)}) — يفضّل تسأل تاني قبل المشوار.`,
+        needsAskAgain: true
+      };
+    }
+    if (age > FRESH_MS) {
+      return {
+        cls: "is-aging",
+        badge: `● متوفر • ${timeAgo(s.ts)}`,
+        note: "مرّت عدة ساعات على التأكيد — تواصل سريعاً للتأكد قبل ما تتحرك.",
+        needsAskAgain: false
+      };
+    }
+    return {
+      cls: "is-fresh",
+      badge: `✓ متوفر الآن • ${timeAgo(s.ts)}`,
+      note: "تأكيد حديث من جارك أو صاحب المحل.",
+      needsAskAgain: false
+    };
+  }
+
+  function buildShareUrl(s) {
+    const p = new URLSearchParams();
+    p.set("found", "1");
+    p.set("item", s.item || "");
+    p.set("shop", s.shop || "");
+    if (s.village) p.set("vil", s.village);
+    if (s.phone) p.set("ph", s.phone);
+    p.set("ts", String(s.ts || Date.now()));
+    p.set("st", s.status === "out" ? "out" : "ok");
+    if (s.listingId) p.set("lid", s.listingId);
+    return `${BASE_URL}?${p.toString()}`;
+  }
+
+  function buildShareMessage(s) {
+    const meta = getStatusMeta(s);
+    const url = buildShareUrl(s);
+    const lines = [
+      s.status === "out" ? `تنبيه من «لقيناها» على جارك: ${s.item}` : `✅ لقيناها! «${s.item}»`,
+      `🏪 المكان: ${s.shop}${s.village ? " — " + s.village : ""}`,
+      `🕒 الحالة: ${meta.badge}`,
+      s.status !== "out" && meta.needsAskAgain ? "⚠️ التأكيد قديم — افتح الكارت لتأكيد التوفر أو اسأل تاني." : "",
+      `🔗 افتح الكارت مباشرة (بدون تحميل أو تسجيل):\n${url}`
+    ].filter(Boolean);
+    return lines.join("\n");
+  }
+
+  function upsertSighting(s) {
+    const arr = loadSightings();
+    const id = s.id || `fn_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`;
+    const nextItem = {
+      id,
+      item: String(s.item || "").trim(),
+      shop: String(s.shop || "").trim(),
+      village: String(s.village || "").trim(),
+      phone: String(s.phone || "").trim(),
+      listingId: String(s.listingId || "").trim(),
+      status: s.status === "out" ? "out" : "ok",
+      ts: Number(s.ts || Date.now())
+    };
+    const filtered = arr.filter(x => !(x.id === id || (x.item === nextItem.item && x.shop === nextItem.shop)));
+    filtered.unshift(nextItem);
+    saveSightings(filtered);
+    return nextItem;
+  }
+
+  function askAgain(itemText, villageText) {
+    try {
+      const m = document.getElementById("gk-found-modal");
+      if (m) m.hidden = true;
+      const d = document.getElementById("modal-detail");
+      if (d) d.classList.add("hidden");
+      const navBtn = document.querySelector('[data-mode="requests"]');
+      if (navBtn) navBtn.click();
+    } catch (_) {}
+    setTimeout(() => {
+      const titleEl = document.getElementById("req-title");
+      const vilEl = document.getElementById("req-village");
+      const formEl = document.getElementById("req-form");
+      if (titleEl) {
+        titleEl.value = itemText ? `مين عنده ${itemText} النهارده؟` : "";
+        titleEl.focus();
+      }
+      if (vilEl && villageText) vilEl.value = villageText;
+      if (formEl) formEl.scrollIntoView({ behavior: "smooth", block: "center" });
+      notify("تم تجهيز السؤال في «مين عنده؟» — اضغط نشر");
+    }, 180);
+  }
+
+  function jumpToFoundForm(prefill) {
+    try {
+      const d = document.getElementById("modal-detail");
+      if (d) d.classList.add("hidden");
+      const navBtn = document.querySelector('[data-mode="requests"]');
+      if (navBtn) navBtn.click();
+    } catch (_) {}
+    setTimeout(() => {
+      const wrap = document.getElementById("gk-found-wrap");
+      if (wrap) wrap.scrollIntoView({ behavior: "smooth", block: "start" });
+      if (prefill) {
+        const shopEl = document.getElementById("gk-found-shop");
+        const vilEl = document.getElementById("gk-found-village");
+        const phEl = document.getElementById("gk-found-phone");
+        const lidEl = document.getElementById("gk-found-listing");
+        const itemEl = document.getElementById("gk-found-item");
+        if (shopEl && prefill.shop) shopEl.value = prefill.shop;
+        if (vilEl && prefill.village) vilEl.value = prefill.village;
+        if (phEl && prefill.phone) phEl.value = prefill.phone;
+        if (lidEl && prefill.listingId) lidEl.value = prefill.listingId;
+        if (itemEl) itemEl.focus();
+      }
+    }, 200);
+  }
+
+  function ensureFoundModal() {
+    let modal = document.getElementById("gk-found-modal");
+    if (modal) return modal;
+    modal = document.createElement("div");
+    modal.id = "gk-found-modal";
+    modal.className = "gk-fn-overlay";
+    modal.hidden = true;
+    modal.setAttribute("role", "dialog");
+    modal.setAttribute("aria-modal", "true");
+    modal.innerHTML = `<div class="gk-fn-dialog" id="gk-found-modal-inner"></div>`;
+    document.body.appendChild(modal);
+    modal.onclick = e => { if (e.target === modal) modal.hidden = true; };
+    return modal;
+  }
+
+  function openFoundCard(s) {
+    if (!s || !s.item || !s.shop) return;
+    const modal = ensureFoundModal();
+    const inner = document.getElementById("gk-found-modal-inner");
+    const meta = getStatusMeta(s);
+    const shareHref = `https://wa.me/?text=${encodeURIComponent(buildShareMessage(s))}`;
+    const hasShopWa = !!cleanDigits(s.phone);
+    inner.innerHTML = `
+      <button type="button" class="gk-fn-close" id="gk-fn-close" aria-label="إغلاق">×</button>
+      <div class="gk-fn-kicker">📍 كارت «لقيناها» — جارك</div>
+      <div class="gk-fn-status ${meta.cls}">${esc(meta.badge)}</div>
+      <h3 class="gk-fn-item">${esc(s.item)}</h3>
+      <p class="gk-fn-shop">🏪 ${esc(s.shop)}${s.village ? ` <span>• ${esc(s.village)}</span>` : ""}</p>
+      <p class="gk-fn-note">${esc(meta.note)}</p>
+
+      <div class="gk-fn-toggle-row">
+        <button type="button" class="gk-fn-btn is-ok" id="gk-fn-confirm">✓ متوفر الآن</button>
+        <button type="button" class="gk-fn-btn is-out" id="gk-fn-soldout">✕ خلص</button>
+      </div>
+
+      <div class="gk-fn-actions">
+        ${meta.needsAskAgain ? `<button type="button" class="gk-fn-btn is-ask full" id="gk-fn-ask-again">🔁 اسأل تاني في «مين عنده؟»</button>` : ""}
+        <a href="${esc(shareHref)}" target="_blank" rel="noopener noreferrer" class="gk-fn-btn is-wa">📲 شارك الكارت واتساب</a>
+        ${hasShopWa ? `<a href="${esc(waUrl(s.phone, `مرحباً، شفت كارت «لقيناها» على جارك بخصوص: ${s.item} — هل ما زال متوفراً؟`))}" target="_blank" rel="noopener noreferrer" class="gk-fn-btn is-shop">تواصل مع المحل</a>` : ""}
+        ${s.listingId ? `<button type="button" class="gk-fn-btn is-soft full" id="gk-fn-open-shop">افتح صفحة المحل على جارك</button>` : ""}
+        ${!meta.needsAskAgain ? `<button type="button" class="gk-fn-btn is-soft full" id="gk-fn-ask-again">🔁 اسأل تاني عن بدائل</button>` : ""}
+      </div>`;
+
+    document.getElementById("gk-fn-close").onclick = () => { modal.hidden = true; };
+    document.getElementById("gk-fn-confirm").onclick = () => {
+      const updated = upsertSighting({ ...s, status: "ok", ts: Date.now() });
+      renderAll();
+      openFoundCard(updated);
+      notify("✓ تم تأكيد التوفر الآن — شارك الكارت المحدّث!");
+    };
+    document.getElementById("gk-fn-soldout").onclick = () => {
+      const updated = upsertSighting({ ...s, status: "out", ts: Date.now() });
+      renderAll();
+      openFoundCard(updated);
+      notify("تم تحديث الحالة إلى «خلص» لحماية الجيران من مشوار على الفاضي");
+    };
+    document.getElementById("gk-fn-ask-again").onclick = () => askAgain(s.item, s.village);
+    const openShopBtn = document.getElementById("gk-fn-open-shop");
+    if (openShopBtn) {
+      openShopBtn.onclick = () => {
+        modal.hidden = true;
+        if (typeof window.openDetail === "function") window.openDetail(s.listingId);
+      };
+    }
+    modal.hidden = false;
+  }
+
+  function renderHomeStrip() {
+    const mount = document.getElementById("gk-found-home-strip");
+    if (!mount) return;
+    const list = loadSightings();
+    if (!list.length) {
+      mount.innerHTML = `
+        <div class="gk-fn-strip is-empty">
+          <div class="gk-fn-strip-text">
+            <strong>📍 لقيناها — وفّر مشوارك ومشوار جارك</strong>
+            <span>لقيت سلعة أو خدمة في الصوة أو أبوحماد؟ سجّلها ككارت يتبعت على واتساب فوراً</span>
+          </div>
+          <button type="button" id="gk-fn-home-add" class="gk-fn-btn is-ok">+ لقيته هنا</button>
+        </div>`;
+      const btn = document.getElementById("gk-fn-home-add");
+      if (btn) btn.onclick = () => jumpToFoundForm();
+      return;
+    }
+
+    const latest = list[0];
+    const meta = getStatusMeta(latest);
+    mount.innerHTML = `
+      <div class="gk-fn-strip">
+        <button type="button" class="gk-fn-strip-main" id="gk-fn-open-latest">
+          <span class="gk-fn-strip-badge ${meta.cls}">${esc(meta.badge)}</span>
+          <strong>${esc(latest.item)} — ${esc(latest.shop)}</strong>
+        </button>
+        <button type="button" id="gk-fn-home-add" class="gk-fn-btn is-soft">+ لقيته هنا</button>
+      </div>`;
+    document.getElementById("gk-fn-open-latest").onclick = () => openFoundCard(latest);
+    document.getElementById("gk-fn-home-add").onclick = () => jumpToFoundForm();
+  }
+
+  function renderFoundList() {
+    const listEl = document.getElementById("gk-found-list");
+    if (!listEl) return;
+    const list = loadSightings();
+    if (!list.length) {
+      listEl.innerHTML = `<p class="gk-muted-note">لسه مفيش كروت «لقيناها» على جهازك — أول ما تسجّل حاجة، هتظهر هنا مع رابط جاهز للمشاركة على واتساب.</p>`;
+      return;
+    }
+    listEl.innerHTML = list.map(s => {
+      const meta = getStatusMeta(s);
+      const shareHref = `https://wa.me/?text=${encodeURIComponent(buildShareMessage(s))}`;
+      return `
+        <article class="gk-fn-card">
+          <div class="gk-fn-card-top">
+            <span class="gk-fn-status-mini ${meta.cls}">${esc(meta.badge)}</span>
+            <button type="button" class="gk-btn-mini" data-fn-open="${esc(s.id)}">فتح الكارت</button>
+          </div>
+          <h4>${esc(s.item)}</h4>
+          <p class="gk-fn-card-shop">🏪 ${esc(s.shop)}${s.village ? " • " + esc(s.village) : ""}</p>
+          <div class="gk-fn-card-btns">
+            <button type="button" class="gk-btn-mini is-wa" data-fn-ok="${esc(s.id)}">✓ متوفر</button>
+            <button type="button" class="gk-btn-mini is-del" data-fn-out="${esc(s.id)}">✕ خلص</button>
+            <a href="${esc(shareHref)}" target="_blank" rel="noopener noreferrer" class="gk-btn-mini">📲 شارك</a>
+            ${meta.needsAskAgain ? `<button type="button" class="gk-btn-mini" data-fn-ask="${esc(s.id)}">🔁 اسأل تاني</button>` : ""}
+          </div>
+        </article>`;
+    }).join("");
+
+    listEl.querySelectorAll("[data-fn-open]").forEach(btn => {
+      btn.onclick = () => {
+        const s = loadSightings().find(x => x.id === btn.getAttribute("data-fn-open"));
+        if (s) openFoundCard(s);
+      };
+    });
+    listEl.querySelectorAll("[data-fn-ok]").forEach(btn => {
+      btn.onclick = () => {
+        const s = loadSightings().find(x => x.id === btn.getAttribute("data-fn-ok"));
+        if (s) {
+          upsertSighting({ ...s, status: "ok", ts: Date.now() });
+          renderAll();
+          notify("✓ تم تأكيد التوفر الآن");
+        }
+      };
+    });
+    listEl.querySelectorAll("[data-fn-out]").forEach(btn => {
+      btn.onclick = () => {
+        const s = loadSightings().find(x => x.id === btn.getAttribute("data-fn-out"));
+        if (s) {
+          upsertSighting({ ...s, status: "out", ts: Date.now() });
+          renderAll();
+          notify("تم التحديث إلى «خلص»");
+        }
+      };
+    });
+    listEl.querySelectorAll("[data-fn-ask]").forEach(btn => {
+      btn.onclick = () => {
+        const s = loadSightings().find(x => x.id === btn.getAttribute("data-fn-ask"));
+        if (s) askAgain(s.item, s.village);
+      };
+    });
+  }
+
+  function populateShopSelect() {
+    const sel = document.getElementById("gk-found-listing");
+    if (!sel) return;
+    const list = getListings().filter(l => l && l.name);
+    const cur = sel.value;
+    sel.innerHTML = `<option value="">— اختر المحل من الدليل (اختياري) —</option>` +
+      list.slice(0, 120).map(l => `<option value="${esc(l.id)}">${esc(l.name)}${l.village ? " — " + esc(l.village) : ""}</option>`).join("");
+    if (cur) sel.value = cur;
+    sel.onchange = () => {
+      const l = getListings().find(x => x.id === sel.value);
+      if (!l) return;
+      const shopEl = document.getElementById("gk-found-shop");
+      const vilEl = document.getElementById("gk-found-village");
+      const phEl = document.getElementById("gk-found-phone");
+      if (shopEl) shopEl.value = l.name || "";
+      if (vilEl) vilEl.value = l.village || "";
+      if (phEl) phEl.value = l.phone || "";
+    };
+  }
+
+  function initForm() {
+    const form = document.getElementById("gk-found-form");
+    if (!form) return;
+    populateShopSelect();
+    form.onsubmit = e => {
+      e.preventDefault();
+      const item = (document.getElementById("gk-found-item")?.value || "").trim();
+      const shop = (document.getElementById("gk-found-shop")?.value || "").trim();
+      const village = (document.getElementById("gk-found-village")?.value || "").trim();
+      const phone = (document.getElementById("gk-found-phone")?.value || "").trim();
+      const listingId = document.getElementById("gk-found-listing")?.value || "";
+      if (!item || !shop) {
+        notify("اكتب اسم الحاجة واسم المحل أولاً");
+        return;
+      }
+      const created = upsertSighting({ item, shop, village, phone, listingId, status: "ok", ts: Date.now() });
+      form.reset();
+      renderAll();
+      openFoundCard(created);
+      notify("✅ اتعمل كارت «لقيناها» — ابعته الآن على واتساب!");
+    };
+  }
+
+  function hookDetailFoundButton() {
+    if (typeof window.openDetail === "function" && !window.openDetail.__gkFoundWrapped) {
+      const orig = window.openDetail;
+      const wrapped = function (id) {
+        const res = orig.apply(this, arguments);
+        setTimeout(() => {
+          const btn = document.getElementById("btn-det-found-here");
+          const l = getListings().find(x => x.id === id);
+          if (btn && l) {
+            btn.onclick = () => jumpToFoundForm({
+              shop: l.name || "",
+              village: l.village || "",
+              phone: l.phone || "",
+              listingId: l.id || ""
+            });
+          }
+        }, 25);
+        return res;
+      };
+      wrapped.__gkFoundWrapped = true;
+      window.openDetail = wrapped;
+    }
+  }
+
+  function checkDeepLinkFound() {
+    try {
+      const p = new URLSearchParams(window.location.search);
+      if (p.get("found") !== "1") return;
+      const item = (p.get("item") || "").trim();
+      const shop = (p.get("shop") || "").trim();
+      if (!item || !shop) return;
+      const sighting = upsertSighting({
+        item,
+        shop,
+        village: p.get("vil") || "",
+        phone: p.get("ph") || "",
+        listingId: p.get("lid") || "",
+        status: p.get("st") === "out" ? "out" : "ok",
+        ts: Number(p.get("ts") || Date.now())
+      });
+      renderAll();
+      setTimeout(() => openFoundCard(sighting), 250);
+    } catch (_) {}
+  }
+
+  function renderAll() {
+    renderHomeStrip();
+    renderFoundList();
+  }
+
+  function init() {
+    initForm();
+    renderAll();
+    hookDetailFoundButton();
+    checkDeepLinkFound();
+
+    setTimeout(() => {
+      hookDetailFoundButton();
+      populateShopSelect();
+    }, 1800);
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", init);
+  } else {
+    init();
+  }
+
+  window.GARAK_FOUND = {
+    refresh: renderAll,
+    openFoundCard
+  };
+})();

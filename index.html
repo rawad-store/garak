@@ -3,11 +3,11 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <title>جارك | Garak — دليل منطقتك الذكي</title>
-  <meta name="description" content="الدليل الذكي لمحلات وخدمات وحرفيي قرى الصوة ومركز أبوحماد والشرقية — تواصل واتساب واتصال مباشر بدون عمولة.">
+  <title>جارك | Garak — دليل وخدمات أبوحماد وكل قراها</title>
+  <meta name="description" content="كل محلات وخدمات وحرفيي وتوصيل مركز أبوحماد و34 قرية • أسعار اليوم • مين عنده؟ • لقيناها — تواصل مباشر واتساب واتصال بدون عمولة.">
   <meta name="theme-color" content="#164A8A">
-  <meta property="og:title" content="جارك | Garak — نبض الصوة وأبوحماد اليومي">
-  <meta property="og:description" content="أسعار اليوم • قسم مين عنده؟ • مؤشر مفتوح الآن — تواصل مباشر عبر واتساب بدون عمولة.">
+  <meta property="og:title" content="جارك | Garak — دليل وخدمات أبوحماد وكل قراها">
+  <meta property="og:description" content="كل محلات وخدمات وحرفيي وتوصيل مركز أبوحماد و34 قرية • أسعار اليوم • مين عنده؟ • لقيناها — تواصل مباشر واتساب واتصال بدون عمولة.">
   <meta property="og:type" content="website">
   <meta property="og:url" content="https://rawad-store.github.io/garak/">
   <meta property="og:image" content="https://rawad-store.github.io/garak/og-garak.jpg">
@@ -15,10 +15,10 @@
   <meta property="og:image:type" content="image/jpeg">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
-  <meta property="og:image:alt" content="أيقونة منصة جارك — نبض الصوة وأبوحماد اليومي">
+  <meta property="og:image:alt" content="منصة جارك | Garak — دليل وخدمات أبوحماد وكل قراها">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="جارك | Garak — نبض الصوة وأبوحماد اليومي">
-  <meta name="twitter:description" content="أسعار اليوم • قسم مين عنده؟ • مؤشر مفتوح الآن — تواصل مباشر عبر واتساب بدون عمولة.">
+  <meta name="twitter:title" content="جارك | Garak — دليل وخدمات أبوحماد وكل قراها">
+  <meta name="twitter:description" content="كل محلات وخدمات وحرفيي وتوصيل مركز أبوحماد و34 قرية • أسعار اليوم • مين عنده؟ • لقيناها — تواصل مباشر واتساب واتصال بدون عمولة.">
   <meta name="twitter:image" content="https://rawad-store.github.io/garak/og-garak.jpg">
   <link rel="manifest" href="manifest.json">
   <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
@@ -570,7 +570,7 @@ html[data-theme="dark"] #btn-ai-search{background:var(--brand)!important;color:#
 
   <!-- Live Interactive News & Prices Ticker -->
   <div id="site-banner-wrap" class="garak-ticker-shell" role="region" aria-label="شريط الأسعار والتنبيهات المباشر">
-    <span id="site-banner-text" class="hidden">نبض الصوة وأبوحماد اليومي • اعرف مين فاتح الآن، وأسعار اليوم، واطلب اللي محتاجه من أهل بلدك مباشرةً</span>
+    <span id="site-banner-text" class="hidden">دليل وخدمات أبوحماد وكل قراها • اعرف مين فاتح الآن، وأسعار اليوم، واطلب اللي محتاجه من أهل بلدك مباشرةً</span>
     <span class="garak-ticker-badge">
       <span class="w-2 h-2 rounded-full bg-emerald-600 pulse-dot"></span>
       <span>مباشر</span>
@@ -788,9 +788,14 @@ html[data-theme="dark"] #btn-ai-search{background:var(--brand)!important;color:#
             الأنشطة والخدمات المتاحة
           </h2>
         </div>
+        <div id="gk-flash-section" class="gk-flash-section"></div>
+        <div id="gk-found-home-strip" class="gk-fn-home-strip"></div>
         <div id="dir-smart-cta" class="sx-cta" hidden></div>
         <div id="listings-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-5"></div>
       </div>
+
+      <div id="gk-digest-card" class="gk-digest-card"></div>
+      <div id="gk-villages-board" class="gk-villages-board"></div>
 
       <!-- Collapsed Government & Public Services Section (keeps main feed 100% live & commercial) -->
       <div id="gov-accordion-wrap" class="hidden bg-white rounded-3xl border border-zinc-200 overflow-hidden shadow-sm">
@@ -1029,6 +1034,20 @@ html[data-theme="dark"] #btn-ai-search{background:var(--brand)!important;color:#
         <a href="https://www.facebook.com/share/r/1EUikSSNzn/" target="_blank" rel="noopener noreferrer" class="gk-vid-pill is-glass">▶ شاهد شرح «مين عنده؟» بالفيديو</a>
       </div>
 
+      <div id="gk-found-wrap" class="gk-fn-wrap">
+        <h3>📍 لقيناها — شارك توفر الحاجة مع جيرانك</h3>
+        <p class="gk-muted-note">لما تلاقي حاجة سألت عليها (زي بيض بلدي أو دواء أو أنبوبة)، سجّلها هنا. جارك يتحوّل لإجابة بكارت واتساب يفتح بدون تسجيل، ولو التأكيد قديم الكارت نفسه يقول «التوفر محتاج تأكيد».</p>
+        <form id="gk-found-form" class="gk-fn-form-grid">
+          <select id="gk-found-listing" class="full"></select>
+          <input id="gk-found-item" class="full" type="text" placeholder="لقيت إيه؟ (مثال: بيض بلدي، عسل، أنبوبة غاز) *" required>
+          <input id="gk-found-shop" type="text" placeholder="اسم المحل أو المكان *" required>
+          <input id="gk-found-village" type="text" placeholder="القرية (مثال: الصوة)">
+          <input id="gk-found-phone" class="full" type="tel" placeholder="رقم واتساب المحل (اختياري)" dir="ltr">
+          <button type="submit" class="gk-fn-btn is-ok full">✓ لقيته هنا — اعمل كارت واتساب</button>
+        </form>
+        <div id="gk-found-list" class="gk-fn-list"></div>
+      </div>
+
       <!-- Post New Request Form -->
       <form id="req-form" class="bg-white rounded-3xl border border-zinc-200 p-4 sm:p-6 shadow-sm space-y-3.5">
         <div class="flex flex-wrap items-center justify-between gap-2">
@@ -1108,6 +1127,26 @@ html[data-theme="dark"] #btn-ai-search{background:var(--brand)!important;color:#
           <button id="sx-prov-copy" type="button" class="sx-btn-copy">نسخ الرابط</button>
           <a href="https://www.facebook.com/share/r/1dBd5PF31A/" target="_blank" rel="noopener noreferrer" class="gk-vid-pill is-light">▶ شرح التسجيل بالفيديو</a>
         </div>
+      </div>
+      <div id="gk-flash-form-wrap" class="gk-flash-form-card">
+        <h3>⚡ أنشئ عرض خاطف (لفترة محدودة)</h3>
+        <p class="gk-muted-note">مثالي لعروض آخر اليوم، المطاعم، المخابز، الخضار، أو تحريك البيع في أوقات الهدوء. يظهر فوراً في الرئيسية مع عدّاد تنازلي وزرار مشاركة واتساب.</p>
+        <form id="gk-flash-form" class="gk-flash-form-grid">
+          <select id="gk-flash-listing" class="full"></select>
+          <input id="gk-flash-biz" type="text" placeholder="اسم المحل أو النشاط *" required>
+          <input id="gk-flash-village" type="text" placeholder="القرية (مثال: الصوة)">
+          <input id="gk-flash-title" class="full" type="text" placeholder="نص العرض (مثال: خصم 20% على المشويات لأول 10 طلبات) *" required>
+          <input id="gk-flash-phone" type="tel" placeholder="رقم واتساب للتواصل" dir="ltr">
+          <select id="gk-flash-hours">
+            <option value="1">لمدة ساعة</option>
+            <option value="2" selected>لمدة ساعتين</option>
+            <option value="4">لمدة 4 ساعات</option>
+            <option value="6">لمدة 6 ساعات</option>
+            <option value="24">لمدة 24 ساعة</option>
+          </select>
+          <button type="submit" class="gk-flash-cta full">⚡ نشر العرض الخاطف الآن</button>
+        </form>
+        <div id="gk-flash-my-list" class="gk-flash-my-list"></div>
       </div>
       <div class="bg-white rounded-3xl p-5 sm:p-6 border border-zinc-200 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
@@ -1631,6 +1670,9 @@ html[data-theme="dark"] #btn-ai-search{background:var(--brand)!important;color:#
           <button id="det-delivery-btn" type="button" class="col-span-2 sm:col-span-3 bg-amber-50 hover:bg-amber-100 border border-amber-300 text-amber-950 font-black py-2.5 rounded-xl text-xs sm:text-sm flex items-center justify-center gap-1.5 transition">
             🛵 اطلب توصيل من هذا النشاط
           </button>
+          <button id="btn-det-qr-card" type="button" class="col-span-2 sm:col-span-3 gk-qr-btn">🪪 بطاقة QR جاهزة للطباعة (علّقها على المحل أو المركبة)</button>
+          <button id="btn-det-found-here" type="button" class="col-span-2 sm:col-span-3 gk-fn-det-btn">✓ لقيت حاجة هنا؟ (سجّلها في «لقيناها» وشاركها)</button>
+          <div id="gk-choice-badge" class="col-span-2 sm:col-span-3 gk-choice-pill is-progress" hidden></div>
         </div>
 
         <div class="space-y-2.5">
@@ -6716,5 +6758,7 @@ ${GARAK_URL}`;
       } catch (e) {}
     })();
   </script>
+  <script src="./growth.js"></script>
+  <script src="./found.js"></script>
 </body>
 </html>
