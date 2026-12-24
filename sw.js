@@ -1,4 +1,4 @@
-const CACHE_NAME = "garak-pwa-v58";
+const CACHE_NAME = "garak-pwa-v62";
 const NETWORK_TIMEOUT_MS = 3000;
 const APP_SHELL = [
   "./",
@@ -88,4 +88,42 @@ self.addEventListener("fetch", event => {
         }))
     );
   }
+});
+
+// Web Push listener (ready for VAPID Edge Function / backend pushes when app is closed)
+self.addEventListener("push", event => {
+  let payload = { title: "جارك — تنبيه جديد", body: "يوجد طلب أو تقييم جديد بانتظار مراجعتك.", url: "./" };
+  try {
+    if (event.data) {
+      const parsed = event.data.json();
+      payload = { ...payload, ...parsed };
+    }
+  } catch (e) {
+    try { if (event.data) payload.body = event.data.text(); } catch (_) {}
+  }
+  event.waitUntil(
+    self.registration.showNotification(payload.title, {
+      body: payload.body,
+      icon: "./icon-192.png",
+      badge: "./icon-192.png",
+      dir: "rtl",
+      lang: "ar",
+      vibrate: [180, 80, 180],
+      data: { url: payload.url || "./" },
+      tag: payload.tag || "garak-admin-alert"
+    })
+  );
+});
+
+self.addEventListener("notificationclick", event => {
+  event.notification.close();
+  const targetUrl = (event.notification.data && event.notification.data.url) || "./";
+  event.waitUntil(
+    clients.matchAll({ type: "window", includeUncontrolled: true }).then(list => {
+      for (const client of list) {
+        if ("focus" in client) return client.focus();
+      }
+      if (clients.openWindow) return clients.openWindow(targetUrl);
+    })
+  );
 });

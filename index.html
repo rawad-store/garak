@@ -502,8 +502,8 @@ html[data-theme="dark"] #btn-ai-search{background:var(--brand)!important;color:#
   <header class="sticky top-0 z-40 glass-header border-b border-zinc-200/80 shadow-[0_1px_12px_rgba(0,0,0,0.03)]">
     <div class="max-w-7xl mx-auto pr-3 pl-16 md:px-6 h-16 flex items-center justify-between gap-2">
       <div class="flex items-center gap-2.5 shrink-0 cursor-pointer" id="brand-home-btn">
-        <div class="w-10 h-10 rounded-2xl keeta-yellow flex items-center justify-center shadow-sm border border-black/10 relative">
-          <i data-lucide="sparkles" class="w-5 h-5"></i>
+        <div class="w-10 h-10 shrink-0 rounded-2xl bg-[#164A8A] shadow-sm border border-black/10 relative overflow-visible">
+          <img src="icon-192.png" alt="شعار جارك" width="40" height="40" class="w-10 h-10 rounded-2xl object-cover block">
           <span class="absolute -bottom-0.5 -right-0.5 w-3 h-3 rounded-full bg-emerald-500 border-2 border-white"></span>
         </div>
         <div class="leading-tight">
@@ -972,6 +972,7 @@ html[data-theme="dark"] #btn-ai-search{background:var(--brand)!important;color:#
           <select id="deliv-courier-select" class="w-full rounded-xl border border-zinc-300 px-3 py-2 text-sm font-bold bg-white brand-focus">
             <option value="">أقرب مندوب متاح (تنسيق عبر الإدارة)</option>
           </select>
+          <div id="deliv-courier-preview" class="hidden mt-2 rounded-xl border border-emerald-200 bg-emerald-50/70 p-2.5 text-xs space-y-1"></div>
         </div>
         <button type="submit" class="w-full sm:w-auto px-6 py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-black text-sm shadow-sm flex items-center justify-center gap-2">
           <i data-lucide="send" class="w-4 h-4"></i> إرسال الطلب وفتح واتساب
@@ -1632,8 +1633,8 @@ html[data-theme="dark"] #btn-ai-search{background:var(--brand)!important;color:#
 
   <div id="modal-detail" class="hidden fixed inset-0 z-50 modal-backdrop flex items-center justify-center p-3 sm:p-4">
     <div class="bg-white rounded-3xl w-full max-w-2xl max-h-[90vh] flex flex-col overflow-hidden shadow-2xl modal-pop">
-      <div class="relative h-48 sm:h-56 bg-zinc-200 shrink-0">
-        <img id="det-img" src="" alt="" class="w-full h-full object-cover">
+      <div class="relative h-56 sm:h-72 bg-[#0F2342] shrink-0 flex items-center justify-center overflow-hidden">
+        <img id="det-img" src="" alt="" title="اضغط لتكبير الصورة" class="w-full h-full object-contain cursor-zoom-in">
         <button id="btn-close-detail" class="absolute top-4 left-4 w-9 h-9 rounded-full bg-white/95 text-zinc-900 flex items-center justify-center shadow hover:bg-white">
           <i data-lucide="x" class="w-5 h-5"></i>
         </button>
@@ -2473,15 +2474,85 @@ html[data-theme="dark"] #btn-ai-search{background:var(--brand)!important;color:#
       } catch (e) {}
     }
 
+    function getLiveAdminPending() {
+      const isAdm = !!(typeof isAdmin === "function" ? isAdmin() : window.GARAK_CLOUD?.isAdmin);
+      if (!isAdm) return { openOrd: 0, pendCour: 0, pendRev: 0, total: 0 };
+      const openOrd = (typeof deliveryOrdersData !== "undefined" ? deliveryOrdersData : []).filter(o => o.status === "new" || o.status === "accepted" || o.status === "on_the_way").length;
+      const pendCour = (typeof couriersData !== "undefined" ? couriersData : []).filter(c => !c.approved).length;
+      const pendRev = (state.listings || []).reduce((n, l) => n + (l.reviews || []).filter(r => r.approved === false).length, 0)
+        + (typeof courierReviewsData !== "undefined" ? courierReviewsData : []).filter(r => !r.approved).length;
+      return { openOrd, pendCour, pendRev, total: openOrd + pendCour + pendRev };
+    }
+
+    let _garakLastPendingTotal = null;
+    function maybeShowSystemAdminNotif(pend) {
+      if (_garakLastPendingTotal === null) { _garakLastPendingTotal = pend.total; return; }
+      if (pend.total > _garakLastPendingTotal && "Notification" in window && Notification.permission === "granted") {
+        const body = `لديك ${pend.openOrd} طلب توصيل، ${pend.pendCour} مندوب، ${pend.pendRev} تقييم بانتظار المراجعة.`;
+        if ("serviceWorker" in navigator) {
+          navigator.serviceWorker.ready.then(reg => reg.showNotification("جارك — تنبيه إدارة جديد", {
+            body, icon: "./icon-192.png", badge: "./icon-192.png", dir: "rtl", lang: "ar", tag: "garak-pending"
+          })).catch(() => {});
+        } else {
+          try { new Notification("جارك — تنبيه إدارة جديد", { body, icon: "./icon-192.png", dir: "rtl" }); } catch (e) {}
+        }
+      }
+      _garakLastPendingTotal = pend.total;
+    }
+
+    function urlBase64ToUint8Array(base64String) {
+      const padding = "=".repeat((4 - base64String.length % 4) % 4);
+      const base64 = (base64String + padding).replace(/-/g, "+").replace(/_/g, "/");
+      const rawData = atob(base64);
+      const output = new Uint8Array(rawData.length);
+      for (let i = 0; i < rawData.length; ++i) output[i] = rawData.charCodeAt(i);
+      return output;
+    }
+
+    async function subscribeAdminWebPush() {
+      if (!("serviceWorker" in navigator) || !("PushManager" in window)) return { ok: false, reason: "unsupported" };
+      const vapidKey = String(window.GARAK_CONFIG?.vapidPublicKey || "").trim();
+      if (!vapidKey) return { ok: false, reason: "no_vapid" };
+      const db = window.garakDb;
+      const uid = window.GARAK_CLOUD?.user?.id;
+      if (!db || !uid || !window.GARAK_CLOUD?.isAdmin) return { ok: false, reason: "not_admin" };
+      try {
+        const reg = await navigator.serviceWorker.ready;
+        let sub = await reg.pushManager.getSubscription();
+        if (!sub) {
+          sub = await reg.pushManager.subscribe({
+            userVisibleOnly: true,
+            applicationServerKey: urlBase64ToUint8Array(vapidKey)
+          });
+        }
+        const json = sub.toJSON();
+        const { error } = await db.from("push_subscriptions").upsert({
+          endpoint: json.endpoint,
+          p256dh: json.keys?.p256dh || "",
+          auth: json.keys?.auth || "",
+          owner: uid
+        }, { onConflict: "endpoint" });
+        if (error) return { ok: false, reason: error.message };
+        return { ok: true };
+      } catch (e) {
+        return { ok: false, reason: e?.message || "subscribe_failed" };
+      }
+    }
+
     function updateNotifBadges() {
       const unread = (state.notifications || []).filter(n => !n.read).length;
+      const pend = getLiveAdminPending();
+      const total = unread + pend.total;
       const hBadge = document.getElementById("notif-badge-header");
       const aBadge = document.getElementById("adm-notif-count");
-      if (hBadge) { hBadge.textContent = unread; hBadge.classList.toggle("hidden", unread === 0); }
-      if (aBadge) { aBadge.textContent = unread; aBadge.classList.toggle("hidden", unread === 0); }
+      if (hBadge) { hBadge.textContent = total; hBadge.classList.toggle("hidden", total === 0); }
+      if (aBadge) { aBadge.textContent = total; aBadge.classList.toggle("hidden", total === 0); }
       const s = { ...DEFAULT_SETTINGS, ...(state.settings || {}) };
       const tgt = document.getElementById("notif-owner-target");
       if (tgt) tgt.textContent = s.ownerWhatsApp || "201126630356";
+      if (pend.total >= 0 && (window.GARAK_CLOUD?.isAdmin || (typeof isAdmin === "function" && isAdmin()))) {
+        maybeShowSystemAdminNotif(pend);
+      }
     }
 
     function pushNotification(type, title, detail, meta) {
@@ -2568,6 +2639,18 @@ html[data-theme="dark"] #btn-ai-search{background:var(--brand)!important;color:#
         return;
       }
 
+      // Fallback for older saved notifications: match listing name inside notification title
+      const titleStr = String(n.title || "").trim();
+      if (titleStr && Array.isArray(state.listings)) {
+        const matched = [...state.listings]
+          .filter(l => l && l.name && String(l.name).trim().length >= 3 && titleStr.includes(String(l.name).trim()))
+          .sort((a, b) => String(b.name).length - String(a.name).length)[0];
+        if (matched) {
+          openDetail(matched.id);
+          return;
+        }
+      }
+
       if (n.type === "activity" || n.type === "signup") {
         if (!window.GARAK_CLOUD?.enabled || window.GARAK_CLOUD.isAdmin) {
           switchMode("admin");
@@ -2632,9 +2715,49 @@ html[data-theme="dark"] #btn-ai-search{background:var(--brand)!important;color:#
     function renderNotificationsModal() {
       const list = (state.notifications || []).filter(n => notifFilter === "all" || n.type === notifFilter);
       const box = document.getElementById("notif-list");
-      box.innerHTML = list.length
+      const pend = getLiveAdminPending();
+      const canNotif = ("Notification" in window);
+      const perm = canNotif ? Notification.permission : "unsupported";
+      const isAdm = !!(window.GARAK_CLOUD?.isAdmin || (typeof isAdmin === "function" && isAdmin()));
+      const liveSummaryHtml = isAdm ? `
+        <div class="mb-3 rounded-2xl border border-amber-200 bg-amber-50 p-3 text-xs space-y-2">
+          <div class="flex items-center justify-between gap-2 flex-wrap">
+            <strong class="text-amber-950">⚡ تنبيهات الإدارة الحية (${pend.total})</strong>
+            ${canNotif && perm !== "granted" ? `<button type="button" id="btn-enable-sys-notif" class="px-2.5 py-1 rounded-lg bg-[#0F2342] text-[#F6B21B] font-black">🔔 تفعيل تنبيهات الهاتف</button>` : (perm === "granted" ? `<button type="button" id="btn-sync-webpush" class="text-emerald-700 font-black underline">✓ مفعّلة (تحديث الاشتراك)</button>` : "")}
+          </div>
+          <div class="grid grid-cols-3 gap-1.5 text-center font-black">
+            <button type="button" data-notif-jump="orders" class="rounded-xl bg-white border border-amber-200 py-2 px-1 text-zinc-900">طلبات<br><span class="text-sm text-[#164A8A]">${pend.openOrd}</span></button>
+            <button type="button" data-notif-jump="couriers" class="rounded-xl bg-white border border-amber-200 py-2 px-1 text-zinc-900">مندوبون<br><span class="text-sm text-amber-700">${pend.pendCour}</span></button>
+            <button type="button" data-notif-jump="reviews" class="rounded-xl bg-white border border-amber-200 py-2 px-1 text-zinc-900">تقييمات<br><span class="text-sm text-red-600">${pend.pendRev}</span></button>
+          </div>
+        </div>` : "";
+      box.innerHTML = liveSummaryHtml + (list.length
         ? list.map(notifCardHtml).join("")
-        : `<div class="text-center py-10 text-xs text-zinc-400 font-bold">لا توجد إشعارات في هذا التصنيف حالياً.</div>`;
+        : `<div class="text-center py-8 text-xs text-zinc-400 font-bold">لا توجد إشعارات أخرى في هذا التصنيف حالياً.</div>`);
+      const enBtn = box.querySelector("#btn-enable-sys-notif");
+      if (enBtn) {
+        enBtn.onclick = async () => {
+          const res = await Notification.requestPermission();
+          if (res === "granted") {
+            const wp = await subscribeAdminWebPush();
+            if (wp.ok) showToast("تم تفعيل إشعارات الهاتف حتى عند إغلاق الموقع ✓");
+            else if (wp.reason === "no_vapid") showToast("تم تفعيل تنبيهات المتصفح ✓ (أضف vapidPublicKey لتفعيل الدفع والموقع مغلق)");
+            else showToast("تم تفعيل تنبيهات المتصفح ✓");
+            renderNotificationsModal();
+          } else {
+            showToast("لم يتم السماح بالتنبيهات من المتصفح");
+          }
+        };
+      }
+      const syncBtn = box.querySelector("#btn-sync-webpush");
+      if (syncBtn) syncBtn.onclick = async () => { const wp = await subscribeAdminWebPush(); showToast(wp.ok ? "تم تحديث اشتراك إشعارات الجهاز ✓" : (wp.reason === "no_vapid" ? "أضف vapidPublicKey في config.js أولاً" : "تعذّر تحديث الاشتراك")); };
+      box.querySelectorAll("[data-notif-jump]").forEach(btn => {
+        btn.onclick = () => {
+          document.getElementById("modal-notifications")?.classList.add("hidden");
+          if (typeof switchMode === "function") switchMode("admin");
+          document.querySelector(`[data-atab="${btn.dataset.notifJump}"]`)?.click();
+        };
+      });
       bindNotifCardClicks(box);
       lucide.createIcons();
     }
@@ -3252,8 +3375,8 @@ html[data-theme="dark"] #btn-ai-search{background:var(--brand)!important;color:#
         const waHref = canWa ? waLink(l.phone, `مرحباً، وصلت لكم عبر منصة ${state.settings.brandName || "جارك"} بخصوص: ${l.name}`) : "";
         return `
           <article class="listing-card bg-white rounded-3xl border ${l.plan !== 'مجاني' ? 'border-amber-300/90 ring-1 ring-amber-200/40' : 'border-zinc-200/90'} overflow-hidden shadow-sm card-lift flex flex-col cursor-pointer" data-id="${esc(l.id)}">
-            <div class="card-media relative bg-zinc-100 card-img-zoom overflow-hidden">
-              <img src="${esc(safeUrl(l.image))}" alt="${esc(l.name)}" loading="lazy" decoding="async" class="w-full h-full object-cover">
+            <div class="card-media relative bg-slate-900/[0.04] card-img-zoom overflow-hidden flex items-center justify-center">
+              <img src="${esc(safeUrl(l.image))}" alt="${esc(l.name)}" loading="lazy" decoding="async" class="w-full h-full object-contain">
               <div class="absolute inset-0 bg-gradient-to-t from-black/45 via-transparent to-black/15 pointer-events-none"></div>
               <div class="absolute top-3 right-3 flex gap-1.5 flex-wrap max-w-[78%]">
                 <span class="bg-white/95 backdrop-blur text-zinc-950 text-xs font-black px-2.5 py-0.5 rounded-full shadow-sm">${esc(l.village)}</span>
@@ -3306,7 +3429,7 @@ html[data-theme="dark"] #btn-ai-search{background:var(--brand)!important;color:#
           const cnt = a.closest(".listing-card")?.querySelector(".card-clicks-count");
           if (cnt) cnt.innerHTML = `<i data-lucide="message-circle" class="w-3.5 h-3.5"></i> ${Number(l.clicks) || 0} تواصل مباشر`; if (window.lucide) lucide.createIcons();
           if (window.GARAK_CLOUD?.bumpMetric) window.GARAK_CLOUD.bumpMetric(l.id, "click");
-          pushNotification("engage", `نقرة تواصل جديدة على ${l.name}`, `قناة: ${a.classList.contains("card-wa-btn") ? "واتساب" : "اتصال"} • إجمالي التواصل: ${l.clicks}`);
+          pushNotification("engage", `نقرة تواصل جديدة على ${l.name}`, `قناة: ${a.classList.contains("card-wa-btn") ? "واتساب" : "اتصال"} • إجمالي التواصل: ${l.clicks}`, { listingId: l.id });
           saveState();
         }
       }));
@@ -3416,7 +3539,18 @@ html[data-theme="dark"] #btn-ai-search{background:var(--brand)!important;color:#
 
       const shareMsg = buildShareMessage(l);
       document.getElementById("det-wa-share-btn").href = `https://wa.me/?text=${encodeURIComponent(shareMsg)}`;
-      document.getElementById("btn-share-detail").onclick = () => copyText(shareMsg, "تم نسخ بطاقة النشاط للمشاركة ✓");
+      document.getElementById("btn-share-detail").onclick = async () => {
+        const detailUrl = `${window.location.origin}${window.location.pathname}?id=${encodeURIComponent(l.id)}`;
+        if (navigator.share) {
+          try {
+            await navigator.share({ title: l.name || "جارك", text: shareMsg, url: detailUrl });
+            return;
+          } catch (err) {
+            if (err && err.name === "AbortError") return;
+          }
+        }
+        copyText(`${shareMsg}\n${detailUrl}`, "تم نسخ بطاقة النشاط للمشاركة ✓");
+      };
       const _detDelivBtn = document.getElementById("det-delivery-btn");
       if (_detDelivBtn) {
         _detDelivBtn.onclick = () => {
@@ -3629,6 +3763,7 @@ html[data-theme="dark"] #btn-ai-search{background:var(--brand)!important;color:#
       setB("adm-orders-count", openOrd);
       setB("adm-couriers-count", pendCour);
       setB("adm-reviews-count", pendRev);
+      if (typeof updateNotifBadges === "function") updateNotifBadges();
     }
 
     function renderAdminContent() {
@@ -3755,16 +3890,19 @@ html[data-theme="dark"] #btn-ai-search{background:var(--brand)!important;color:#
 
       const allRevs = state.listings.flatMap(l => l.reviews.map((r, rIdx) => ({ shopId: l.id, shop: l.name, rIdx, ...r })));
       const pendingShopRevs = allRevs.filter(r => r.approved === false).length;
-      const pendingCrevsList = (typeof courierReviewsData !== "undefined" ? courierReviewsData : []).filter(r => !r.approved);
+      const allCrevsList = (typeof courierReviewsData !== "undefined" ? courierReviewsData : []);
+      const pendingCrevsList = allCrevsList.filter(r => !r.approved);
+      const approvedCrevsList = allCrevsList.filter(r => r.approved);
       const shopRevsHtml = allRevs.length
         ? allRevs.map(r => `<div class="p-3 rounded-xl border ${r.approved === false ? "border-amber-300 bg-amber-50" : "border-zinc-200 bg-zinc-50"} text-xs flex justify-between items-center gap-2"><div class="min-w-0"><strong>${esc(r.shop)}</strong> — ${esc(r.author)} <span class="text-amber-600">${"★".repeat(Number(r.stars) || 0)}</span><p class="text-zinc-600 mt-0.5">${esc(r.text)}</p></div><div class="flex gap-2 shrink-0">${r.approved === false ? `<button class="btn-ok-rev px-3 py-1.5 rounded-lg bg-emerald-600 text-white font-black" data-sid="${esc(r.shopId)}" data-ridx="${r.rIdx}">اعتماد</button>` : ""}<button class="btn-del-rev px-3 py-1.5 rounded-lg bg-red-50 border border-red-200 text-red-700 font-black" data-sid="${esc(r.shopId)}" data-ridx="${r.rIdx}">حذف</button></div></div>`).join("")
         : `<p class="text-xs text-zinc-400 text-center py-4">لا توجد تقييمات أنشطة بعد.</p>`;
-      const courierRevsHtml = pendingCrevsList.length
-        ? pendingCrevsList.map(r => {
+      const courierRevsHtml = allCrevsList.length
+        ? [...pendingCrevsList, ...approvedCrevsList].map(r => {
             const cour = (typeof couriersData !== "undefined" ? couriersData : []).find(x => x.id === r.courier_id);
-            return `<div class="p-3 rounded-xl border border-amber-300 bg-amber-50 text-xs flex justify-between items-center gap-2"><div class="min-w-0"><strong>🛵 ${esc(cour?.name || "مندوب")}</strong> — ${esc(r.author)} <span class="text-amber-600">${"★".repeat(Number(r.stars) || 0)}</span>${r.text ? `<p class="text-zinc-600 mt-0.5">${esc(r.text)}</p>` : ""}</div><div class="flex gap-2 shrink-0"><button type="button" data-panel-crev-ok="${esc(r.id)}" class="px-3 py-1.5 rounded-lg bg-emerald-600 text-white font-black">اعتماد</button><button type="button" data-panel-crev-del="${esc(r.id)}" class="px-3 py-1.5 rounded-lg bg-red-50 border border-red-200 text-red-700 font-black">حذف</button></div></div>`;
+            const isPend = !r.approved;
+            return `<div class="p-3 rounded-xl border ${isPend ? "border-amber-300 bg-amber-50" : "border-zinc-200 bg-zinc-50"} text-xs flex justify-between items-center gap-2"><div class="min-w-0"><strong>🛵 ${esc(cour?.name || "مندوب")}</strong> — ${esc(r.author)} <span class="text-amber-600">${"★".repeat(Number(r.stars) || 0)}</span>${r.text ? `<p class="text-zinc-600 mt-0.5">${esc(r.text)}</p>` : ""}</div><div class="flex gap-2 shrink-0">${isPend ? `<button type="button" data-panel-crev-ok="${esc(r.id)}" class="px-3 py-1.5 rounded-lg bg-emerald-600 text-white font-black">اعتماد</button>` : ""}<button type="button" data-panel-crev-del="${esc(r.id)}" class="px-3 py-1.5 rounded-lg bg-red-50 border border-red-200 text-red-700 font-black">حذف</button></div></div>`;
           }).join("")
-        : `<p class="text-xs text-zinc-400 text-center py-4">لا توجد تقييمات مندوبين بانتظار المراجعة.</p>`;
+        : `<p class="text-xs text-zinc-400 text-center py-4">لا توجد تقييمات مندوبين بعد.</p>`;
       const revPanel = document.getElementById("panel-reviews");
       revPanel.innerHTML = `
         <div class="space-y-2">
@@ -4036,7 +4174,7 @@ html[data-theme="dark"] #btn-ai-search{background:var(--brand)!important;color:#
         return;
       }
       l.reviews.unshift(rev);
-      pushNotification("engage", `تقييم جديد (${rStars} ★) على ${l.name}`, `بواسطة ${rAuthor}: ${rText}`);
+      pushNotification("engage", `تقييم جديد (${rStars} ★) على ${l.name}`, `بواسطة ${rAuthor}: ${rText}`, { listingId: l.id });
       saveState(); e.target.reset(); openDetail(l.id); showToast("شكراً لتقييمك!");
     });
 
@@ -4136,11 +4274,11 @@ html[data-theme="dark"] #btn-ai-search{background:var(--brand)!important;color:#
       };
       if (editingItemIdx !== null && l.items[editingItemIdx]) {
         l.items[editingItemIdx] = itemObj;
-        pushNotification("activity", `تعديل منتج لدى ${l.name}`, `تم تحديث: ${itemObj.name} (${itemObj.price})`);
+        pushNotification("activity", `تعديل منتج لدى ${l.name}`, `تم تحديث: ${itemObj.name} (${itemObj.price})`, { listingId: l.id });
         showToast("تم حفظ تعديلات المنتج بنجاح ✓");
       } else {
         l.items.push(itemObj);
-        pushNotification("activity", `إضافة منتج جديد لدى ${l.name}`, `الصنف: ${itemObj.name} — السعر: ${itemObj.price}`);
+        pushNotification("activity", `إضافة منتج جديد لدى ${l.name}`, `الصنف: ${itemObj.name} — السعر: ${itemObj.price}`, { listingId: l.id });
         showToast("تمت إضافة المنتج بنجاح ✓");
       }
       resetItemForm(); saveState(); renderProvider();
@@ -4150,7 +4288,7 @@ html[data-theme="dark"] #btn-ai-search{background:var(--brand)!important;color:#
       e.preventDefault();
       const l = state.listings.find(x => x.id === selectedProvId); if (!l) return;
       l.offer = document.getElementById("prov-deal-input").value.trim();
-      if (l.offer) pushNotification("activity", `عرض يومي جديد لدى ${l.name}`, l.offer);
+      if (l.offer) pushNotification("activity", `عرض يومي جديد لدى ${l.name}`, l.offer, { listingId: l.id });
       saveState(); showToast("تم تحديث العرض اليومي ونشره!");
     });
 
@@ -4186,7 +4324,7 @@ html[data-theme="dark"] #btn-ai-search{background:var(--brand)!important;color:#
       document.getElementById("reg-photo-preview-wrap").innerHTML = `<i data-lucide="image-plus" class="w-5 h-5 text-zinc-400"></i>`;
       saveState(); e.target.reset();
       document.getElementById("reg-cat-custom").classList.add("hidden"); document.getElementById("reg-village-custom").classList.add("hidden");
-      pushNotification("signup", `تسجيل نشاط جديد: ${item.name}`, `المجال: ${item.category} • القرية: ${item.village} • الهاتف: ${item.phone}`);
+      pushNotification("signup", `تسجيل نشاط جديد: ${item.name}`, `المجال: ${item.category} • القرية: ${item.village} • الهاتف: ${item.phone}`, { listingId: item.id });
       populateDropdowns(); document.getElementById("prov-tab-manage").click();
       showToast(window.GARAK_CLOUD?.enabled && !window.GARAK_CLOUD.isAdmin
         ? `تم حفظ "${item.name}" — سجّل الدخول لرفعه وانتظر موافقة الإدارة`
@@ -4712,8 +4850,42 @@ html[data-theme="dark"] #btn-ai-search{background:var(--brand)!important;color:#
       if (sel) {
         const curVal = sel.value;
         sel.innerHTML = `<option value="">أقرب مندوب متاح (تنسيق عبر الإدارة)</option>` +
-          approved.map(c => `<option value="${esc(c.id)}">${esc(c.name)} — ${esc(c.vehicle)} (${c.is_available ? "متاح الآن" : "غير متاح"})</option>`).join("");
+          approved.map(c => {
+            const done = Number(c.completed_orders) || 0;
+            const rAvg = Number(c.rating_avg) || 0;
+            const rCnt = Number(c.rating_count) || 0;
+            const vBadge = (c.id_verified && done >= 10 && rAvg >= 4.5) ? "🛡️ موثوق" : (c.id_verified ? "✓ موثّق" : "جديد");
+            const parts = [c.vehicle, c.village, vBadge];
+            if (rCnt > 0 || rAvg > 0) parts.push(`★ ${rAvg.toFixed(1)}`);
+            if (done > 0) parts.push(`${done} طلب`);
+            parts.push(c.is_available ? "متاح الآن" : "غير متاح");
+            return `<option value="${esc(c.id)}">${esc(c.name)} — ${parts.map(p => esc(p)).join(" • ")}</option>`;
+          }).join("");
         if (curVal) sel.value = curVal;
+        const renderCourPreview = () => {
+          const prev = document.getElementById("deliv-courier-preview");
+          if (!prev) return;
+          const c = approved.find(x => x.id === sel.value);
+          if (!c) { prev.classList.add("hidden"); prev.innerHTML = ""; return; }
+          const done = Number(c.completed_orders) || 0;
+          const rAvg = Number(c.rating_avg) || 0;
+          const rCnt = Number(c.rating_count) || 0;
+          const trust = (c.id_verified && done >= 10 && rAvg >= 4.5)
+            ? '<span class="px-2 py-0.5 rounded-full bg-emerald-600 text-white font-black">🛡️ موثوق</span>'
+            : (c.id_verified
+              ? '<span class="px-2 py-0.5 rounded-full bg-blue-600 text-white font-black">✓ موثّق</span>'
+              : '<span class="px-2 py-0.5 rounded-full bg-amber-100 text-amber-900 border border-amber-300 font-black">⚠ جديد — عاين الطلب</span>');
+          prev.classList.remove("hidden");
+          prev.innerHTML = `<div class="flex items-center justify-between gap-2 flex-wrap"><strong class="text-zinc-950">${esc(c.name)} • ${esc(c.vehicle)}</strong>${trust}</div>
+            <div class="flex items-center gap-2 flex-wrap text-zinc-700 font-bold">
+              <span>📍 ${esc(c.village || "")}</span>
+              ${rCnt > 0 ? `<span class="text-amber-600">★ ${rAvg.toFixed(1)} (${rCnt})</span>` : '<span class="text-zinc-500">لا توجد تقييمات بعد</span>'}
+              ${done > 0 ? `<span class="text-emerald-700">✓ ${done} طلب منجز</span>` : ''}
+              ${c.rate_note ? `<span>💰 ${esc(c.rate_note)}</span>` : ''}
+            </div>`;
+        };
+        sel.onchange = renderCourPreview;
+        renderCourPreview();
       }
 
       const myUid = window.GARAK_CLOUD?.user?.id || null;
@@ -4756,6 +4928,14 @@ html[data-theme="dark"] #btn-ai-search{background:var(--brand)!important;color:#
               ${rCnt > 0 ? `<span class="gk-cour-chip is-rating">★ ${rAvg.toFixed(1)} (${rCnt})</span>` : ''}
               ${done > 0 ? `<span class="gk-cour-chip is-done">✓ ${done} توصيلة منجزة</span>` : ''}
             </div>
+            ${(() => {
+              const cRevs = (typeof courierReviewsData !== "undefined" ? courierReviewsData : []).filter(r => r.courier_id === c.id && r.approved);
+              if (!cRevs.length) return '';
+              return `<details class="mt-1 rounded-xl border border-amber-200/80 bg-amber-50/60 px-2.5 py-1.5 text-xs">
+                <summary class="cursor-pointer font-black text-amber-950 select-none">💬 آراء العملاء (${cRevs.length})</summary>
+                <div class="mt-1.5 space-y-1.5">${cRevs.slice(0, 5).map(r => `<div class="rounded-lg bg-white/90 border border-amber-100 px-2.5 py-1.5"><div class="flex items-center justify-between gap-2"><strong class="text-zinc-900">${esc(r.author || "عميل")}</strong><span class="text-amber-500">${"★".repeat(Number(r.stars) || 0)}</span></div>${r.text ? `<p class="text-zinc-600 mt-0.5 leading-relaxed">${esc(r.text)}</p>` : ''}</div>`).join("")}</div>
+              </details>`;
+            })()}
             <div class="gk-cour-actions-primary">
               ${wa ? `<a href="${esc(wa)}" target="_blank" rel="noopener noreferrer" class="gk-cbtn gk-cbtn-wa">واتساب</a>` : ''}
               <a href="tel:${esc(cleanDigits(c.phone))}" class="gk-cbtn gk-cbtn-call">اتصال</a>
@@ -5444,7 +5624,11 @@ html[data-theme="dark"] #btn-ai-search{background:var(--brand)!important;color:#
           const act = el.dataset.tickerAction;
           if (act === "prices") {
             switchMode("directory");
-            setTimeout(() => document.getElementById("prices-section")?.scrollIntoView({ behavior: "smooth", block: "center" }), 60);
+            setTimeout(() => {
+              const fold = document.getElementById("gk-prices-fold");
+              if (fold) fold.open = true;
+              document.getElementById("prices-section")?.scrollIntoView({ behavior: "smooth", block: "center" });
+            }, 60);
           } else if (act === "delivery") {
             switchMode("delivery");
           } else if (act === "requests") {
@@ -6303,6 +6487,8 @@ html[data-theme="dark"] #btn-ai-search{background:var(--brand)!important;color:#
               closeGuide();
               if (typeof switchMode === "function") switchMode("directory");
               setTimeout(() => {
+                const fold = document.getElementById("gk-prices-fold");
+                if (fold) fold.open = true;
                 document.getElementById("prices-section")?.scrollIntoView({ behavior: "smooth", block: "center" });
               }, 220);
             }}
@@ -6810,5 +6996,27 @@ ${GARAK_URL}`;
     if(f && window.innerWidth >= 1024) f.open = true;
   })();
 </script>
+  <div id="modal-img-zoom" class="hidden fixed inset-0 z-[70] bg-black/90 flex items-center justify-center p-3" role="dialog" aria-label="معاينة الصورة كاملة">
+    <button id="btn-close-img-zoom" type="button" aria-label="إغلاق الصورة" class="absolute top-4 left-4 w-10 h-10 rounded-full bg-white text-zinc-950 font-black text-xl shadow-lg flex items-center justify-center">×</button>
+    <img id="zoom-img-target" src="" alt="" class="max-w-full max-h-[90vh] object-contain rounded-xl shadow-2xl">
+  </div>
+  <script>
+    (() => {
+      const detImg = document.getElementById("det-img");
+      const zoomModal = document.getElementById("modal-img-zoom");
+      const zoomTarget = document.getElementById("zoom-img-target");
+      const closeBtn = document.getElementById("btn-close-img-zoom");
+      if (!detImg || !zoomModal || !zoomTarget) return;
+      detImg.addEventListener("click", () => {
+        if (!detImg.src) return;
+        zoomTarget.src = detImg.src;
+        zoomTarget.alt = detImg.alt || "صورة النشاط";
+        zoomModal.classList.remove("hidden");
+      });
+      const close = () => zoomModal.classList.add("hidden");
+      if (closeBtn) closeBtn.addEventListener("click", close);
+      zoomModal.addEventListener("click", e => { if (e.target === zoomModal) close(); });
+    })();
+  </script>
 </body>
 </html>
