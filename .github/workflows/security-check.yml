@@ -1,0 +1,29 @@
+name: Garak Security Check
+
+on:
+  push:
+    paths:
+      - "index.html"
+      - "*.js"
+      - "*.sql"
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+      - name: Check JS syntax
+        run: |
+          for f in *.js; do
+            node --check "$f"
+          done
+      - name: Check critical security rules
+        run: |
+          ! grep -rn "sb_secret_" . --exclude-dir=.git
+          grep -q "esc(Number(l.views) || 0)" index.html
+          grep -q "esc(Number(l.clicks) || 0)" index.html
+          grep -q "courier_reviews.order_id" security-patch-v54.sql
+          grep -q "zz_reapprove_listing" security-patch-v54.sql
