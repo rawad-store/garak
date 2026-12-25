@@ -6143,13 +6143,16 @@ html[data-theme="dark"] #btn-ai-search{background:var(--brand)!important;color:#
   }
 
   let queue = Promise.resolve();
+  const failedSigs = new Map();
   async function push() {
     if (!user) return;
     for (const l of [...state.listings]) {
       const isNewLocal = !l._cloud && String(l.id).startsWith("l-");
       const canPush = admin || isNewLocal || (l._cloud && l._owner === user.id);
       if (!canPush) continue;
-      if (seen.get(l.id) === sig(l)) continue;
+      const curSig = sig(l);
+      if (seen.get(l.id) === curSig) continue;
+      if (failedSigs.get(l.id) === curSig) continue;
       try {
         l.image = await upload(l.image);
         for (const it of (l.items || [])) {
@@ -6158,8 +6161,12 @@ html[data-theme="dark"] #btn-ai-search{background:var(--brand)!important;color:#
         const owner = l._owner || user.id;
         const payload = { id: l.id, owner, data: clean(l) };
         if (admin) payload.approved = l._approved !== false;
-        const { error } = await db.from("listings").upsert(payload);
+        const op = isNewLocal && !ids.has(l.id)
+          ? db.from("listings").insert(payload)
+          : db.from("listings").upsert(payload);
+        const { error } = await op;
         if (error) throw error;
+        failedSigs.delete(l.id);
         l._cloud = true;
         l._owner = owner;
         if (admin) l._approved = payload.approved;
@@ -6168,7 +6175,18 @@ html[data-theme="dark"] #btn-ai-search{background:var(--brand)!important;color:#
         seen.set(l.id, sig(l));
         if (!admin && isNewLocal) showToast("تم الإرسال بنجاح. يظهر المحل الجديد للجميع بعد موافقة الإدارة");
       } catch (e) {
-        showToast("لم تُحفظ التغييرات في القاعدة، حاول مرة أخرى");
+        failedSigs.set(l.id, curSig);
+        console.error("push listing failed:", l.id, e);
+        const msg = String((e && (e.message || e.error_description)) || "").toLowerCase();
+        if (msg.includes("413") || msg.includes("maximum allowed size") || msg.includes("exceeded")) {
+          showToast("الصورة أكبر من الحجم المسموح (2 ميجا)، اختر صورة أصغر");
+        } else if (msg.includes("row-level security") || msg.includes("permission") || msg.includes("42501")) {
+          showToast("تعذّر حفظ هذا النشاط لعدم توفر صلاحية تعديله");
+        } else if (msg.includes("duplicate") || msg.includes("23505")) {
+          showToast("هذا النشاط محفوظ بالفعل في القاعدة");
+        } else {
+          showToast("لم تُحفظ التغييرات في القاعدة، حاول مرة أخرى");
+        }
       }
     }
     if (admin) {
