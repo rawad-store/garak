@@ -1,10 +1,7 @@
 """يجلب آخر نشرة لأسعار السلع الأساسية (مصراوي نقلاً عن بوابة أسعار مجلس الوزراء) ويحدّث prices.json.
-يشمل كل السلع المنشورة في النشرة (18 سلعة في القاموس):
-الدواجن، اللحوم، البيض البلدي، السكر، زيت عباد الشمس، زيت الذرة،
-الأرز المعبأ والسائب، المكرونة، الدقيق، الفول المعبأ والسائب، العدس،
-الجبن الأبيض والرومي، اللبن السائب، والمسلى الصناعي.
-لا يخترع أي سعر: عند غياب سلعة أو فشل الجلب تبقى آخر قيمة منشورة بتاريخها."""
-import json, re, sys, urllib.request
+يشمل كل السلع المنشورة في النشرة (18 سلعة في القاموس)، مع الإبقاء على أي سلع يدوية إضافية في prices.json دون حذف.
+لا يخترع أي سعر: عند غياب سلعة أو فشل الجلب تبقى آخر قيمة منشورة بتاريخها دون فشل مزعج للـ workflow."""
+import json, re, sys, time, urllib.error, urllib.request
 from datetime import datetime
 from urllib.parse import unquote, urljoin, quote
 from zoneinfo import ZoneInfo
@@ -12,7 +9,13 @@ from zoneinfo import ZoneInfo
 TZ = ZoneInfo("Africa/Cairo")
 TAG = "https://www.masrawy.com/tag/98961/" + quote("أسعار-السلع-الأساسية")
 SOURCE = "مصراوي عن بوابة أسعار مجلس الوزراء"
-LABELS = {  # المفتاح: (صيغ الاسم في النشرة، الاسم المعروض، الوحدة المعروضة)
+HEADERS = {
+    "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/128.0.0.0 Safari/537.36",
+    "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8",
+    "Accept-Language": "ar-EG,ar;q=0.9,en-US;q=0.8,en;q=0.7",
+    "Cache-Control": "no-cache",
+}
+LABELS = {
     "chicken": ([r"كيلو الدواجن الطازجة", r"الفراخ البيضاء"], "الفراخ البيضاء", "كيلو"),
     "beef": ([r"كيلو اللحوم الطازجة", r"اللحوم الطازجة"], "اللحمة البلدي", "كيلو"),
     "baladi_egg": ([r"البيض البلدي\s*\(بيضة واحدة\)", r"البيض البلدي"], "البيض البلدي", "بيضة واحدة"),
@@ -33,10 +36,19 @@ LABELS = {  # المفتاح: (صيغ الاسم في النشرة، الاسم 
     "ghee": ([r"كيلو المسلى الصناعي", r"المسلى الصناعي"], "المسلى الصناعي", "كيلو"),
 }
 
-def get(url):
-    req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0 (GarakPrices)"})
-    with urllib.request.urlopen(req, timeout=30) as r:
-        return r.read().decode("utf-8", "replace")
+def get(url, retries=3):
+    last_err = None
+    for attempt in range(1, retries + 1):
+        try:
+            req = urllib.request.Request(url, headers=HEADERS)
+            with urllib.request.urlopen(req, timeout=25) as r:
+                return r.read().decode("utf-8", "replace")
+        except (urllib.error.URLError, urllib.error.HTTPError, TimeoutError, OSError) as e:
+            last_err = e
+            print(f"::warning::محاولة جلب {attempt}/{retries} فشلت لـ {url}: {e}")
+            if attempt < retries:
+                time.sleep(2 ** attempt)
+    raise RuntimeError(f"تعذّر جلب {url} بعد {retries} محاولات: {last_err}")
 
 def latest_article(html):
     found = {}
@@ -94,10 +106,15 @@ def merge(data, new):
     return changed
 
 def main(path="prices.json"):
-    url = latest_article(get(TAG))
-    new = parse(get(url), url)
-    if not new:
-        raise RuntimeError("تغيّرت صيغة النشرة: " + url)
+    try:
+        url = latest_article(get(TAG))
+        new = parse(get(url), url)
+        if not new:
+            print(f"::warning::تغيّرت صيغة النشرة أو لم تُقرأ أسعار: {url} — تم الإبقاء على الأسعار الحالية.")
+            return 0
+    except Exception as e:
+        print(f"::warning::تعذّر التحديث التلقائي للأسعار ({e}) — تم الإبقاء على آخر أسعار منشورة.")
+        return 0
     with open(path, encoding="utf-8") as f:
         data = json.load(f)
     if merge(data, new):
@@ -105,6 +122,7 @@ def main(path="prices.json"):
         with open(path, "w", encoding="utf-8") as f:
             json.dump(data, f, ensure_ascii=False, indent=2)
     print(f"Fetched {len(new)} items from {url}: {', '.join(sorted(new.keys()))}")
+    return 0
 
 if __name__ == "__main__":
     sys.exit(main())
