@@ -1,4 +1,4 @@
-const CACHE_NAME = "garak-pwa-v71";
+const CACHE_NAME = "garak-pwa-v73";
 const NETWORK_TIMEOUT_MS = 3000;
 const APP_SHELL = [
   "./",
@@ -109,7 +109,7 @@ self.addEventListener("fetch", event => {
 
 // Web Push listener (ready for VAPID Edge Function / backend pushes when app is closed)
 self.addEventListener("push", event => {
-  let payload = { title: "جارك — تنبيه جديد", body: "يوجد طلب أو تقييم جديد بانتظار مراجعتك.", url: "./" };
+  let payload = { title: "جارك — تنبيه جديد", body: "يوجد تحديث جديد على جارك.", url: "./" };
   try {
     if (event.data) {
       const parsed = event.data.json();
@@ -130,7 +130,7 @@ self.addEventListener("push", event => {
       requireInteraction: true,
       timestamp: Date.now(),
       data: { url: payload.url || "./" },
-      tag: payload.tag || ("garak-admin-" + Date.now())
+      tag: payload.tag || ("garak-push-" + Date.now())
     })
   );
 });
@@ -144,9 +144,14 @@ self.addEventListener("notificationclick", event => {
     if (resolved.origin === self.location.origin) targetUrl = resolved.href;
   } catch (_) {}
   event.waitUntil(
-    clients.matchAll({ type: "window", includeUncontrolled: true }).then(list => {
+    clients.matchAll({ type: "window", includeUncontrolled: true }).then(async list => {
       for (const client of list) {
-        if ("focus" in client) return client.focus();
+        if ("focus" in client) {
+          if (targetUrl !== "./" && "navigate" in client && client.url !== targetUrl) {
+            try { await client.navigate(targetUrl); } catch (_) {}
+          }
+          return client.focus();
+        }
       }
       if (clients.openWindow) return clients.openWindow(targetUrl);
     })

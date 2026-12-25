@@ -1765,12 +1765,13 @@ html[data-theme="dark"] #btn-ai-search{background:var(--brand)!important;color:#
           <button type="button" data-nf="engage" class="nf-btn shrink-0 px-3 py-1.5 rounded-full text-xs font-bold bg-white border border-zinc-200 text-zinc-700">تقييمات وتواصل</button>
         </div>
         <div class="flex items-center justify-between gap-1.5">
-          <button type="button" id="btn-enable-browser-notif" class="px-2.5 py-1 rounded-lg bg-blue-50 border border-blue-200 text-blue-800 text-xs font-black whitespace-nowrap">تفعيل إشعار المتصفح</button>
+          <button type="button" id="btn-enable-browser-notif" class="px-2.5 py-1 rounded-lg bg-blue-50 border border-blue-200 text-blue-800 text-xs font-black whitespace-nowrap">تفعيل إشعارات الهاتف</button>
           <div class="flex items-center gap-1.5">
             <button type="button" id="btn-mark-all-read" class="px-2.5 py-1 rounded-lg border border-zinc-300 bg-white text-zinc-700 text-xs font-bold whitespace-nowrap">قراءة الكل</button>
             <button type="button" id="btn-clear-notifs" class="px-2 py-1 rounded-lg text-red-600 text-xs font-bold hover:underline whitespace-nowrap">مسح</button>
           </div>
         </div>
+        <p class="text-[11px] text-slate-500 leading-snug mt-1">لو الإشعارات بتتأخر والتطبيق مغلق على أندرويد: خلّي بطارية المتصفح على «بدون قيود».</p>
       </div>
 
       <div id="notif-list" class="flex-1 overflow-y-auto p-4 space-y-2.5 min-h-[240px]"></div>
@@ -2511,13 +2512,13 @@ html[data-theme="dark"] #btn-ai-search{background:var(--brand)!important;color:#
       return output;
     }
 
-    async function subscribeAdminWebPush() {
+    async function subscribeUserWebPush() {
       if (!("serviceWorker" in navigator) || !("PushManager" in window)) return { ok: false, reason: "unsupported" };
       const vapidKey = String(window.GARAK_CONFIG?.vapidPublicKey || "").trim();
       if (!vapidKey) return { ok: false, reason: "no_vapid" };
       const db = window.garakDb;
       const uid = window.GARAK_CLOUD?.user?.id;
-      if (!db || !uid || !window.GARAK_CLOUD?.isAdmin) return { ok: false, reason: "not_admin" };
+      if (!db || !uid) return { ok: false, reason: "not_logged_in" };
       try {
         const reg = await navigator.serviceWorker.ready;
         let sub = await reg.pushManager.getSubscription();
@@ -2540,6 +2541,7 @@ html[data-theme="dark"] #btn-ai-search{background:var(--brand)!important;color:#
         return { ok: false, reason: e?.message || "subscribe_failed" };
       }
     }
+    const subscribeAdminWebPush = subscribeUserWebPush;
 
     function updateNotifBadges() {
       const unread = (state.notifications || []).filter(n => !n.read).length;
@@ -4483,11 +4485,17 @@ html[data-theme="dark"] #btn-ai-search{background:var(--brand)!important;color:#
       saveState(); updateNotifBadges(); renderNotificationsModal();
       showToast("تم مسح سجل الإشعارات");
     });
-    document.getElementById("btn-enable-browser-notif").addEventListener("click", () => {
-      if (!("Notification" in window)) { showToast("هذا المتصفح لا يدعم إشعارات سطح المكتب"); return; }
-      Notification.requestPermission().then(p => {
-        showToast(p === "granted" ? "تم تفعيل إشعارات المتصفح بنجاح 🔔" : "لم يُسمح بإشعارات المتصفح — التنبيهات الداخلية مفعّلة");
-      });
+    document.getElementById("btn-enable-browser-notif").addEventListener("click", async () => {
+      if (!("Notification" in window)) { showToast("هذا المتصفح لا يدعم إشعارات الهاتف"); return; }
+      const p = await Notification.requestPermission();
+      if (p === "granted") {
+        const wp = await subscribeUserWebPush();
+        if (wp.ok) showToast("تم تفعيل إشعارات الهاتف بنجاح (حتى والتطبيق مغلق) 🔔");
+        else if (wp.reason === "not_logged_in") showToast("سجّل الدخول أولاً لتصلك إشعارات طلباتك على الهاتف");
+        else showToast("تم تفعيل إشعارات المتصفح بنجاح 🔔");
+      } else {
+        showToast("لم يُسمح بإشعارات المتصفح — التنبيهات الداخلية مفعّلة");
+      }
     });
     const runTestNotif = () => {
       pushNotification("signup", "إشعار تجريبي: تسجيل مستخدم جديد", "الاسم: عميل تجريبي • الهاتف: 01000000000 • القرية: الصوة");
@@ -6184,6 +6192,10 @@ html[data-theme="dark"] #btn-ai-search{background:var(--brand)!important;color:#
   // Refresh delivery UI & local cache using parallel-loaded data
   cacheDeliveryLocal();
   if (typeof renderDeliveryView === "function") renderDeliveryView();
+  // Silently keep logged-in user's push subscription fresh (for closed-app response notifications)
+  if (user && "Notification" in window && Notification.permission === "granted" && typeof subscribeUserWebPush === "function") {
+    setTimeout(() => { subscribeUserWebPush().catch(() => {}); }, 1500);
+  }
   syncPendingReviewsToNotifs();
   if (typeof updateNotifBadges === "function") updateNotifBadges();
   refreshGlobalCounters();
