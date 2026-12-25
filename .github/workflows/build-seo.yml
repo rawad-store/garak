@@ -1,0 +1,26 @@
+name: Build Listing SEO Pages
+on:
+  schedule:
+    - cron: '43 */6 * * *'
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency: seo-pages
+jobs:
+  build-seo:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: python scripts/build_seo_pages.py
+      - name: Commit SEO pages if changed
+        run: |
+          git config user.name "Garak SEO Bot"
+          git config user.email "bot@garak.local"
+          git add sitemap.xml places/ 2>/dev/null || true
+          git diff --staged --quiet && exit 0
+          git commit -m "chore: update listing SEO pages and sitemap"
+          git pull --rebase
+          git push
