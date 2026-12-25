@@ -6132,9 +6132,22 @@ html[data-theme="dark"] #btn-ai-search{background:var(--brand)!important;color:#
     return `${Date.now()}-${Math.random().toString(16).slice(2)}`;
   }
 
+  function dataUrlToBlob(dataUrl) {
+    const comma = dataUrl.indexOf(",");
+    if (comma === -1) throw new Error("Invalid image data URL");
+    const meta = dataUrl.slice(5, comma);
+    const mimeMatch = meta.match(/^([^;]+)/);
+    const mime = (mimeMatch && mimeMatch[1]) || "image/jpeg";
+    const b64 = dataUrl.slice(comma + 1);
+    const bin = atob(b64);
+    const bytes = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+    return new Blob([bytes], { type: mime });
+  }
+
   async function upload(src) {
     if (!src || !src.startsWith("data:image/")) return src;
-    const blob = await (await fetch(src)).blob();
+    const blob = dataUrlToBlob(src);
     const ext = blob.type === "image/webp" ? "webp" : blob.type === "image/png" ? "png" : "jpg";
     const path = `${user.id}/${makeUuid()}.${ext}`;
     const { error } = await db.storage.from("photos").upload(path, blob, { contentType: blob.type });
