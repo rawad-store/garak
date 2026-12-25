@@ -1,12 +1,10 @@
 -- =====================================================================
--- Garak v78/v79 Security Patch (idempotent, safe to re-run anytime)
+-- Garak v78 Security Patch (idempotent, safe to re-run anytime)
 -- Fixes:
---   1. listings_reapprove_on_edit(): require re-approval when name, phone,
---      whatsapp, image, category, description, address, village, area,
---      location/map_url, hours, offers, or items change.
+--   1. listings_reapprove_on_edit(): also require re-approval when
+--      whatsapp, description, address, offers, items, or hours change.
 --   2. delivery_orders_guard_v78():
---      a) Block a courier from assigning a delivery order to themselves
---         on BOTH INSERT and UPDATE (when courier_id is set/changed).
+--      a) Block a courier from creating a delivery order assigned to themselves.
 --      b) Lock core order details (pickup, dropoff, items, phone, courier,
 --         fee, payment_method) once status leaves 'new' (non-admins).
 --   3. Safe read-only verification query at the bottom.
@@ -30,10 +28,6 @@ begin
     or coalesce(new.data->>'category', '')    is distinct from coalesce(old.data->>'category', '')
     or coalesce(new.data->>'description', '') is distinct from coalesce(old.data->>'description', '')
     or coalesce(new.data->>'address', '')     is distinct from coalesce(old.data->>'address', '')
-    or coalesce(new.data->>'village', '')     is distinct from coalesce(old.data->>'village', '')
-    or coalesce(new.data->>'area', '')        is distinct from coalesce(old.data->>'area', '')
-    or coalesce(new.data->>'location', '')    is distinct from coalesce(old.data->>'location', '')
-    or coalesce(new.data->>'map_url', '')     is distinct from coalesce(old.data->>'map_url', '')
     or coalesce(new.data->>'hours', '')       is distinct from coalesce(old.data->>'hours', '')
     or coalesce(new.data->'offers', '[]'::jsonb) is distinct from coalesce(old.data->'offers', '[]'::jsonb)
     or coalesce(new.data->'items', '[]'::jsonb)  is distinct from coalesce(old.data->'items', '[]'::jsonb)
@@ -50,7 +44,7 @@ create trigger zz_reapprove_listing
   before update on public.listings
   for each row execute function public.listings_reapprove_on_edit();
 
--- 2) Prevent courier self-ordering (INSERT & UPDATE) + lock order fields after status != 'new'
+-- 2) Prevent courier self-ordering + lock delivery order fields after status != 'new'
 create or replace function public.delivery_orders_guard_v78()
 returns trigger
 language plpgsql
@@ -60,9 +54,8 @@ as $$
 declare
   v_courier_owner uuid;
 begin
-  -- Block courier self-ordering on INSERT and when courier_id changes on UPDATE (unless admin)
-  if new.courier_id is not null and not public.is_admin()
-     and (tg_op = 'INSERT' or new.courier_id is distinct from old.courier_id) then
+  -- Block courier self-ordering on INSERT (unless admin)
+  if tg_op = 'INSERT' and new.courier_id is not null and not public.is_admin() then
     select owner into v_courier_owner from public.couriers where id = new.courier_id;
     if v_courier_owner is not null and v_courier_owner = new.owner then
       raise exception 'لا يمكن للمندوب طلب توصيل من نفسه';

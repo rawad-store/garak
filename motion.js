@@ -16,8 +16,8 @@
     const r = c.getBoundingClientRect();
     c.style.setProperty("--x", e.clientX - r.left + "px"); c.style.setProperty("--y", e.clientY - r.top + "px");
   }, { passive: true });
-  // Smooth section changes (safely guarded against load order)
-  if (document.startViewTransition && !calm && typeof window.switchMode === "function") {
+  // Smooth section changes
+  if (document.startViewTransition && !calm) {
     const plain = window.switchMode;
     window.switchMode = m => document.startViewTransition(() => plain(m));
   }
