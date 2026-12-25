@@ -3534,14 +3534,27 @@ html[data-theme="dark"] #btn-ai-search{background:var(--brand)!important;color:#
       document.querySelectorAll(".det-item-wa").forEach(a => a.addEventListener("click", () => { l.clicks += 1; saveState(); renderDirectory(); }));
     }
 
-    function openDetail(id) {
+    const _lastViewBumpAt = {};
+    function closeDetailModal() {
+      document.getElementById("modal-detail")?.classList.add("hidden");
+      activeDetailId = null;
+    }
+
+    function openDetail(id, isRefresh = false) {
       const l = state.listings.find(x => x.id === id);
       if (!l) return;
+      const _wasSameOpen = activeDetailId === id && !document.getElementById("modal-detail")?.classList.contains("hidden");
       activeDetailId = id;
-      detItemFilter = "";
-      l.views = (Number(l.views) || 0) + 1;
-      if (window.GARAK_CLOUD?.bumpMetric) window.GARAK_CLOUD.bumpMetric(l.id, "view"); refreshGlobalCounters();
-      saveState();
+      if (!isRefresh) detItemFilter = "";
+      const _now = Date.now();
+      const _shouldCountView = !isRefresh && !_wasSameOpen && (_now - (_lastViewBumpAt[l.id] || 0) > 5000);
+      if (_shouldCountView) {
+        _lastViewBumpAt[l.id] = _now;
+        l.views = (Number(l.views) || 0) + 1;
+        if (window.GARAK_CLOUD?.bumpMetric) window.GARAK_CLOUD.bumpMetric(l.id, "view");
+        refreshGlobalCounters();
+        saveState();
+      }
 
       const detImgEl = document.getElementById("det-img");
       detImgEl.classList.remove("img-failed");
@@ -3579,7 +3592,7 @@ html[data-theme="dark"] #btn-ai-search{background:var(--brand)!important;color:#
         sourceText.textContent = l.source ? `المصدر: ${l.source}${l.phone ? "" : " (الهاتف بانتظار استكماله)"}` : "بيانات قابلة للإدارة من المالك عبر حسابه";
         claimBtn.classList.remove("hidden");
         claimBtn.onclick = () => {
-          document.getElementById("modal-detail").classList.add("hidden");
+          closeDetailModal();
           const clIn = document.getElementById("cl-in");
           const clForm = document.getElementById("cl-form");
           if (clForm) {
@@ -3622,7 +3635,7 @@ html[data-theme="dark"] #btn-ai-search{background:var(--brand)!important;color:#
       const _detDelivBtn = document.getElementById("det-delivery-btn");
       if (_detDelivBtn) {
         _detDelivBtn.onclick = () => {
-          document.getElementById("modal-detail")?.classList.add("hidden");
+          closeDetailModal();
           const lidEl = document.getElementById("deliv-listing-id");
           const pickEl = document.getElementById("deliv-pickup");
           if (lidEl) lidEl.value = l.id || "";
@@ -3675,7 +3688,7 @@ html[data-theme="dark"] #btn-ai-search{background:var(--brand)!important;color:#
               saveState();
               showToast("تم تأكيد تواجدك! نشاطك الآن في أول الصفحة 🎉");
               renderDirectory();
-              openDetail(l.id);
+              openDetail(l.id, true);
             };
           }
         }
@@ -4121,7 +4134,8 @@ html[data-theme="dark"] #btn-ai-search{background:var(--brand)!important;color:#
     document.querySelectorAll(".ai-chat-quick").forEach(b => b.addEventListener("click", () => sendAIChat(b.dataset.q)));
 
     // Detail Modal Events
-    document.getElementById("btn-close-detail").addEventListener("click", () => document.getElementById("modal-detail").classList.add("hidden"));
+    document.getElementById("btn-close-detail").addEventListener("click", closeDetailModal);
+    document.getElementById("modal-detail")?.addEventListener("click", e => { if (e.target.id === "modal-detail") closeDetailModal(); });
     document.getElementById("det-item-search").addEventListener("input", e => {
       detItemFilter = e.target.value;
       const l = state.listings.find(x => x.id === activeDetailId);
@@ -4203,7 +4217,7 @@ html[data-theme="dark"] #btn-ai-search{background:var(--brand)!important;color:#
       if (aClicks) aClicks.textContent = totalClicks.toLocaleString("en-US");
     }
     function openCloudLoginForm(msg) {
-      document.getElementById("modal-detail")?.classList.add("hidden");
+      closeDetailModal();
       document.getElementById("modal-profile")?.classList.add("hidden");
       const clForm = document.getElementById("cl-form");
       if (clForm) {
@@ -4243,7 +4257,7 @@ html[data-theme="dark"] #btn-ai-search{background:var(--brand)!important;color:#
       }
       l.reviews.unshift(rev);
       pushNotification("engage", `تقييم جديد (${rStars} ★) على ${l.name}`, `بواسطة ${rAuthor}: ${rText}`, { listingId: l.id });
-      saveState(); e.target.reset(); openDetail(l.id); showToast("شكراً لتقييمك!");
+      saveState(); e.target.reset(); openDetail(l.id, true); showToast("شكراً لتقييمك!");
     });
 
     // Provider Events
@@ -6145,13 +6159,28 @@ html[data-theme="dark"] #btn-ai-search{background:var(--brand)!important;color:#
     }
   }
 
-  const { data: rows, error } = await db.from("listings").select("id,owner,data,approved,views,clicks");
+  async function fetchAllRows(table, selectCols, orderCol) {
+    const pageSize = 500;
+    const maxPages = 10;
+    let all = [];
+    for (let p = 0; p < maxPages; p++) {
+      let q = db.from(table).select(selectCols).range(p * pageSize, (p + 1) * pageSize - 1);
+      if (orderCol) q = q.order(orderCol, { ascending: false });
+      const { data, error: err } = await q;
+      if (err) return { data: all.length ? all : null, error: err };
+      if (Array.isArray(data)) all = all.concat(data);
+      if (!Array.isArray(data) || data.length < pageSize) break;
+    }
+    return { data: all, error: null };
+  }
+
+  const { data: rows, error } = await fetchAllRows("listings", "id,owner,data,approved,views,clicks");
   if (error) return showToast("تعذّر الاتصال بقاعدة البيانات، تعرض النسخة المحفوظة على جهازك");
 
-  // Load public reviews grouped by listing_id
+  // Load public reviews grouped by listing_id (paginated)
   let reviewsByListing = {};
   try {
-    const { data: rRows } = await db.from("reviews").select("id,listing_id,author,stars,text,created_at,approved").order("created_at", { ascending: false });
+    const { data: rRows } = await fetchAllRows("reviews", "id,listing_id,author,stars,text,created_at,approved", "created_at");
     if (Array.isArray(rRows)) {
       rRows.forEach(r => {
         if (!reviewsByListing[r.listing_id]) reviewsByListing[r.listing_id] = [];
@@ -6326,7 +6355,7 @@ html[data-theme="dark"] #btn-ai-search{background:var(--brand)!important;color:#
           );
         } else if (rv.approved) {
           renderDirectory();
-          if (activeDetailId === rv.listing_id) openDetail(rv.listing_id);
+          if (activeDetailId === rv.listing_id && !document.getElementById("modal-detail")?.classList.contains("hidden")) openDetail(rv.listing_id, true);
         }
       })
       .on("postgres_changes", { event: "UPDATE", schema: "public", table: "reviews" }, payload => {
@@ -6343,7 +6372,7 @@ html[data-theme="dark"] #btn-ai-search{background:var(--brand)!important;color:#
         refreshBadgesNow();
         refreshAdminNow();
         if (typeof renderLiveTicker === "function") renderLiveTicker();
-        if (activeDetailId === rv.listing_id) openDetail(rv.listing_id);
+        if (activeDetailId === rv.listing_id && !document.getElementById("modal-detail")?.classList.contains("hidden")) openDetail(rv.listing_id, true);
         if (rv.approved === true) {
           showLiveAlert(
             `تقييم جديد معتمد (${rv.stars} ★)`,
@@ -6446,6 +6475,9 @@ html[data-theme="dark"] #btn-ai-search{background:var(--brand)!important;color:#
           state.listings = state.listings.filter(x => x.id !== payload.old.id);
         } else if (payload.new && payload.new.data) {
           const item = { ...payload.new.data, id: payload.new.id };
+          if (typeof payload.new.views === "number") item.views = payload.new.views;
+          if (typeof payload.new.clicks === "number") item.clicks = payload.new.clicks;
+          if (typeof payload.new.approved === "boolean") item.approved = payload.new.approved;
           const idx = state.listings.findIndex(x => x.id === item.id);
           if (idx >= 0) {
             const oldRevs = state.listings[idx].reviews || [];
@@ -6459,7 +6491,7 @@ html[data-theme="dark"] #btn-ai-search{background:var(--brand)!important;color:#
         refreshBadgesNow();
         refreshAdminNow();
         if (typeof renderLiveTicker === "function") renderLiveTicker();
-        if (activeDetailId && payload.new?.id === activeDetailId) openDetail(activeDetailId);
+        if (activeDetailId && payload.new?.id === activeDetailId && !document.getElementById("modal-detail")?.classList.contains("hidden")) openDetail(activeDetailId, true);
       })
       .subscribe();
 
