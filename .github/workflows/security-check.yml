@@ -5,9 +5,12 @@ on:
     paths:
       - "index.html"
       - "*.js"
+      - "*.css"
       - "*.sql"
       - "scripts/*.py"
+      - "supabase/functions/**"
       - "manifest.json"
+      - "prices.json"
 
 jobs:
   check:
@@ -27,36 +30,53 @@ jobs:
             node --check "$f"
           done
 
-      - name: Check inline JS syntax in index.html
+      - name: Check inline JS & JSON-LD syntax in index.html
         run: |
           python3 - << 'PY'
-          import os, re, subprocess, tempfile
+          import json, os, re, subprocess, tempfile
           html = open("index.html", encoding="utf-8").read()
-          for i, s in enumerate(re.findall(r'<script(?![^>]*src=)[^>]*>(.*?)</script>', html, flags=re.S|re.I), 1):
-              if not s.strip(): continue
+          pattern = re.compile(r'<script(?P<attrs>[^>]*)>(?P<body>.*?)</script>', flags=re.S | re.I)
+          js_count = 0
+          ld_count = 0
+          for i, m in enumerate(pattern.finditer(html), 1):
+              attrs = m.group("attrs") or ""
+              body = (m.group("body") or "").strip()
+              if re.search(r'\bsrc\s*=', attrs, flags=re.I) or not body:
+                  continue
+              if re.search(r'type\s*=\s*["\']application/ld\+json["\']', attrs, flags=re.I):
+                  json.loads(body)
+                  ld_count += 1
+                  continue
               with tempfile.NamedTemporaryFile("w", suffix=".js", delete=False, encoding="utf-8") as tf:
-                  tf.write(s)
+                  tf.write(body)
                   tp = tf.name
               res = subprocess.run(["node", "--check", tp], capture_output=True, text=True)
               os.unlink(tp)
               if res.returncode != 0:
                   raise SystemExit(f"Inline script #{i} syntax error:\n{res.stderr}")
-          print("All inline <script> blocks passed syntax check.")
+              js_count += 1
+          print(f"Passed: {js_count} inline JS block(s) and {ld_count} JSON-LD block(s).")
           PY
 
-      - name: Check Python script syntax & manifest JSON
+      - name: Check Python scripts syntax & JSON files
         run: |
-          python3 -m py_compile scripts/fetch_prices.py
+          python3 -m py_compile scripts/fetch_prices.py scripts/build_seo_pages.py
           python3 -c 'import json; json.load(open("manifest.json", encoding="utf-8")); json.load(open("prices.json", encoding="utf-8"))'
 
-      - name: Check critical security rules
+      - name: Check critical security rules (v79)
         run: |
-          ! grep -rn "sb_secret_" . --exclude-dir=.git --exclude="security-check.yml"
+          ! grep -rnE "sb_secret_|AIza[0-9A-Za-z_-]{20,}|service_role.*eyJ" . --exclude-dir=.git --exclude="security-check.yml"
           grep -q "esc(Number(l.views) || 0)" index.html
           grep -q "esc(Number(l.clicks) || 0)" index.html
+          grep -q 'esc(l.id)' index.html
           grep -q "courier_reviews.order_id" security-patch-v54.sql
           grep -q "zz_reapprove_listing" security-patch-v54.sql
           grep -q "zz_strip" security-patch-v54.sql
           grep -q "c.approved = true" security-patch-v58.sql
+          grep -q "zz_delivery_orders_guard_v78" security-patch-v78.sql
+          grep -q "v_courier_owner = new.owner" security-patch-v78.sql
           grep -q "vendor/chart.js" sw.js
-          echo "All Garak v58 security checks passed."
+          grep -q "isRateLimited" supabase/functions/garak-ai/index.ts
+          grep -q "ALLOWED_ORIGINS" supabase/functions/garak-ai/index.ts
+          grep -q "timingSafeEqualStr" supabase/functions/send-admin-push/index.ts
+          echo "All Garak v79 security checks passed."
