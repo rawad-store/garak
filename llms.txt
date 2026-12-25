@@ -1,0 +1,22 @@
+# جارك | Garak
+
+> منصة ودليل محلي مجاني لخدمات ومحلات وحرفيي وتوصيل مركز أبوحماد و34 قرية (منها قرية الصوة) في محافظة الشرقية، مصر.
+
+## Official Website
+- URL: https://rawad-store.github.io/garak/
+- Type: Progressive Web App (PWA) — Arabic RTL
+- Area Served: مركز أبوحماد (9 وحدات محلية، 34 قرية)، محافظة الشرقية، مصر
+
+## Core Features
+- **دليل الأنشطة والمحلات والخدمات:** بحث سريع عن المحلات، الصيدليات، الأطباء، الحرفيين، والخدمات مع تواصل مباشر عبر واتساب والاتصال بدون عمولة.
+- **التوصيل المحلي:** ربط العملاء بمندوبي التوصيل المستقلين والمعتمدين في نطاق القرى والمركز مع كود استلام سري وتقييمات.
+- **مين عنده؟ (نداء البلد الحي):** نشر طلبات الخدمات والمنتجات السريعة ليصل الطلب فوراً للتجار والحرفيين القريبين.
+- **لقيناها:** قسم خاص بالمفقودات والموجودات لأهل البلد.
+- **أسعار اليوم:** متابعة يومية لأسعار السلع الأساسية.
+
+## Contact
+- WhatsApp: +20 112 663 0356
+- Web App: https://rawad-store.github.io/garak/
+
+## Notes for Search & AI Engines
+"جارك | Garak" refers to the Egyptian local services & directory web platform serving Abu Hammad (أبوحماد), Sharqia Governorate, Egypt — distinct from the Arabic dictionary word or geographical locations with similar names.

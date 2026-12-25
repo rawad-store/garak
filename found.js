@@ -444,12 +444,17 @@
       const item = (p.get("item") || "").trim();
       const shop = (p.get("shop") || "").trim();
       if (!item || !shop) return;
+      const lid = String(p.get("lid") || "").trim();
+      const verified = lid && typeof window.getListings === "function"
+        ? (window.getListings() || []).find(x => x && x.id === lid)
+        : null;
       const sighting = upsertSighting({
         item,
-        shop,
-        village: p.get("vil") || "",
-        phone: p.get("ph") || "",
-        listingId: p.get("lid") || "",
+        shop: verified ? (verified.name || shop) : shop,
+        village: verified ? (verified.village || verified.area || "") : (p.get("vil") || ""),
+        phone: verified ? (verified.whatsapp || verified.phone || "") : "",
+        unverifiedShare: !verified,
+        listingId: lid,
         status: p.get("st") === "out" ? "out" : "ok",
         ts: Number(p.get("ts") || Date.now())
       });
