@@ -3719,7 +3719,7 @@ html[data-theme="dark"] #btn-ai-search{background:var(--brand)!important;color:#
 
       const sel = document.getElementById("prov-listing-select");
       if (!selectedProvId || !allowed.some(l => l.id === selectedProvId)) selectedProvId = allowed[0] ? allowed[0].id : null;
-      sel.innerHTML = allowed.map(l => `<option value="${l.id}" ${l.id === selectedProvId ? "selected" : ""}>${esc(l.name)} (${esc(l.village)})</option>`).join("");
+      sel.innerHTML = allowed.map(l => `<option value="${esc(l.id)}" ${l.id === selectedProvId ? "selected" : ""}>${esc(l.name)} (${esc(l.village)})</option>`).join("");
       sel.parentElement.classList.toggle("hidden", allowed.length <= 1 && !ownerSession.isAdmin);
       const l = allowed.find(x => x.id === selectedProvId);
       if (!l) return;
