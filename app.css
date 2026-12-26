@@ -1335,3 +1335,126 @@ h1, h2, h3, h4 {
   pointer-events: auto !important;
   position: static !important;
 }
+
+/* === GARAK v120: Definitive pure-CSS z-index & overlay fix for #modal-detail === */
+#modal-detail {
+  position: fixed !important;
+  inset: 0 !important;
+  z-index: 9990 !important;
+  padding: max(12px, env(safe-area-inset-top)) 10px max(12px, env(safe-area-inset-bottom)) 10px !important;
+  background: rgba(10, 20, 38, 0.72) !important;
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
+}
+#modal-detail.hidden {
+  display: none !important;
+}
+#modal-detail-card {
+  position: relative !important;
+  z-index: 9991 !important;
+  width: 100% !important;
+  max-width: 672px !important;
+  max-height: min(88dvh, calc(100vh - 28px)) !important;
+  display: flex !important;
+  flex-direction: column !important;
+  overflow: hidden !important;
+  border-radius: 24px !important;
+  background: #ffffff !important;
+}
+#det-topbar {
+  position: relative !important;
+  flex-shrink: 0 !important;
+  z-index: 9992 !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  gap: 8px !important;
+  padding: 10px 12px !important;
+  background: #0F2342 !important;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.14) !important;
+}
+#det-topbar button {
+  position: static !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 6px !important;
+  height: 40px !important;
+  padding: 0 14px !important;
+  border-radius: 9999px !important;
+  background: #ffffff !important;
+  color: #0F2342 !important;
+  font-size: 12.5px !important;
+  font-weight: 900 !important;
+  opacity: 1 !important;
+  visibility: visible !important;
+  pointer-events: auto !important;
+}
+#modal-detail .relative.shrink-0 {
+  position: relative !important;
+  z-index: 1 !important;
+  background: #0F2342 !important;
+}
+#modal-detail .relative.shrink-0 > div.absolute {
+  background: linear-gradient(to top, rgba(0,0,0,0.92) 0%, rgba(0,0,0,0.58) 55%, rgba(0,0,0,0) 100%) !important;
+}
+[data-theme="dark"] #modal-detail-card {
+  background: #0f172a !important;
+  color: #f8fafc !important;
+}
+
+
+/* === GARAK v121: Unified Pure-CSS Modal Z-Index Hierarchy & Missing Utility Definitions === */
+
+/* 1. Unified modal z-index layering (never conflicts with sticky header or #modal-detail) */
+#modal-courier-review,
+#modal-ai-concierge,
+#modal-price,
+#modal-profile,
+#modal-notifications,
+#modal-reset-cms,
+#modal-privacy {
+  z-index: 9980 !important;
+}
+#garak-guide-overlay {
+  z-index: 9995 !important;
+}
+#modal-img-zoom {
+  z-index: 9999 !important;
+}
+
+/* Always hide any modal cleanly when .hidden is present */
+#modal-courier-review.hidden,
+#modal-ai-concierge.hidden,
+#modal-price.hidden,
+#modal-profile.hidden,
+#modal-notifications.hidden,
+#modal-reset-cms.hidden,
+#modal-privacy.hidden,
+#modal-img-zoom.hidden {
+  display: none !important;
+}
+
+/* 2. Exact definitions for arbitrary Tailwind utilities missing from vendor/tailwind.css */
+.max-w-\[78\%\] { max-width: 78%; }
+.max-w-\[85\%\] { max-width: 85%; }
+.max-w-\[92\%\] { max-width: 92%; }
+.min-h-\[44px\] { min-height: 44px; }
+.min-w-\[140px\] { min-width: 140px; }
+.min-w-\[150px\] { min-width: 150px; }
+.min-w-\[200px\] { min-width: 200px; }
+
+/* 3. Safe-area & dynamic viewport height for all secondary modals on Android */
+@media (max-width: 640px) {
+  #modal-ai-concierge > div,
+  #modal-notifications > div,
+  #modal-profile > div,
+  #modal-courier-review > div,
+  #modal-price > div,
+  #modal-privacy > div {
+    max-height: min(88dvh, calc(100vh - 28px));
+  }
+}
+
+/* v122: رسالة التأكيد فوق النوافذ (نافذة التفاصيل عند 9990) */
+body #toast { z-index: 10000 !important; }

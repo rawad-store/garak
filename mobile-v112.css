@@ -87,3 +87,31 @@ button{touch-action:manipulation}
 /* v116: الأزرار الكحلية كانت تذوب في خلفية الوضع الليلي */
 html[data-theme="dark"] main :is(button,a):is(.bg-zinc-950,.bg-zinc-900,.pill-active,.active):not(.hero-surface *){background:var(--brand)!important;color:var(--brand-ink)!important;border-color:var(--brand)!important}
 html[data-theme="dark"] main button.bg-\[\#0F2342\]{background:var(--brand)!important;color:#0F2342!important}
+/* v123: التوصيل */
+@media (max-width:767px){
+ #view-delivery .gk-dsign{position:relative;padding:18px 14px!important;border-radius:18px!important;background:linear-gradient(165deg,#1d5aa0,var(--sign) 45%,var(--sign-deep))!important;box-shadow:inset 0 0 0 3px var(--sign-deep),inset 0 0 0 5px #f4f7fb,0 12px 24px -16px rgb(8 30 60/.8)!important;text-align:center}
+ #view-delivery .gk-dsign::before{content:"";position:absolute;inset:9px;pointer-events:none;--s:radial-gradient(circle,#fff 0 1px,#9fb0c6 1.5px 3px,transparent 3.5px);background:var(--s) top left,var(--s) top right,var(--s) bottom left,var(--s) bottom right;background-size:8px 8px;background-repeat:no-repeat}
+ #view-delivery .gk-dsign :is(h1,h2)+p,#view-delivery .gk-dsign .space-y-1\.5>:first-child:not(h1,h2){display:none}
+ #view-delivery .gk-dsign :is(h1,h2){font-size:19px!important;line-height:1.45!important}
+ #view-delivery .gk-dsign>div{gap:10px!important}
+ #view-delivery .gk-dsign>div>div:last-child{justify-content:center}
+ #view-delivery .gk-dsign :is(button,a){min-height:42px}
+ #view-delivery #deliv-subtabs{position:static}
+ #view-delivery #deliv-subtabs button{min-height:44px}
+}
+/* v124: الرأس، بطاقات المندوبين، وتوحيد لافتة «مين عنده؟» */
+@media (max-width:420px){
+ #btn-header-reels,#btn-open-guide,#btn-toggle-theme,#btn-open-notifs{width:32px!important;min-width:32px!important;padding:0!important;justify-content:center}
+ body>header *{column-gap:4px}
+ #site-brand-sub{font-size:10.5px!important;white-space:normal!important;overflow:visible!important;line-height:1.35;max-width:none!important}
+}
+@media (max-width:767px){
+ #view-requests>.pulse-card:first-child{border-radius:18px!important;background:linear-gradient(165deg,#1d5aa0,var(--sign) 45%,var(--sign-deep))!important;box-shadow:inset 0 0 0 3px var(--sign-deep),inset 0 0 0 5px #f4f7fb,0 12px 24px -16px rgb(8 30 60/.8)!important;padding:20px 16px!important;text-align:center}
+ #view-requests>.pulse-card:first-child *{justify-content:center}
+ #view-delivery #deliv-subtabs button{flex-direction:column;font-size:11.5px;min-height:52px;line-height:1.5}
+ #view-delivery .gk-cour-card{position:relative;border-radius:18px;border:1px solid var(--line);background:var(--surface);box-shadow:var(--shadow);padding:14px}
+ #view-delivery .gk-cour-card:has(.is-on){border-inline-start:5px solid #10b981}
+ #view-delivery .gk-cour-head{display:grid;grid-template-columns:48px 1fr auto;gap:10px;align-items:center}
+ #view-delivery .gk-cour-head::before{content:attr(data-ic);display:grid;place-items:center;width:48px;height:48px;border-radius:14px;background:var(--brand-soft);font-size:24px}
+ #view-delivery .gk-cour-meta{margin-top:10px}
+}

@@ -122,3 +122,29 @@
     if (e?.parentElement === v) v.append(e);
   });
 })();
+
+/* v123: التوصيل على الهاتف — لافتة مختصرة، ثم التبويبات، والإرشادات في الأسفل */
+(() => {
+  const v = document.getElementById("view-delivery");
+  if (!v || !matchMedia("(max-width:767px)").matches) return;
+  const tabs = document.getElementById("deliv-subtabs"), safety = v.querySelector(":scope > .gk-dlv-safety");
+  const hero = [...v.children].find(e => e.classList.contains("rounded-3xl") && e.querySelector("h2,h1"));
+  if (!hero || !tabs) return;
+  hero.classList.add("gk-dsign");
+  hero.after(tabs);
+  if (safety) v.append(safety);
+  hero.querySelectorAll("button").forEach(b => { if (b.textContent.includes("كمندوب")) b.classList.add("gk-away"); }); // مكرر في تبويب «سجّل»
+})();
+
+/* v124: صورة رمزية بنوع المركبة على بطاقة المندوب */
+(() => {
+  const g = document.getElementById("couriers-grid");
+  if (!g) return;
+  const icons = [["توك", "🛺"], ["سيارة", "🚗"], ["تروسكل", "🚚"]];
+  const paint = () => g.querySelectorAll(".gk-cour-card").forEach(c => {
+    const t = c.querySelector(".gk-cour-meta .gk-cour-chip")?.textContent || "";
+    c.querySelector(".gk-cour-head").dataset.ic = (icons.find(i => t.includes(i[0])) || [0, "🏍️"])[1];
+  });
+  new MutationObserver(paint).observe(g, { childList: true });
+  paint();
+})();

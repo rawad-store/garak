@@ -2116,7 +2116,11 @@ ${lines.join("\n")}`;
     // Detail Modal Events
     document.getElementById("btn-close-detail").addEventListener("click", closeDetailModal);
     document.addEventListener("keydown", e => {
-      if (e.key === "Escape" && !document.getElementById("modal-detail")?.classList.contains("hidden")) closeDetailModal();
+      if (e.key !== "Escape") return;
+      // الصورة المكبّرة فوق نافذة التفاصيل، فتُغلق أولاً
+      const zoom = document.getElementById("modal-img-zoom");
+      if (zoom && !zoom.classList.contains("hidden")) { e.stopImmediatePropagation(); zoom.classList.add("hidden"); return; }
+      if (!document.getElementById("modal-detail")?.classList.contains("hidden")) closeDetailModal();
     });
     document.getElementById("modal-detail")?.addEventListener("click", e => { if (e.target.id === "modal-detail") closeDetailModal(); });
     document.getElementById("det-item-search").addEventListener("input", e => {

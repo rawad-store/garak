@@ -1261,8 +1261,8 @@
     </form>
   </div>
 
-  <div id="modal-detail" class="hidden fixed inset-0 z-[70] modal-backdrop flex items-center justify-center p-2 sm:p-4">
-    <div id="modal-detail-card" class="bg-white rounded-3xl w-full max-w-2xl max-h-[88dvh] flex flex-col overflow-hidden shadow-2xl modal-pop">
+  <div id="modal-detail" class="hidden fixed inset-0 z-50 modal-backdrop flex items-center justify-center p-2 sm:p-4">
+    <div id="modal-detail-card" class="bg-white rounded-3xl w-full max-w-2xl max-h-[90vh] flex flex-col overflow-hidden shadow-2xl modal-pop">
       <div id="det-topbar" class="shrink-0 flex items-center justify-between gap-2 px-3 py-2.5 bg-[#0F2342] border-b border-white/10 z-30">
         <button id="btn-share-detail" type="button" title="نسخ ومشاركة تفاصيل النشاط" class="px-3.5 h-10 rounded-full bg-white text-zinc-900 text-xs font-black flex items-center gap-1.5 shadow-sm hover:bg-amber-50 active:scale-95 transition">
           <i data-lucide="share-2" class="w-4 h-4 text-emerald-600"></i>
@@ -1275,7 +1275,7 @@
       </div>
       <div class="relative h-52 sm:h-68 bg-[#0F2342] shrink-0 flex items-center justify-center overflow-hidden">
         <img id="det-img" src="images/a5635623.webp" alt="" title="اضغط لتكبير الصورة" class="w-full h-full object-contain cursor-zoom-in">
-        <div class="absolute bottom-0 inset-x-0 bg-gradient-to-t from-black/95 via-black/65 to-transparent p-4 text-white">
+        <div class="absolute bottom-0 inset-x-0 bg-gradient-to-t from-black/85 via-black/45 to-transparent p-4 text-white">
           <div class="flex items-center gap-1.5 flex-wrap mb-1">
             <span id="det-village" class="text-xs font-black bg-[#FFD100] text-zinc-950 px-2.5 py-0.5 rounded-full"></span>
             <span id="det-verified" class="hidden text-xs font-bold bg-blue-500 text-white px-2 py-0.5 rounded-full">موثق ✓</span>
@@ -2254,7 +2254,7 @@ ${GARAK_URL}`;
     if(f && window.innerWidth >= 1024) f.open = true;
   })();
 </script>
-  <div id="modal-img-zoom" class="hidden fixed inset-0 z-[70] bg-black/90 flex items-center justify-center p-3" role="dialog" aria-label="معاينة الصورة كاملة">
+  <div id="modal-img-zoom" class="hidden fixed inset-0 z-50 bg-black/90 flex items-center justify-center p-3" role="dialog" aria-label="معاينة الصورة كاملة">
     <button id="btn-close-img-zoom" type="button" aria-label="إغلاق الصورة" class="absolute top-4 left-4 w-10 h-10 rounded-full bg-white text-zinc-950 font-black text-xl shadow-lg flex items-center justify-center">×</button>
     <img id="zoom-img-target" src="" alt="" class="max-w-full max-h-[90vh] object-contain rounded-xl shadow-2xl">
   </div>
