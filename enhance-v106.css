@@ -1,0 +1,507 @@
+/* =====================================================================
+   Garak v106 — Visual, Motion, Interactive & Data Analytics Layer
+   Respects brand identity (#164A8A / #FFD100), RTL layout, dark mode,
+   and prefers-reduced-motion accessibility.
+   ===================================================================== */
+
+:root {
+  --gk-brand-blue: #164A8A;
+  --gk-brand-blue-deep: #0E315E;
+  --gk-brand-gold: #FFD100;
+  --gk-brand-gold-soft: #FFF5CC;
+  --gk-emerald: #10B981;
+  --gk-surface: #FFFFFF;
+  --gk-surface-2: #F4F7FB;
+  --gk-border: rgba(22, 74, 138, 0.12);
+  --gk-text: #0F172A;
+  --gk-muted: #526071;
+  --gk-shadow-elev: 0 10px 30px -10px rgba(22, 74, 138, 0.18), 0 4px 10px -4px rgba(15, 23, 42, 0.06);
+  --gk-ease: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+html.dark,
+body.dark,
+[data-theme="dark"] {
+  --gk-surface: #111827;
+  --gk-surface-2: #1E293B;
+  --gk-border: rgba(255, 255, 255, 0.10);
+  --gk-text: #F1F5F9;
+  --gk-muted: #94A3B8;
+  --gk-brand-gold-soft: rgba(255, 209, 0, 0.14);
+}
+
+/* Crisp tabular numerals for prices, phone numbers, and live counters */
+.tabular-nums,
+[class*="price"],
+[data-gk-num] {
+  font-variant-numeric: tabular-nums;
+}
+
+/* 1. Top Scroll Progress Rail */
+#gk-scroll-progress {
+  position: fixed;
+  top: 0;
+  right: 0;
+  left: 0;
+  height: 3px;
+  z-index: 9999;
+  pointer-events: none;
+  background: transparent;
+}
+#gk-scroll-progress > span {
+  display: block;
+  height: 100%;
+  width: 0%;
+  transform-origin: right center;
+  background: linear-gradient(90deg, var(--gk-brand-gold) 0%, #3B82F6 55%, var(--gk-brand-blue) 100%);
+  box-shadow: 0 0 10px rgba(255, 209, 0, 0.55);
+  transition: width 80ms linear;
+}
+
+/* 2. Elevated Glass Header on Scroll */
+header.gk-scrolled {
+  backdrop-filter: saturate(170%) blur(14px);
+  -webkit-backdrop-filter: saturate(170%) blur(14px);
+  box-shadow: 0 8px 28px -12px rgba(22, 74, 138, 0.25) !important;
+  transition: box-shadow 260ms var(--gk-ease), background-color 260ms var(--gk-ease);
+}
+
+/* 3. Smooth Scroll Reveal for Cards & Major Sections */
+.gk-reveal {
+  opacity: 0;
+  transform: translateY(18px) scale(0.985);
+  transition: opacity 520ms var(--gk-ease), transform 520ms var(--gk-ease);
+  will-change: opacity, transform;
+}
+.gk-reveal.gk-in {
+  opacity: 1;
+  transform: translateY(0) scale(1);
+}
+
+/* 4. Tactile Ripple Effect */
+.gk-ripple-host {
+  position: relative;
+  overflow: hidden;
+}
+.gk-ripple-dot {
+  position: absolute;
+  border-radius: 999px;
+  pointer-events: none;
+  transform: scale(0);
+  background: rgba(255, 255, 255, 0.35);
+  animation: gkRipple 560ms var(--gk-ease) forwards;
+}
+@keyframes gkRipple {
+  to {
+    transform: scale(2.8);
+    opacity: 0;
+  }
+}
+
+/* 5. Floating Back-to-Top with Circular SVG Progress Ring */
+#gk-back-top {
+  position: fixed;
+  bottom: 84px;
+  left: 16px;
+  width: 46px;
+  height: 46px;
+  border-radius: 999px;
+  background: var(--gk-brand-blue);
+  color: #fff;
+  border: none;
+  cursor: pointer;
+  z-index: 55;
+  display: grid;
+  place-items: center;
+  box-shadow: var(--gk-shadow-elev);
+  opacity: 0;
+  transform: translateY(16px) scale(0.88);
+  pointer-events: none;
+  transition: opacity 280ms var(--gk-ease), transform 280ms var(--gk-ease), background-color 180ms ease;
+}
+#gk-back-top.gk-visible {
+  opacity: 1;
+  transform: translateY(0) scale(1);
+  pointer-events: auto;
+}
+#gk-back-top:hover {
+  background: var(--gk-brand-blue-deep);
+  transform: translateY(-2px) scale(1.04);
+}
+#gk-back-top svg.gk-ring {
+  position: absolute;
+  inset: 0;
+  width: 46px;
+  height: 46px;
+  transform: rotate(-90deg);
+}
+#gk-back-top svg.gk-ring circle {
+  fill: none;
+  stroke-width: 3;
+}
+#gk-back-top .gk-ring-bg {
+  stroke: rgba(255, 255, 255, 0.2);
+}
+#gk-back-top .gk-ring-fg {
+  stroke: var(--gk-brand-gold);
+  stroke-linecap: round;
+  transition: stroke-dashoffset 120ms linear;
+}
+#gk-back-top .gk-arrow {
+  font-size: 18px;
+  font-weight: 800;
+  line-height: 1;
+  position: relative;
+  z-index: 1;
+}
+
+/* 6. Live Connectivity Pill */
+#gk-net-pill {
+  position: fixed;
+  top: 14px;
+  left: 50%;
+  transform: translateX(-50%) translateY(-80px);
+  z-index: 9998;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 16px;
+  border-radius: 999px;
+  font-family: "IBM Plex Sans Arabic", system-ui, sans-serif;
+  font-size: 13px;
+  font-weight: 700;
+  color: #fff;
+  background: #DC2626;
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.24);
+  transition: transform 320ms var(--gk-ease), background-color 220ms ease;
+  pointer-events: none;
+}
+#gk-net-pill.gk-show {
+  transform: translateX(-50%) translateY(0);
+}
+#gk-net-pill.gk-online {
+  background: #059669;
+}
+#gk-net-pill .gk-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 999px;
+  background: #fff;
+  animation: gkPulse 1.4s ease-in-out infinite;
+}
+@keyframes gkPulse {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50% { opacity: 0.45; transform: scale(0.8); }
+}
+
+/* 7. Interactive Market Prices Analytics & Basket Calculator */
+#gk-analytics-v106 {
+  margin-top: 14px;
+  padding: 16px;
+  border-radius: 20px;
+  background: linear-gradient(155deg, var(--gk-surface) 0%, var(--gk-surface-2) 100%);
+  border: 1px solid var(--gk-border);
+  box-shadow: var(--gk-shadow-elev);
+  color: var(--gk-text);
+  font-family: "IBM Plex Sans Arabic", system-ui, sans-serif;
+}
+.gka-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 14px;
+}
+.gka-title {
+  font-family: "Alexandria", "IBM Plex Sans Arabic", system-ui, sans-serif;
+  font-size: 16px;
+  font-weight: 800;
+  color: var(--gk-brand-blue);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+}
+html.dark .gka-title,
+body.dark .gka-title {
+  color: var(--gk-brand-gold);
+}
+.gka-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 700;
+  background: var(--gk-brand-gold-soft);
+  color: #7A5B00;
+}
+html.dark .gka-badge,
+body.dark .gka-badge {
+  color: var(--gk-brand-gold);
+}
+
+.gka-kpis {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+  gap: 10px;
+  margin-bottom: 14px;
+}
+.gka-kpi {
+  background: var(--gk-surface);
+  border: 1px solid var(--gk-border);
+  border-radius: 14px;
+  padding: 10px 12px;
+  transition: transform 200ms var(--gk-ease), border-color 200ms ease;
+}
+.gka-kpi:hover {
+  transform: translateY(-2px);
+  border-color: rgba(22, 74, 138, 0.3);
+}
+.gka-kpi-label {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--gk-muted);
+  margin-bottom: 4px;
+}
+.gka-kpi-val {
+  font-family: "Alexandria", system-ui, sans-serif;
+  font-size: 17px;
+  font-weight: 800;
+  color: var(--gk-text);
+  font-variant-numeric: tabular-nums;
+}
+.gka-kpi-sub {
+  font-size: 11px;
+  color: var(--gk-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.gka-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+.gka-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.gka-chip {
+  appearance: none;
+  border: 1px solid var(--gk-border);
+  background: var(--gk-surface);
+  color: var(--gk-muted);
+  border-radius: 999px;
+  padding: 5px 12px;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 180ms var(--gk-ease);
+}
+.gka-chip:hover {
+  border-color: var(--gk-brand-blue);
+  color: var(--gk-brand-blue);
+}
+.gka-chip.active {
+  background: var(--gk-brand-blue);
+  border-color: var(--gk-brand-blue);
+  color: #fff;
+  box-shadow: 0 4px 12px rgba(22, 74, 138, 0.25);
+}
+.gka-sort {
+  border: 1px solid var(--gk-border);
+  background: var(--gk-surface);
+  color: var(--gk-text);
+  border-radius: 10px;
+  padding: 5px 10px;
+  font-size: 12px;
+  font-weight: 600;
+  font-family: inherit;
+  cursor: pointer;
+}
+
+.gka-bars {
+  display: grid;
+  gap: 8px;
+  max-height: 360px;
+  overflow-y: auto;
+  padding-inline-end: 4px;
+}
+.gka-bar-row {
+  display: grid;
+  grid-template-columns: minmax(110px, 1.3fr) 2fr auto auto;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 10px;
+  border-radius: 12px;
+  background: var(--gk-surface);
+  border: 1px solid var(--gk-border);
+  transition: border-color 180ms ease, transform 180ms var(--gk-ease);
+}
+.gka-bar-row:hover {
+  border-color: rgba(22, 74, 138, 0.35);
+  transform: translateX(-2px);
+}
+.gka-item-name {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--gk-text);
+  line-height: 1.25;
+}
+.gka-item-unit {
+  font-size: 11px;
+  color: var(--gk-muted);
+  display: block;
+}
+.gka-track {
+  height: 10px;
+  border-radius: 999px;
+  background: rgba(22, 74, 138, 0.08);
+  overflow: hidden;
+  position: relative;
+}
+html.dark .gka-track,
+body.dark .gka-track {
+  background: rgba(255, 255, 255, 0.08);
+}
+.gka-fill {
+  height: 100%;
+  border-radius: 999px;
+  width: 0%;
+  background: linear-gradient(90deg, #1D4ED8 0%, #164A8A 60%, #FFD100 100%);
+  transition: width 680ms var(--gk-ease);
+}
+.gka-price {
+  font-family: "Alexandria", system-ui, sans-serif;
+  font-size: 13px;
+  font-weight: 800;
+  color: var(--gk-brand-blue);
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+html.dark .gka-price,
+body.dark .gka-price {
+  color: var(--gk-brand-gold);
+}
+.gka-qty {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+.gka-qbtn {
+  width: 24px;
+  height: 24px;
+  border-radius: 8px;
+  border: 1px solid var(--gk-border);
+  background: var(--gk-surface-2);
+  color: var(--gk-text);
+  font-weight: 800;
+  font-size: 14px;
+  line-height: 1;
+  cursor: pointer;
+  display: grid;
+  place-items: center;
+  transition: background-color 150ms ease, color 150ms ease;
+}
+.gka-qbtn:hover {
+  background: var(--gk-brand-blue);
+  color: #fff;
+  border-color: var(--gk-brand-blue);
+}
+.gka-qval {
+  min-width: 18px;
+  text-align: center;
+  font-size: 12px;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+
+.gka-basket {
+  margin-top: 12px;
+  padding: 12px 14px;
+  border-radius: 14px;
+  background: linear-gradient(120deg, var(--gk-brand-blue) 0%, var(--gk-brand-blue-deep) 100%);
+  color: #fff;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+.gka-basket-total {
+  font-family: "Alexandria", system-ui, sans-serif;
+  font-size: 18px;
+  font-weight: 900;
+  color: var(--gk-brand-gold);
+  font-variant-numeric: tabular-nums;
+}
+.gka-basket-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.gka-wa-btn {
+  border: none;
+  border-radius: 10px;
+  padding: 8px 14px;
+  background: #16A34A;
+  color: #fff;
+  font-size: 12px;
+  font-weight: 800;
+  cursor: pointer;
+  font-family: inherit;
+  transition: transform 150ms ease, background-color 150ms ease;
+}
+.gka-wa-btn:hover {
+  background: #15803D;
+  transform: translateY(-1px);
+}
+.gka-clear-btn {
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  border-radius: 10px;
+  padding: 8px 10px;
+  background: transparent;
+  color: #fff;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  font-family: inherit;
+}
+
+@media (max-width: 560px) {
+  .gka-bar-row {
+    grid-template-columns: 1fr auto;
+    grid-template-areas:
+      "name price"
+      "track qty";
+    gap: 6px 10px;
+  }
+  .gka-bar-row > .gka-item-wrap { grid-area: name; }
+  .gka-bar-row > .gka-price { grid-area: price; }
+  .gka-bar-row > .gka-track { grid-area: track; }
+  .gka-bar-row > .gka-qty { grid-area: qty; justify-self: end; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .gk-reveal,
+  .gk-ripple-dot,
+  #gk-back-top,
+  #gk-net-pill,
+  .gka-fill,
+  #gk-scroll-progress > span {
+    transition: none !important;
+    animation: none !important;
+  }
+  .gk-reveal {
+    opacity: 1 !important;
+    transform: none !important;
+  }
+}

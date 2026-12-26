@@ -921,6 +921,13 @@ const IMAGES = {
         }).join("");
         const aiBadge = msg.source === "cloud"
           ? `<div class="text-[10px] font-black text-emerald-700 flex items-center gap-1"><span>✨</span><span>مساعد جارك الذكي (مباشر)</span></div>`
+          : (msg.source === "offline"
+              ? `<div class="text-[10px] font-black text-amber-700 flex items-center gap-1"><span>⚡</span><span>رد فوري من البيانات المحفوظة (بدون إنترنت)</span></div>`
+              : (msg.source === "local"
+                  ? `<div class="text-[10px] font-black text-sky-700 flex items-center gap-1"><span>⚡</span><span>رد فوري من دليل جارك</span></div>`
+                  : ""));
+        const retryBtn = (msg.source === "offline" || msg.source === "local") && msg.retryQuestion && navigator.onLine !== false
+          ? `<button type="button" class="ai-retry-cloud mt-1.5 inline-flex items-center gap-1 text-[11px] font-black text-[#164A8A] bg-amber-50 border border-amber-300 rounded-lg px-2.5 py-1 hover:bg-amber-100 transition" data-q="${esc(msg.retryQuestion)}">🔄 اسأل الذكاء الاصطناعي المباشر</button>`
           : "";
         const bodyHtml = msg.pending
           ? `<p class="text-zinc-500 animate-pulse">جاري التفكير والبحث في دليل جارك…</p>`
@@ -931,6 +938,7 @@ const IMAGES = {
               ${aiBadge}
               ${bodyHtml}
               ${cards ? `<div class="space-y-1.5 pt-1">${cards}</div>` : ""}
+              ${retryBtn}
             </div>
           </div>`;
       }).join("");
@@ -940,7 +948,124 @@ const IMAGES = {
         document.getElementById("modal-ai-concierge").classList.add("hidden");
         openDetail(c.dataset.id);
       }));
+      box.querySelectorAll(".ai-retry-cloud").forEach(btn => btn.addEventListener("click", () => {
+        const q = btn.getAttribute("data-q") || "";
+        if (q) sendAIChat(q);
+      }));
       box.scrollTop = box.scrollHeight;
+    }
+
+    function normalizeArAI(s) {
+      return String(s || "")
+        .toLowerCase()
+        .replace(/[\u064B-\u065F\u0670]/g, "")
+        .replace(/[أإآ]/g, "ا")
+        .replace(/ة/g, "ه")
+        .replace(/ى/g, "ي")
+        .replace(/ؤ/g, "و")
+        .replace(/ئ/g, "ي")
+        .replace(/\s+/g, " ")
+        .trim();
+    }
+
+    async function loadCachedPricesAI() {
+      try {
+        if (typeof window.garakFetchPrices === "function") {
+          const d = await window.garakFetchPrices();
+          if (d && Array.isArray(d.items) && d.items.length) return d;
+        }
+      } catch (_) {}
+      try {
+        const ls = JSON.parse(localStorage.getItem("garak_prices_cache_v1") || "null");
+        if (ls && Array.isArray(ls.items) && ls.items.length) return ls;
+      } catch (_) {}
+      return { items: [], updated_at: "" };
+    }
+
+    function buildSmartLocalReply(clean, matches, intent, pricesData) {
+      const nq = normalizeArAI(clean);
+      const tokens = nq.split(" ").filter(t => t.length >= 2 && !["في", "من", "علي", "عن", "ايه", "كم", "بكام", "عايز", "محتاج", "ممكن", "فين", "هل", "اليوم", "دلوقتي", "النهارده", "سعر", "اسعار", "محل", "محلات", "رقم"].includes(t));
+
+      // 1. Prices intent (works 100% offline using cached prices.json!)
+      const PRICE_SYNONYMS = {
+        "بيض": ["eggs", "baladi_egg"],
+        "فراخ": ["chicken"], "دواجن": ["chicken"], "دجاج": ["chicken"],
+        "لحم": ["beef"], "لحمه": ["beef"],
+        "سكر": ["sugar"],
+        "زيت": ["oil", "corn_oil"], "ذره": ["corn_oil"], "عباد": ["oil"],
+        "ارز": ["rice", "rice_bulk"], "رز": ["rice", "rice_bulk"],
+        "مكرون": ["pasta"],
+        "دقيق": ["flour"],
+        "فول": ["fava", "fava_bulk"],
+        "عدس": ["lentils"],
+        "جبن": ["white_cheese", "romi_cheese"], "رومي": ["romi_cheese"],
+        "لبن": ["milk_bulk"], "حليب": ["milk_bulk"],
+        "سمن": ["ghee"], "مسلي": ["ghee"],
+        "انبوب": ["gas"], "بوتاجاز": ["gas"], "غاز": ["gas"]
+      };
+      const isPriceAsk = /(سعر|اسعار|بكام|كم سعر|غالي|رخيص)/.test(nq);
+      const matchedPriceKeys = new Set();
+      Object.entries(PRICE_SYNONYMS).forEach(([kw, keys]) => {
+        if (nq.includes(kw)) keys.forEach(k => matchedPriceKeys.add(k));
+      });
+      const priceItems = Array.isArray(pricesData?.items) ? pricesData.items : [];
+      if (priceItems.length && (isPriceAsk || matchedPriceKeys.size > 0)) {
+        let hitItems = matchedPriceKeys.size > 0
+          ? priceItems.filter(it => matchedPriceKeys.has(it.key))
+          : priceItems.filter(it => {
+              const nl = normalizeArAI(it.label);
+              return tokens.some(t => nl.includes(t.replace(/^ال/, "")));
+            });
+        if (!hitItems.length && isPriceAsk) hitItems = priceItems.slice(0, 6);
+        if (hitItems.length) {
+          const dt = pricesData.updated_at ? String(pricesData.updated_at).slice(0, 10) : "";
+          const lines = hitItems.map(it => `• **${it.label}**: ${it.price} ج / ${it.unit}`);
+          return `آخر الأسعار المنشورة${dt ? ` (بتاريخ ${dt})` : ""}:
+${lines.join("\n")}`;
+        }
+      }
+
+      // 2. Offers / Flash deals intent (reads cached flash_deals + active listing offers)
+      if (/(عرض|عروض|خصم|خصومات|تخفيض)/.test(nq)) {
+        let deals = [];
+        try {
+          const raw = JSON.parse(localStorage.getItem("garak_flash_deals_v1") || "[]");
+          const nowMs = Date.now();
+          if (Array.isArray(raw)) deals = raw.filter(d => d && (!d.expires_at || Date.parse(d.expires_at) > nowMs));
+        } catch (_) {}
+        const listOffers = (state.listings || []).filter(l => l.active && l.offer);
+        if (deals.length || listOffers.length) {
+          const lines = [];
+          deals.slice(0, 4).forEach(d => lines.push(`🔥 **${d.biz_name || "عرض خاطف"}** (${d.village || ""}): ${d.title || ""}`));
+          listOffers.slice(0, 4).forEach(l => lines.push(`🏷️ **${l.name}** (${l.village || ""}): ${l.offer}`));
+          return `دي أبرز العروض المسجلة حالياً:
+${lines.join("\n")}`;
+        }
+        return "لا توجد عروض خاطفة أو خصومات مسجلة حالياً في النسخة المحفوظة. تقدر تتابع قسم **«العروض الخاطفة»** في الصفحة الرئيسية عند عودة الإنترنت.";
+      }
+
+      // 3. Delivery / Couriers intent
+      if (/(توصيل|دليفري|مندوب|موتوسيكل|توكتوك)/.test(nq)) {
+        const list = (typeof couriersData !== "undefined" ? couriersData : []).filter(c => c.approved);
+        if (list.length) {
+          const avail = list.filter(c => c.is_available);
+          const pick = (avail.length ? avail : list).slice(0, 4);
+          const lines = pick.map(c => `🛵 **${c.name}** (${c.vehicle || "مندوب"} — ${c.village || ""})${c.phone ? ` • ${c.phone}` : ""}`);
+          return `متوفر حالياً **${avail.length || list.length}** مندوبين توصيل في الدليل:
+${lines.join("\n")}`;
+        }
+      }
+
+      // 4. Register intent (stricter so "محلات مسجلة" won't falsely trigger)
+      if (/(عايز|عاوز|ازاي|كيف|اريد|ممكن|حابب).*(اسجل|اضيف)|(سجل|سجّل|اضف|أضف)\s+(محل|نشاط|خدم)/.test(nq)) {
+        return "تقدر تسجّل محلك أو خدمتك مجاناً في أقل من دقيقة من تبويب **«أضف نشاطك»** وترفع صور منتجاتك الحقيقية!";
+      }
+
+      // 5. Matches from local listings
+      if (matches.length > 0) {
+        return `فهمت طلبك (${intent.reasons.join(" • ")}). دي أفضل **${matches.length} خيارات** متاحة للتواصل المباشر:`;
+      }
+      return "ملقتش نتيجة مطابقة تماماً في البيانات المحفوظة حالياً. جرّب كلمة بحث أبسط أو اسأل عن **الأسعار اليومية** (مثل: سعر البيض، الفراخ، اللحمة، الأنبوبة) أو تصفّح الدليل.";
     }
 
     let _aiChatInFlight = false;
@@ -957,32 +1082,27 @@ const IMAGES = {
         if (intent.onlyOffers && !l.offer) return false;
         if (intent.category !== "الكل" && l.category !== intent.category) return false;
         if (intent.village !== "all" && l.village !== intent.village) return false;
-        if (intent.keyword && !`${l.name} ${l.category} ${l.village} ${l.address} ${l.offer || ""} ${l.items.map(i => i.name).join(" ")}`.toLowerCase().includes(intent.keyword)) return false;
+        if (intent.keyword && !normalizeArAI(`${l.name} ${l.category} ${l.village} ${l.address} ${l.offer || ""} ${(l.items || []).map(i => i.name).join(" ")}`).includes(normalizeArAI(intent.keyword))) return false;
         return true;
       }).sort((a, b) => (PLAN_PRICES[b.plan] || 0) - (PLAN_PRICES[a.plan] || 0) || b.clicks - a.clicks).slice(0, 3);
-
-      let fallbackReply;
-      if (clean.includes("سجل") || clean.includes("سجّل") || clean.includes("اضيف") || clean.includes("أضف")) {
-        fallbackReply = "تقدر تسجّل محلك أو خدمتك مجاناً في أقل من دقيقة من تبويب **«أضف نشاطك»** وترفع صور منتجاتك الحقيقية!";
-      } else if (matches.length > 0) {
-        fallbackReply = `فهمت طلبك (${intent.reasons.join(" • ")}). دي أفضل **${matches.length} خيارات** متاحة حالياً للتواصل المباشر:`;
-      } else {
-        fallbackReply = "ملقتش نتيجة مطابقة تماماً حالياً، لكن تقدر تتصفح كل الأنشطة أو تسجّل النشاط المطلوب مجاناً لخدمة أهالي منطقتك.";
-      }
 
       const pendingMsg = { role: "ai", text: "", pending: true, matches: [] };
       aiChatHistory.push(pendingMsg);
       renderAIChat();
       lucide.createIcons();
 
+      const pricesData = await loadCachedPricesAI();
+      const fallbackReply = buildSmartLocalReply(clean, matches, intent, pricesData);
+
       const cfg = window.GARAK_CONFIG || {};
-      const canUseCloudAI = Boolean(cfg.url && cfg.key && navigator.onLine !== false);
+      const isOnline = navigator.onLine !== false;
+      const canUseCloudAI = Boolean(cfg.url && cfg.key && isOnline);
       let finalReply = fallbackReply;
-      let source = "local";
+      let source = isOnline ? "local" : "offline";
 
       if (canUseCloudAI) {
         const ctrl = new AbortController();
-        const timer = setTimeout(() => ctrl.abort(), 9000);
+        const timer = setTimeout(() => ctrl.abort(), 14000);
         try {
           const res = await fetch(`${cfg.url.replace(/\/+$/, "")}/functions/v1/garak-ai`, {
             method: "POST",
@@ -1001,7 +1121,7 @@ const IMAGES = {
             }
           }
         } catch {
-          // Silent seamless fallback to local instant search
+          source = navigator.onLine === false ? "offline" : "local";
         } finally {
           clearTimeout(timer);
         }
@@ -1010,11 +1130,18 @@ const IMAGES = {
       pendingMsg.pending = false;
       pendingMsg.text = finalReply;
       pendingMsg.source = source;
+      pendingMsg.retryQuestion = source === "cloud" ? "" : clean;
       pendingMsg.matches = matches;
       _aiChatInFlight = false;
       renderAIChat();
       lucide.createIcons();
     }
+
+    window.addEventListener("online", () => {
+      if (aiChatHistory.length && !document.getElementById("modal-ai-concierge")?.classList.contains("hidden")) {
+        renderAIChat();
+      }
+    });
 
     function switchMode(m) {
       mode = m;
@@ -3576,7 +3703,7 @@ const IMAGES = {
       const metaEl = document.getElementById("prices-source-meta");
       if (!metaEl) return;
       try {
-        const res = await fetch("./prices.json", { cache: "no-store" });
+        const res = await (typeof window.garakFetchPrices === "function" ? window.garakFetchPrices().then(d => ({ ok: true, json: () => Promise.resolve(d) })) : fetch("./prices.json", { cache: "no-store" }));
         if (!res.ok) return;
         const official = await res.json();
         if (!official || !official.source_name) return;

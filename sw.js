@@ -1,4 +1,4 @@
-const CACHE_NAME = "garak-pwa-v105";
+const CACHE_NAME = "garak-pwa-v107";
 const NETWORK_TIMEOUT_MS = 3000;
 const APP_SHELL = [
   "./",
@@ -18,6 +18,9 @@ const APP_SHELL = [
   "./reels.js",
   "./quick-jump.js",
   "./ux-pro.js",
+  "./enhance-v106.css",
+  "./enhance-v106.js",
+  "./images/a5635623.webp",
   "./vendor/tailwind.css",
   "./vendor/lucide.js",
   "./vendor/supabase.js",
@@ -134,7 +137,7 @@ self.addEventListener("push", event => {
       lang: "ar",
       vibrate: [200, 100, 200, 100, 200],
       renotify: true,
-      requireInteraction: true,
+      requireInteraction: Boolean(payload.urgent || (payload.tag && /adm-ord|cour-ord/.test(payload.tag))),
       timestamp: Date.now(),
       data: { url: payload.url || "./" },
       tag: payload.tag || ("garak-push-" + Date.now())

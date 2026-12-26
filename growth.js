@@ -431,7 +431,7 @@
   async function fetchPrices() {
     if (cachedPrices) return cachedPrices;
     try {
-      const r = await fetch("./prices.json", { cache: "no-store" });
+      const r = await (typeof window.garakFetchPrices === "function" ? window.garakFetchPrices().then(d => ({ ok: true, json: () => Promise.resolve(d) })) : fetch("./prices.json", { cache: "no-store" }));
       if (!r.ok) return null;
       cachedPrices = await r.json();
       return cachedPrices;
