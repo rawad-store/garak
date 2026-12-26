@@ -9,7 +9,6 @@ import webpush from "npm:web-push@3.6.7";
 const VAPID_PUBLIC_KEY = Deno.env.get("VAPID_PUBLIC_KEY") || "";
 const VAPID_PRIVATE_KEY = Deno.env.get("VAPID_PRIVATE_KEY") || "";
 const VAPID_SUBJECT = Deno.env.get("VAPID_SUBJECT") || "mailto:admin@example.com";
-if (VAPID_SUBJECT === "mailto:admin@example.com") console.warn("[send-admin-push] VAPID_SUBJECT is using fallback; set a real mailto: address in Supabase Secrets.");
 const WEBHOOK_SECRET = Deno.env.get("WEBHOOK_SECRET") || "";
 const SUPABASE_URL = Deno.env.get("SUPABASE_URL") || "";
 const SERVICE_KEY = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") || "";
