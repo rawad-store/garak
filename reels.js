@@ -294,4 +294,98 @@
   } else {
     renderSection();
   }
+
+  // Export single source of truth for onboarding & quick-jump
+  window.GARAK_REELS = REELS;
+
+  function renderOnboardingReels() {
+    const host = document.getElementById("gg-reels-showcase");
+    if (!host || host.dataset.ready === "1") return;
+    host.dataset.ready = "1";
+
+    const esc = s => String(s == null ? "" : s)
+      .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;").replace(/'/g, "&#39;");
+
+    const cats = [
+      { id: "all", label: `الكل (${REELS.length})` },
+      { id: "start", label: "ابدأ هنا" },
+      { id: "merchants", label: "للمحلات" },
+      { id: "flash", label: "عروض خاطفة" },
+      { id: "couriers", label: "التوصيل" },
+      { id: "neighbors", label: "للجيران" }
+    ];
+
+    host.innerHTML = `
+      <div class="gg-reels-head">
+        <span class="gg-reels-title">🎬 شروحات جارك بالفيديو (${REELS.length} ريل)</span>
+        <span class="gg-reels-hint">اسحب للمزيد ←</span>
+      </div>
+      <div class="gg-reels-tabs" role="tablist" aria-label="تصنيف الريلز">
+        ${cats.map((c, i) => `<button type="button" class="gg-rtab${i === 0 ? " is-active" : ""}" data-rcat="${esc(c.id)}">${esc(c.label)}</button>`).join("")}
+      </div>
+      <div class="gg-reels-track" id="gg-reels-track"></div>
+    `;
+
+    const track = host.querySelector("#gg-reels-track");
+    const draw = (cat) => {
+      const list = cat === "all" ? REELS : REELS.filter(r => r.cat === cat);
+      track.innerHTML = list.map(r => `
+        <a href="${esc(r.url)}" target="_blank" rel="noopener noreferrer" class="gg-rcard" style="background:${esc(r.grad)}">
+          <div class="gg-rcard-top">
+            <span class="gg-rcard-num">ريل ${esc(r.num)}</span>
+            <span class="gg-rcard-ico">${esc(r.icon)}</span>
+          </div>
+          <strong class="gg-rcard-title">${esc(r.title)}</strong>
+          <span class="gg-rcard-cta" style="color:${esc(r.accent || '#ffd100')}">▶ شاهد الآن</span>
+        </a>
+      `).join("");
+    };
+    draw("all");
+
+    host.querySelectorAll(".gg-rtab").forEach(btn => {
+      btn.addEventListener("click", () => {
+        host.querySelectorAll(".gg-rtab").forEach(b => b.classList.remove("is-active"));
+        btn.classList.add("is-active");
+        draw(btn.dataset.rcat || "all");
+        track.scrollTo({ left: 0, behavior: "smooth" });
+      });
+    });
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", renderOnboardingReels);
+  } else {
+    renderOnboardingReels();
+  }
+  window.renderGarakOnboardingReels = renderOnboardingReels;
+
+  function wireHeaderReelsBtn() {
+    const btn = document.getElementById("btn-header-reels");
+    if (!btn || btn.dataset.wired === "1") return;
+    btn.dataset.wired = "1";
+    btn.addEventListener("click", () => {
+      const go = () => {
+        const el = document.getElementById("garak-reels-section") || document.querySelector(".gk-reels-sec");
+        if (el) {
+          el.scrollIntoView({ behavior: "smooth", block: "start" });
+          el.classList.add("gk-qj-pulse");
+          setTimeout(() => el.classList.remove("gk-qj-pulse"), 1800);
+          return true;
+        }
+        return false;
+      };
+      if (typeof window.switchMode === "function") {
+        window.switchMode("directory");
+        setTimeout(go, 120);
+      } else {
+        go();
+      }
+    });
+  }
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", wireHeaderReelsBtn);
+  } else {
+    wireHeaderReelsBtn();
+  }
 })();

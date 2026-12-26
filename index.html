@@ -136,6 +136,16 @@
           <i data-lucide="download" class="w-3.5 h-3.5"></i>
           <span class="hidden sm:inline">تثبيت التطبيق</span>
         </button>
+        <button id="btn-header-reels" type="button" title="شروحات جارك بالفيديو (11 ريل)" aria-label="شروحات جارك بالفيديو (11 ريل)" class="gk-hdr-reels relative w-9 h-9 rounded-xl border border-zinc-200 bg-white hover:bg-zinc-50 text-[#0F2342] flex items-center justify-center transition">
+          <svg class="w-[18px] h-[18px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M20.2 6 3 11l-.9-2.4c-.3-1.1.3-2.2 1.3-2.5l13.5-4c1.1-.3 2.2.3 2.5 1.3Z"></path>
+            <path d="m6.2 5.3 3.1 3.9"></path>
+            <path d="m12.4 3.4 3.1 4"></path>
+            <path d="M3 11h18v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z"></path>
+            <path d="m10 13.5 4.5 2.2-4.5 2.3Z" fill="currentColor" stroke="none"></path>
+          </svg>
+          <span class="gk-hdr-reels-badge">11</span>
+        </button>
         <button id="btn-open-guide" type="button" title="دليل جارك السريع" aria-label="دليل جارك السريع" class="w-9 h-9 rounded-xl border border-zinc-200 bg-white hover:bg-zinc-50 text-[#0F2342] font-black text-sm flex items-center justify-center transition">?</button>
         <button id="btn-toggle-theme" type="button" title="تبديل الوضع الليلي" aria-label="تبديل الوضع الليلي" class="w-9 h-9 rounded-xl border border-zinc-200 bg-white hover:bg-zinc-50 text-zinc-700 flex items-center justify-center transition">
           <i data-lucide="moon" id="icon-theme" class="w-4 h-4"></i>
@@ -200,7 +210,7 @@
                 <i data-lucide="bot" class="w-3.5 h-3.5 text-amber-600"></i>
                 <span>اسأل المساعد الذكي</span>
               </button>
-              <a href="https://www.facebook.com/share/r/1EVVYx2LK1/" target="_blank" rel="noopener noreferrer" class="gk-vid-pill is-hero">▶ إيه هو جارك؟ (فيديو)</a>
+              <a href="https://www.facebook.com/share/r/1AKJEMXG2a/" target="_blank" rel="noopener noreferrer" class="gk-vid-pill is-hero">▶ إيه هو جارك؟ (فيديو)</a>
             </div>
 
             <!-- Balanced Editorial Headline -->
@@ -477,15 +487,25 @@
           <div class="flex flex-wrap gap-2 shrink-0">
             <button type="button" id="btn-deliv-tab-order" class="px-4 py-2.5 rounded-xl bg-[#F6B21B] text-[#0F2342] text-xs sm:text-sm font-black shadow">اطلب توصيل الآن</button>
             <button type="button" id="btn-deliv-tab-courier" class="px-4 py-2.5 rounded-xl bg-white/15 hover:bg-white/25 text-white border border-white/25 text-xs sm:text-sm font-black">سجّل كمندوب</button>
-            <a href="https://www.facebook.com/share/r/19jc6pzYmY/" target="_blank" rel="noopener noreferrer" class="gk-vid-pill is-glass">▶ اشتغل بوقتك (فيديو)</a>
+            <a href="https://www.facebook.com/share/r/1ETZ7WNebg/" target="_blank" rel="noopener noreferrer" class="gk-vid-pill is-glass">▶ اشتغل بوقتك (فيديو)</a>
           </div>
         </div>
       </div>
 
-      <!-- Safety & Trust Banner -->
-      <div class="rounded-2xl border border-amber-200 bg-amber-50/80 p-3.5 sm:p-4 text-xs text-amber-950 space-y-1.5">
-        <p class="font-black flex items-center gap-1.5"><span>🛡️</span><span>إرشادات الأمان والثقة عند التوصيل</span></p>
-        <p class="leading-relaxed">جارك يربطك بمندوبين مستقلين. <strong>عاين طلبك قبل الدفع</strong> عند الاستلام، ولا تعطِ <strong>كود الاستلام السري (4 أرقام)</strong> للمندوب إلا بعد استلام الطلب، وتجنّب إرسال مبالغ نقدية كبيرة أو أمانات ثمينة مع مندوب غير موثّق.</p>
+      <!-- Compact Collapsible Safety Notice + 4 Segmented Sub-Tabs (v97) -->
+      <details class="gk-dlv-safety">
+        <summary>
+          <span>🛡️ إرشادات الأمان والثقة عند التوصيل</span>
+          <span class="gk-dlv-safety-hint">اضغط للعرض</span>
+        </summary>
+        <p>جارك يربطك بمندوبين مستقلين. <strong>عاين طلبك قبل الدفع</strong> عند الاستلام، ولا تعطِ <strong>كود الاستلام السري (4 أرقام)</strong> للمندوب إلا بعد استلام الطلب، وتجنّب إرسال مبالغ نقدية كبيرة أو أمانات ثمينة مع مندوب غير موثّق.</p>
+      </details>
+
+      <div id="deliv-subtabs" class="gk-dlv-tabs" role="tablist" aria-label="أقسام التوصيل">
+        <button type="button" class="gk-dlv-tab is-active" data-dtab="couriers" role="tab" aria-selected="true">🛵 المندوبون</button>
+        <button type="button" class="gk-dlv-tab" data-dtab="order" role="tab" aria-selected="false">📦 اطلب توصيل</button>
+        <button type="button" class="gk-dlv-tab" data-dtab="orders" role="tab" aria-selected="false">🧾 طلباتي</button>
+        <button type="button" class="gk-dlv-tab" data-dtab="join" role="tab" aria-selected="false">➕ سجّل كمندوب</button>
       </div>
 
       <!-- Quick Courier Review Modal -->
@@ -521,13 +541,22 @@
       </div>
 
       <!-- Available Couriers Grid -->
-      <div class="space-y-3">
+      <div id="deliv-panel-couriers" class="space-y-3">
         <div class="flex items-center justify-between flex-wrap gap-2">
           <h3 class="font-black text-base text-zinc-950 flex items-center gap-2">
             <span>المندوبون المتاحون</span>
             <span id="couriers-online-badge" class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-xs font-black">0 متاح</span>
           </h3>
-          <span class="text-xs text-zinc-500 font-bold">الترتيب: المتاحون الآن والمميّزون أولاً</span>
+          <span class="text-xs text-zinc-500 font-bold">الأقرب والأكثر موثوقية أولاً</span>
+        </div>
+        <div id="deliv-cour-filters" class="gk-dlv-filters" role="group" aria-label="تصفية المندوبين">
+          <button type="button" class="gk-dfilt is-active" data-dfilt="all">الكل</button>
+          <button type="button" class="gk-dfilt" data-dfilt="avail">🟢 متاح الآن</button>
+          <button type="button" class="gk-dfilt" data-dfilt="verified">🛡️ موثّق</button>
+          <button type="button" class="gk-dfilt" data-dfilt="موتوسيكل">🏍️ موتوسيكل</button>
+          <button type="button" class="gk-dfilt" data-dfilt="توك توك">🛺 توك توك</button>
+          <button type="button" class="gk-dfilt" data-dfilt="سيارة">🚗 سيارة</button>
+          <button type="button" class="gk-dfilt" data-dfilt="تروسكل">🚚 تروسكل</button>
         </div>
         <div id="couriers-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5"></div>
       </div>
@@ -634,7 +663,7 @@
         <p class="text-xs sm:text-sm text-blue-100 leading-relaxed max-w-2xl">بدل ما سؤالك يضيع وسط تعليقات فيسبوك — اكتبه هنا عشان التجار والحرفيين في قريتك يشوفوه ويتواصلوا معاك مباشرةً على واتساب.</p>
         <div class="flex flex-wrap items-center gap-2 pt-1">
           <button type="button" id="btn-jump-req-form" onclick="const f=document.getElementById('req-form'),t=document.getElementById('req-title');if(f){f.scrollIntoView({behavior:'smooth',block:'center'});}if(t){setTimeout(()=>t.focus(),300);}" class="px-4 py-2.5 rounded-xl bg-[#F6B21B] text-[#0F2342] text-xs sm:text-sm font-black shadow min-h-[44px]">+ انشر طلبك الآن</button>
-          <a href="https://www.facebook.com/share/r/1EUikSSNzn/" target="_blank" rel="noopener noreferrer" class="gk-vid-pill is-glass">▶ شاهد شرح «مين عنده؟» بالفيديو</a>
+          <a href="https://www.facebook.com/share/r/1FpM29MpnQ/" target="_blank" rel="noopener noreferrer" class="gk-vid-pill is-glass">▶ شاهد شرح «مين عنده؟» بالفيديو</a>
         </div>
       </div>
 
@@ -733,7 +762,7 @@
         <div class="sx-prov-actions">
           <a id="sx-prov-wa" href="#" target="_blank" rel="noopener noreferrer" class="sx-btn-wa">مشاركة واتساب</a>
           <button id="sx-prov-copy" type="button" class="sx-btn-copy">نسخ الرابط</button>
-          <a href="https://www.facebook.com/share/r/1dBd5PF31A/" target="_blank" rel="noopener noreferrer" class="gk-vid-pill is-light">▶ شرح التسجيل بالفيديو</a>
+          <a href="https://www.facebook.com/share/r/1AceusbtUf/" target="_blank" rel="noopener noreferrer" class="gk-vid-pill is-light">▶ شرح التسجيل بالفيديو</a>
         </div>
       </div>
       <div id="gk-flash-form-wrap" class="gk-flash-form-card">
@@ -1646,15 +1675,7 @@
         <button id="gg-skip" type="button" class="gg-skip">تخطي</button>
       </div>
       <div id="gg-body" class="gg-body"></div>
-      <div class="gk-vid-box">
-        <p class="gk-vid-box-title">🎬 شروحات فيديو سريعة (افهم جارك في ثواني)</p>
-        <div class="gk-vid-grid">
-          <a href="https://www.facebook.com/share/r/1EVVYx2LK1/" target="_blank" rel="noopener noreferrer" class="gk-vid-card"><span>✨</span><strong>إيه هو جارك؟</strong></a>
-          <a href="https://www.facebook.com/share/r/1EUikSSNzn/" target="_blank" rel="noopener noreferrer" class="gk-vid-card"><span>📣</span><strong>شرح «مين عنده؟»</strong></a>
-          <a href="https://www.facebook.com/share/r/1dBd5PF31A/" target="_blank" rel="noopener noreferrer" class="gk-vid-card"><span>🛠️</span><strong>لو عندك حرفة أو محل</strong></a>
-          <a href="https://www.facebook.com/share/r/19jc6pzYmY/" target="_blank" rel="noopener noreferrer" class="gk-vid-card"><span>🛵</span><strong>اشتغل بوقتك</strong></a>
-        </div>
-      </div>
+      <div class="gk-vid-box" id="gg-reels-showcase"></div>
       <div class="gg-foot">
         <div id="gg-dots" class="gg-dots"></div>
         <div class="gg-nav">
@@ -2096,7 +2117,7 @@
           strip.hidden = true;
           return;
         }
-        strip.hidden = false;
+        strip.hidden = true; strip.innerHTML = ""; return; /* v97: removed duplicate couriers list */
         strip.innerHTML = `
           <div class="sx-dlv-head">
             <span class="sx-dlv-title">🛵 أسرع المندوبين المتاحين الآن (${avail.length})</span>
@@ -2210,6 +2231,7 @@ ${GARAK_URL}`;
   <script src="./growth.js"></script>
   <script src="./found.js"></script>
   <script src="./reels.js"></script>
+<script src="./quick-jump.js"></script>
 <script>
   (function(){
     var f=document.getElementById("gk-prices-fold");

@@ -2794,13 +2794,20 @@ const IMAGES = {
       const myUid = window.GARAK_CLOUD?.user?.id || null;
       const isAdm = !!window.GARAK_CLOUD?.isAdmin;
 
-      if (!approved.length) {
+      const _df = window._delivCourFilter || "all";
+      const visibleCouriers = approved.filter(c => {
+        if (_df === "avail") return !!c.is_available;
+        if (_df === "verified") return !!c.id_verified;
+        if (_df !== "all") return String(c.vehicle || "").trim() === _df;
+        return true;
+      });
+      if (!visibleCouriers.length) {
         grid.innerHTML = `<div class="col-span-full bg-white border border-dashed border-zinc-300 rounded-2xl p-6 text-center space-y-2">
           <p class="font-black text-sm text-zinc-800">لا يوجد مندوبون معتمدون بعد</p>
           <p class="text-xs text-zinc-500">يمكنك إرسال طلب التوصيل في النموذج بالأسفل وسيتم التنسيق عبر الإدارة، أو سجّل كمندوب لتكون الأول!</p>
         </div>`;
       } else {
-        grid.innerHTML = approved.map(c => {
+        grid.innerHTML = visibleCouriers.map(c => {
           const canToggle = isAdm || (myUid && c.owner === myUid);
           const wa = waLink(c.phone, `مرحباً ${c.name}، أريد طلب توصيل عبر منصة جارك`);
           const adminWa = state.settings?.ownerWhatsApp || "201126630356";
@@ -2855,9 +2862,7 @@ const IMAGES = {
         grid.querySelectorAll("[data-pick-courier]").forEach(btn => {
           btn.onclick = () => {
             if (sel) sel.value = btn.dataset.pickCourier;
-            document.getElementById("form-delivery-order")?.classList.remove("hidden");
-            document.getElementById("form-register-courier")?.classList.add("hidden");
-            document.getElementById("form-delivery-order")?.scrollIntoView({ behavior: "smooth", block: "start" });
+            if (typeof window.setDeliverySubTab === "function") window.setDeliverySubTab("order");
           };
         });
         grid.querySelectorAll("[data-rate-courier]").forEach(btn => {
@@ -3666,3 +3671,65 @@ const IMAGES = {
       s.onerror = () => { _offlineSeedLoading = false; };
       document.head.appendChild(s);
     };
+
+
+    // === GARAK v97: Clean 4-Tab Delivery Controller & Courier Filters ===
+    window._delivCourFilter = "all";
+    window._delivActiveTab = "couriers";
+    window.setDeliverySubTab = function(tab) {
+      const valid = ["couriers", "order", "orders", "join"];
+      const t = valid.includes(tab) ? tab : "couriers";
+      window._delivActiveTab = t;
+      const pCour = document.getElementById("deliv-panel-couriers");
+      const pOrder = document.getElementById("form-delivery-order");
+      const pJoin = document.getElementById("form-register-courier");
+      const pOrders = document.getElementById("my-delivery-orders-wrap");
+
+      if (pCour) pCour.classList.toggle("hidden", t !== "couriers");
+      if (pOrder) pOrder.classList.toggle("hidden", t !== "order");
+      if (pJoin) pJoin.classList.toggle("hidden", t !== "join");
+      if (pOrders) {
+        if (t === "orders") {
+          pOrders.classList.remove("hidden");
+          const list = document.getElementById("my-delivery-orders-list");
+          if (list && !list.children.length) {
+            list.innerHTML = '<div class="rounded-2xl border border-dashed border-zinc-300 bg-white p-6 text-center text-xs font-bold text-zinc-500">لا توجد طلبات توصيل مرتبطة بحسابك حتى الآن.</div>';
+          }
+        } else {
+          pOrders.classList.add("hidden");
+        }
+      }
+
+      document.querySelectorAll("#deliv-subtabs .gk-dlv-tab").forEach(btn => {
+        const active = btn.dataset.dtab === t;
+        btn.classList.toggle("is-active", active);
+        btn.setAttribute("aria-selected", active ? "true" : "false");
+      });
+    };
+
+    (function initDeliveryTabsV97() {
+      const tabsWrap = document.getElementById("deliv-subtabs");
+      if (tabsWrap) {
+        tabsWrap.querySelectorAll(".gk-dlv-tab").forEach(btn => {
+          btn.addEventListener("click", () => window.setDeliverySubTab(btn.dataset.dtab));
+        });
+      }
+      const btnOrder = document.getElementById("btn-deliv-tab-order");
+      if (btnOrder) btnOrder.addEventListener("click", () => window.setDeliverySubTab("order"));
+      const btnJoin = document.getElementById("btn-deliv-tab-courier");
+      if (btnJoin) btnJoin.addEventListener("click", () => window.setDeliverySubTab("join"));
+
+      const fWrap = document.getElementById("deliv-cour-filters");
+      if (fWrap) {
+        fWrap.querySelectorAll(".gk-dfilt").forEach(btn => {
+          btn.addEventListener("click", () => {
+            fWrap.querySelectorAll(".gk-dfilt").forEach(b => b.classList.remove("is-active"));
+            btn.classList.add("is-active");
+            window._delivCourFilter = btn.dataset.dfilt || "all";
+            if (typeof renderDeliveryView === "function") renderDeliveryView();
+          });
+        });
+      }
+      // Start clean on 'couriers' sub-tab
+      window.setDeliverySubTab("couriers");
+    })();

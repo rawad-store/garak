@@ -1,4 +1,4 @@
-const CACHE_NAME = "garak-pwa-v96";
+const CACHE_NAME = "garak-pwa-v99";
 const NETWORK_TIMEOUT_MS = 3000;
 const APP_SHELL = [
   "./",
@@ -16,6 +16,7 @@ const APP_SHELL = [
   "./growth.js",
   "./found.js",
   "./reels.js",
+  "./quick-jump.js",
   "./vendor/tailwind.css",
   "./vendor/lucide.js",
   "./vendor/supabase.js",
@@ -142,21 +143,29 @@ self.addEventListener("push", event => {
 
 self.addEventListener("notificationclick", event => {
   event.notification.close();
-  let targetUrl = "./";
+  const baseUrl = (self.registration && self.registration.scope) || (self.location.origin + "/garak/");
+  const baseParsed = new URL(baseUrl);
+  let targetUrl = baseUrl;
   try {
     const raw = (event.notification.data && event.notification.data.url) || "./";
-    const resolved = new URL(raw, self.location.origin);
-    if (resolved.origin === self.location.origin) targetUrl = resolved.href;
+    const resolved = new URL(raw, baseUrl);
+    if (resolved.origin === baseParsed.origin && resolved.pathname.startsWith(baseParsed.pathname)) {
+      targetUrl = resolved.href;
+    }
   } catch (_) {}
   event.waitUntil(
     clients.matchAll({ type: "window", includeUncontrolled: true }).then(async list => {
+      // ONLY reuse a window that belongs to /garak/ (never focus the root bookstore tab!)
       for (const client of list) {
-        if ("focus" in client) {
-          if (targetUrl !== "./" && "navigate" in client && client.url !== targetUrl) {
-            try { await client.navigate(targetUrl); } catch (_) {}
+        try {
+          const cUrl = new URL(client.url);
+          if (cUrl.origin === baseParsed.origin && cUrl.pathname.startsWith(baseParsed.pathname) && "focus" in client) {
+            if ("navigate" in client && client.url !== targetUrl && targetUrl !== baseUrl) {
+              try { await client.navigate(targetUrl); } catch (_) {}
+            }
+            return client.focus();
           }
-          return client.focus();
-        }
+        } catch (_) {}
       }
       if (clients.openWindow) return clients.openWindow(targetUrl);
     })
