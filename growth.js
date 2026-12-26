@@ -732,4 +732,30 @@
     openQrPoster
   };
   setTimeout(syncFlashFromCloud, 900);
+  // Live Realtime + gentle reconnect/tab-return sync for flash_deals (v91)
+  let _flashRtBound = false;
+  function bindFlashRealtime() {
+    if (_flashRtBound) return;
+    const db = window.GARAK_CLOUD?.db;
+    if (!db || typeof db.channel !== "function") {
+      setTimeout(bindFlashRealtime, 1500);
+      return;
+    }
+    _flashRtBound = true;
+    try {
+      db.channel("garak-live-flash-deals")
+        .on("postgres_changes", { event: "*", schema: "public", table: "flash_deals" }, () => {
+          syncFlashFromCloud();
+        })
+        .subscribe();
+    } catch (_) {}
+  }
+  document.addEventListener("visibilitychange", () => {
+    if (document.visibilityState === "visible") syncFlashFromCloud();
+  });
+  window.addEventListener("online", () => syncFlashFromCloud());
+  setInterval(() => {
+    if (document.visibilityState === "visible" && navigator.onLine !== false) syncFlashFromCloud();
+  }, 60000);
+  setTimeout(bindFlashRealtime, 1200);
 })();

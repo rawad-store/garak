@@ -584,6 +584,32 @@
     refresh: renderAll,
     openFoundCard
   };
+  // Live Realtime + gentle reconnect/tab-return sync for found_sightings (v91)
+  let _foundRtBound = false;
+  function bindFoundRealtime() {
+    if (_foundRtBound) return;
+    const db = window.GARAK_CLOUD?.db;
+    if (!db || typeof db.channel !== "function") {
+      setTimeout(bindFoundRealtime, 1500);
+      return;
+    }
+    _foundRtBound = true;
+    try {
+      db.channel("garak-live-found-sightings")
+        .on("postgres_changes", { event: "*", schema: "public", table: "found_sightings" }, () => {
+          syncFoundFromCloud();
+        })
+        .subscribe();
+    } catch (_) {}
+  }
+  document.addEventListener("visibilitychange", () => {
+    if (document.visibilityState === "visible") syncFoundFromCloud();
+  });
+  window.addEventListener("online", () => syncFoundFromCloud());
+  setInterval(() => {
+    if (document.visibilityState === "visible" && navigator.onLine !== false) syncFoundFromCloud();
+  }, 60000);
+  setTimeout(bindFoundRealtime, 1200);
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", () => setTimeout(syncFoundFromCloud, 800));
   else setTimeout(syncFoundFromCloud, 800);
 })();

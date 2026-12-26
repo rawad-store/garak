@@ -1,0 +1,750 @@
+(async () => {
+  const { url: URL_, key: KEY } = window.GARAK_CONFIG || {};
+  if (!URL_ || !KEY || !window.supabase) return;
+  const db = window.garakDb = supabase.createClient(URL_, KEY);
+  let user = (await db.auth.getSession()).data.session?.user || null;
+  let admin = false;
+  if (user) {
+    try { admin = !!(await db.rpc("is_admin")).data; } catch (e) { admin = false; }
+  }
+
+  // Expose cloud helpers to main app
+  window.GARAK_CLOUD = {
+    enabled: true,
+    db,
+    isAdmin: admin,
+    get user() { return user; },
+    async bumpMetric(id, kind) {
+      try { await db.rpc("increment_metric", { p_id: id, p_kind: kind }); } catch (e) {}
+    },
+    async addReview(listingId, rev) {
+      try {
+        if (!user) return { ok: false, error: "يجب تسجيل الدخول لإرسال تقييم" };
+        const { error } = await db.from("reviews").insert({
+          listing_id: listingId,
+          author: String(rev.author || "مستخدم").slice(0, 80),
+          stars: Math.min(5, Math.max(1, Number(rev.stars) || 5)),
+          text: String(rev.text || "").slice(0, 500),
+          approved: false
+        });
+        if (error) throw error;
+        return { ok: true };
+      } catch (e) {
+        return { ok: false, error: e?.message || "تعذّر حفظ التقييم" };
+      }
+    },
+    async moderateReview(id, approve) {
+        const q = db.from("reviews");
+        const { data, error } = await (approve ? q.update({ approved: true }) : q.delete()).eq("id", id).select("id");
+        return !error && data?.length ? { ok: true } : { ok: false, error: error?.message || "للمشرف فقط" };
+      },
+      async checkIn(listingId, iso) {
+      try {
+        const l = state.listings.find(x => x.id === listingId);
+        if (!l) return { ok: false, error: "النشاط غير موجود" };
+        const { _cloud, _owner, _approved, ownerPinHash, ownerSalt, views, clicks, reviews, ...d } = l;
+        d.lastActiveAt = iso;
+        const { data: hit, error } = await db.from("listings").update({ data: d, updated_at: iso }).eq("id", listingId).select("id");
+        if (!error && !hit?.length) throw new Error("لا تملك صلاحية هذا النشاط");
+        if (error) throw error;
+        return { ok: true };
+      } catch (e) {
+        return { ok: false, error: e?.message || "تعذّر تحديث حالة التواجد" };
+      }
+    },
+    async savePrice(rec) {
+      try {
+        if (!user || !admin) return { ok: false, error: "تحديث أسعار اليوم متاح للمشرف فقط" };
+        const { error } = await db.from("daily_prices").upsert({
+          id: rec.id, item: rec.item, unit: rec.unit, price: rec.price,
+          source_shop: rec.source_shop, village: rec.village,
+          updated_at: rec.updated_at, updated_by: user.id
+        });
+        if (error) throw error;
+        return { ok: true };
+      } catch (e) {
+        return { ok: false, error: e?.message || "تعذّر حفظ السعر في قاعدة البيانات" };
+      }
+    },
+    async addRequest(rec) {
+      try {
+        if (!user) return { ok: false, error: "سجّل الدخول أولاً لنشر طلب في البلد" };
+        const { error } = await db.from("requests").insert({
+          id: rec.id, title: rec.title, category: rec.category, village: rec.village,
+          phone: rec.phone, note: rec.note || "", author_name: rec.author_name,
+          status: "open", created_at: rec.created_at, owner: user.id
+        });
+        if (error) throw error;
+        return { ok: true };
+      } catch (e) {
+        return { ok: false, error: e?.message || "تعذّر نشر الطلب في قاعدة البيانات" };
+      }
+    },
+    async assignOwner(listingId, email) {
+      try {
+        if (!user || !admin) return { ok: false, error: "متاح للمشرف فقط" };
+        const { data, error } = await db.rpc("assign_listing_owner", { p_listing_id: listingId, p_email: email });
+        if (error) throw error;
+        if (data !== "OK") return { ok: false, error: String(data || "لم يُعثر على الحساب") };
+        return { ok: true };
+      } catch (e) {
+        return { ok: false, error: e?.message || "تعذّر ربط الملكية" };
+      }
+    },
+    async registerCourier(rec) {
+      try {
+        if (!user) return { ok: false, error: "سجّل الدخول أولاً" };
+        const { error } = await db.from("couriers").insert({
+          id: rec.id, owner: user.id, name: rec.name, phone: rec.phone,
+          vehicle: rec.vehicle, village: rec.village,
+          service_area: rec.service_area || "", rate_note: rec.rate_note || "",
+          is_available: !!rec.is_available, approved: false, plan: "مجاني"
+        });
+        if (error) throw error;
+        return { ok: true };
+      } catch (e) { return { ok: false, error: e?.message || "تعذّر التسجيل" }; }
+    },
+    async toggleCourierAvail(id, avail) {
+      try {
+        const { data, error } = await db.from("couriers").update({ is_available: !!avail, last_active_at: new Date().toISOString() }).eq("id", id).select("id");
+        if (error) throw error;
+        if (!Array.isArray(data) || !data.length) return { ok: false, error: "غير مسموح" };
+        return { ok: true };
+      } catch (e) { return { ok: false, error: e?.message || "تعذّر التحديث" }; }
+    },
+    async updateCourier(id, patch) {
+      try {
+        if (!user || !admin) return { ok: false, error: "للمشرف فقط" };
+        const { error } = await db.from("couriers").update(patch).eq("id", id);
+        if (error) throw error;
+        return { ok: true };
+      } catch (e) { return { ok: false, error: e?.message || "تعذّر التحديث" }; }
+    },
+    async deleteCourier(id) {
+      try {
+        if (!user || !admin) return { ok: false, error: "للمشرف فقط" };
+        const { error } = await db.from("couriers").delete().eq("id", id);
+        if (error) throw error;
+        return { ok: true };
+      } catch (e) { return { ok: false, error: e?.message || "تعذّر الحذف" }; }
+    },
+    async addDeliveryOrder(rec) {
+      try {
+        if (!user) return { ok: false, error: "سجّل الدخول أولاً" };
+        const { data, error } = await db.from("delivery_orders").insert({
+          id: rec.id, owner: user.id, listing_id: rec.listing_id || null,
+          listing_name: rec.listing_name || "",
+          courier_id: rec.courier_id || null, customer_name: rec.customer_name,
+          customer_phone: rec.customer_phone, pickup_place: rec.pickup_place,
+          dropoff_area: rec.dropoff_area, items_text: rec.items_text, status: "new"
+        }).select("id").single();
+        if (error) throw error;
+        let pin = null;
+        try {
+          const pinRes = await db.rpc("get_my_order_pin", { p_order_id: data?.id || rec.id });
+          if (!pinRes.error && pinRes.data) pin = String(pinRes.data);
+        } catch (e) {}
+        return { ok: true, delivery_pin: pin };
+      } catch (e) { return { ok: false, error: e?.message || "تعذّر حفظ الطلب" }; }
+    },
+    async addCourierReview(rec) {
+      try {
+        if (!user) return { ok: false, error: "سجّل الدخول أولاً" };
+        const { error } = await db.from("courier_reviews").insert({
+          id: rec.id, courier_id: rec.courier_id, order_id: rec.order_id || null,
+          owner: user.id, author: rec.author, stars: rec.stars,
+          text: rec.text || "", approved: false
+        });
+        if (error) throw error;
+        return { ok: true };
+      } catch (e) { return { ok: false, error: e?.message || "تعذّر حفظ التقييم" }; }
+    },
+    async approveCourierReview(id) {
+      try {
+        if (!user || !admin) return { ok: false, error: "للمشرف فقط" };
+        const { error } = await db.from("courier_reviews").update({ approved: true }).eq("id", id);
+        if (error) throw error;
+        return { ok: true };
+      } catch (e) { return { ok: false, error: e?.message || "تعذّر الاعتماد" }; }
+    },
+    async deleteCourierReview(id) {
+      try {
+        if (!user || !admin) return { ok: false, error: "للمشرف فقط" };
+        const { data: hit, error } = await db.from("courier_reviews").delete().eq("id", id).select("id");
+        if (error) throw error;
+        if (!Array.isArray(hit) || !hit.length) return { ok: false, error: "غير مسموح بالحذف" };
+        return { ok: true };
+      } catch (e) { return { ok: false, error: e?.message || "تعذّر الحذف" }; }
+    },
+    async getOrderPin(id) {
+      try {
+        if (!user) return { ok: false, error: "سجّل الدخول أولاً" };
+        const { data, error } = await db.rpc("get_my_order_pin", { p_order_id: id });
+        if (error) throw error;
+        return { ok: true, pin: data || null };
+      } catch (e) { return { ok: false, error: e?.message || "تعذّر عرض الكود" }; }
+    },
+    async confirmDeliveryWithPin(id, pin) {
+      try {
+        const { data, error } = await db.rpc("confirm_delivery_with_pin", { p_order_id: id, p_pin: String(pin || "").trim() });
+        if (error) throw error;
+        if (!data || !data.ok) return { ok: false, error: data?.error || "كود الاستلام غير صحيح" };
+        return { ok: true };
+      } catch (e) { return { ok: false, error: e?.message || "تعذّر تأكيد التسليم" }; }
+    },
+    async updateOrderStatus(id, status) {
+      try {
+        // عند التحويل إلى «تم التسليم» من حساب المندوب (غير المشرف)، نتحقق من كود الاستلام السري عبر RPC
+        if (status === "delivered" && !admin) {
+          const entered = window.prompt("أدخل كود الاستلام السري (4 أرقام) من العميل لتأكيد التسليم:");
+          if (entered === null) return { ok: false, error: "تم إلغاء تأكيد التسليم" };
+          return await this.confirmDeliveryWithPin(id, entered);
+        }
+        const { data, error } = await db.from("delivery_orders").update({ status, updated_at: new Date().toISOString() }).eq("id", id).select("id");
+        if (error) throw error;
+        if (!Array.isArray(data) || !data.length) return { ok: false, error: "غير مسموح بتعديل حالة هذا الطلب" };
+        return { ok: true };
+      } catch (e) { return { ok: false, error: e?.message || "تعذّر التحديث" }; }
+    },
+    async assignOrderCourier(id, courierId) {
+      try {
+        if (!user || !admin) return { ok: false, error: "للمشرف فقط" };
+        const { error } = await db.from("delivery_orders").update({ courier_id: courierId || null, updated_at: new Date().toISOString() }).eq("id", id);
+        if (error) throw error;
+        return { ok: true };
+      } catch (e) { return { ok: false, error: e?.message || "تعذّر الإسناد" }; }
+    },
+    async deleteDeliveryOrder(id) {
+      try {
+        if (!user || !admin) return { ok: false, error: "للمشرف فقط" };
+        const { error } = await db.from("delivery_orders").delete().eq("id", id);
+        if (error) throw error;
+        return { ok: true };
+      } catch (e) { return { ok: false, error: e?.message || "تعذّر حذف الطلب" }; }
+    },
+    async deleteCancelledOrders() {
+      try {
+        if (!user || !admin) return { ok: false, error: "للمشرف فقط" };
+        const { error } = await db.from("delivery_orders").delete().eq("status", "cancelled");
+        if (error) throw error;
+        return { ok: true };
+      } catch (e) { return { ok: false, error: e?.message || "تعذّر حذف الطلبات الملغاة" }; }
+    },
+    async closeRequest(id) {
+      try {
+        const { data: hit, error } = await db.from("requests").update({ status: "closed" }).eq("id", id).select("id");
+        if (!error && !hit?.length) throw new Error("متاح لصاحب الطلب أو المشرف فقط");
+        if (error) throw error;
+        return { ok: true };
+      } catch (e) {
+        return { ok: false, error: e?.message || "تعذّر إغلاق الطلب (متاح لصاحبه أو المشرف فقط)" };
+      }
+    }
+  };
+
+  // Parallel fast-hydrate for Pulse + Delivery tables (cuts startup wait ~3x-4x)
+  try {
+    const [prRes, reqRes, cFastRes, crFastRes, oFastRes] = await Promise.all([
+      db.from("daily_prices").select("*"),
+      db.from("requests").select("*").eq("status", "open").order("created_at", { ascending: false }).limit(50),
+      db.from("couriers").select("*").order("created_at", { ascending: false }),
+      db.from("courier_reviews").select("*").order("created_at", { ascending: false }).limit(100),
+      user ? db.from("delivery_orders").select("*").order("created_at", { ascending: false }).limit(60) : Promise.resolve({ data: null })
+    ]);
+    if (Array.isArray(prRes.data) && prRes.data.length) {
+      ensurePulseState();
+      for (const r of prRes.data) {
+        const idx = state.dailyPrices.findIndex(p => p.id === r.id);
+        const rec = { id: r.id, item: r.item, unit: r.unit, price: r.price, source_shop: r.source_shop, village: r.village, updated_at: r.updated_at };
+        if (idx >= 0) state.dailyPrices[idx] = rec; else state.dailyPrices.push(rec);
+      }
+      renderDailyPrices();
+    }
+    if (Array.isArray(reqRes.data)) {
+      ensurePulseState();
+      state.requests = reqRes.data;
+      if (typeof saveState === "function") localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      updateOpenRequestsBadge();
+      if (mode === "requests") renderRequests();
+    }
+    if (Array.isArray(cFastRes.data)) couriersData = cFastRes.data;
+    if (Array.isArray(crFastRes.data)) courierReviewsData = crFastRes.data;
+    if (Array.isArray(oFastRes.data)) deliveryOrdersData = oFastRes.data;
+    cacheDeliveryLocal();
+    if (typeof renderDeliveryView === "function") renderDeliveryView();
+    if (typeof updateNotifBadges === "function") updateNotifBadges();
+    if (typeof renderLiveTicker === "function") renderLiveTicker();
+  } catch (e) {}
+
+  // Hide Admin navigation tabs for non-admins in cloud mode
+  if (!admin) {
+    document.querySelectorAll('[data-mode="admin"]').forEach(el => el.classList.add("hidden"));
+    // Mobile nav uses flexible horizontal scroll strip so hiding Admin keeps balanced tabs
+  }
+
+  const clean = l => {
+    const { _cloud, _owner, _approved, ownerPinHash, ownerSalt, views, clicks, reviews, ...d } = l;
+    return d;
+  };
+  const sig = l => JSON.stringify(clean(l));
+  const seen = new Map();
+
+  // Always mount the login/account bar immediately so it never disappears if a DB query fails
+  const box = document.createElement("div");
+  box.id = "garak-auth-bar";
+  box.style.cssText = "position:relative;z-index:20";
+  box.innerHTML = user
+    ? `<div id="garak-auth-bar-inner"><span style="display:inline-flex;align-items:center;gap:6px;min-width:0"><span style="width:7px;height:7px;border-radius:999px;background:#10B981;flex-shrink:0"></span><b id="cl-user-email" style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap"></b>${admin ? '<span style="background:#0F2342;color:#F6B21B;padding:2px 8px;border-radius:999px;font-size:12px;font-weight:700;flex-shrink:0">مشرف</span>' : ""}</span><button id="cl-out" type="button" style="color:#0F2342;border:1px solid #CBD5E1;background:#fff;padding:3px 10px;border-radius:8px;font-size:12px;font-weight:700;flex-shrink:0">خروج</button></div>`
+    : `<div id="garak-auth-bar-inner" style="justify-content:center"><button id="cl-in" type="button" style="color:#164A8A;font-weight:700;padding:2px 8px;text-decoration:underline">تسجيل الدخول</button></div>
+       <div id="cl-form" hidden style="margin-top:8px;display:flex;flex-wrap:wrap;gap:6px;justify-content:center;align-items:center">
+         <input id="cl-mail" type="email" placeholder="البريد الإلكتروني" style="padding:7px 10px;border:1px solid #ccc;border-radius:8px;max-width:100%">
+         <input id="cl-pass" type="password" placeholder="كلمة المرور (6 أحرف على الأقل)" style="padding:7px 10px;border:1px solid #ccc;border-radius:8px;max-width:100%">
+         <button id="cl-login" type="button" style="padding:7px 14px;background:var(--brand);color:var(--brand-ink);border-radius:8px;font-weight:700">دخول</button>
+         <button id="cl-signup" type="button" style="padding:7px 14px;border:1px solid #0F2342;border-radius:8px;font-weight:700">إنشاء حساب جديد</button>
+         <button id="cl-google" type="button" style="padding:7px 14px;background:#fff;color:#0F2342;border:1px solid #CBD5E1;border-radius:8px;font-weight:700;display:inline-flex;align-items:center;gap:6px">
+           <span style="display:inline-flex;width:16px;height:16px;border-radius:999px;background:#4285F4;color:#fff;font-size:11px;font-weight:900;align-items:center;justify-content:center">G</span>
+           الدخول بحساب Google
+         </button>
+       </div>`;
+  if (location.hash.includes("type=signup") || location.hash.includes("access_token=")) {
+    setTimeout(() => showToast("تم تأكيد بريدك الإلكتروني بنجاح! أهلاً بك في جارك 🎉"), 400);
+  }
+  const bannerWrap = document.getElementById("site-banner-wrap");
+  if (bannerWrap) bannerWrap.after(box); else document.querySelector("main").before(box);
+  const $ = id => box.querySelector("#" + id);
+  if (user) {
+    $("cl-user-email").textContent = user.email;
+    $("cl-out").onclick = async () => { await db.auth.signOut(); location.reload(); };
+  } else {
+    $("cl-in").onclick = () => { $("cl-form").hidden = !$("cl-form").hidden; };
+    $("cl-login").onclick = async () => {
+      const cred = { email: $("cl-mail").value.trim(), password: $("cl-pass").value };
+      const r = await db.auth.signInWithPassword(cred);
+      if (r.error || !r.data.session) return showToast("تعذّر الدخول: تحقق من البريد وكلمة المرور");
+      location.reload();
+    };
+    $("cl-signup").onclick = async () => {
+      const cred = { email: $("cl-mail").value.trim(), password: $("cl-pass").value };
+      if (!cred.email || cred.password.length < 6) return showToast("أدخل بريداً صحيحاً وكلمة مرور من 6 أحرف على الأقل");
+      const redirectUrl = window.location.origin + window.location.pathname;
+      const r = await db.auth.signUp({ ...cred, options: { emailRedirectTo: redirectUrl } });
+      if (r.error) return showToast("تعذّر إنشاء الحساب: قد يكون البريد مسجلاً مسبقاً");
+      if (!r.data.session) return showToast("تم إنشاء الحساب! افحص بريدك الإلكتروني لتأكيد التسجيل ثم سجّل الدخول");
+      location.reload();
+    };
+    const _gBtn = $("cl-google");
+    if (_gBtn) {
+      _gBtn.onclick = async () => {
+        const redirectUrl = window.location.origin + window.location.pathname;
+        const { error } = await db.auth.signInWithOAuth({ provider: "google", options: { redirectTo: redirectUrl } });
+        if (error) showToast("الدخول بحساب Google غير مفعّل بعد في لوحة Supabase");
+      };
+    }
+  }
+
+  async function fetchAllRows(table, selectCols, orderCol) {
+    const pageSize = 500;
+    const maxPages = 10;
+    let all = [];
+    for (let p = 0; p < maxPages; p++) {
+      let q = db.from(table).select(selectCols).range(p * pageSize, (p + 1) * pageSize - 1);
+      if (orderCol) q = q.order(orderCol, { ascending: false });
+      const { data, error: err } = await q;
+      if (err) return { data: all.length ? all : null, error: err };
+      if (Array.isArray(data)) all = all.concat(data);
+      if (!Array.isArray(data) || data.length < pageSize) break;
+    }
+    return { data: all, error: null };
+  }
+
+  const { data: rows, error } = await fetchAllRows("listings", "id,owner,data,approved,views,clicks");
+  window.__garakCloudLoading = false;
+  if (error) {
+    if ((!state.listings || state.listings.length === 0) && typeof window.ensureGarakOfflineSeed === "function") {
+      window.ensureGarakOfflineSeed();
+    }
+    return showToast("تعذّر الاتصال بقاعدة البيانات، تعرض النسخة المحفوظة على جهازك");
+  }
+
+  // Load public reviews grouped by listing_id (paginated)
+  let reviewsByListing = {};
+  try {
+    const { data: rRows } = await fetchAllRows("reviews", "id,listing_id,author,stars,text,created_at,approved", "created_at");
+    if (Array.isArray(rRows)) {
+      rRows.forEach(r => {
+        if (!reviewsByListing[r.listing_id]) reviewsByListing[r.listing_id] = [];
+        reviewsByListing[r.listing_id].push({ id: r.id, author: r.author, stars: r.stars, text: r.text, approved: r.approved });
+      });
+    }
+  } catch (e) {}
+
+  const ids = new Set(rows.map(r => r.id));
+  state.listings = [
+    ...rows.map(r => ({
+      ...r.data,
+      views: Number(r.views) || 0,
+      clicks: Number(r.clicks) || 0,
+      id: r.id,
+      reviews: reviewsByListing[r.id] || [],
+      _cloud: true,
+      _owner: r.owner,
+      _approved: !!r.approved
+    })),
+    ...state.listings.filter(l => !ids.has(l.id) && !l._cloud)
+  ];
+
+  // Snapshot ALL existing items so seed listings (ab1..ab18) are NEVER accidentally uploaded by a regular merchant
+  state.listings.forEach(l => {
+    if (l._cloud || !String(l.id).startsWith("l-")) {
+      seen.set(l.id, sig(l));
+    }
+  });
+
+  function makeUuid() {
+    if (window.crypto && crypto.randomUUID) return crypto.randomUUID();
+    return `${Date.now()}-${Math.random().toString(16).slice(2)}`;
+  }
+
+  function dataUrlToBlob(dataUrl) {
+    const comma = dataUrl.indexOf(",");
+    if (comma === -1) throw new Error("Invalid image data URL");
+    const meta = dataUrl.slice(5, comma);
+    const mimeMatch = meta.match(/^([^;]+)/);
+    const mime = (mimeMatch && mimeMatch[1]) || "image/jpeg";
+    const b64 = dataUrl.slice(comma + 1);
+    const bin = atob(b64);
+    const bytes = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+    return new Blob([bytes], { type: mime });
+  }
+
+  async function upload(src) {
+    if (!src || !src.startsWith("data:image/")) return src;
+    const blob = dataUrlToBlob(src);
+    const ext = blob.type === "image/webp" ? "webp" : blob.type === "image/png" ? "png" : "jpg";
+    const path = `${user.id}/${makeUuid()}.${ext}`;
+    const { error } = await db.storage.from("photos").upload(path, blob, { contentType: blob.type });
+    if (error) throw error;
+    return db.storage.from("photos").getPublicUrl(path).data.publicUrl;
+  }
+
+  let queue = Promise.resolve();
+  const failedSigs = new Map();
+  async function push() {
+    if (!user) return;
+    for (const l of [...state.listings]) {
+      const isNewLocal = !l._cloud && String(l.id).startsWith("l-");
+      const canPush = admin || isNewLocal || (l._cloud && l._owner === user.id);
+      if (!canPush) continue;
+      const curSig = sig(l);
+      if (seen.get(l.id) === curSig) continue;
+      if (failedSigs.get(l.id) === curSig) continue;
+      try {
+        l.image = await upload(l.image);
+        for (const it of (l.items || [])) {
+          if (it.image) it.image = await upload(it.image);
+        }
+        const owner = l._owner || user.id;
+        const payload = { id: l.id, owner, data: clean(l) };
+        if (admin) payload.approved = l._approved !== false;
+        const op = isNewLocal && !ids.has(l.id)
+          ? db.from("listings").insert(payload)
+          : db.from("listings").upsert(payload);
+        const { error } = await op;
+        if (error) throw error;
+        failedSigs.delete(l.id);
+        l._cloud = true;
+        l._owner = owner;
+        if (admin) l._approved = payload.approved;
+        else if (isNewLocal) l._approved = false;
+        ids.add(l.id);
+        seen.set(l.id, sig(l));
+        if (!admin && isNewLocal) showToast("تم الإرسال بنجاح. يظهر المحل الجديد للجميع بعد موافقة الإدارة");
+      } catch (e) {
+        failedSigs.set(l.id, curSig);
+        console.error("push listing failed:", l.id, e);
+        const msg = String((e && (e.message || e.error_description)) || "").toLowerCase();
+        if (msg.includes("413") || msg.includes("maximum allowed size") || msg.includes("exceeded")) {
+          showToast("الصورة أكبر من الحجم المسموح (2 ميجا)، اختر صورة أصغر");
+        } else if (msg.includes("row-level security") || msg.includes("permission") || msg.includes("42501")) {
+          showToast("تعذّر حفظ هذا النشاط لعدم توفر صلاحية تعديله");
+        } else if (msg.includes("duplicate") || msg.includes("23505")) {
+          showToast("هذا النشاط محفوظ بالفعل في القاعدة");
+        } else {
+          showToast("لم تُحفظ التغييرات في القاعدة، حاول مرة أخرى");
+        }
+      }
+    }
+    if (admin) {
+      for (const id of [...seen.keys()]) {
+        if (!state.listings.some(l => l.id === id) && ids.has(id)) {
+          const { error } = await db.from("listings").delete().eq("id", id);
+          if (!error) { seen.delete(id); ids.delete(id); }
+        }
+      }
+    }
+  }
+
+  const mine = state.listings.filter(l => l._owner === user?.id).map(l => l.id);
+    if (user && mine.length && !admin) {
+      ownerSession = { phoneNorm: "cloud", phoneRaw: user.email, listingIds: mine, isAdmin: false };
+      if (mode === "provider") renderProvider();
+    }
+    const localSave = saveState;
+  saveState = () => { localSave(); queue = queue.then(push); };
+
+  // Refresh delivery UI & local cache using parallel-loaded data
+  cacheDeliveryLocal();
+  if (typeof renderDeliveryView === "function") renderDeliveryView();
+  // Silently keep logged-in user's push subscription fresh (for closed-app response notifications)
+  if (user && "Notification" in window && Notification.permission === "granted" && typeof subscribeUserWebPush === "function") {
+    setTimeout(() => { subscribeUserWebPush().catch(() => {}); }, 1500);
+  }
+  syncPendingReviewsToNotifs();
+  if (typeof updateNotifBadges === "function") updateNotifBadges();
+  refreshGlobalCounters();
+  renderDirectory(); populateDropdowns();
+  if (typeof renderLiveTicker === "function") renderLiveTicker();
+  lucide.createIcons();
+  queue = queue.then(push);
+
+  // Realtime live updates for ALL tables (reviews, courier_reviews, couriers, delivery_orders, listings)
+  try {
+    const refreshBadgesNow = () => { if (typeof updateNotifBadges === "function") updateNotifBadges(); };
+    const refreshAdminNow = () => {
+      if (!admin || typeof mode === "undefined" || mode !== "admin") return;
+      if (typeof renderAdminContent === "function") renderAdminContent();
+      else {
+        if (activeAdminTab === "couriers" && typeof renderAdminCouriers === "function") renderAdminCouriers();
+        if (activeAdminTab === "orders" && typeof renderAdminOrders === "function") renderAdminOrders();
+      }
+    };
+
+    db.channel("garak-live-reviews")
+      .on("postgres_changes", { event: "INSERT", schema: "public", table: "reviews" }, payload => {
+        const rv = payload.new;
+        if (!rv) return;
+        const shop = state.listings.find(x => x.id === rv.listing_id);
+        const shopName = shop ? shop.name : "نشاط";
+        if (shop && !shop.reviews.some(x => x.id === rv.id)) {
+          shop.reviews.unshift({ id: rv.id, author: rv.author, stars: rv.stars, text: rv.text, approved: !!rv.approved });
+        }
+        refreshBadgesNow();
+        if (admin) {
+          pushNotification("engage", `تقييم جديد (${rv.stars} ★) على ${shopName}`, `${rv.author}: ${rv.text}`, { revId: rv.id, listingId: rv.listing_id });
+          refreshAdminNow();
+          showLiveAlert(
+            `تقييم جديد بانتظار موافقتك (${rv.stars} ★)`,
+            `${shopName} — ${rv.author}: ${rv.text}`,
+            "مراجعة الآن",
+            () => {
+              switchMode("admin");
+              document.querySelector('[data-atab="reviews"]')?.click();
+            }
+          );
+        } else if (rv.approved) {
+          renderDirectory();
+          if (activeDetailId === rv.listing_id && !document.getElementById("modal-detail")?.classList.contains("hidden")) openDetail(rv.listing_id, true);
+        }
+      })
+      .on("postgres_changes", { event: "UPDATE", schema: "public", table: "reviews" }, payload => {
+        const rv = payload.new;
+        if (!rv) return;
+        const shop = state.listings.find(x => x.id === rv.listing_id);
+        const shopName = shop ? shop.name : "نشاط";
+        if (shop) {
+          const ex = (shop.reviews || []).find(x => x.id === rv.id);
+          if (ex) { ex.approved = !!rv.approved; ex.text = rv.text; ex.stars = rv.stars; }
+          else if (rv.approved) shop.reviews.unshift({ id: rv.id, author: rv.author, stars: rv.stars, text: rv.text, approved: true });
+        }
+        renderDirectory();
+        refreshBadgesNow();
+        refreshAdminNow();
+        if (typeof renderLiveTicker === "function") renderLiveTicker();
+        if (activeDetailId === rv.listing_id && !document.getElementById("modal-detail")?.classList.contains("hidden")) openDetail(rv.listing_id, true);
+        if (rv.approved === true) {
+          showLiveAlert(
+            `تقييم جديد معتمد (${rv.stars} ★)`,
+            `${shopName} — ${rv.author}: ${rv.text}`,
+            "مشاهدة النشاط",
+            () => openDetail(rv.listing_id)
+          );
+        }
+      })
+      .on("postgres_changes", { event: "DELETE", schema: "public", table: "reviews" }, payload => {
+        const oldId = payload.old?.id;
+        if (!oldId) return;
+        state.listings.forEach(sh => { if (Array.isArray(sh.reviews)) sh.reviews = sh.reviews.filter(x => x.id !== oldId); });
+        renderDirectory();
+        refreshBadgesNow();
+        refreshAdminNow();
+      })
+      .subscribe();
+
+    db.channel("garak-live-courier-reviews")
+      .on("postgres_changes", { event: "*", schema: "public", table: "courier_reviews" }, payload => {
+        const row = payload.new;
+        if (payload.eventType === "DELETE" && payload.old?.id) {
+          courierReviewsData = courierReviewsData.filter(r => r.id !== payload.old.id);
+        } else if (row && row.id) {
+          const idx = courierReviewsData.findIndex(r => r.id === row.id);
+          if (idx >= 0) courierReviewsData[idx] = { ...courierReviewsData[idx], ...row };
+          else courierReviewsData.unshift(row);
+          if (payload.eventType === "INSERT" && admin) {
+            const c = couriersData.find(x => x.id === row.courier_id);
+            const cName = c ? c.name : "مندوب";
+            pushNotification("engage", `تقييم مندوب جديد (${row.stars || 5} ★) — ${cName}`, `${row.author || "عميل"}: ${row.text || ""}`, { courierId: row.courier_id });
+            showLiveAlert(
+              `تقييم مندوب جديد (${row.stars || 5} ★)`,
+              `${cName} — ${row.author || "عميل"}: ${row.text || ""}`,
+              "مراجعة الآن",
+              () => {
+                switchMode("admin");
+                document.querySelector('[data-atab="reviews"]')?.click();
+              }
+            );
+          }
+        }
+        renderDeliveryView();
+        refreshBadgesNow();
+        refreshAdminNow();
+      })
+      .subscribe();
+
+    db.channel("garak-live-delivery")
+      .on("postgres_changes", { event: "*", schema: "public", table: "couriers" }, payload => {
+        const row = payload.new;
+        if (payload.eventType === "DELETE" && payload.old?.id) {
+          couriersData = couriersData.filter(c => c.id !== payload.old.id);
+        } else if (row && row.id) {
+          const idx = couriersData.findIndex(c => c.id === row.id);
+          if (idx >= 0) couriersData[idx] = { ...couriersData[idx], ...row };
+          else couriersData.unshift(row);
+          if (payload.eventType === "INSERT" && admin && !row.approved) {
+            pushNotification("register", `مندوب توصيل جديد بانتظار الاعتماد`, `${row.name} — ${row.vehicle} (${row.village})`, { courierId: row.id });
+            showLiveAlert("طلب تسجيل مندوب جديد", `${row.name} • ${row.vehicle} (${row.village})`, "مراجعة الآن", () => {
+              switchMode("admin");
+              document.querySelector('[data-atab="couriers"]')?.click();
+            });
+          }
+        }
+        renderDeliveryView();
+        refreshBadgesNow();
+        refreshAdminNow();
+        if (typeof renderLiveTicker === "function") renderLiveTicker();
+      })
+      .on("postgres_changes", { event: "*", schema: "public", table: "delivery_orders" }, payload => {
+        const row = payload.new;
+        if (payload.eventType === "DELETE" && payload.old?.id) {
+          deliveryOrdersData = deliveryOrdersData.filter(o => o.id !== payload.old.id);
+        } else if (row && row.id) {
+          const idx = deliveryOrdersData.findIndex(o => o.id === row.id);
+          if (idx >= 0) deliveryOrdersData[idx] = { ...deliveryOrdersData[idx], ...row };
+          else deliveryOrdersData.unshift(row);
+          if (payload.eventType === "INSERT" && (admin || row.owner !== user?.id)) {
+            showLiveAlert("طلب توصيل جديد 🛵", `${row.pickup_place} ← ${row.dropoff_area}`, "عرض الطلبات", () => {
+              if (admin) {
+                switchMode("admin");
+                document.querySelector('[data-atab="orders"]')?.click();
+              } else {
+                switchMode("delivery");
+              }
+            });
+          }
+        }
+        renderDeliveryView();
+        refreshBadgesNow();
+        refreshAdminNow();
+      })
+      .subscribe();
+
+    db.channel("garak-live-listings")
+      .on("postgres_changes", { event: "*", schema: "public", table: "listings" }, payload => {
+        if (payload.eventType === "DELETE" && payload.old?.id) {
+          state.listings = state.listings.filter(x => x.id !== payload.old.id);
+          seen.delete(payload.old.id);
+          ids.delete(payload.old.id);
+        } else if (payload.new && payload.new.data) {
+          const item = { ...payload.new.data, id: payload.new.id };
+          if (typeof payload.new.views === "number") item.views = payload.new.views;
+          if (typeof payload.new.clicks === "number") item.clicks = payload.new.clicks;
+          if (typeof payload.new.approved === "boolean") item.approved = payload.new.approved;
+          Object.assign(item, {
+            _cloud: true,
+            _owner: payload.new.owner,
+            _approved: !!payload.new.approved
+          });
+          const idx = state.listings.findIndex(x => x.id === item.id);
+          if (idx >= 0) {
+            const oldRevs = state.listings[idx].reviews || [];
+            state.listings[idx] = { ...state.listings[idx], ...item, reviews: item.reviews || oldRevs };
+          } else {
+            state.listings.unshift({ ...item, reviews: item.reviews || [] });
+          }
+          const m = state.listings.find(x => x.id === payload.new?.id);
+          if (m) {
+            seen.set(m.id, sig(m));
+            ids.add(m.id);
+          }
+        }
+        renderDirectory();
+        refreshGlobalCounters();
+        refreshBadgesNow();
+        refreshAdminNow();
+        if (typeof renderLiveTicker === "function") renderLiveTicker();
+        if (activeDetailId && payload.new?.id === activeDetailId && !document.getElementById("modal-detail")?.classList.contains("hidden")) openDetail(activeDetailId, true);
+      })
+      .subscribe();
+
+    db.channel("garak-live-requests")
+      .on("postgres_changes", { event: "*", schema: "public", table: "requests" }, payload => {
+        const row = payload.new;
+        if (payload.eventType === "DELETE" && payload.old?.id) {
+          state.requests = (state.requests || []).filter(r => r.id !== payload.old.id);
+        } else if (row && row.id) {
+          if (row.status !== "open") {
+            state.requests = (state.requests || []).filter(r => r.id !== row.id);
+          } else {
+            const idx = (state.requests || []).findIndex(r => r.id === row.id);
+            if (idx >= 0) state.requests[idx] = { ...state.requests[idx], ...row };
+            else state.requests.unshift(row);
+          }
+        }
+        if (typeof saveState === "function") saveState();
+        if (typeof renderRequests === "function") renderRequests();
+        if (typeof updateOpenRequestsBadge === "function") updateOpenRequestsBadge();
+      })
+      .subscribe();
+
+    // Auto re-sync whenever app returns to foreground or reconnects (Android may pause idle WebSockets)
+    let lastResyncAt = 0;
+    const resyncAllLive = async () => {
+      const now = Date.now();
+      if (now - lastResyncAt < 4000) return;
+      lastResyncAt = now;
+      try {
+        const [cRes, crRes, oRes, reqRes] = await Promise.all([
+          db.from("couriers").select("*").order("created_at", { ascending: false }),
+          db.from("courier_reviews").select("*").order("created_at", { ascending: false }).limit(100),
+          user ? db.from("delivery_orders").select("*").order("created_at", { ascending: false }).limit(60) : Promise.resolve({ data: null }),
+          db.from("requests").select("*").eq("status", "open").order("created_at", { ascending: false }).limit(50)
+        ]);
+        if (Array.isArray(cRes.data)) couriersData = cRes.data;
+        if (Array.isArray(crRes.data)) courierReviewsData = crRes.data;
+        if (Array.isArray(oRes.data)) deliveryOrdersData = oRes.data;
+        if (Array.isArray(reqRes.data)) {
+          state.requests = reqRes.data;
+          if (typeof saveState === "function") saveState();
+          if (typeof renderRequests === "function") renderRequests();
+          if (typeof updateOpenRequestsBadge === "function") updateOpenRequestsBadge();
+        }
+        cacheDeliveryLocal();
+        renderDeliveryView();
+        refreshBadgesNow();
+        refreshAdminNow();
+      } catch (e) {}
+    };
+    document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") resyncAllLive(); });
+    window.addEventListener("online", resyncAllLive);
+  } catch (e) {}
+})();

@@ -19,7 +19,16 @@
   // Smooth section changes
   if (document.startViewTransition && !calm) {
     const plain = window.switchMode;
-    window.switchMode = m => document.startViewTransition(() => plain(m));
+    window.switchMode = m => {
+      try {
+        const vt = document.startViewTransition(() => plain(m));
+        if (vt && vt.ready && vt.ready.catch) vt.ready.catch(() => {});
+        if (vt && vt.finished && vt.finished.catch) vt.finished.catch(() => {});
+        return vt;
+      } catch (e) {
+        return plain(m);
+      }
+    };
   }
   addEventListener("keydown", e => {
     if (e.key === "Escape") [...document.querySelectorAll(".modal-backdrop:not(.hidden)")].pop()?.classList.add("hidden");

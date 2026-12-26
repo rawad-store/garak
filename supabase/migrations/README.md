@@ -18,3 +18,8 @@ On an already-live database that is patched up to `012`, run `013`, `014`, `015`
 13. `013_review_fixes.sql` — re-approval, expire_plans, rate limits
 14. `014_rate_guard_upsert.sql` — allow editing existing listings
 15. `015_assign_owner.sql` — admin ownership assignment
+16. `016_flash_deals.sql` — shared `flash_deals` table («العروض الخاطفة»)
+17. `017_flash_deals_update.sql` — owner & admin UPDATE/DELETE policies on `flash_deals`
+18. `018_audit_fixes.sql` — critical `delivery_orders_guard` `coalesce` PIN fix, `keep_created_at`, `zz_couriers_reapprove`, `zz_flash_owner_check`
+19. `019_seed_all_38_listings.sql` — idempotent seed of all 38 directory listings (`ab1`–`ab38`)
+20. `020_courier_edit_guard.sql` — block courier name/phone edits during active deliveries (`accepted`/`on_the_way`)

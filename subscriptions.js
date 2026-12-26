@@ -14,7 +14,7 @@
   const { data: cfg, error } = await db.from("platform_settings").select("*").single();
   if (error || !cfg) {
     const sSlot = document.getElementById("panel-subs");
-    if (sSlot) sSlot.innerHTML = '<p class="text-xs text-zinc-500 text-center py-6 font-bold">لوحة الاشتراكات غير مفعّلة بعد — تأكد من تشغيل ملف subscriptions-setup.sql في Supabase.</p>';
+    if (sSlot) sSlot.innerHTML = '<p class="text-xs text-zinc-500 text-center py-6 font-bold">لوحة الاشتراكات غير متاحة حالياً — يرجى المحاولة لاحقاً.</p>';
     return;
   }
   const el = (html) => { const t = document.createElement("template"); t.innerHTML = html.trim(); return t.content.firstChild; };

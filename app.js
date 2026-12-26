@@ -1,0 +1,3668 @@
+const IMAGES = {
+      restaurant: "images/dbe08933.webp",
+      grocery: "images/c9c926a8.webp",
+      bakery: "images/3717eaf2.webp",
+      pharmacy: "images/f93942d9.webp",
+      craftsmen: "images/5c382521.webp",
+      dairy: "images/1ea71d17.webp",
+      building: "images/4c682b11.webp",
+      bookstore: "images/a5635623.webp"
+    };
+
+    // Official Sharqia Governorate Local Units for Abu Hammad (sharkia.gov.eg)
+    const ABU_HAMMAD_UNITS = [
+      { unit: "وحدة الصوة", villages: ["الصوة", "السناجرة", "صفط الحنة", "العمارة", "الخيس", "عمريط", "عليم", "كشيك"] },
+      { unit: "طويحر", villages: ["طويحر", "كفر حافظ", "كفر زيدان منديل", "ميت ردين", "بني جري"] },
+      { unit: "العباسة", villages: ["العباسة", "كفر أبو نجم", "السعدية", "منشأة العباسة", "العراقي"] },
+      { unit: "النصر بوادي الملاك", villages: ["الحرية", "النصر بوادي الملاك"] },
+      { unit: "القطاوية", villages: ["القطاوية"] },
+      { unit: "الأسدية", villages: ["الأسدية", "تل مفتاح", "الشيخ جبيل", "بني أيوب"] },
+      { unit: "بحطيط", villages: ["بحطيط", "كفر أبومسلم", "كفر عياد"] },
+      { unit: "الحلمية", villages: ["الحلمية", "المسيد", "الجعفرية", "شنبارة الطنانات"] },
+      { unit: "كفر العزازي", villages: ["كفر العزازي", "عرب الفدان"] }
+    ];
+
+    const DEFAULT_CATEGORIES = [
+      "مكتبات وقرطاسية وطباعة",
+      "مطاعم ومأكولات",
+      "صيدليات وعيادات",
+      "سوبر ماركت وتموين",
+      "حرفيون وصيانة",
+      "ألبان ومستلزمات زراعية",
+      "مخبوزات وحلويات",
+      "ملابس جاهزة",
+      "مواد بناء وتشطيبات",
+      "خدمات حكومية ورسمية"
+    ];
+
+    const THEMES = {
+      yellow: { brand: "#F6B21B", dark: "#DC9A06", ink: "#10213F", soft: "#FEF3D7", ring: "rgba(246,178,27,0.45)" },
+      emerald: { brand: "#10B981", dark: "#059669", ink: "#FFFFFF", soft: "#ECFDF5", ring: "rgba(16,185,129,0.35)" },
+      blue: { brand: "#2563EB", dark: "#1D4ED8", ink: "#FFFFFF", soft: "#EFF6FF", ring: "rgba(37,99,235,0.35)" },
+      orange: { brand: "#F97316", dark: "#EA580C", ink: "#FFFFFF", soft: "#FFF7ED", ring: "rgba(249,115,22,0.35)" }
+    };
+    const DEFAULT_SETTINGS = {
+      brandName: "جارك",
+      brandSub: "أبوحماد وكل قراها • 34 قرية",
+      heroTitle: "كل محلات وخدمات منطقتك في مكان واحد",
+      bannerText: "بيانات حقيقية لمحلات وخدمات مركز أبوحماد وقراه من أدلة عامة رسمية • تواصل واتساب واتصال مباشر بدون عمولة",
+      showBanner: true,
+      theme: "yellow",
+      priceFeatured: 100,
+      priceVerified: 150,
+      ownerWhatsApp: "201126630356",
+      ownerEmail: "tarek500500@gmail.com",
+      notifSound: true,
+      darkMode: false
+    };
+    let PLAN_PRICES = { "مجاني": 0, "مميز": 100, "موثق": 150 };
+    const CUSTOM_VAL = "__custom__";
+    const STORAGE_KEY = "garak_state_v3";
+    try {
+      const old = localStorage.getItem("garak_state_v2");
+      if (old && !localStorage.getItem(STORAGE_KEY)) {
+        const o = JSON.parse(old);
+        o.listings = (o.listings || []).filter(l => String(l.id).startsWith("l-"));
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(o));
+      }
+      localStorage.removeItem("garak_state_v2");
+    } catch (e) {}
+
+    function esc(s) {
+      return String(s ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;");
+    }
+
+    function safeUrl(u, fallback = "images/a5635623.webp") {
+      const s = String(u || "").trim();
+      if (!s) return fallback;
+      if (s.startsWith("images/") || s.startsWith("https://") || s.startsWith("http://") || /^data:image\/(png|jpe?g|webp|gif);base64,/i.test(s)) return s;
+      return fallback;
+    }
+
+    function cleanDigits(p) {
+      const arabicMap = { "٠":"0","١":"1","٢":"2","٣":"3","٤":"4","٥":"5","٦":"6","٧":"7","٨":"8","٩":"9" };
+      return String(p || "").replace(/[٠-٩]/g, d => arabicMap[d]).replace(/\D/g, "");
+    }
+
+    function hasValidPhone(phone) {
+      return cleanDigits(phone).length >= 5;
+    }
+
+    function supportsWhatsApp(phone) {
+      return cleanDigits(phone).length >= 10;
+    }
+
+    function waLink(phone, text) {
+      const clean = cleanDigits(phone);
+      if (clean.length < 10) return "";
+      const intl = clean.startsWith("0") ? "2" + clean : clean;
+      return `https://wa.me/${intl}?text=${encodeURIComponent(text || "")}`;
+    }
+
+
+    function normalizePhone(p) {
+      const arabicMap = { "٠":"0","١":"1","٢":"2","٣":"3","٤":"4","٥":"5","٦":"6","٧":"7","٨":"8","٩":"9" };
+      let clean = String(p || "").replace(/[٠-٩]/g, d => arabicMap[d]).replace(/\D/g, "");
+      if (clean.startsWith("0020")) clean = clean.slice(3);
+      else if (clean.startsWith("20") && clean.length === 12) clean = clean.slice(1);
+      return clean;
+    }
+
+    async function hashPin(pin, salt) {
+      const data = new TextEncoder().encode(`${salt}:${pin}`);
+      if (window.crypto && crypto.subtle) {
+        const buf = await crypto.subtle.digest("SHA-256", data);
+        return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, "0")).join("");
+      }
+      let h = 2166136261;
+      for (const byte of data) { h ^= byte; h = Math.imul(h, 16777619); }
+      return (h >>> 0).toString(16);
+    }
+
+    function genSalt() { return Math.random().toString(36).slice(2) + Date.now().toString(36); }
+    function genOTP() { return String(Math.floor(100000 + Math.random() * 900000)); }
+
+    let ownerSession = null;
+    let pendingAuthPhoneNorm = null;
+    let pendingAuthListingIds = [];
+    let pendingAuthOTP = null;
+    let pendingAuthOTPExpires = 0;
+    const authAttempts = {};
+
+    function copyText(text, successMsg) {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(() => showToast(successMsg)).catch(() => fallbackCopy(text, successMsg));
+      } else {
+        fallbackCopy(text, successMsg);
+      }
+    }
+    function fallbackCopy(text, successMsg) {
+      try {
+        const ta = document.createElement("textarea");
+        ta.value = text;
+        ta.style.position = "fixed"; ta.style.opacity = "0";
+        document.body.appendChild(ta); ta.select();
+        document.execCommand("copy");
+        document.body.removeChild(ta);
+        showToast(successMsg);
+      } catch (e) { showToast("تعذر النسخ التلقائي"); }
+    }
+
+    function catImg(cat) {
+      if (cat.includes("مكتب") || cat.includes("كتاب") || cat.includes("قرطاس") || cat.includes("طباع")) return IMAGES.bookstore;
+      if (cat.includes("صيدل") || cat.includes("عياد")) return IMAGES.pharmacy;
+      if (cat.includes("مخبز") || cat.includes("حلو")) return IMAGES.bakery;
+      if (cat.includes("حرف") || cat.includes("صيان") || cat.includes("كهرب") || cat.includes("سباك")) return IMAGES.craftsmen;
+      if (cat.includes("ألبان") || cat.includes("لبن") || cat.includes("زراع")) return IMAGES.dairy;
+      if (cat.includes("بناء") || cat.includes("تشطيب") || cat.includes("دهان")) return IMAGES.building;
+      if (cat.includes("سوبر") || cat.includes("تموين")) return IMAGES.grocery;
+      return IMAGES.restaurant;
+    }
+
+    function avgRating(l) {
+      l = { ...l, reviews: (l.reviews || []).filter(r => r.approved !== false) };
+      return l.reviews && l.reviews.length ? (l.reviews.reduce((a, r) => a + r.stars, 0) / l.reviews.length) : 0;
+    }
+
+    function createInitialState() {
+      return {
+        settings: { ...DEFAULT_SETTINGS },
+        profile: null,
+        favorites: [],
+        customCategories: [],
+        customVillages: [],
+        listings: []
+      };
+    }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const p = JSON.parse(raw);
+          if (p && Array.isArray(p.listings)) {
+            if (!Array.isArray(p.notifications)) p.notifications = [];
+            // Clean legacy duplicate ab1 entries if previously created by older bug
+            const seenAb = new Set();
+            p.listings = p.listings.filter(l => {
+              if (!l || !l.id) return false;
+              if (seenAb.has(l.id)) return false;
+              seenAb.add(l.id);
+              return true;
+            });
+            if (!Array.isArray(p.deletedSeedIds)) p.deletedSeedIds = [];
+            return p;
+          }
+        }
+      } catch (e) {}
+      return createInitialState();
+    }
+
+    function saveState() {
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); }
+      catch (e) { showToast("تنبيه: مساحة المتصفح ممتلئة — يُنصح بحذف بعض الصور الكبيرة أو عمل نسخة JSON."); }
+    }
+
+    function compressImageFile(file, maxWidth, quality, cb) {
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = ev => {
+        const img = new Image();
+        img.onload = () => {
+          const scale = Math.min(1, maxWidth / img.width);
+          const canvas = document.createElement("canvas");
+          canvas.width = Math.round(img.width * scale);
+          canvas.height = Math.round(img.height * scale);
+          canvas.getContext("2d").drawImage(img, 0, 0, canvas.width, canvas.height);
+          const webp = canvas.toDataURL("image/webp", quality);
+          cb(webp.startsWith("data:image/webp") ? webp : canvas.toDataURL("image/jpeg", quality));
+        };
+        img.src = ev.target.result;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    let editingItemIdx = null;
+    let pendingItemPhoto = null;
+    let pendingRegPhoto = null;
+
+    let state = loadState();
+    window.__garakCloudLoading = Array.isArray(state.listings) && state.listings.length === 0;
+    if (window.__garakCloudLoading) {
+      setTimeout(() => {
+        if (window.__garakCloudLoading) {
+          window.__garakCloudLoading = false;
+          if (state.listings.length === 0 && typeof window.ensureGarakOfflineSeed === 'function') window.ensureGarakOfflineSeed();
+          else if (typeof renderDirectory === 'function') renderDirectory();
+        }
+      }, 6000);
+    }
+    if (!state.settings) state.settings = { ...DEFAULT_SETTINGS };
+    if (!Array.isArray(state.notifications)) state.notifications = [];
+    let notifFilter = "all";
+
+    function playNotifChime() {
+      const s = { ...DEFAULT_SETTINGS, ...(state.settings || {}) };
+      if (!s.notifSound) return;
+      try {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtx) return;
+        const ctx = new AudioCtx();
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = "sine";
+        osc.frequency.setValueAtTime(660, ctx.currentTime);
+        osc.frequency.exponentialRampToValueAtTime(990, ctx.currentTime + 0.14);
+        gain.gain.setValueAtTime(0.08, ctx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.35);
+        osc.connect(gain); gain.connect(ctx.destination);
+        osc.start(); osc.stop(ctx.currentTime + 0.36);
+      } catch (e) {}
+    }
+
+    function getLiveAdminPending() {
+      const isAdm = !!(typeof isAdmin === "function" ? isAdmin() : window.GARAK_CLOUD?.isAdmin);
+      if (!isAdm) return { openOrd: 0, pendCour: 0, pendRev: 0, total: 0 };
+      const openOrd = (typeof deliveryOrdersData !== "undefined" ? deliveryOrdersData : []).filter(o => o.status === "new" || o.status === "accepted" || o.status === "on_the_way").length;
+      const pendCour = (typeof couriersData !== "undefined" ? couriersData : []).filter(c => !c.approved).length;
+      const pendRev = (state.listings || []).reduce((n, l) => n + (l.reviews || []).filter(r => r.approved === false).length, 0)
+        + (typeof courierReviewsData !== "undefined" ? courierReviewsData : []).filter(r => !r.approved).length;
+      return { openOrd, pendCour, pendRev, total: openOrd + pendCour + pendRev };
+    }
+
+    let _garakLastPendingTotal = null;
+    function maybeShowSystemAdminNotif(pend) {
+      if (_garakLastPendingTotal === null) { _garakLastPendingTotal = pend.total; return; }
+      if (pend.total > _garakLastPendingTotal && "Notification" in window && Notification.permission === "granted") {
+        const body = `لديك ${pend.openOrd} طلب توصيل، ${pend.pendCour} مندوب، ${pend.pendRev} تقييم بانتظار المراجعة.`;
+        if ("serviceWorker" in navigator) {
+          navigator.serviceWorker.ready.then(reg => reg.showNotification("جارك — تنبيه إدارة جديد", {
+            body, icon: "./icon-192.png", badge: "./icon-192.png", dir: "rtl", lang: "ar", tag: "garak-pending"
+          })).catch(() => {});
+        } else {
+          try { new Notification("جارك — تنبيه إدارة جديد", { body, icon: "./icon-192.png", dir: "rtl" }); } catch (e) {}
+        }
+      }
+      _garakLastPendingTotal = pend.total;
+    }
+
+    function urlBase64ToUint8Array(base64String) {
+      const padding = "=".repeat((4 - base64String.length % 4) % 4);
+      const base64 = (base64String + padding).replace(/-/g, "+").replace(/_/g, "/");
+      const rawData = atob(base64);
+      const output = new Uint8Array(rawData.length);
+      for (let i = 0; i < rawData.length; ++i) output[i] = rawData.charCodeAt(i);
+      return output;
+    }
+
+    async function subscribeUserWebPush() {
+      if (!("serviceWorker" in navigator) || !("PushManager" in window)) return { ok: false, reason: "unsupported" };
+      const vapidKey = String(window.GARAK_CONFIG?.vapidPublicKey || "").trim();
+      if (!vapidKey) return { ok: false, reason: "no_vapid" };
+      const db = window.garakDb;
+      const uid = window.GARAK_CLOUD?.user?.id;
+      if (!db || !uid) return { ok: false, reason: "not_logged_in" };
+      try {
+        const reg = await navigator.serviceWorker.ready;
+        let sub = await reg.pushManager.getSubscription();
+        if (!sub) {
+          sub = await reg.pushManager.subscribe({
+            userVisibleOnly: true,
+            applicationServerKey: urlBase64ToUint8Array(vapidKey)
+          });
+        }
+        const json = sub.toJSON();
+        const { error } = await db.from("push_subscriptions").upsert({
+          endpoint: json.endpoint,
+          p256dh: json.keys?.p256dh || "",
+          auth: json.keys?.auth || "",
+          owner: uid
+        }, { onConflict: "endpoint" });
+        if (error) return { ok: false, reason: error.message };
+        return { ok: true };
+      } catch (e) {
+        return { ok: false, reason: e?.message || "subscribe_failed" };
+      }
+    }
+    const subscribeAdminWebPush = subscribeUserWebPush;
+
+    function updateNotifBadges() {
+      const unread = (state.notifications || []).filter(n => !n.read).length;
+      const pend = getLiveAdminPending();
+      const total = unread + pend.total;
+      const hBadge = document.getElementById("notif-badge-header");
+      const aBadge = document.getElementById("adm-notif-count");
+      if (hBadge) { hBadge.textContent = total; hBadge.classList.toggle("hidden", total === 0); }
+      if (aBadge) { aBadge.textContent = total; aBadge.classList.toggle("hidden", total === 0); }
+      const s = { ...DEFAULT_SETTINGS, ...(state.settings || {}) };
+      const tgt = document.getElementById("notif-owner-target");
+      if (tgt) tgt.textContent = s.ownerWhatsApp || "201126630356";
+      if (pend.total >= 0 && (window.GARAK_CLOUD?.isAdmin || (typeof isAdmin === "function" && isAdmin()))) {
+        maybeShowSystemAdminNotif(pend);
+      }
+    }
+
+    function pushNotification(type, title, detail, meta) {
+      const n = {
+        id: `n-${Date.now()}-${Math.floor(Math.random()*999)}`,
+        type, title, detail, ...(meta || {}),
+        ts: new Date().toISOString(),
+        read: false
+      };
+      state.notifications.unshift(n);
+      if (state.notifications.length > 80) state.notifications = state.notifications.slice(0, 80);
+      saveState();
+      updateNotifBadges();
+      playNotifChime();
+      // Browser Push Notification if permitted
+      try {
+        if ("Notification" in window && Notification.permission === "granted") {
+          new Notification(`🔔 ${title}`, { body: detail });
+        }
+      } catch (e) {}
+      if (activeAdminTab === "notifs" && mode === "admin") renderAdminContent();
+      if (!document.getElementById("modal-notifications").classList.contains("hidden")) renderNotificationsModal();
+    }
+
+    function notifActionLabel(n) {
+      if (n.revId || (n.type === "engage" && String(n.title || "").includes("تقييم"))) return "مراجعة التقييم ←";
+      if (n.courierId) return "مراجعة المندوب ←";
+      if (n.orderId) return "عرض الطلب ←";
+      if (n.listingId || n.type === "activity") return "فتح النشاط ←";
+      return "عرض التفاصيل ←";
+    }
+
+    function openNotificationTarget(id) {
+      const n = (state.notifications || []).find(x => x.id === id);
+      if (!n) return;
+      n.read = true;
+      saveState();
+      updateNotifBadges();
+      document.getElementById("modal-notifications")?.classList.add("hidden");
+
+      const isReview = !!(n.revId || (n.type === "engage" && String(n.title || "").includes("تقييم")));
+      if (isReview) {
+        if (window.GARAK_CLOUD?.enabled && !window.GARAK_CLOUD.isAdmin) {
+          if (n.listingId) { openDetail(n.listingId); return; }
+          showToast("مراجعة التقييمات متاحة للمشرف فقط");
+          return;
+        }
+        switchMode("admin");
+        setTimeout(() => {
+          document.querySelector('[data-atab="reviews"]')?.click();
+          document.getElementById("panel-reviews")?.scrollIntoView({ behavior: "smooth", block: "start" });
+        }, 80);
+        return;
+      }
+
+      if (n.courierId) {
+        if (!window.GARAK_CLOUD?.enabled || window.GARAK_CLOUD.isAdmin) {
+          switchMode("admin");
+          setTimeout(() => {
+            document.querySelector('[data-atab="couriers"]')?.click();
+            document.getElementById("panel-couriers")?.scrollIntoView({ behavior: "smooth", block: "start" });
+          }, 80);
+          return;
+        }
+        switchMode("delivery");
+        return;
+      }
+
+      if (n.orderId) {
+        if (!window.GARAK_CLOUD?.enabled || window.GARAK_CLOUD.isAdmin) {
+          switchMode("admin");
+          setTimeout(() => {
+            document.querySelector('[data-atab="orders"]')?.click();
+            document.getElementById("panel-orders")?.scrollIntoView({ behavior: "smooth", block: "start" });
+          }, 80);
+          return;
+        }
+        switchMode("delivery");
+        return;
+      }
+
+      if (n.listingId && state.listings.some(l => l.id === n.listingId)) {
+        openDetail(n.listingId);
+        return;
+      }
+
+      // Fallback for older saved notifications: match listing name inside notification title
+      const titleStr = String(n.title || "").trim();
+      if (titleStr && Array.isArray(state.listings)) {
+        const matched = [...state.listings]
+          .filter(l => l && l.name && String(l.name).trim().length >= 3 && titleStr.includes(String(l.name).trim()))
+          .sort((a, b) => String(b.name).length - String(a.name).length)[0];
+        if (matched) {
+          openDetail(matched.id);
+          return;
+        }
+      }
+
+      if (n.type === "activity" || n.type === "signup") {
+        if (!window.GARAK_CLOUD?.enabled || window.GARAK_CLOUD.isAdmin) {
+          switchMode("admin");
+          const tab = n.type === "signup" ? "notifs" : "listings";
+          setTimeout(() => document.querySelector(`[data-atab="${tab}"]`)?.click(), 80);
+          return;
+        }
+      }
+
+      switchMode("directory");
+    }
+
+    function notifCardHtml(n) {
+      const s = { ...DEFAULT_SETTINGS, ...(state.settings || {}) };
+      const waTarget = String(s.ownerWhatsApp || "201126630356").replace(/\D/g, "");
+      const emailTarget = s.ownerEmail || "tarek500500@gmail.com";
+      const timeStr = new Date(n.ts).toLocaleString("ar-EG", { dateStyle: "short", timeStyle: "short" });
+      const msg = `🔔 إشعار من موقع ${s.brandName || "جارك"}\n📌 ${n.title}\n📝 ${n.detail}\n🕒 ${timeStr}`;
+      const typeColors = {
+        signup: "bg-blue-50 text-blue-800 border-blue-200",
+        activity: "bg-amber-50 text-amber-900 border-amber-200",
+        engage: "bg-emerald-50 text-emerald-800 border-emerald-200"
+      };
+      const typeLabels = { signup: "تسجيل مستخدم/نشاط", register: "مندوب/تسجيل", activity: "منتج/عرض", engage: "تقييم/تواصل" };
+      const actLabel = notifActionLabel(n);
+      return `
+        <div role="button" tabindex="0" data-notif-id="${esc(n.id)}" class="notif-card-interactive p-3.5 rounded-2xl border ${n.read ? 'border-zinc-200 bg-white' : 'border-red-200 bg-red-50/40'} space-y-2.5 text-right">
+          <div class="flex items-start justify-between gap-2">
+            <div class="space-y-1 flex-1 min-w-0">
+              <div class="flex items-center gap-1.5 flex-wrap">
+                <span class="text-xs font-black px-2 py-0.5 rounded-full border ${typeColors[n.type] || typeColors.activity}">${typeLabels[n.type] || "إشعار"}</span>
+                ${!n.read ? '<span class="w-2 h-2 rounded-full bg-red-600 inline-block shrink-0" aria-label="غير مقروء"></span>' : ''}
+                <span class="text-xs text-zinc-400 font-bold">${timeStr}</span>
+              </div>
+              <p class="font-black text-xs sm:text-sm text-zinc-950 leading-snug">${esc(n.title)}</p>
+              <p class="text-xs text-zinc-600 leading-relaxed">${esc(n.detail)}</p>
+            </div>
+          </div>
+          <div class="flex items-center justify-between gap-2 flex-wrap pt-1.5 border-t border-zinc-100">
+            <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-xl bg-[#0F2342] text-[#F6B21B] text-xs font-black whitespace-nowrap">${actLabel}</span>
+            <div class="flex items-center gap-1.5">
+              <a href="https://wa.me/${waTarget}?text=${encodeURIComponent(msg)}" target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation()" class="px-2.5 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-black flex items-center gap-1 whitespace-nowrap">
+                <i data-lucide="message-circle" class="w-3 h-3"></i> واتسابي
+              </a>
+              <a href="mailto:${encodeURIComponent(emailTarget)}?subject=${encodeURIComponent('إشعار جارك: ' + n.title)}&body=${encodeURIComponent(msg)}" onclick="event.stopPropagation()" class="px-2.5 py-1 rounded-lg border border-zinc-300 bg-white text-zinc-800 text-xs font-black flex items-center gap-1 whitespace-nowrap">
+                <i data-lucide="mail" class="w-3 h-3"></i> بريدي
+              </a>
+            </div>
+          </div>
+        </div>`;
+    }
+
+    function bindNotifCardClicks(container) {
+      if (!container) return;
+      container.querySelectorAll("[data-notif-id]").forEach(card => {
+        const go = () => openNotificationTarget(card.dataset.notifId);
+        card.onclick = go;
+        card.onkeydown = e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); go(); } };
+      });
+    }
+
+    function renderNotificationsModal() {
+      const list = (state.notifications || []).filter(n => notifFilter === "all" || n.type === notifFilter);
+      const box = document.getElementById("notif-list");
+      const pend = getLiveAdminPending();
+      const canNotif = ("Notification" in window);
+      const perm = canNotif ? Notification.permission : "unsupported";
+      const isAdm = !!(window.GARAK_CLOUD?.isAdmin || (typeof isAdmin === "function" && isAdmin()));
+      const liveSummaryHtml = isAdm ? `
+        <div class="mb-3 rounded-2xl border border-amber-200 bg-amber-50 p-3 text-xs space-y-2">
+          <div class="flex items-center justify-between gap-2 flex-wrap">
+            <strong class="text-amber-950">⚡ تنبيهات الإدارة الحية (${pend.total})</strong>
+            ${canNotif && perm !== "granted" ? `<button type="button" id="btn-enable-sys-notif" class="px-2.5 py-1 rounded-lg bg-[#0F2342] text-[#F6B21B] font-black">🔔 تفعيل تنبيهات الهاتف</button>` : (perm === "granted" ? `<button type="button" id="btn-sync-webpush" class="text-emerald-700 font-black underline">✓ مفعّلة (تحديث الاشتراك)</button>` : "")}
+          </div>
+          <div class="grid grid-cols-3 gap-1.5 text-center font-black">
+            <button type="button" data-notif-jump="orders" class="rounded-xl bg-white border border-amber-200 py-2 px-1 text-zinc-900">طلبات<br><span class="text-sm text-[#164A8A]">${pend.openOrd}</span></button>
+            <button type="button" data-notif-jump="couriers" class="rounded-xl bg-white border border-amber-200 py-2 px-1 text-zinc-900">مندوبون<br><span class="text-sm text-amber-700">${pend.pendCour}</span></button>
+            <button type="button" data-notif-jump="reviews" class="rounded-xl bg-white border border-amber-200 py-2 px-1 text-zinc-900">تقييمات<br><span class="text-sm text-red-600">${pend.pendRev}</span></button>
+          </div>
+        </div>` : "";
+      box.innerHTML = liveSummaryHtml + (list.length
+        ? list.map(notifCardHtml).join("")
+        : `<div class="text-center py-8 text-xs text-zinc-400 font-bold">لا توجد إشعارات أخرى في هذا التصنيف حالياً.</div>`);
+      const enBtn = box.querySelector("#btn-enable-sys-notif");
+      if (enBtn) {
+        enBtn.onclick = async () => {
+          const res = await Notification.requestPermission();
+          if (res === "granted") {
+            const wp = await subscribeAdminWebPush();
+            if (wp.ok) showToast("تم تفعيل إشعارات الهاتف حتى عند إغلاق الموقع ✓");
+            else if (wp.reason === "no_vapid") showToast("تم تفعيل تنبيهات المتصفح ✓ (أضف vapidPublicKey لتفعيل الدفع والموقع مغلق)");
+            else showToast("تم تفعيل تنبيهات المتصفح ✓");
+            renderNotificationsModal();
+          } else {
+            showToast("لم يتم السماح بالتنبيهات من المتصفح");
+          }
+        };
+      }
+      const syncBtn = box.querySelector("#btn-sync-webpush");
+      if (syncBtn) syncBtn.onclick = async () => { const wp = await subscribeAdminWebPush(); showToast(wp.ok ? "تم تحديث اشتراك إشعارات الجهاز ✓" : (wp.reason === "no_vapid" ? "أضف vapidPublicKey في config.js أولاً" : "تعذّر تحديث الاشتراك")); };
+      box.querySelectorAll("[data-notif-jump]").forEach(btn => {
+        btn.onclick = () => {
+          document.getElementById("modal-notifications")?.classList.add("hidden");
+          if (typeof switchMode === "function") switchMode("admin");
+          document.querySelector(`[data-atab="${btn.dataset.notifJump}"]`)?.click();
+        };
+      });
+      bindNotifCardClicks(box);
+      lucide.createIcons();
+    }
+
+    function applySiteSettings() {
+      const s = { ...DEFAULT_SETTINGS, ...(state.settings || {}) };
+      PLAN_PRICES = { "مجاني": 0, "مميز": Number(s.priceFeatured) || 0, "موثق": Number(s.priceVerified) || 0 };
+      const t = THEMES[s.theme] || THEMES.yellow;
+      document.documentElement.style.setProperty("--brand", t.brand);
+      document.documentElement.style.setProperty("--brand-dark", t.dark);
+      document.documentElement.style.setProperty("--brand-ink", t.ink);
+      document.documentElement.style.setProperty("--brand-soft", t.soft);
+      document.documentElement.style.setProperty("--brand-ring", t.ring);
+
+      document.getElementById("site-brand-name").textContent = s.brandName;
+      document.getElementById("site-brand-sub").textContent = s.brandSub;
+      document.getElementById("site-hero-title").textContent = s.heroTitle;
+      document.getElementById("site-banner-text").textContent = s.bannerText;
+      document.getElementById("site-banner-wrap").classList.toggle("hidden", !s.showBanner);
+      if (typeof renderLiveTicker === "function") renderLiveTicker();
+      document.getElementById("adm-plan-prices-hint").textContent = `مميز: ${PLAN_PRICES["مميز"]} ج.م • موثق: ${PLAN_PRICES["موثق"]} ج.م`;
+      document.documentElement.setAttribute("data-theme", s.darkMode ? "dark" : "light");
+      const _metaTc = document.querySelector('meta[name="theme-color"]');
+      if (_metaTc) _metaTc.setAttribute("content", s.darkMode ? "#0B1220" : "#164A8A");
+      const ti = document.getElementById("icon-theme");
+      if (ti) ti.setAttribute("data-lucide", s.darkMode ? "sun" : "moon");
+      updateNotifBadges();
+    }
+
+    let mode = "directory";
+    let selCategory = "الكل";
+    let selVillage = "all";
+    let sortMode = "featured";
+    let favsOnly = false;
+    let only24hBtn = false;
+    let onlyLiveBtn = false;
+    let govExpanded = false;
+
+    const DEFAULT_PRICES = [
+      { id: "poultry", item: "الفراخ البيضاء", unit: "كيلو", price: null, source_shop: "", village: "الصوة", updated_at: null },
+      { id: "eggs", item: "طبق البيض الأبيض", unit: "طبق", price: null, source_shop: "", village: "الصوة", updated_at: null },
+      { id: "beef", item: "اللحمة البلدي", unit: "كيلو", price: null, source_shop: "", village: "الصوة", updated_at: null },
+      { id: "gas", item: "أنبوبة البوتاجاز", unit: "أنبوبة", price: null, source_shop: "", village: "الصوة", updated_at: null },
+      { id: "sugar", item: "السكر الحر", unit: "كيلو", price: null, source_shop: "", village: "الصوة", updated_at: null },
+      { id: "oil", item: "زيت الطعام", unit: "زجاجة", price: null, source_shop: "", village: "الصوة", updated_at: null }
+    ];
+
+    function timeAgoAr(iso) {
+      if (!iso) return "";
+      const diff = Math.max(0, Date.now() - new Date(iso).getTime());
+      const mins = Math.floor(diff / 60000);
+      if (mins < 1) return "الآن";
+      if (mins < 60) return `منذ ${mins} د`;
+      const hrs = Math.floor(mins / 60);
+      if (hrs < 24) return `منذ ${hrs} س`;
+      const days = Math.floor(hrs / 24);
+      return `منذ ${days} يوم`;
+    }
+
+    function isLiveNow(l) {
+      if (!l || !l.lastActiveAt) return false;
+      return (Date.now() - new Date(l.lastActiveAt).getTime()) <= 12 * 3600 * 1000;
+    }
+
+    function ensurePulseState() {
+      if (!Array.isArray(state.dailyPrices) || state.dailyPrices.length === 0) {
+        state.dailyPrices = DEFAULT_PRICES.map(p => ({ ...p }));
+      }
+      if (!Array.isArray(state.requests)) {
+        state.requests = [];
+      }
+    }
+    let aiOnly24h = false;
+    let aiOnlyOffers = false;
+    let aiKeyword = "";
+    let activeDetailId = null;
+    let detItemFilter = "";
+    let selectedProvId = state.listings[0] ? state.listings[0].id : null;
+    let activeAdminTab = "orders";
+    let admSearch = "";
+    let admSort = { key: "views", dir: "desc" };
+    let chartVillages = null;
+    let chartCats = null;
+    let toastTimer = null;
+    let aiChatHistory = [];
+
+    function showToast(msg) {
+      const el = document.getElementById("toast");
+      document.getElementById("toast-msg").textContent = msg;
+      el.classList.remove("hidden");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.add("hidden"), 2800);
+    }
+
+    function getAllCategories() {
+      return [...new Set([...DEFAULT_CATEGORIES, ...(state.customCategories || []), ...state.listings.map(l => l.category)])].filter(Boolean);
+    }
+
+    function getAllVillages() {
+      const official = ["مركز أبوحماد", ...ABU_HAMMAD_UNITS.flatMap(u => u.villages)];
+      return [...new Set([...official, ...(state.customVillages || []), ...state.listings.map(l => l.village)])].filter(Boolean);
+    }
+
+    function populateDropdowns() {
+      const cats = getAllCategories();
+      const vills = getAllVillages();
+
+      const catOpts = cats.map(c => `<option value="${esc(c)}">${esc(c)}</option>`).join("") + `<option value="${CUSTOM_VAL}">➕ مجال آخر (اكتب يدوياً...)</option>`;
+      const villOpts = vills.map(v => `<option value="${esc(v)}">${esc(v)}</option>`).join("") + `<option value="${CUSTOM_VAL}">➕ قرية / بلد أخرى (اكتب يدوياً...)</option>`;
+
+      const regCat = document.getElementById("reg-cat");
+      if (regCat) regCat.innerHTML = catOpts;
+      ["reg-village", "prof-village"].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.innerHTML = villOpts;
+      });
+      const dirV = document.getElementById("dir-village-filter");
+      if (dirV) {
+        dirV.innerHTML = `<option value="all">كل القرى والمناطق (${vills.length})</option>` + vills.map(v => `<option value="${esc(v)}">${esc(v)}</option>`).join("");
+        dirV.value = selVillage;
+      }
+    }
+
+    // ===== v30 Next-Gen Client-Side Arabic AI Search Engine =====
+    function normAr(s) {
+      return String(s || "")
+        .toLowerCase()
+        .replace(/[\u064B-\u065F\u0670\u0640]/g, "")
+        .replace(/[أإآٱ]/g, "ا")
+        .replace(/ة/g, "ه")
+        .replace(/ى/g, "ي")
+        .replace(/ؤ/g, "و")
+        .replace(/ئ/g, "ي")
+        .replace(/[^\p{L}\p{N}\s]/gu, " ")
+        .replace(/\s+/g, " ")
+        .trim();
+    }
+    function stemAr(tok) {
+      let t = normAr(tok);
+      if (t.length > 4 && (t.startsWith("وال") || t.startsWith("بال") || t.startsWith("كال") || t.startsWith("فال"))) t = t.slice(3);
+      else if (t.length > 3 && (t.startsWith("ال") || t.startsWith("لل"))) t = t.slice(2);
+      return t;
+    }
+    function editDist(a, b) {
+      if (a === b) return 0;
+      const al = a.length, bl = b.length;
+      if (Math.abs(al - bl) > 2) return 3;
+      const dp = Array.from({ length: bl + 1 }, (_, i) => i);
+      for (let i = 1; i <= al; i++) {
+        let prev = dp[0]; dp[0] = i;
+        for (let j = 1; j <= bl; j++) {
+          const cur = dp[j];
+          dp[j] = Math.min(dp[j] + 1, dp[j - 1] + 1, prev + (a[i - 1] === b[j - 1] ? 0 : 1));
+          prev = cur;
+        }
+      }
+      return dp[bl];
+    }
+    const AI_STOPWORDS = new Set(["في","من","علي","الي","عن","او","مع","هل","عايز","عاوز","محتاج","ابي","فين","احسن","افضل","اقرب","قريب","مكان","محل","رقم","بتاع","دلوقتي","النهارده","ممكن","لو","سمحت","ابحث","دور"]);
+    function searchTokens(q) {
+      return normAr(q).split(" ").map(stemAr).filter(t => t.length >= 2 && !AI_STOPWORDS.has(t));
+    }
+    function scoreListingForQuery(l, rawQuery) {
+      const qn = normAr(rawQuery);
+      if (!qn) return 0;
+      const nameN = normAr(l.name);
+      const catN = normAr(l.category);
+      const villN = normAr(l.village);
+      const addrN = normAr(l.address);
+      const offN = normAr(l.offer || "");
+      const itemsN = normAr((l.items || []).map(i => i.name).join(" "));
+      const blob = `${nameN} ${catN} ${villN} ${addrN} ${offN} ${itemsN}`;
+      const blobWords = blob.split(" ").map(stemAr).filter(Boolean);
+      let score = 0;
+      if (nameN === qn) score += 140;
+      else if (nameN.includes(qn)) score += 90;
+      if (itemsN.includes(qn)) score += 55;
+      if (offN.includes(qn)) score += 35;
+      if (catN.includes(qn)) score += 30;
+      if (villN.includes(qn) || addrN.includes(qn)) score += 25;
+
+      const toks = searchTokens(rawQuery);
+      let matchedToks = 0;
+      for (const t of toks) {
+        if (nameN.includes(t)) { score += 45; matchedToks++; }
+        else if (itemsN.includes(t)) { score += 30; matchedToks++; }
+        else if (offN.includes(t)) { score += 20; matchedToks++; }
+        else if (catN.includes(t) || villN.includes(t) || addrN.includes(t)) { score += 18; matchedToks++; }
+        else {
+          const maxD = t.length >= 5 ? 2 : 1;
+          if (t.length >= 3 && blobWords.some(w => Math.abs(w.length - t.length) <= maxD && editDist(t, w) <= maxD)) {
+            score += 18; matchedToks++;
+          }
+        }
+      }
+      if (score > 0) {
+        if (toks.length && matchedToks === toks.length) score += 25;
+        if (isLiveNow(l)) score += 30;
+        score += (PLAN_PRICES[l.plan] || 0) * 0.05 + avgRating(l) * 2;
+      }
+      return score;
+    }
+    function getRecentSearches() {
+      try { const a = JSON.parse(localStorage.getItem("garak_recent_searches") || "[]"); return Array.isArray(a) ? a.slice(0, 5) : []; } catch { return []; }
+    }
+    function saveRecentSearch(q) {
+      const t = String(q || "").trim();
+      if (t.length < 2) return;
+      try {
+        const next = [t, ...getRecentSearches().filter(x => normAr(x) !== normAr(t))].slice(0, 5);
+        localStorage.setItem("garak_recent_searches", JSON.stringify(next));
+      } catch {}
+    }
+
+    // Smart Arabic AI Intent Matcher (reused by both Hero Search & Conversational Concierge!)
+    function analyzeArabicIntent(query) {
+      const q = normAr(query);
+      const result = { only24h: false, onlyOffers: false, wantsDelivery: false, category: "الكل", village: "all", keyword: "", reasons: [] };
+      if (!q) return result;
+
+      if (q.includes("توصيل") || q.includes("دليفري") || q.includes("مندوب") || q.includes("موتوسيكل") || q.includes("مشوار")) {
+        result.wantsDelivery = true; result.reasons.push("خدمة التوصيل السريع");
+      }
+      if (q.includes("24") || q.includes("ليل") || q.includes("سهران") || q.includes("طواري") || q.includes("مناوب") || q.includes("دلوقتي") || q.includes("شغال")) {
+        result.only24h = true; result.reasons.push("المتاحة 24 ساعة");
+      }
+      if (q.includes("عرض") || q.includes("عروض") || q.includes("خصم") || q.includes("تخفيض") || q.includes("ارخص")) {
+        result.onlyOffers = true; result.reasons.push("التي لديها عروض حالية");
+      }
+
+      const catHints = [
+        { k: ["مكتب", "قرطاسي", "طباع", "تصوير", "ملازم", "كتب", "ورق", "ادوات مدرسي"], cat: "مكتبات وقرطاسية وطباعة" },
+        { k: ["صيدل", "دواء", "دوا", "علاج", "عياد", "دكتور", "طبيب", "كشف", "ضغط", "سكر", "صداع", "مسكن", "تحاليل"], cat: "صيدليات وعيادات" },
+        { k: ["كهرب", "سباك", "نجار", "صيان", "حرف", "تكييف", "فني", "عطل", "موتور", "غسال", "ثلاج", "دش"], cat: "حرفيون وصيانة" },
+        { k: ["مطعم", "شاورما", "مشوي", "اكل", "فراخ", "بيتزا", "عشا", "غدا", "جعان", "ساندوتش", "كريب", "كشري", "فول", "طعمي"], cat: "مطاعم ومأكولات" },
+        { k: ["البان", "لبن", "جبن", "زراع", "علف", "فلاح", "زبد", "سمن", "بيض"], cat: "ألبان ومستلزمات زراعية" },
+        { k: ["فطير", "بقلاو", "مخبز", "حلو", "عيش", "كيك", "تورت", "فرن"], cat: "مخبوزات وحلويات" },
+        { k: ["بناء", "تشطيب", "دهان", "جبس", "اسمنت", "سيراميك", "حديد", "حدايد", "بويات"], cat: "مواد بناء وتشطيبات" },
+        { k: ["ملابس", "هدوم", "جاهز", "احذي", "جزم", "شنط", "ترزي"], cat: "ملابس جاهزة" },
+        { k: ["سوبر", "ماركت", "تموين", "بقال", "زيت", "مكرون", "ارز"], cat: "سوبر ماركت وتموين" }
+      ];
+      for (const h of catHints) {
+        if (h.k.some(w => q.includes(w))) {
+          const allCats = getAllCategories();
+          const hitCat = allCats.find(c => normAr(c) === normAr(h.cat) || normAr(c).includes(normAr(h.cat).split(" ")[0]));
+          if (hitCat) { result.category = hitCat; result.reasons.push(`مجال: ${hitCat}`); break; }
+        }
+      }
+
+      const matchedVill = getAllVillages().find(v => q.includes(normAr(v)));
+      if (matchedVill) { result.village = matchedVill; result.reasons.push(`في ${matchedVill}`); }
+
+      // Always keep fuzzy keyword when user typed a specific name not fully explained by filters
+      if (result.reasons.length === 0 || searchTokens(query).length >= 2) {
+        result.keyword = query.trim();
+        if (result.reasons.length === 0) result.reasons.push(`بحث ذكي مرن عن "${query.trim()}"`);
+      }
+      return result;
+    }
+
+    function hideSearchSuggest() {
+      document.getElementById("ai-search-suggest")?.classList.add("hidden");
+    }
+
+    function renderSearchSuggest(raw) {
+      const box = document.getElementById("ai-search-suggest");
+      if (!box) return;
+      const q = String(raw || "").trim();
+      if (!q) {
+        const recents = getRecentSearches();
+        if (!recents.length) { box.classList.add("hidden"); return; }
+        box.innerHTML = `<div class="px-2 py-1 text-[11px] font-black text-zinc-500">عمليات بحث سابقة</div>` +
+          `<div class="flex flex-wrap gap-1.5 px-2 pb-1.5">` +
+          recents.map(r => `<button type="button" data-sug-query="${esc(r)}" class="px-2.5 py-1 rounded-full bg-zinc-100 hover:bg-amber-100 text-zinc-800 text-xs font-bold">↺ ${esc(r)}</button>`).join("") +
+          `</div>`;
+        box.classList.remove("hidden");
+        box.querySelectorAll("[data-sug-query]").forEach(b => b.onclick = () => {
+          document.getElementById("ai-search-input").value = b.dataset.sugQuery;
+          hideSearchSuggest();
+          runAISearch(b.dataset.sugQuery);
+        });
+        return;
+      }
+      const intent = analyzeArabicIntent(q);
+      const topHits = state.listings
+        .filter(l => l.active)
+        .map(l => ({ l, s: scoreListingForQuery(l, q) }))
+        .filter(x => x.s > 0)
+        .sort((a, b) => b.s - a.s)
+        .slice(0, 5);
+      let html = "";
+      if (intent.wantsDelivery) {
+        html += `<button type="button" id="sug-go-delivery" class="w-full text-right px-3 py-2 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-900 text-xs font-black flex items-center justify-between"><span>🛵 الانتقال إلى قسم التوصيل والمندوبين</span><span>←</span></button>`;
+      }
+      if (topHits.length) {
+        html += `<div class="px-2 pt-1 text-[11px] font-black text-zinc-500">نتائج فورية (${topHits.length})</div>`;
+        html += topHits.map(({ l }) => `
+          <button type="button" data-sug-id="${esc(l.id)}" class="w-full text-right px-3 py-2 rounded-xl hover:bg-zinc-100 flex items-center justify-between gap-2 text-xs">
+            <span class="min-w-0"><strong class="text-zinc-950 block truncate">${esc(l.name)}</strong><span class="text-zinc-500 font-bold">${esc(l.category)} • ${esc(l.village)}</span></span>
+            <span class="shrink-0 text-amber-600 font-black">عرض ←</span>
+          </button>`).join("");
+      } else {
+        html += `<div class="px-3 py-2 text-xs text-zinc-500 font-bold">اضغط «بحث ذكي» للبحث الموسّع أو اسأل أهل البلد في «مين عنده؟».</div>`;
+      }
+      box.innerHTML = html;
+      box.classList.remove("hidden");
+      box.querySelector("#sug-go-delivery")?.addEventListener("click", () => { hideSearchSuggest(); switchMode("delivery"); });
+      box.querySelectorAll("[data-sug-id]").forEach(b => b.onclick = () => {
+        saveRecentSearch(q);
+        hideSearchSuggest();
+        openDetail(b.dataset.sugId);
+      });
+    }
+
+    function runAISearch(query) {
+      hideSearchSuggest();
+      const raw = String(query || "").trim();
+      const intent = analyzeArabicIntent(raw);
+      aiOnly24h = intent.only24h;
+      aiOnlyOffers = intent.onlyOffers;
+      aiKeyword = intent.keyword;
+      selCategory = intent.category;
+      selVillage = intent.village;
+
+      if (!raw) {
+        document.getElementById("ai-insight-banner").classList.add("hidden");
+        renderDirectory();
+        return;
+      }
+
+      saveRecentSearch(raw);
+      document.getElementById("ai-insight-banner").classList.remove("hidden");
+      const bannerEl = document.getElementById("ai-insight-text");
+      const hasDeliveryHint = /(توصيل|دليفري|ديليفري|يوصل|توصيله|توصيلة)/.test(raw);
+      const reasons = hasDeliveryHint ? [...intent.reasons, "ميزة التوصيل"] : intent.reasons;
+      bannerEl.textContent = `تحليل جارك الذكي: ${reasons.join(" • ")}`;
+      document.getElementById("dir-village-filter").value = selVillage;
+      renderDirectory();
+      document.getElementById("ai-insight-banner").scrollIntoView({ behavior: "smooth", block: "nearest" });
+      setTimeout(() => document.getElementById("ai-insight-banner").scrollIntoView({ behavior: "smooth", block: "start" }), 60);
+    }
+
+    // Build Conversational AI Concierge Reply grounded in live state
+    function openAIConcierge() {
+      if (aiChatHistory.length === 0) {
+        aiChatHistory.push({
+          role: "ai",
+          text: `أهلاً بك في مساعد **${state.settings.brandName || "جارك"} الذكي**! اسألني بأي طريقة عن محل، حرفي، صيدلية 24 ساعة، أو عروض اليوم في الصوة وأبوحماد.`,
+          matches: []
+        });
+      }
+      renderAIChat();
+      document.getElementById("modal-ai-concierge").classList.remove("hidden");
+      lucide.createIcons();
+    }
+
+    function renderAIChat() {
+      const box = document.getElementById("ai-chat-messages");
+      box.innerHTML = aiChatHistory.map(msg => {
+        if (msg.role === "user") {
+          return `<div class="ai-chat-bubble flex justify-start"><div class="bg-zinc-950 text-[#FFD100] px-3.5 py-2.5 rounded-2xl rounded-tr-sm text-xs font-bold max-w-[85%] shadow-sm">${esc(msg.text)}</div></div>`;
+        }
+        const cards = (msg.matches || []).map(l => {
+          const wa = waLink(l.phone, `مرحباً، وصلت لكم عبر مساعد جارك الذكي بخصوص: ${l.name}`);
+          return `
+          <div class="ai-match-card bg-white border border-zinc-200 rounded-xl p-2.5 flex items-center gap-2.5 cursor-pointer hover:border-amber-400 transition shadow-sm" data-id="${esc(l.id)}">
+            <img src="${esc(safeUrl(l.image))}" alt="${esc(l.name)}" loading="lazy" decoding="async" class="w-12 h-12 rounded-lg object-cover shrink-0">
+            <div class="min-w-0 flex-1">
+              <p class="font-black text-xs text-zinc-950 truncate">${esc(l.name.replace(" (تجريبي)", ""))}</p>
+              <p class="text-xs font-bold text-zinc-500 truncate">${esc(l.village)} • ${esc(l.hours)}</p>
+            </div>
+            ${wa ? `<a href="${esc(wa)}" target="_blank" rel="noopener noreferrer" class="ai-match-wa bg-emerald-600 text-white text-xs font-black px-2.5 py-1.5 rounded-lg shrink-0">واتساب</a>` : (hasValidPhone(l.phone) ? `<a href="tel:${esc(cleanDigits(l.phone))}" class="ai-match-wa bg-zinc-950 text-[#FFD100] text-xs font-black px-2.5 py-1.5 rounded-lg shrink-0">اتصال</a>` : "")}
+          </div>`;
+        }).join("");
+        const aiBadge = msg.source === "cloud"
+          ? `<div class="text-[10px] font-black text-emerald-700 flex items-center gap-1"><span>✨</span><span>مساعد جارك الذكي (مباشر)</span></div>`
+          : "";
+        const bodyHtml = msg.pending
+          ? `<p class="text-zinc-500 animate-pulse">جاري التفكير والبحث في دليل جارك…</p>`
+          : `<p>${esc(msg.text).replace(/\*\*(.*?)\*\*/g, '<strong class="font-black text-zinc-950">$1</strong>').replace(/\n/g, '<br>')}</p>`;
+        return `
+          <div class="ai-chat-bubble flex justify-end">
+            <div class="bg-white border border-zinc-200 px-3.5 py-2.5 rounded-2xl rounded-tl-sm text-xs text-zinc-800 font-semibold max-w-[92%] space-y-2 shadow-sm leading-relaxed">
+              ${aiBadge}
+              ${bodyHtml}
+              ${cards ? `<div class="space-y-1.5 pt-1">${cards}</div>` : ""}
+            </div>
+          </div>`;
+      }).join("");
+
+      box.querySelectorAll(".ai-match-card").forEach(c => c.addEventListener("click", e => {
+        if (e.target.closest(".ai-match-wa")) return;
+        document.getElementById("modal-ai-concierge").classList.add("hidden");
+        openDetail(c.dataset.id);
+      }));
+      box.scrollTop = box.scrollHeight;
+    }
+
+    let _aiChatInFlight = false;
+    async function sendAIChat(text) {
+      const clean = (text || "").trim().slice(0, 300);
+      if (!clean || _aiChatInFlight) return;
+      _aiChatInFlight = true;
+      aiChatHistory.push({ role: "user", text: clean });
+
+      const intent = analyzeArabicIntent(clean);
+      const matches = state.listings.filter(l => {
+        if (!l.active) return false;
+        if (intent.only24h && !l.open24h) return false;
+        if (intent.onlyOffers && !l.offer) return false;
+        if (intent.category !== "الكل" && l.category !== intent.category) return false;
+        if (intent.village !== "all" && l.village !== intent.village) return false;
+        if (intent.keyword && !`${l.name} ${l.category} ${l.village} ${l.address} ${l.offer || ""} ${l.items.map(i => i.name).join(" ")}`.toLowerCase().includes(intent.keyword)) return false;
+        return true;
+      }).sort((a, b) => (PLAN_PRICES[b.plan] || 0) - (PLAN_PRICES[a.plan] || 0) || b.clicks - a.clicks).slice(0, 3);
+
+      let fallbackReply;
+      if (clean.includes("سجل") || clean.includes("سجّل") || clean.includes("اضيف") || clean.includes("أضف")) {
+        fallbackReply = "تقدر تسجّل محلك أو خدمتك مجاناً في أقل من دقيقة من تبويب **«أضف نشاطك»** وترفع صور منتجاتك الحقيقية!";
+      } else if (matches.length > 0) {
+        fallbackReply = `فهمت طلبك (${intent.reasons.join(" • ")}). دي أفضل **${matches.length} خيارات** متاحة حالياً للتواصل المباشر:`;
+      } else {
+        fallbackReply = "ملقتش نتيجة مطابقة تماماً حالياً، لكن تقدر تتصفح كل الأنشطة أو تسجّل النشاط المطلوب مجاناً لخدمة أهالي منطقتك.";
+      }
+
+      const pendingMsg = { role: "ai", text: "", pending: true, matches: [] };
+      aiChatHistory.push(pendingMsg);
+      renderAIChat();
+      lucide.createIcons();
+
+      const cfg = window.GARAK_CONFIG || {};
+      const canUseCloudAI = Boolean(cfg.url && cfg.key && navigator.onLine !== false);
+      let finalReply = fallbackReply;
+      let source = "local";
+
+      if (canUseCloudAI) {
+        const ctrl = new AbortController();
+        const timer = setTimeout(() => ctrl.abort(), 9000);
+        try {
+          const res = await fetch(`${cfg.url.replace(/\/+$/, "")}/functions/v1/garak-ai`, {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+              "apikey": cfg.key
+            },
+            body: JSON.stringify({ question: clean }),
+            signal: ctrl.signal
+          });
+          if (res.ok) {
+            const data = await res.json();
+            if (data && data.ok && typeof data.answer === "string" && data.answer.trim()) {
+              finalReply = data.answer.trim();
+              source = "cloud";
+            }
+          }
+        } catch {
+          // Silent seamless fallback to local instant search
+        } finally {
+          clearTimeout(timer);
+        }
+      }
+
+      pendingMsg.pending = false;
+      pendingMsg.text = finalReply;
+      pendingMsg.source = source;
+      pendingMsg.matches = matches;
+      _aiChatInFlight = false;
+      renderAIChat();
+      lucide.createIcons();
+    }
+
+    function switchMode(m) {
+      mode = m;
+      const hideAdmin = !!(window.GARAK_CLOUD?.enabled && !window.GARAK_CLOUD.isAdmin);
+      document.querySelectorAll(".mode-btn").forEach(b => {
+        const isHid = hideAdmin && b.dataset.mode === "admin";
+        b.className = (b.dataset.mode === m
+          ? "mode-btn px-3.5 py-1.5 rounded-xl text-sm font-bold flex items-center gap-1.5 transition bg-zinc-950 text-[#FFD100] shadow-sm"
+          : "mode-btn px-3.5 py-1.5 rounded-xl text-sm font-bold flex items-center gap-1.5 transition text-zinc-600 hover:text-zinc-950") + (isHid ? " hidden" : "");
+      });
+      document.querySelectorAll(".mob-btn").forEach(b => {
+        const isHid = hideAdmin && b.dataset.mode === "admin";
+        b.className = (b.dataset.mode === m
+          ? "mob-btn flex items-center justify-center gap-1.5 text-xs font-black text-zinc-950 bg-amber-50/80 border-b-2 border-zinc-950"
+          : "mob-btn flex items-center justify-center gap-1.5 text-xs font-bold text-zinc-500") + (isHid ? " hidden" : "");
+      });
+
+      document.getElementById("view-directory").classList.toggle("hidden", m !== "directory");
+      const reqView = document.getElementById("view-requests");
+      if (reqView) reqView.classList.toggle("hidden", m !== "requests");
+      document.getElementById("view-provider").classList.toggle("hidden", m !== "provider");
+      document.getElementById("view-admin").classList.toggle("hidden", m !== "admin");
+      document.getElementById("view-delivery")?.classList.toggle("hidden", m !== "delivery");
+
+      populateDropdowns();
+      if (m === "directory") renderDirectory();
+      if (m === "requests") renderRequests();
+      if (m === "delivery") renderDeliveryView();
+      if (m === "provider") renderProvider();
+      if (m === "admin") {
+        if (window.GARAK_CLOUD?.enabled && !window.GARAK_CLOUD.isAdmin) {
+          showToast("لوحة الإدارة متاحة لحساب المشرف فقط");
+          return switchMode("directory");
+        }
+        renderAdmin();
+      }
+      lucide.createIcons();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function renderDirectory() {
+      const isSearchingNow = !!(
+        (aiKeyword && aiKeyword.trim()) ||
+        (document.getElementById("ai-search-input")?.value || "").trim() ||
+        selVillage !== "all" ||
+        selCategory !== "الكل" ||
+        onlyLiveBtn || only24hBtn || favsOnly || aiOnly24h || aiOnlyOffers
+      );
+      document.body.classList.toggle("is-searching", isSearchingNow);
+
+      // Category Pills
+      const pills = document.getElementById("dir-category-pills");
+      const allCats = ["الكل", ...getAllCategories()];
+      pills.innerHTML = allCats.map(c => `
+        <button data-cat="${esc(c)}" class="cat-btn shrink-0 px-3.5 py-2 rounded-full text-xs font-bold border transition whitespace-nowrap ${
+          selCategory === c ? "bg-zinc-950 text-[#FFD100] border-zinc-950 shadow-sm" : "bg-zinc-50 text-zinc-700 border-zinc-200 hover:border-amber-400 hover:bg-white"
+        }">${esc(c)}</button>
+      `).join("");
+      pills.querySelectorAll(".cat-btn").forEach(b => b.addEventListener("click", () => { selCategory = b.dataset.cat; renderDirectory(); }));
+
+      // Daily Deals Strip
+      const deals = state.listings.filter(l => l.active && l.offer);
+      document.getElementById("deals-section").classList.toggle("hidden", deals.length === 0);
+      document.getElementById("deals-row").innerHTML = deals.map(l => `
+        <div class="deal-card shrink-0 w-72 sm:w-80 bg-white rounded-2xl p-3 border border-orange-200/90 shadow-sm cursor-pointer card-lift flex gap-3 items-center" data-id="${esc(l.id)}">
+          <div class="w-16 h-16 rounded-xl overflow-hidden shrink-0 card-img-zoom">
+            <img src="${esc(safeUrl(l.image))}" alt="${esc(l.name)}" loading="lazy" decoding="async" class="w-full h-full object-cover">
+          </div>
+          <div class="min-w-0 flex-1 space-y-0.5">
+            <div class="flex items-center gap-1.5">
+              <span class="inline-block text-xs font-black bg-orange-100 text-orange-800 px-2 py-0.5 rounded-full">${esc(l.village)}</span>
+              ${l.open24h ? '<span class="text-xs font-black text-emerald-700 bg-emerald-50 px-1.5 py-0.5 rounded-full">24س</span>' : ''}
+            </div>
+            <p class="font-black text-xs text-zinc-950 truncate">${esc(l.name.replace(" (تجريبي)", ""))}</p>
+            <p class="text-xs font-semibold text-orange-700 truncate">🔥 ${esc(l.offer)}</p>
+          </div>
+        </div>
+      `).join("");
+      document.querySelectorAll(".deal-card").forEach(c => c.addEventListener("click", () => openDetail(c.dataset.id)));
+
+      ensurePulseState();
+      renderDailyPrices();
+      updateOpenRequestsBadge();
+
+      // Filter Listings
+      const filtered = state.listings.filter(l => {
+        if (!l.active) return false;
+        if (favsOnly && !state.favorites.includes(l.id)) return false;
+        if (selVillage !== "all" && l.village !== selVillage) return false;
+        if (selCategory !== "الكل" && l.category !== selCategory) return false;
+        if (onlyLiveBtn && !(isLiveNow(l) || l.open24h)) return false;
+        if ((aiOnly24h || only24hBtn) && !l.open24h) return false;
+        if (aiOnlyOffers && !l.offer) return false;
+        if (aiKeyword && scoreListingForQuery(l, aiKeyword) <= 0) return false;
+        return true;
+      }).sort((a, b) => {
+        // When searching by keyword, rank by smart AI relevance score first!
+        if (aiKeyword && sortMode === "featured") {
+          const sDiff = scoreListingForQuery(b, aiKeyword) - scoreListingForQuery(a, aiKeyword);
+          if (sDiff !== 0) return sDiff;
+        }
+        // Live check-in within 12h ALWAYS jumps to the top!
+        const liveDiff = (isLiveNow(b) ? 1 : 0) - (isLiveNow(a) ? 1 : 0);
+        if (liveDiff !== 0) return liveDiff;
+        if (sortMode === "rating") return avgRating(b) - avgRating(a) || b.views - a.views;
+        if (sortMode === "clicks") return b.clicks - a.clicks;
+        if (sortMode === "newest") {
+          const score = id => {
+            const s = String(id || "");
+            if (s.startsWith("l-")) return Number(s.slice(2)) || 0;
+            if (s.startsWith("ab")) return Number(s.slice(2)) || 0;
+            return 0;
+          };
+          return score(b.id) - score(a.id);
+        }
+        return (PLAN_PRICES[b.plan] || 0) - (PLAN_PRICES[a.plan] || 0) || b.views - a.views;
+      });
+
+      document.getElementById("favs-count").textContent = state.favorites.length;
+      document.getElementById("dir-results-count").textContent = `${filtered.length} نشاط متاح`;
+      document.getElementById("btn-toggle-24h").classList.toggle("bg-emerald-50", only24hBtn);
+      const liveBtn = document.getElementById("btn-toggle-live");
+      if (liveBtn) {
+        liveBtn.classList.toggle("bg-emerald-600", onlyLiveBtn);
+        liveBtn.classList.toggle("text-white", onlyLiveBtn);
+        liveBtn.classList.toggle("border-emerald-600", onlyLiveBtn);
+        liveBtn.classList.toggle("bg-emerald-50/70", !onlyLiveBtn);
+        liveBtn.classList.toggle("text-emerald-800", !onlyLiveBtn);
+      }
+      document.getElementById("btn-toggle-24h").classList.toggle("border-emerald-400", only24hBtn);
+      document.getElementById("btn-toggle-24h").classList.toggle("text-emerald-900", only24hBtn);
+
+      const hList = document.getElementById("hero-stat-listings");
+      const hViews = document.getElementById("hero-stat-views");
+      if (hList) hList.textContent = state.listings.filter(x => x.active).length.toLocaleString("en-US");
+      if (hViews) hViews.textContent = state.listings.reduce((a, x) => a + (Number(x.views) || 0), 0).toLocaleString("en-US");
+
+      const grid = document.getElementById("listings-grid");
+      const empty = document.getElementById("listings-empty");
+      if (filtered.length === 0) {
+        if (window.__garakCloudLoading && state.listings.length === 0) {
+          document.getElementById("dir-results-count").textContent = "جاري تحميل الأنشطة...";
+          grid.innerHTML = Array.from({ length: 6 }).map(() => `
+            <div class="gk-skel-card" aria-hidden="true">
+              <div class="gk-skel-box gk-skel-img"></div>
+              <div class="gk-skel-body">
+                <div class="gk-skel-box gk-skel-line w-70"></div>
+                <div class="gk-skel-box gk-skel-line w-45"></div>
+                <div class="gk-skel-row">
+                  <div class="gk-skel-box gk-skel-btn"></div>
+                  <div class="gk-skel-box gk-skel-btn"></div>
+                </div>
+              </div>
+            </div>`).join("");
+          empty.classList.add("hidden");
+          return;
+        }
+        const rawQ = (document.getElementById("ai-search-input")?.value || aiKeyword || "").trim();
+        const relaxed = rawQ
+          ? state.listings.filter(l => l.active).map(l => ({ l, s: scoreListingForQuery(l, rawQ) })).filter(x => x.s > 0).sort((a, b) => b.s - a.s).slice(0, 4)
+          : [];
+        const gw = document.getElementById("gov-accordion-wrap");
+        if (gw) gw.classList.add("hidden");
+        if (relaxed.length) {
+          grid.innerHTML = `<div class="col-span-full rounded-2xl border border-amber-200 bg-amber-50 p-3.5 text-xs font-bold text-amber-950 flex flex-wrap items-center justify-between gap-2">
+            <span>لم نجد تطابقاً حرفياً بكل الفلاتر، هذه أقرب النتائج الذكية لبحثك «${esc(rawQ)}»:</span>
+            <button type="button" id="btn-ask-balad-from-search" class="px-3 py-1.5 rounded-xl bg-[#0F2342] text-[#F6B21B] font-black">اسأل البلد في «مين عنده؟»</button>
+          </div>` + relaxed.map(({ l }) => `
+            <div class="listing-card bg-white rounded-2xl border border-zinc-200 p-3.5 flex items-center justify-between gap-2 cursor-pointer" data-rel-id="${esc(l.id)}">
+              <div class="min-w-0"><p class="font-black text-sm text-zinc-950 truncate">${esc(l.name)}</p><p class="text-xs text-zinc-500 font-bold truncate">${esc(l.category)} • ${esc(l.village)}</p></div>
+              <span class="shrink-0 px-2.5 py-1 rounded-xl bg-amber-100 text-amber-950 text-xs font-black">عرض ←</span>
+            </div>`).join("");
+          grid.querySelectorAll("[data-rel-id]").forEach(c => c.onclick = () => openDetail(c.dataset.relId));
+          grid.querySelector("#btn-ask-balad-from-search")?.addEventListener("click", () => {
+            switchMode("requests");
+            const inp = document.getElementById("req-title");
+            if (inp) { inp.value = rawQ; inp.focus(); }
+          });
+          empty.classList.add("hidden");
+        } else {
+          grid.innerHTML = "";
+          empty.classList.remove("hidden");
+        }
+        return;
+      }
+      empty.classList.add("hidden");
+
+      const separateGov = (selCategory === "الكل" && !aiKeyword && !favsOnly && !only24hBtn && !onlyLiveBtn);
+      const govItems = separateGov ? filtered.filter(l => l.category === "خدمات حكومية ورسمية") : [];
+      const mainItems = separateGov ? filtered.filter(l => l.category !== "خدمات حكومية ورسمية") : filtered;
+      const govWrap = document.getElementById("gov-accordion-wrap");
+      const govGrid = document.getElementById("gov-grid");
+      const govLabel = document.getElementById("gov-count-label");
+      if (govWrap && govGrid) {
+        govWrap.classList.toggle("hidden", govItems.length === 0);
+        if (govLabel) govLabel.textContent = `${govItems.length} جهة حكومية وتعليمية وبريدية موثّقة • اضغط للعرض`;
+        govGrid.innerHTML = govItems.map(l => `
+          <div class="bg-zinc-50 rounded-2xl border border-zinc-200 p-3 flex items-center justify-between gap-2 cursor-pointer hover:border-amber-400 transition gov-item-card" data-id="${esc(l.id)}">
+            <div class="min-w-0">
+              <p class="font-black text-xs text-zinc-900 truncate">${esc(l.name)}</p>
+              <p class="text-xs text-zinc-500 truncate">${esc(l.village)} • ${esc(l.address)}</p>
+            </div>
+            ${hasValidPhone(l.phone) ? `<a href="tel:${esc(cleanDigits(l.phone))}" class="shrink-0 px-2.5 py-1.5 rounded-lg bg-[#0F2342] text-[#F6B21B] text-xs font-black" onclick="event.stopPropagation()">اتصال</a>` : ''}
+          </div>
+        `).join("");
+        govGrid.querySelectorAll(".gov-item-card").forEach(c => c.addEventListener("click", () => openDetail(c.dataset.id)));
+      }
+      grid.innerHTML = mainItems.map(l => {
+        const isFav = state.favorites.includes(l.id);
+        const avg = avgRating(l) ? avgRating(l).toFixed(1) : "جديد";
+        const isPopular = l.clicks >= 60;
+        const canCall = hasValidPhone(l.phone);
+        const canWa = supportsWhatsApp(l.phone);
+        const waHref = canWa ? waLink(l.phone, `مرحباً، وصلت لكم عبر منصة ${state.settings.brandName || "جارك"} بخصوص: ${l.name}`) : "";
+        return `
+          <article class="listing-card bg-white rounded-3xl border ${l.plan !== 'مجاني' ? 'border-amber-300/90 ring-1 ring-amber-200/40' : 'border-zinc-200/90'} overflow-hidden shadow-sm card-lift flex flex-col cursor-pointer" data-id="${esc(l.id)}">
+            <div class="card-media relative bg-slate-900/[0.04] card-img-zoom overflow-hidden flex items-center justify-center">
+              <img src="${esc(safeUrl(l.image))}" alt="${esc(l.name)}" loading="lazy" decoding="async" class="w-full h-full object-contain">
+              <div class="absolute inset-0 bg-gradient-to-t from-black/45 via-transparent to-black/15 pointer-events-none"></div>
+              <div class="absolute top-3 right-3 flex gap-1.5 flex-wrap max-w-[78%]">
+                <span class="bg-white/95 backdrop-blur text-zinc-950 text-xs font-black px-2.5 py-0.5 rounded-full shadow-sm">${esc(l.village)}</span>
+                ${l.verified ? '<span class="bg-blue-600 text-white text-xs font-black px-2 py-0.5 rounded-full shadow-sm">موثق ✓</span>' : ''}
+                ${l.open24h ? '<span class="bg-emerald-600 text-white text-xs font-black px-2 py-0.5 rounded-full shadow-sm">24 ساعة</span>' : ''}
+              </div>
+              <button class="btn-fav absolute top-3 left-3 w-8 h-8 rounded-full bg-white/95 backdrop-blur shadow flex items-center justify-center hover:scale-105 transition" data-id="${esc(l.id)}" aria-label="حفظ في المفضلة">
+                <i data-lucide="heart" class="w-4 h-4 ${isFav ? 'text-rose-500 fill-rose-500' : 'text-zinc-600'}"></i>
+              </button>
+              <div class="absolute bottom-2.5 right-3 flex items-center gap-1.5">
+                ${isPopular ? '<span class="bg-[#FFD100] text-zinc-950 text-xs font-black px-2 py-0.5 rounded-md shadow-sm">الأكثر طلباً 🔥</span>' : ''}
+              </div>
+              <div class="absolute bottom-2.5 left-3 bg-zinc-950/90 backdrop-blur text-[#FFD100] text-xs font-black px-2.5 py-0.5 rounded-lg">★ ${avg}</div>
+            </div>
+            <div class="p-4 flex-1 flex flex-col justify-between gap-3">
+              <div class="space-y-1">
+                <h3 class="font-black text-base text-zinc-950 leading-snug">${esc(l.name)}</h3>
+                <p class="text-xs font-bold text-zinc-500">${esc(l.category)} • ${esc(l.hours)}</p>
+                ${l.offer ? `<p class="text-xs font-bold text-orange-900 bg-orange-50 border border-orange-200/70 rounded-xl px-2.5 py-1.5 mt-2 truncate">🔥 ${esc(l.offer)}</p>` : ''}
+              </div>
+              <div class="space-y-2.5 pt-2 border-t border-zinc-100">
+                <div class="flex items-center justify-between text-xs font-semibold text-slate-500">
+                  ${(Number(l.views) || 0) > 0 ? `<span class="inline-flex items-center gap-1"><i data-lucide="eye" class="w-3.5 h-3.5"></i> ${Number(l.views)} مشاهدة</span>` : ""}
+                  ${(Number(l.clicks) || 0) > 0 ? `<span class="card-clicks-count inline-flex items-center gap-1"><i data-lucide="message-circle" class="w-3.5 h-3.5"></i> ${Number(l.clicks)} تواصل مباشر</span>` : `<span class="card-clicks-count inline-flex items-center gap-1"></span>`}
+                </div>
+                <div class="flex items-center gap-1.5">
+                  ${canWa ? `<a href="${esc(waHref)}" target="_blank" rel="noopener noreferrer" class="card-wa-btn flex-1 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-black py-2 rounded-xl flex items-center justify-center gap-1.5 transition" data-id="${esc(l.id)}"><i data-lucide="message-circle" class="w-3.5 h-3.5"></i> واتساب</a>` : ""}
+                  ${canCall ? `<a href="tel:${esc(cleanDigits(l.phone))}" class="card-call-btn ${canWa ? 'w-10' : 'flex-1 gap-1.5 text-xs font-black'} h-9 rounded-xl bg-zinc-950 hover:bg-zinc-800 text-[#FFD100] flex items-center justify-center transition" data-id="${esc(l.id)}" aria-label="اتصال مباشر"><i data-lucide="phone" class="w-3.5 h-3.5"></i>${canWa ? '' : ` اتصال (${esc(l.phone)})`}</a>` : `<span class="flex-1 h-9 rounded-xl bg-zinc-100 text-zinc-500 text-xs font-bold flex items-center justify-center">الهاتف غير متوفر</span>`}
+                  <button type="button" class="px-3 h-9 rounded-xl border border-zinc-200 bg-zinc-50 hover:bg-zinc-100 text-zinc-800 text-xs font-black transition">التفاصيل</button>
+                </div>
+              </div>
+            </div>
+          </article>
+        `;
+      }).join("");
+
+      grid.querySelectorAll(".btn-fav").forEach(b => b.addEventListener("click", e => {
+        e.stopPropagation();
+        const id = b.dataset.id;
+        const i = state.favorites.indexOf(id);
+        if (i === -1) { state.favorites.push(id); showToast("تم الحفظ في المفضلة"); }
+        else { state.favorites.splice(i, 1); showToast("تمت الإزالة من المفضلة"); }
+        saveState(); renderDirectory();
+      }));
+      grid.querySelectorAll(".card-wa-btn, .card-call-btn").forEach(a => a.addEventListener("click", e => {
+        e.stopPropagation();
+        const l = state.listings.find(x => x.id === a.dataset.id);
+        if (l) {
+          l.clicks = (Number(l.clicks) || 0) + 1;
+          const cnt = a.closest(".listing-card")?.querySelector(".card-clicks-count");
+          if (cnt) cnt.innerHTML = `<i data-lucide="message-circle" class="w-3.5 h-3.5"></i> ${Number(l.clicks) || 0} تواصل مباشر`; if (window.lucide) lucide.createIcons();
+          if (window.GARAK_CLOUD?.bumpMetric) window.GARAK_CLOUD.bumpMetric(l.id, "click");
+          pushNotification("engage", `نقرة تواصل جديدة على ${l.name}`, `قناة: ${a.classList.contains("card-wa-btn") ? "واتساب" : "اتصال"} • إجمالي التواصل: ${l.clicks}`, { listingId: l.id });
+          saveState();
+        }
+      }));
+      grid.querySelectorAll(".listing-card").forEach(c => c.addEventListener("click", () => openDetail(c.dataset.id)));
+      lucide.createIcons();
+    }
+
+    function buildShareMessage(l) {
+      const itemsText = (l.items || []).slice(0, 3).map(it => `• ${it.name} (${it.price})`).join("\n");
+      const baseUrl = (window.location.origin && window.location.origin !== "null")
+        ? window.location.origin + window.location.pathname
+        : "https://rawad-store.github.io/garak/";
+      const pageUrl = `${baseUrl}?id=${encodeURIComponent(l.id || "")}`;
+      const locLine = [l.village, l.address].filter(Boolean).join(" — ");
+      const lines = [
+        `✨ شوف النشاط ده على منصة *${state.settings.brandName || "جارك"}*`,
+        `🏪 *${l.name}*`
+      ];
+      if (locLine) lines.push(`📍 ${locLine}`);
+      if (l.hours) lines.push(`⏰ ${l.hours}`);
+      if (l.offer) lines.push(`🔥 عرض حالي: ${l.offer}`);
+      if (itemsText) lines.push(`\nأبرز المنتجات/الخدمات:\n${itemsText}`);
+      if (l.phone) lines.push(`\n📞 للتواصل: ${l.phone}`);
+      lines.push(`\n🔗 افتح الصفحة على جارك:\n${pageUrl}`);
+      return lines.join("\n");
+    }
+
+    function renderDetailItems(l) {
+      const q = detItemFilter.trim().toLowerCase();
+      const items = (l.items || []).filter(it => !q || `${it.name} ${it.desc || ""} ${it.price}`.toLowerCase().includes(q));
+      document.getElementById("det-items").innerHTML = items.length
+        ? items.map(it => `
+          <div class="flex items-center gap-3 p-2.5 rounded-2xl border border-zinc-200 bg-zinc-50/70">
+            ${it.image ? `<img src="${esc(safeUrl(it.image))}" alt="${esc(it.name)}" loading="lazy" decoding="async" class="w-14 h-14 rounded-xl object-cover shrink-0 border border-zinc-200">` : `<div class="w-12 h-12 rounded-xl brand-soft-bg flex items-center justify-center shrink-0 text-amber-700 font-black text-xs">★</div>`}
+            <div class="flex-1 min-w-0">
+              <p class="font-bold text-xs sm:text-sm text-zinc-950">${esc(it.name)}</p>
+              ${it.desc ? `<p class="text-xs text-zinc-500 mt-0.5">${esc(it.desc)}</p>` : ''}
+              <p class="text-amber-700 font-black text-xs mt-0.5">${esc(it.price)}</p>
+            </div>
+            ${supportsWhatsApp(l.phone) ? `<a href="${esc(waLink(l.phone, `مرحباً، أستفسر عبر ${state.settings.brandName || "جارك"} عن: ${it.name} (${it.price}) لدى ${l.name}`))}" target="_blank" rel="noopener noreferrer" class="det-item-wa px-2.5 py-1.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 text-emerald-800 text-xs font-black shrink-0">اسأل واتساب</a>` : ""}
+          </div>`).join("")
+        : `<p class="text-xs text-zinc-400">لا توجد منتجات مطابقة — يمكنك التواصل مباشرة للاستفسار.</p>`;
+      document.querySelectorAll(".det-item-wa").forEach(a => a.addEventListener("click", () => { l.clicks += 1; saveState(); renderDirectory(); }));
+    }
+
+    const _lastViewBumpAt = {};
+    function closeDetailModal() {
+      document.getElementById("modal-detail")?.classList.add("hidden");
+      activeDetailId = null;
+    }
+
+    function openDetail(id, isRefresh = false) {
+      const l = state.listings.find(x => x.id === id);
+      if (!l) return;
+      const _wasSameOpen = activeDetailId === id && !document.getElementById("modal-detail")?.classList.contains("hidden");
+      activeDetailId = id;
+      if (!isRefresh) detItemFilter = "";
+      const _now = Date.now();
+      const _shouldCountView = !isRefresh && !_wasSameOpen && (_now - (_lastViewBumpAt[l.id] || 0) > 5000);
+      if (_shouldCountView) {
+        _lastViewBumpAt[l.id] = _now;
+        l.views = (Number(l.views) || 0) + 1;
+        if (window.GARAK_CLOUD?.bumpMetric) window.GARAK_CLOUD.bumpMetric(l.id, "view");
+        refreshGlobalCounters();
+        saveState();
+      }
+
+      const detImgEl = document.getElementById("det-img");
+      detImgEl.classList.remove("img-failed");
+      detImgEl.onerror = function() {
+        if (!this.src.endsWith("images/a5635623.webp")) {
+          this.onerror = null;
+          this.classList.remove("img-failed");
+          this.src = "images/a5635623.webp";
+        }
+      };
+      detImgEl.src = safeUrl(l.image);
+      document.getElementById("det-name").textContent = l.name;
+      document.getElementById("det-village").textContent = l.village;
+      document.getElementById("det-verified").classList.toggle("hidden", !l.verified);
+      document.getElementById("det-24h").classList.toggle("hidden", !l.open24h);
+      document.getElementById("det-meta").textContent = `${l.category} • ${l.address} • ${l.hours}`;
+
+      document.getElementById("det-stat-views").textContent = l.views;
+      document.getElementById("det-stat-clicks").textContent = l.clicks;
+      document.getElementById("det-stat-rating").textContent = avgRating(l) ? `★ ${avgRating(l).toFixed(1)}` : "جديد";
+
+      const offerBox = document.getElementById("det-offer-box");
+      offerBox.classList.toggle("hidden", !l.offer);
+      offerBox.textContent = l.offer ? `🔥 عرض حالي: ${l.offer}` : "";
+
+      const claimBar = document.getElementById("det-claim-bar");
+      const sourceText = document.getElementById("det-source-text");
+      const claimBtn = document.getElementById("btn-det-claim-owner");
+      if (l.ownerClaimed) {
+        claimBar.classList.remove("hidden");
+        sourceText.textContent = "✓ صفحة مرتبطة بحساب مالك موثّق";
+        claimBtn.classList.add("hidden");
+      } else {
+        claimBar.classList.remove("hidden");
+        sourceText.textContent = l.source ? `المصدر: ${l.source}${l.phone ? "" : " (الهاتف بانتظار استكماله)"}` : "بيانات قابلة للإدارة من المالك عبر حسابه";
+        claimBtn.classList.remove("hidden");
+        claimBtn.onclick = () => {
+          closeDetailModal();
+          const clIn = document.getElementById("cl-in");
+          const clForm = document.getElementById("cl-form");
+          if (clForm) {
+            clForm.hidden = false;
+            clForm.scrollIntoView({ behavior: "smooth", block: "center" });
+            showToast("سجّل دخولك بحسابك ثم تواصل مع الإدارة لربط الصفحة بك");
+          } else if (clIn) {
+            clIn.click();
+          } else {
+            showToast("تواصل مع الإدارة عبر واتساب لربط هذه الصفحة بحسابك");
+          }
+        };
+      }
+
+      const wa = document.getElementById("det-wa-btn");
+      const call = document.getElementById("det-call-btn");
+      const canWaDet = supportsWhatsApp(l.phone);
+      const canCallDet = hasValidPhone(l.phone);
+      wa.classList.toggle("hidden", !canWaDet);
+      call.classList.toggle("hidden", !canCallDet);
+      wa.href = canWaDet ? waLink(l.phone, `مرحباً، وصلت لكم عبر منصة ${state.settings.brandName || "جارك"} بخصوص: ${l.name}`) : "#";
+      call.href = canCallDet ? `tel:${cleanDigits(l.phone)}` : "#";
+      wa.onclick = () => { l.clicks = (Number(l.clicks) || 0) + 1; if (window.GARAK_CLOUD?.bumpMetric) window.GARAK_CLOUD.bumpMetric(l.id, "click"); saveState(); document.getElementById("det-stat-clicks").textContent = l.clicks; };
+      call.onclick = () => { l.clicks = (Number(l.clicks) || 0) + 1; if (window.GARAK_CLOUD?.bumpMetric) window.GARAK_CLOUD.bumpMetric(l.id, "click"); saveState(); document.getElementById("det-stat-clicks").textContent = l.clicks; };
+
+      const shareMsg = buildShareMessage(l);
+      document.getElementById("det-wa-share-btn").href = `https://wa.me/?text=${encodeURIComponent(shareMsg)}`;
+      document.getElementById("btn-share-detail").onclick = async () => {
+        const detailUrl = `${window.location.origin}${window.location.pathname}?id=${encodeURIComponent(l.id)}`;
+        if (navigator.share) {
+          try {
+            await navigator.share({ title: l.name || "جارك", text: shareMsg });
+            return;
+          } catch (err) {
+            if (err && err.name === "AbortError") return;
+          }
+        }
+        copyText(shareMsg, "تم نسخ بطاقة النشاط للمشاركة ✓");
+      };
+      const _detDelivBtn = document.getElementById("det-delivery-btn");
+      if (_detDelivBtn) {
+        _detDelivBtn.onclick = () => {
+          closeDetailModal();
+          const lidEl = document.getElementById("deliv-listing-id");
+          const pickEl = document.getElementById("deliv-pickup");
+          if (lidEl) lidEl.value = l.id || "";
+          if (pickEl) pickEl.value = l.name || "";
+          switchMode("delivery");
+          setTimeout(() => document.getElementById("form-delivery-order")?.scrollIntoView({ behavior: "smooth", block: "start" }), 120);
+        };
+      }
+
+      const itemSearch = document.getElementById("det-item-search");
+      itemSearch.value = "";
+      itemSearch.classList.toggle("hidden", l.items.length < 3);
+      renderDetailItems(l);
+
+      const shownReviews = l.reviews.filter(r => r.approved !== false);
+      document.getElementById("det-reviews").innerHTML = shownReviews.length
+        ? shownReviews.map(r => `<div class="bg-white border border-zinc-200 rounded-xl p-2.5 text-xs"><div class="flex justify-between font-bold"><span>${esc(r.author)}</span><span class="text-amber-500">${"★".repeat(r.stars)}</span></div><p class="text-zinc-600 mt-0.5">${esc(r.text)}</p></div>`).join("")
+        : `<p class="text-xs text-zinc-400">كن أول من يقيّم هذا النشاط!</p>`;
+
+      // Live Check-in button inside detail modal (shown ONLY to owner or admin!)
+      const statsBar = document.getElementById("det-stats-bar");
+      if (statsBar) {
+        const oldCheck = document.getElementById("live-checkin-wrap");
+        if (oldCheck) oldCheck.remove();
+        const isLive = isLiveNow(l);
+        const canCheckIn = !!(window.GARAK_CLOUD?.enabled && (window.GARAK_CLOUD.isAdmin || (window.GARAK_CLOUD.user && l._owner === window.GARAK_CLOUD.user.id)));
+        if (canCheckIn || isLive) {
+          const wrap = document.createElement("div");
+          wrap.id = "live-checkin-wrap";
+          wrap.className = "rounded-2xl border border-emerald-200/80 bg-emerald-50/70 px-3 py-2.5 flex flex-wrap items-center justify-between gap-2";
+          wrap.innerHTML = `
+            <div class="text-xs ${isLive ? 'text-emerald-800 font-bold' : 'text-zinc-700 font-semibold'}">
+              ${isLive ? `🟢 مؤكد إنه مفتوح ومتاح (${esc(timeAgoAr(l.lastActiveAt))})` : 'صاحب النشاط؟ أكّد إنك فاتح الآن لتظهر أول واحد!'}
+            </div>
+            ${canCheckIn ? `<button id="btn-live-checkin" type="button" class="px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-black shadow-sm transition whitespace-nowrap">✓ أنا متاح الآن</button>` : ''}
+          `;
+          statsBar.after(wrap);
+          const checkBtn = wrap.querySelector("#btn-live-checkin");
+          if (checkBtn) {
+            checkBtn.onclick = async () => {
+              const iso = new Date().toISOString();
+              if (window.GARAK_CLOUD?.enabled && window.GARAK_CLOUD?.checkIn) {
+                const res = await window.GARAK_CLOUD.checkIn(l.id, iso);
+                if (!res?.ok) {
+                  showToast("تعذّر التحديث: " + (res?.error || "تأكد من تسجيل الدخول بحساب المالك"));
+                  return;
+                }
+              }
+              l.lastActiveAt = iso;
+              saveState();
+              showToast("تم تأكيد تواجدك! نشاطك الآن في أول الصفحة 🎉");
+              renderDirectory();
+              openDetail(l.id, true);
+            };
+          }
+        }
+      }
+      document.getElementById("modal-detail").classList.remove("hidden");
+      lucide.createIcons();
+    }
+
+    function renderProvider() {
+      const gate = document.getElementById("prov-auth-gate");
+      const ws = document.getElementById("prov-authed-workspace");
+      if (!ownerSession && window.GARAK_CLOUD?.isAdmin) {
+        ownerSession = {
+          isAdmin: true,
+          listingIds: (state.listings || []).map(x => x.id),
+          phoneRaw: window.GARAK_CLOUD.user?.email || "مشرف"
+        };
+      }
+      if (!ownerSession) {
+        const loginBtn = document.getElementById("btn-owner-cloud-login");
+        const signedInUser = window.GARAK_CLOUD?.user?.email;
+        if (loginBtn) {
+          loginBtn.textContent = signedInUser
+            ? `مسجّل كـ ${signedInUser} — اضغط لإضافة نشاط أو التبديل`
+            : "سجّل الدخول بحسابك";
+        }
+        gate.classList.remove("hidden");
+        ws.classList.add("hidden");
+        lucide.createIcons();
+        return;
+      }
+      gate.classList.add("hidden");
+      ws.classList.remove("hidden");
+
+      const allowed = ownerSession.isAdmin
+        ? state.listings
+        : state.listings.filter(x => ownerSession.listingIds.includes(x.id));
+      document.getElementById("prov-session-label").textContent = ownerSession.isAdmin
+        ? "وضع الإدارة الكاملة — يمكنك التحكم في جميع الصفحات"
+        : `مالك موثّق (${ownerSession.phoneRaw}) — تحكّم حصري في صفحتك فقط`;
+
+      const sel = document.getElementById("prov-listing-select");
+      if (!selectedProvId || !allowed.some(l => l.id === selectedProvId)) selectedProvId = allowed[0] ? allowed[0].id : null;
+      sel.innerHTML = allowed.map(l => `<option value="${l.id}" ${l.id === selectedProvId ? "selected" : ""}>${esc(l.name)} (${esc(l.village)})</option>`).join("");
+      sel.parentElement.classList.toggle("hidden", allowed.length <= 1 && !ownerSession.isAdmin);
+      const l = allowed.find(x => x.id === selectedProvId);
+      if (!l) return;
+
+      document.getElementById("prov-plan-badge").textContent = `باقة: ${l.plan}${l.verified ? " • موثق ✓" : ""}`;
+      document.getElementById("prov-kpi-views").textContent = l.views;
+      document.getElementById("prov-kpi-clicks").textContent = l.clicks;
+      document.getElementById("prov-kpi-ctr").textContent = l.views ? `${Math.round((l.clicks / l.views) * 100)}%` : "0%";
+      document.getElementById("prov-kpi-items").textContent = l.items.length;
+      document.getElementById("prov-deal-input").value = l.offer || "";
+      document.getElementById("prov-cover-preview").src = safeUrl(l.image);
+      document.getElementById("edit-biz-phone").value = l.phone || "";
+      document.getElementById("edit-biz-hours").value = l.hours || "";
+      document.getElementById("edit-biz-address").value = l.address || "";
+
+      document.getElementById("prov-items-list").innerHTML = l.items.map((it, idx) => `
+        <li class="flex items-center justify-between py-2.5 gap-2">
+          <div class="flex items-center gap-2.5 min-w-0">
+            ${it.image ? `<img src="${esc(safeUrl(it.image))}" alt="${esc(it.name)}" loading="lazy" class="w-10 h-10 rounded-lg object-cover border border-zinc-200 shrink-0">` : `<div class="w-10 h-10 rounded-lg bg-zinc-100 flex items-center justify-center text-zinc-400 shrink-0 text-xs font-bold">صورة</div>`}
+            <div class="min-w-0">
+              <p class="font-bold text-zinc-950 truncate">${esc(it.name)}</p>
+              <p class="text-xs font-black text-amber-700">${esc(it.price)}${it.desc ? ` <span class="font-normal text-zinc-500">• ${esc(it.desc)}</span>` : ''}</p>
+            </div>
+          </div>
+          <div class="flex items-center gap-2 shrink-0">
+            <button type="button" class="btn-edit-item px-2.5 py-1 rounded-lg bg-amber-50 border border-amber-200 text-amber-800 text-xs font-black hover:bg-amber-100" data-idx="${idx}">تعديل</button>
+            <button type="button" class="btn-del-item w-7 h-7 rounded-lg bg-red-50 text-red-600 font-black hover:bg-red-100" data-idx="${idx}" title="حذف">×</button>
+          </div>
+        </li>
+      `).join("");
+
+      document.querySelectorAll(".btn-edit-item").forEach(b => b.addEventListener("click", () => {
+        const idx = Number(b.dataset.idx);
+        const it = l.items[idx]; if (!it) return;
+        editingItemIdx = idx;
+        pendingItemPhoto = it.image || null;
+        document.getElementById("item-name").value = it.name || "";
+        document.getElementById("item-price").value = it.price || "";
+        document.getElementById("item-desc").value = it.desc || "";
+        document.getElementById("item-form-title").textContent = `تعديل: ${it.name}`;
+        document.getElementById("btn-submit-item").textContent = "حفظ التعديلات ✓";
+        document.getElementById("btn-cancel-item-edit").classList.remove("hidden");
+        updateItemPhotoPreview(pendingItemPhoto);
+        document.getElementById("item-name").focus();
+      }));
+
+      document.querySelectorAll(".btn-del-item").forEach(b => b.addEventListener("click", () => {
+        const idx = Number(b.dataset.idx);
+        l.items.splice(idx, 1);
+        if (editingItemIdx === idx) resetItemForm();
+        saveState(); renderProvider(); showToast("تم حذف الصنف");
+      }));
+      lucide.createIcons();
+    }
+
+    function renderAdmin() {
+      const mrr = state.listings.reduce((a, l) => a + (PLAN_PRICES[l.plan] || 0), 0);
+      const views = state.listings.reduce((a, l) => a + l.views, 0);
+      const clicks = state.listings.reduce((a, l) => a + l.clicks, 0);
+      const coveredUnits = ABU_HAMMAD_UNITS.filter(u => state.listings.some(l => u.villages.includes(l.village))).length;
+
+      document.getElementById("adm-kpi-mrr").textContent = `${mrr.toLocaleString("en-US")} ج.م`;
+      document.getElementById("adm-kpi-listings").textContent = state.listings.length;
+      document.getElementById("adm-kpi-views").textContent = views.toLocaleString("en-US");
+      document.getElementById("adm-kpi-clicks").textContent = clicks.toLocaleString("en-US");
+      document.getElementById("adm-kpi-coverage").textContent = `${coveredUnits} من ${ABU_HAMMAD_UNITS.length}`;
+
+      const vills = [...new Set(state.listings.map(l => l.village))];
+      const vViews = vills.map(v => state.listings.filter(l => l.village === v).reduce((a, x) => a + x.views, 0));
+      const vClicks = vills.map(v => state.listings.filter(l => l.village === v).reduce((a, x) => a + x.clicks, 0));
+
+      const cats = [...new Set(state.listings.map(l => l.category))];
+      ensureChartJs().then(() => {
+        if (!window.Chart) return;
+        const cv = document.getElementById("chart-villages");
+        const cc = document.getElementById("chart-cats");
+        if (cv) {
+          if (chartVillages) chartVillages.destroy();
+          chartVillages = new Chart(cv, {
+            type: "bar",
+            data: { labels: vills, datasets: [{ label: "مشاهدات", data: vViews, backgroundColor: "#18181B", borderRadius: 8 }, { label: "نقرات واتساب/اتصال", data: vClicks, backgroundColor: "#FFD100", borderRadius: 8 }] },
+            options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: "bottom" } } }
+          });
+        }
+        if (cc) {
+          if (chartCats) chartCats.destroy();
+          chartCats = new Chart(cc, {
+            type: "doughnut",
+            data: { labels: cats, datasets: [{ data: cats.map(c => state.listings.filter(l => l.category === c).length), backgroundColor: ["#FFD100", "#18181B", "#10B981", "#F59E0B", "#3B82F6", "#8B5CF6", "#EC4899"] }] },
+            options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: "bottom" } } }
+          });
+        }
+      }).catch(() => {});
+
+      renderAdminContent();
+    }
+
+    function updateAdmBadges() {
+      const setB = (id, n) => {
+        const el = document.getElementById(id);
+        if (!el) return;
+        el.textContent = n;
+        el.classList.toggle("hidden", n <= 0);
+      };
+      const openOrd = (typeof deliveryOrdersData !== "undefined" ? deliveryOrdersData : []).filter(o => o.status === "new" || o.status === "accepted" || o.status === "on_the_way").length;
+      const pendCour = (typeof couriersData !== "undefined" ? couriersData : []).filter(c => !c.approved).length;
+      const pendRev = (state.listings || []).reduce((n, l) => n + (l.reviews || []).filter(r => r.approved === false).length, 0)
+        + (typeof courierReviewsData !== "undefined" ? courierReviewsData : []).filter(r => !r.approved).length;
+      setB("adm-orders-count", openOrd);
+      setB("adm-couriers-count", pendCour);
+      setB("adm-reviews-count", pendRev);
+      if (typeof updateNotifBadges === "function") updateNotifBadges();
+    }
+
+    function renderAdminContent() {
+      const q = admSearch.trim().toLowerCase();
+      let list = state.listings.filter(l => !q || `${l.name} ${l.category} ${l.village} ${l.plan}`.toLowerCase().includes(q));
+      list = [...list].sort((a, b) => {
+        const av = a[admSort.key] ?? ""; const bv = b[admSort.key] ?? "";
+        if (typeof av === "number") return admSort.dir === "asc" ? av - bv : bv - av;
+        return admSort.dir === "asc" ? String(av).localeCompare(String(bv), "ar") : String(bv).localeCompare(String(av), "ar");
+      });
+
+      document.getElementById("tbody-listings").innerHTML = list.map(l => `
+        <tr class="hover:bg-amber-50/40">
+          <td class="px-4 py-3 font-bold text-zinc-950">${esc(l.name)}</td>
+          <td class="px-4 py-3"><span class="inline-block bg-amber-50 text-amber-900 px-2 py-0.5 rounded-lg font-bold">${esc(l.category)}</span></td>
+          <td class="px-4 py-3"><span class="inline-block bg-zinc-100 text-zinc-800 px-2.5 py-0.5 rounded-full font-bold">${esc(l.village)}</span></td>
+          <td class="px-4 py-3 font-black">${esc(Number(l.views) || 0)}</td>
+          <td class="px-4 py-3 font-black text-emerald-700">${esc(Number(l.clicks) || 0)}</td>
+          <td class="px-4 py-3">
+            <select class="sel-plan rounded-lg border border-zinc-300 px-2 py-1 font-bold bg-white" data-id="${l.id}">
+              ${Object.keys(PLAN_PRICES).map(p => `<option value="${p}" ${l.plan === p ? "selected" : ""}>${p} (${PLAN_PRICES[p]} ج.م)</option>`).join("")}
+            </select>
+          </td>
+          <td class="px-4 py-3"><button class="btn-verify px-2.5 py-1 rounded-lg border text-xs font-bold ${l.verified ? 'bg-blue-50 border-blue-200 text-blue-700' : 'border-zinc-300 text-zinc-500'}" data-id="${l.id}">${l.verified ? "موثق ✓" : "توثيق"}</button></td>
+          <td class="px-4 py-3">${l.ownerClaimed ? `<button class="btn-reset-claim px-2 py-1 rounded-lg bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs font-bold whitespace-nowrap" data-id="${esc(l.id)}" title="اضغط لفك القفل وإعادة ضبط الملكية">مُرتبط ✓ (فك)</button>` : `<button class="btn-assign-owner px-2 py-1 rounded-lg bg-blue-50 border border-blue-200 text-blue-800 text-xs font-bold whitespace-nowrap" data-id="${esc(l.id)}" data-name="${esc(l.name)}">ربط بمالك</button>`}</td>
+          <td class="px-4 py-3">${
+            l._cloud && l._approved === false
+              ? `<button class="btn-approve px-2.5 py-1 rounded-lg border text-xs font-bold bg-amber-50 border-amber-300 text-amber-900" data-id="${esc(l.id)}">⏳ بانتظار الموافقة</button>`
+              : !l._cloud && window.GARAK_CLOUD?.enabled
+                ? `<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg border text-xs font-bold bg-amber-50 border-amber-200 text-amber-900" title="محفوظ على جهازك فقط — أعد المحاولة عند توفر الإنترنت">⚠ محلي فقط</span>`
+                : `<button class="btn-active px-2.5 py-1 rounded-lg border text-xs font-bold ${l.active ? 'bg-emerald-50 border-emerald-200 text-emerald-700' : 'bg-red-50 border-red-200 text-red-700'}" data-id="${esc(l.id)}">${l.active ? "✓ منشور ونشط" : "موقوف"}</button>`
+          }</td>
+          <td class="px-4 py-3 flex items-center gap-1.5">
+            <button class="btn-adm-edit-biz px-2 py-1 rounded-lg bg-zinc-950 text-[#FFD100] text-xs font-bold" data-id="${l.id}">إدارة</button>
+            <button class="btn-adm-del-biz px-2 py-1 rounded-lg bg-red-50 text-red-600 border border-red-200 text-xs font-black" data-id="${l.id}">×</button>
+          </td>
+        </tr>
+      `).join("");
+
+      document.getElementById("tfoot-listings").innerHTML = `<tr><td colspan="3" class="px-4 py-3">الإجمالي (${list.length} نشاط)</td><td class="px-4 py-3">${list.reduce((a, l) => a + (Number(l.views) || 0), 0)}</td><td class="px-4 py-3 text-emerald-800">${list.reduce((a, l) => a + (Number(l.clicks) || 0), 0)}</td><td colspan="5" class="px-4 py-3 text-amber-800">MRR: ${list.reduce((a, l) => a + (PLAN_PRICES[l.plan] || 0), 0)} ج.م/شهر</td></tr>`;
+
+      document.querySelectorAll(".sel-plan").forEach(s => s.addEventListener("change", () => {
+        const l = state.listings.find(x => x.id === s.dataset.id); if (l) { l.plan = s.value; saveState(); renderAdmin(); showToast(`تم تحديث باقة ${l.name}`); }
+      }));
+      document.querySelectorAll(".btn-verify").forEach(b => b.addEventListener("click", () => {
+        const l = state.listings.find(x => x.id === b.dataset.id); if (l) { l.verified = !l.verified; saveState(); renderAdmin(); }
+      }));
+      document.querySelectorAll(".btn-approve").forEach(b => b.addEventListener("click", () => {
+        const l = state.listings.find(x => x.id === b.dataset.id);
+        if (l) { l._approved = true; l.active = true; saveState(); renderAdmin(); showToast(`تمت الموافقة على نشر ${l.name} ✓`); }
+      }));
+      document.querySelectorAll(".btn-active").forEach(b => b.addEventListener("click", () => {
+        const l = state.listings.find(x => x.id === b.dataset.id); if (l) { l.active = !l.active; saveState(); renderAdmin(); }
+      }));
+      document.querySelectorAll(".btn-assign-owner").forEach(b => b.addEventListener("click", async () => {
+        const email = prompt(`أدخل البريد الإلكتروني المسجل لصاحب «${b.dataset.name}»:`);
+        if (!email || !email.trim()) return;
+        const cleanEmail = email.trim().toLowerCase();
+        if (!window.GARAK_CLOUD?.enabled || !window.GARAK_CLOUD?.assignOwner) {
+          showToast("ربط الملكية متاح في الوضع السحابي للمشرف فقط");
+          return;
+        }
+        const res = await window.GARAK_CLOUD.assignOwner(b.dataset.id, cleanEmail);
+        if (!res?.ok) {
+          showToast("تعذّر ربط الملكية: " + (res?.error || "يرجى المحاولة لاحقاً أو التواصل مع الإدارة"));
+          return;
+        }
+        const l = state.listings.find(x => x.id === b.dataset.id);
+        if (l) l.ownerClaimed = true;
+        saveState();
+        renderAdminContent();
+        showToast(`تم ربط «${b.dataset.name}» بحساب ${cleanEmail} بنجاح ✓`);
+      }));
+      document.querySelectorAll(".btn-reset-claim").forEach(b => b.addEventListener("click", () => {
+        const l = state.listings.find(x => x.id === b.dataset.id);
+        if (l) { l.ownerClaimed = false; l.ownerPinHash = null; l.ownerSalt = null; saveState(); renderAdminContent(); showToast(`تم فك قفل ملكية ${l.name} — يمكن للمالك التوثيق من جديد`); }
+      }));
+      document.querySelectorAll(".btn-adm-edit-biz").forEach(b => b.addEventListener("click", () => {
+        ownerSession = { phoneNorm: "admin", phoneRaw: "الإدارة", listingIds: [], isAdmin: true };
+        selectedProvId = b.dataset.id;
+        switchMode("provider");
+        document.getElementById("prov-tab-manage").click();
+      }));
+      document.querySelectorAll(".btn-adm-del-biz").forEach(b => b.addEventListener("click", () => {
+        const delId = b.dataset.id;
+        if (!Array.isArray(state.deletedSeedIds)) state.deletedSeedIds = [];
+        if (String(delId).startsWith("ab") && !state.deletedSeedIds.includes(delId)) {
+          state.deletedSeedIds.push(delId);
+        }
+        state.listings = state.listings.filter(x => x.id !== delId);
+        saveState(); populateDropdowns(); renderAdmin(); showToast("تم حذف النشاط نهائياً من الدليل");
+      }));
+
+      // Official 9 Local Units Expansion Panel (clickable to filter!)
+      // Notifications Log inside Admin Dashboard
+      const pNotifs = document.getElementById("panel-notifs");
+      if (pNotifs) {
+        pNotifs.innerHTML = (state.notifications || []).length
+          ? (state.notifications || []).map(notifCardHtml).join("")
+          : `<p class="text-xs text-zinc-400 text-center py-6">لا توجد إشعارات مسجلة بعد.</p>`;
+        bindNotifCardClicks(pNotifs);
+      }
+
+      document.getElementById("panel-units").innerHTML = ABU_HAMMAD_UNITS.map((u, idx) => {
+        const count = state.listings.filter(l => u.villages.includes(l.village)).length;
+        return `
+          <div class="unit-card p-4 rounded-2xl border ${count > 0 ? 'border-emerald-300 bg-emerald-50/40' : 'border-zinc-200 bg-zinc-50/60'} space-y-2 cursor-pointer hover:border-amber-400 transition" data-idx="${idx}">
+            <div class="flex items-center justify-between">
+              <h4 class="font-black text-sm text-zinc-950">وحدة ${esc(u.unit)}</h4>
+              <span class="text-xs font-black px-2 py-0.5 rounded-full ${count > 0 ? 'bg-emerald-600 text-white' : 'bg-zinc-200 text-zinc-600'}">${count > 0 ? `${count} نشاط` : "فرصة توسع"}</span>
+            </div>
+            <p class="text-xs text-zinc-600 leading-relaxed">القرى: ${u.villages.map(esc).join(" • ")}</p>
+          </div>
+        `;
+      }).join("");
+      document.querySelectorAll(".unit-card").forEach(card => card.addEventListener("click", () => {
+        const u = ABU_HAMMAD_UNITS[Number(card.dataset.idx)];
+        if (u && u.villages[0]) {
+          selVillage = u.villages[0];
+          switchMode("directory");
+          showToast(`تم الانتقال لقرى وحدة ${u.unit}`);
+        }
+      }));
+
+      const allRevs = state.listings.flatMap(l => l.reviews.map((r, rIdx) => ({ shopId: l.id, shop: l.name, rIdx, ...r })));
+      const pendingShopRevs = allRevs.filter(r => r.approved === false).length;
+      const allCrevsList = (typeof courierReviewsData !== "undefined" ? courierReviewsData : []);
+      const pendingCrevsList = allCrevsList.filter(r => !r.approved);
+      const approvedCrevsList = allCrevsList.filter(r => r.approved);
+      const shopRevsHtml = allRevs.length
+        ? allRevs.map(r => `<div class="p-3 rounded-xl border ${r.approved === false ? "border-amber-300 bg-amber-50" : "border-zinc-200 bg-zinc-50"} text-xs flex justify-between items-center gap-2"><div class="min-w-0"><strong>${esc(r.shop)}</strong> — ${esc(r.author)} <span class="text-amber-600">${"★".repeat(Number(r.stars) || 0)}</span><p class="text-zinc-600 mt-0.5">${esc(r.text)}</p></div><div class="flex gap-2 shrink-0">${r.approved === false ? `<button class="btn-ok-rev px-3 py-1.5 rounded-lg bg-emerald-600 text-white font-black" data-sid="${esc(r.shopId)}" data-ridx="${r.rIdx}">اعتماد</button>` : ""}<button class="btn-del-rev px-3 py-1.5 rounded-lg bg-red-50 border border-red-200 text-red-700 font-black" data-sid="${esc(r.shopId)}" data-ridx="${r.rIdx}">حذف</button></div></div>`).join("")
+        : `<p class="text-xs text-zinc-400 text-center py-4">لا توجد تقييمات أنشطة بعد.</p>`;
+      const courierRevsHtml = allCrevsList.length
+        ? [...pendingCrevsList, ...approvedCrevsList].map(r => {
+            const cour = (typeof couriersData !== "undefined" ? couriersData : []).find(x => x.id === r.courier_id);
+            const isPend = !r.approved;
+            return `<div class="p-3 rounded-xl border ${isPend ? "border-amber-300 bg-amber-50" : "border-zinc-200 bg-zinc-50"} text-xs flex justify-between items-center gap-2"><div class="min-w-0"><strong>🛵 ${esc(cour?.name || "مندوب")}</strong> — ${esc(r.author)} <span class="text-amber-600">${"★".repeat(Number(r.stars) || 0)}</span>${r.text ? `<p class="text-zinc-600 mt-0.5">${esc(r.text)}</p>` : ""}</div><div class="flex gap-2 shrink-0">${isPend ? `<button type="button" data-panel-crev-ok="${esc(r.id)}" class="px-3 py-1.5 rounded-lg bg-emerald-600 text-white font-black">اعتماد</button>` : ""}<button type="button" data-panel-crev-del="${esc(r.id)}" class="px-3 py-1.5 rounded-lg bg-red-50 border border-red-200 text-red-700 font-black">حذف</button></div></div>`;
+          }).join("")
+        : `<p class="text-xs text-zinc-400 text-center py-4">لا توجد تقييمات مندوبين بعد.</p>`;
+      const revPanel = document.getElementById("panel-reviews");
+      revPanel.innerHTML = `
+        <div class="space-y-2">
+          <div class="adm-rev-section-head"><span>🛵 تقييمات المندوبين بانتظار المراجعة</span><span class="adm-tab-badge ${pendingCrevsList.length ? 'adm-tab-badge-amber' : 'bg-zinc-200 text-zinc-600'}">${pendingCrevsList.length}</span></div>
+          ${courierRevsHtml}
+        </div>
+        <div class="space-y-2">
+          <div class="adm-rev-section-head"><span>🏪 تقييمات الأنشطة والمحلات</span><span class="adm-tab-badge ${pendingShopRevs ? 'adm-tab-badge-red' : 'bg-zinc-200 text-zinc-600'}">${pendingShopRevs || allRevs.length}</span></div>
+          ${shopRevsHtml}
+        </div>`;
+      revPanel.querySelectorAll("[data-panel-crev-ok]").forEach(b => b.onclick = async () => {
+        const res = await window.GARAK_CLOUD?.approveCourierReview?.(b.dataset.panelCrevOk);
+        if (!res?.ok) return showToast("تعذّر الاعتماد: " + (res?.error || ""));
+        const r = courierReviewsData.find(x => x.id === b.dataset.panelCrevOk);
+        if (r) r.approved = true;
+        renderAdminContent(); renderDeliveryView(); showToast("تم اعتماد تقييم المندوب ✓");
+      });
+      revPanel.querySelectorAll("[data-panel-crev-del]").forEach(b => b.onclick = async () => {
+        const res = await window.GARAK_CLOUD?.deleteCourierReview?.(b.dataset.panelCrevDel);
+        if (!res?.ok) return showToast("تعذّر الحذف: " + (res?.error || ""));
+        courierReviewsData = courierReviewsData.filter(x => x.id !== b.dataset.panelCrevDel);
+        renderAdminContent(); renderDeliveryView(); showToast("تم حذف التقييم");
+      });
+      const moderate = async (b, approve) => {
+        const l = state.listings.find(x => x.id === b.dataset.sid);
+        const r = l?.reviews[Number(b.dataset.ridx)];
+        if (!r) return;
+        if (r.id && window.GARAK_CLOUD) {
+          const res = await window.GARAK_CLOUD.moderateReview(r.id, approve);
+          if (!res.ok) return showToast("لم يتم التنفيذ: " + res.error);
+        }
+        if (approve) r.approved = true; else l.reviews.splice(Number(b.dataset.ridx), 1);
+        saveState(); renderAdminContent(); showToast(approve ? "تم اعتماد التقييم" : "تم حذف التقييم");
+      };
+      document.querySelectorAll(".btn-ok-rev").forEach(b => b.addEventListener("click", () => moderate(b, true)));
+      document.querySelectorAll(".btn-del-rev").forEach(b => b.addEventListener("click", () => moderate(b, false)));
+
+      const s = { ...DEFAULT_SETTINGS, ...(state.settings || {}) };
+      document.getElementById("set-brand-name").value = s.brandName;
+      document.getElementById("set-brand-sub").value = s.brandSub;
+      document.getElementById("set-hero-title").value = s.heroTitle;
+      document.getElementById("set-banner-text").value = s.bannerText;
+      document.getElementById("set-banner-show").checked = Boolean(s.showBanner);
+      document.getElementById("set-price-featured").value = s.priceFeatured;
+      document.getElementById("set-price-verified").value = s.priceVerified;
+      document.getElementById("set-owner-wa").value = s.ownerWhatsApp || "201126630356";
+      document.getElementById("set-owner-email").value = s.ownerEmail || "tarek500500@gmail.com";
+      document.getElementById("set-notif-sound").checked = s.notifSound !== false;
+
+      document.getElementById("cms-custom-cats").innerHTML = (state.customCategories || []).length
+        ? state.customCategories.map((c, i) => `<span class="inline-flex items-center gap-1 bg-amber-50 border border-amber-200 px-2 py-0.5 rounded-full font-bold">${esc(c)} <button class="btn-rm-cat text-red-600" data-i="${i}">×</button></span>`).join("")
+        : `<span class="text-zinc-400">لا توجد مجالات مخصصة بعد.</span>`;
+      document.querySelectorAll(".btn-rm-cat").forEach(b => b.addEventListener("click", () => { state.customCategories.splice(Number(b.dataset.i), 1); saveState(); populateDropdowns(); renderAdminContent(); }));
+
+      document.getElementById("cms-custom-vills").innerHTML = (state.customVillages || []).length
+        ? state.customVillages.map((v, i) => `<span class="inline-flex items-center gap-1 bg-zinc-100 border border-zinc-200 px-2 py-0.5 rounded-full font-bold">${esc(v)} <button class="btn-rm-vill text-red-600" data-i="${i}">×</button></span>`).join("")
+        : `<span class="text-zinc-400">لا توجد قرى مخصصة بعد.</span>`;
+      document.querySelectorAll(".btn-rm-vill").forEach(b => b.addEventListener("click", () => { state.customVillages.splice(Number(b.dataset.i), 1); saveState(); populateDropdowns(); renderAdminContent(); }));
+
+      if (typeof updateAdmBadges === "function") updateAdmBadges();
+
+      document.querySelectorAll(".adm-tab-btn").forEach(x => x.classList.toggle("is-active", x.dataset.atab === activeAdminTab));
+      document.getElementById("adm-listings-toolbar")?.classList.toggle("hidden", activeAdminTab !== "listings");
+      document.getElementById("adm-table-scroll-hint")?.classList.toggle("hidden", activeAdminTab !== "listings");
+      document.getElementById("tbl-listings").classList.toggle("hidden", activeAdminTab !== "listings");
+      document.getElementById("panel-notifs").classList.toggle("hidden", activeAdminTab !== "notifs");
+      document.getElementById("panel-subs")?.classList.toggle("hidden", activeAdminTab !== "subs");
+      document.getElementById("panel-units").classList.toggle("hidden", activeAdminTab !== "units");
+      document.getElementById("panel-reviews").classList.toggle("hidden", activeAdminTab !== "reviews");
+      document.getElementById("panel-couriers")?.classList.toggle("hidden", activeAdminTab !== "couriers");
+      document.getElementById("panel-orders")?.classList.toggle("hidden", activeAdminTab !== "orders");
+      if (activeAdminTab === "couriers") renderAdminCouriers();
+      if (activeAdminTab === "orders") renderAdminOrders();
+      document.getElementById("panel-settings").classList.toggle("hidden", activeAdminTab !== "settings");
+    }
+
+    // Core Navigation & Directory Events
+    document.getElementById("brand-home-btn").addEventListener("click", () => switchMode("directory"));
+    document.querySelectorAll(".mode-btn, .mob-btn").forEach(b => b.addEventListener("click", () => switchMode(b.dataset.mode)));
+    document.getElementById("btn-ai-search").addEventListener("click", () => runAISearch(document.getElementById("ai-search-input").value));
+    document.getElementById("ai-search-input").addEventListener("keydown", e => { if (e.key === "Enter") runAISearch(e.target.value); else if (e.key === "Escape") hideSearchSuggest(); });
+    let _sugTimer;
+    document.getElementById("ai-search-input").addEventListener("input", e => {
+      clearTimeout(_sugTimer);
+      _sugTimer = setTimeout(() => renderSearchSuggest(e.target.value), 120);
+    });
+    document.getElementById("ai-search-input").addEventListener("focus", e => renderSearchSuggest(e.target.value));
+    document.addEventListener("click", e => {
+      if (!e.target.closest("#ai-search-input") && !e.target.closest("#ai-search-suggest") && !e.target.closest("#btn-ai-search")) hideSearchSuggest();
+    });
+    document.querySelectorAll(".ai-chip").forEach(c => c.addEventListener("click", () => { document.getElementById("ai-search-input").value = c.dataset.prompt; runAISearch(c.dataset.prompt); }));
+    document.getElementById("btn-clear-ai").addEventListener("click", () => { document.getElementById("ai-search-input").value = ""; runAISearch(""); });
+    document.getElementById("btn-reset-dir-filters").addEventListener("click", () => { selVillage = "all"; selCategory = "الكل"; favsOnly = false; only24hBtn = false; sortMode = "featured"; document.getElementById("dir-sort-select").value = "featured"; document.getElementById("ai-search-input").value = ""; runAISearch(""); });
+    document.getElementById("btn-empty-add-biz").addEventListener("click", () => { switchMode("provider"); document.getElementById("prov-tab-register").click(); });
+    document.getElementById("btn-cta-register-now").addEventListener("click", () => { switchMode("provider"); document.getElementById("prov-tab-register").click(); });
+    document.getElementById("btn-cta-ask-ai").addEventListener("click", openAIConcierge);
+    document.getElementById("dir-village-filter").addEventListener("change", e => { selVillage = e.target.value; renderDirectory(); });
+    document.getElementById("dir-sort-select").addEventListener("change", e => { sortMode = e.target.value; renderDirectory(); });
+    document.getElementById("btn-toggle-24h").addEventListener("click", () => { only24hBtn = !only24hBtn; renderDirectory(); });
+    document.getElementById("btn-toggle-favs-only").addEventListener("click", () => { favsOnly = !favsOnly; document.getElementById("btn-toggle-favs-only").classList.toggle("bg-rose-50", favsOnly); renderDirectory(); });
+    document.getElementById("btn-share-platform").addEventListener("click", async () => {
+      const shareUrl = window.location.origin + window.location.pathname;
+      const brand = state.settings.brandName || "جارك";
+      const text = [
+        `✨ *${brand} | Garak* — دليل الصوة وأبوحماد`,
+        ``,
+        `🔎 دوّر على أي محل أو صنايعي`,
+        `💬 كلّمه واتساب مباشرة *بدون عمولة*`,
+        `🛵 واطلب التوصيل لحد بابك`,
+        ``,
+        `🏪 عندك محل أو صنعة؟ ضيفه *مجاناً*`,
+        ``,
+        `👇 افتح من هنا:`,
+        shareUrl
+      ].join("\n");
+      if (navigator.share) {
+        try {
+          await navigator.share({ title: `${brand} | Garak — كل خدمات منطقتك`, text });
+          return;
+        } catch (err) {
+          if (err && err.name === "AbortError") return;
+        }
+      }
+      copyText(text, "تم نسخ رسالة الدعوة مع الرابط ✓");
+    });
+
+    // Voice Search (Web Speech API, graceful fallback)
+    document.getElementById("btn-voice-search").addEventListener("click", () => {
+      const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!SR) { showToast("البحث الصوتي غير مدعوم في هذا المتصفح — اكتب طلبك مباشرة"); return; }
+      const btn = document.getElementById("btn-voice-search");
+      try {
+        const rec = new SR();
+        rec.lang = "ar-EG";
+        rec.interimResults = false;
+        btn.classList.add("voice-active");
+        showToast("تكلّم الآن... مثال: صيدلية 24 ساعة");
+        rec.onresult = ev => {
+          const spoken = ev.results[0][0].transcript;
+          document.getElementById("ai-search-input").value = spoken;
+          runAISearch(spoken);
+        };
+        rec.onerror = () => showToast("لم ألتقط الصوت — جرّب الكتابة");
+        rec.onend = () => btn.classList.remove("voice-active");
+        rec.start();
+      } catch (e) { btn.classList.remove("voice-active"); showToast("تعذر تشغيل الميكروفون"); }
+    });
+
+    // AI Concierge Modal Events
+    document.getElementById("btn-open-ai-concierge-desk").addEventListener("click", openAIConcierge);
+    document.getElementById("btn-open-ai-concierge-mob").addEventListener("click", openAIConcierge);
+    document.getElementById("btn-close-ai-concierge").addEventListener("click", () => document.getElementById("modal-ai-concierge").classList.add("hidden"));
+    document.getElementById("form-ai-chat").addEventListener("submit", e => {
+      e.preventDefault();
+      const inp = document.getElementById("ai-chat-input");
+      sendAIChat(inp.value);
+      inp.value = "";
+    });
+    document.querySelectorAll(".ai-chat-quick").forEach(b => b.addEventListener("click", () => sendAIChat(b.dataset.q)));
+
+    // Detail Modal Events
+    document.getElementById("btn-close-detail").addEventListener("click", closeDetailModal);
+    document.getElementById("modal-detail")?.addEventListener("click", e => { if (e.target.id === "modal-detail") closeDetailModal(); });
+    document.getElementById("det-item-search").addEventListener("input", e => {
+      detItemFilter = e.target.value;
+      const l = state.listings.find(x => x.id === activeDetailId);
+      if (l) renderDetailItems(l);
+    });
+    let _liveAlertTimer = null;
+    function showLiveAlert(title, body, btnLabel, onAction) {
+      const el = document.getElementById("garak-live-alert");
+      if (!el) return;
+      document.getElementById("garak-live-alert-title").textContent = title || "";
+      document.getElementById("garak-live-alert-body").textContent = body || "";
+      const act = document.getElementById("garak-live-alert-act");
+      const cls = document.getElementById("garak-live-alert-close");
+      if (btnLabel && typeof onAction === "function") {
+        act.textContent = btnLabel;
+        act.style.display = "inline-flex";
+        act.onclick = () => { el.classList.remove("show"); clearTimeout(_liveAlertTimer); onAction(); };
+      } else {
+        act.style.display = "none";
+      }
+      cls.onclick = () => { el.classList.remove("show"); clearTimeout(_liveAlertTimer); };
+      el.classList.add("show");
+      playNotifChime();
+      clearTimeout(_liveAlertTimer);
+      _liveAlertTimer = setTimeout(() => el.classList.remove("show"), 8000);
+    }
+
+    function syncPendingReviewsToNotifs() {
+      if (!window.GARAK_CLOUD?.isAdmin) return;
+      const seenIds = new Set((state.notifications || []).map(n => n.revId).filter(Boolean));
+      let added = 0;
+      for (const l of (state.listings || [])) {
+        for (const r of (l.reviews || [])) {
+          if (r.approved === false && r.id && !seenIds.has(r.id)) {
+            state.notifications.unshift({
+              id: `rev-${r.id}`,
+              revId: r.id,
+              listingId: l.id,
+              type: "engage",
+              title: `تقييم بانتظار الموافقة (${r.stars} ★) على ${l.name}`,
+              detail: `${r.author}: ${r.text}`,
+              ts: new Date().toISOString(),
+              read: false
+            });
+            seenIds.add(r.id);
+            added++;
+          }
+        }
+      }
+      if (added > 0) {
+        if (state.notifications.length > 80) state.notifications = state.notifications.slice(0, 80);
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        updateNotifBadges();
+      }
+    }
+    let _chartJsPromise = null;
+    function ensureChartJs() {
+      if (window.Chart) return Promise.resolve();
+      if (_chartJsPromise) return _chartJsPromise;
+      _chartJsPromise = new Promise((resolve, reject) => {
+        const sc = document.createElement("script");
+        sc.src = "vendor/chart.js";
+        sc.async = true;
+        sc.onload = () => resolve();
+        sc.onerror = () => reject(new Error("chart.js failed to load"));
+        document.head.appendChild(sc);
+      });
+      return _chartJsPromise;
+    }
+
+    function refreshGlobalCounters() {
+      const totalViews = (state.listings || []).reduce((a, x) => a + (Number(x.views) || 0), 0);
+      const totalClicks = (state.listings || []).reduce((a, x) => a + (Number(x.clicks) || 0), 0);
+      const hViews = document.getElementById("hero-stat-views");
+      if (hViews) hViews.textContent = totalViews.toLocaleString("en-US");
+      const aViews = document.getElementById("adm-kpi-views");
+      if (aViews) aViews.textContent = totalViews.toLocaleString("en-US");
+      const aClicks = document.getElementById("adm-kpi-clicks");
+      if (aClicks) aClicks.textContent = totalClicks.toLocaleString("en-US");
+    }
+    function openCloudLoginForm(msg) {
+      closeDetailModal();
+      document.getElementById("modal-profile")?.classList.add("hidden");
+      const clForm = document.getElementById("cl-form");
+      if (clForm) {
+        clForm.hidden = false;
+        clForm.scrollIntoView({ behavior: "smooth", block: "center" });
+        setTimeout(() => document.getElementById("cl-mail")?.focus(), 250);
+      } else {
+        document.getElementById("cl-in")?.click();
+      }
+      if (msg) showToast(msg);
+    }
+    document.getElementById("form-add-review").addEventListener("submit", async e => {
+      e.preventDefault();
+      const l = state.listings.find(x => x.id === activeDetailId); if (!l) return;
+      const rAuthor = state.profile ? state.profile.name : (window.GARAK_CLOUD?.user?.email?.split("@")[0] || "مستخدم");
+      const rStars = Number(document.getElementById("rev-stars").value);
+      const rText = document.getElementById("rev-comment").value.trim();
+      const rev = { author: rAuthor, stars: rStars, text: rText };
+      if (window.GARAK_CLOUD?.enabled) {
+        if (!window.GARAK_CLOUD.user) {
+          openCloudLoginForm("سجّل دخولك أولاً لإرسال تقييمك");
+          return;
+        }
+        const res = await window.GARAK_CLOUD.addReview(l.id, rev);
+        if (!res?.ok) {
+          showToast("تعذّر حفظ التقييم: " + (res?.error || "حاول مرة أخرى"));
+          return;
+        }
+        e.target.reset();
+        showLiveAlert(
+          "تم استلام تقييمك بنجاح",
+          `تقييمك (${rStars} ★) على «${l.name}» وصل للإدارة وسيظهر للجميع فور اعتماده.`,
+          "حسناً",
+          () => {}
+        );
+        return;
+      }
+      l.reviews.unshift(rev);
+      pushNotification("engage", `تقييم جديد (${rStars} ★) على ${l.name}`, `بواسطة ${rAuthor}: ${rText}`, { listingId: l.id });
+      saveState(); e.target.reset(); openDetail(l.id, true); showToast("شكراً لتقييمك!");
+    });
+
+    // Provider Events
+    document.getElementById("btn-copy-ai-promo").addEventListener("click", () => {
+      const l = state.listings.find(x => x.id === selectedProvId);
+      if (!l) return;
+      const promo = `🔥 لأهالي *${l.village}* والقرى المجاورة!\n\n✨ *${l.name}* متاح الآن على منصة *${state.settings.brandName || "جارك"}*\n${l.offer ? `🎁 العرض الحالي: ${l.offer}\n` : ""}📍 العنوان: ${l.address}\n⏰ المواعيد: ${l.hours}\n${l.items.slice(0, 3).map(i => `• ${i.name} — ${i.price}`).join("\n")}\n\n📲 تواصل واتساب أو اتصال مباشرة: ${l.phone}`;
+      copyText(promo, "تم نسخ إعلان ذكي جاهز للنشر في جروبات القرية ✓");
+    });
+
+    document.getElementById("prov-tab-manage").addEventListener("click", () => {
+      document.getElementById("prov-tab-manage").className = "px-3 py-2 rounded-xl text-xs sm:text-sm font-bold bg-zinc-950 text-[#FFD100] whitespace-nowrap";
+      document.getElementById("prov-tab-register").className = "px-3 py-2 rounded-xl text-xs sm:text-sm font-bold text-zinc-700 whitespace-nowrap";
+      document.getElementById("prov-panel-manage").classList.remove("hidden");
+      document.getElementById("prov-panel-register").classList.add("hidden");
+      renderProvider();
+    });
+    document.getElementById("prov-tab-register").addEventListener("click", () => {
+      document.getElementById("prov-tab-register").className = "px-3 py-2 rounded-xl text-xs sm:text-sm font-bold bg-zinc-950 text-[#FFD100] whitespace-nowrap";
+      document.getElementById("prov-tab-manage").className = "px-3 py-2 rounded-xl text-xs sm:text-sm font-bold text-zinc-700 whitespace-nowrap";
+      document.getElementById("prov-panel-register").classList.remove("hidden");
+      document.getElementById("prov-panel-manage").classList.add("hidden");
+    });
+    document.getElementById("prov-listing-select").addEventListener("change", e => { selectedProvId = e.target.value; renderProvider(); });
+
+    function updateItemPhotoPreview(dataUrl) {
+      const wrap = document.getElementById("item-photo-preview-wrap");
+      const clr = document.getElementById("btn-clear-item-photo");
+      if (dataUrl) {
+        wrap.innerHTML = `<img src="${dataUrl}" alt="" class="w-full h-full object-cover">`;
+        clr.classList.remove("hidden");
+      } else {
+        wrap.innerHTML = `<i data-lucide="image-plus" class="w-5 h-5 text-zinc-400"></i>`;
+        clr.classList.add("hidden");
+        lucide.createIcons();
+      }
+    }
+
+    function resetItemForm() {
+      editingItemIdx = null;
+      pendingItemPhoto = null;
+      document.getElementById("form-add-item").reset();
+      document.getElementById("item-form-title").textContent = "إضافة منتج أو خدمة أو عرض";
+      document.getElementById("btn-submit-item").textContent = "إضافة لصفحتي";
+      document.getElementById("btn-cancel-item-edit").classList.add("hidden");
+      updateItemPhotoPreview(null);
+    }
+
+    document.getElementById("btn-cancel-item-edit").addEventListener("click", resetItemForm);
+    document.getElementById("btn-clear-item-photo").addEventListener("click", () => { pendingItemPhoto = null; updateItemPhotoPreview(null); });
+
+    document.getElementById("item-photo-input").addEventListener("change", e => {
+      const f = e.target.files[0]; if (!f) return;
+      compressImageFile(f, 520, 0.76, dataUrl => { pendingItemPhoto = dataUrl; updateItemPhotoPreview(dataUrl); showToast("تم تجهيز الصورة وضغطها ✓"); });
+      e.target.value = "";
+    });
+
+    document.getElementById("prov-cover-input").addEventListener("change", e => {
+      const f = e.target.files[0]; if (!f) return;
+      const l = state.listings.find(x => x.id === selectedProvId); if (!l) return;
+      compressImageFile(f, 720, 0.78, dataUrl => {
+        l.image = dataUrl; saveState();
+        document.getElementById("prov-cover-preview").src = dataUrl;
+        showToast("تم تحديث صورة الغلاف بنجاح ✓");
+      });
+      e.target.value = "";
+    });
+
+    document.getElementById("reg-photo-input").addEventListener("change", e => {
+      const f = e.target.files[0]; if (!f) return;
+      compressImageFile(f, 720, 0.78, dataUrl => {
+        pendingRegPhoto = dataUrl;
+        document.getElementById("reg-photo-preview-wrap").innerHTML = `<img src="${dataUrl}" alt="" class="w-full h-full object-cover">`;
+        showToast("تم تجهيز صورة النشاط ✓");
+      });
+      e.target.value = "";
+    });
+
+    document.getElementById("form-edit-biz").addEventListener("submit", e => {
+      e.preventDefault();
+      const l = state.listings.find(x => x.id === selectedProvId); if (!l) return;
+      l.phone = document.getElementById("edit-biz-phone").value.trim();
+      l.hours = document.getElementById("edit-biz-hours").value.trim();
+      l.address = document.getElementById("edit-biz-address").value.trim();
+      saveState(); renderProvider(); showToast("تم حفظ تحديثات النشاط ✓");
+    });
+
+    document.getElementById("form-add-item").addEventListener("submit", e => {
+      e.preventDefault();
+      const l = state.listings.find(x => x.id === selectedProvId); if (!l) return;
+      const itemObj = {
+        name: document.getElementById("item-name").value.trim(),
+        price: document.getElementById("item-price").value.trim(),
+        desc: document.getElementById("item-desc").value.trim(),
+        image: pendingItemPhoto || null
+      };
+      if (editingItemIdx !== null && l.items[editingItemIdx]) {
+        l.items[editingItemIdx] = itemObj;
+        pushNotification("activity", `تعديل منتج لدى ${l.name}`, `تم تحديث: ${itemObj.name} (${itemObj.price})`, { listingId: l.id });
+        showToast("تم حفظ تعديلات المنتج بنجاح ✓");
+      } else {
+        l.items.push(itemObj);
+        pushNotification("activity", `إضافة منتج جديد لدى ${l.name}`, `الصنف: ${itemObj.name} — السعر: ${itemObj.price}`, { listingId: l.id });
+        showToast("تمت إضافة المنتج بنجاح ✓");
+      }
+      resetItemForm(); saveState(); renderProvider();
+    });
+
+    document.getElementById("form-update-deal").addEventListener("submit", e => {
+      e.preventDefault();
+      const l = state.listings.find(x => x.id === selectedProvId); if (!l) return;
+      l.offer = document.getElementById("prov-deal-input").value.trim();
+      if (l.offer) pushNotification("activity", `عرض يومي جديد لدى ${l.name}`, l.offer, { listingId: l.id });
+      saveState(); showToast("تم تحديث العرض اليومي ونشره!");
+    });
+
+    function bindCustom(selId, inpId) {
+      const s = document.getElementById(selId); const i = document.getElementById(inpId);
+      s.addEventListener("change", () => { const show = s.value === CUSTOM_VAL; i.classList.toggle("hidden", !show); i.required = show; if (show) i.focus(); });
+    }
+    bindCustom("reg-cat", "reg-cat-custom");
+    bindCustom("reg-village", "reg-village-custom");
+    bindCustom("prof-village", "prof-village-custom");
+
+    document.getElementById("form-reg-listing").addEventListener("submit", e => {
+      e.preventDefault();
+      let cat = document.getElementById("reg-cat").value;
+      if (cat === CUSTOM_VAL) { cat = document.getElementById("reg-cat-custom").value.trim() || "خدمات متنوعة"; if (!state.customCategories.includes(cat)) state.customCategories.push(cat); }
+      let vill = document.getElementById("reg-village").value;
+      if (vill === CUSTOM_VAL) { vill = document.getElementById("reg-village-custom").value.trim() || "الصوة"; if (!state.customVillages.includes(vill)) state.customVillages.push(vill); }
+      const item = {
+        id: `l-${Date.now()}`, name: document.getElementById("reg-name").value.trim(), category: cat, village: vill,
+        address: document.getElementById("reg-address").value.trim(), phone: document.getElementById("reg-phone").value.trim(),
+        hours: document.getElementById("reg-hours").value.trim() || "يومياً", open24h: document.getElementById("reg-24h").checked,
+        verified: false, plan: "مجاني", active: true, views: 1, clicks: 0,
+        offer: document.getElementById("reg-offer").value.trim(), image: pendingRegPhoto || catImg(cat), items: [], reviews: []
+      };
+      item.ownerClaimed = true; item.source = "تسجيل مباشر من المالك";
+      state.listings.unshift(item); selectedProvId = item.id; pendingRegPhoto = null;
+      const pNorm = normalizePhone(item.phone);
+      if (ownerSession && !ownerSession.isAdmin && ownerSession.phoneNorm === pNorm) {
+        ownerSession.listingIds.push(item.id);
+      } else {
+        ownerSession = { phoneNorm: pNorm, phoneRaw: item.phone, listingIds: [item.id], isAdmin: false };
+      }
+      document.getElementById("reg-photo-preview-wrap").innerHTML = `<i data-lucide="image-plus" class="w-5 h-5 text-zinc-400"></i>`;
+      saveState(); e.target.reset();
+      document.getElementById("reg-cat-custom").classList.add("hidden"); document.getElementById("reg-village-custom").classList.add("hidden");
+      pushNotification("signup", `تسجيل نشاط جديد: ${item.name}`, `المجال: ${item.category} • القرية: ${item.village} • الهاتف: ${item.phone}`, { listingId: item.id });
+      populateDropdowns(); document.getElementById("prov-tab-manage").click();
+      showToast(window.GARAK_CLOUD?.enabled && !window.GARAK_CLOUD.isAdmin
+        ? `تم حفظ "${item.name}" — سجّل الدخول لرفعه وانتظر موافقة الإدارة`
+        : `تم نشر "${item.name}" وإرسال إشعار للإدارة!`);
+    });
+
+    // Admin Events
+    document.querySelectorAll(".adm-tab-btn").forEach(b => b.addEventListener("click", () => {
+      activeAdminTab = b.dataset.atab;
+      document.querySelectorAll(".adm-tab-btn").forEach(x => {
+        x.classList.toggle("is-active", x.dataset.atab === activeAdminTab);
+      });
+      b.scrollIntoView({ behavior: "smooth", block: "nearest", inline: "center" });
+      renderAdminContent();
+    }));
+    document.getElementById("adm-charts-details")?.addEventListener("toggle", ev => {
+      if (ev.target.open) {
+        setTimeout(() => { chartVillages?.resize?.(); chartCats?.resize?.(); }, 80);
+      }
+    });
+    if (window.innerWidth >= 1024) {
+      const cd = document.getElementById("adm-charts-details");
+      if (cd) cd.open = true;
+    }
+    document.getElementById("adm-search").addEventListener("input", e => { admSearch = e.target.value; renderAdminContent(); });
+    document.querySelectorAll(".adm-sort").forEach(th => th.addEventListener("click", () => {
+      const k = th.dataset.key;
+      admSort = admSort.key === k ? { key: k, dir: admSort.dir === "asc" ? "desc" : "asc" } : { key: k, dir: "desc" };
+      renderAdminContent();
+    }));
+    document.getElementById("btn-export-csv").addEventListener("click", () => {
+      const lines = [["الاسم", "المجال", "القرية", "الهاتف", "الباقة", "مشاهدات", "نقرات"].join(",")];
+      state.listings.forEach(l => lines.push([l.name, l.category, l.village, l.phone, l.plan, l.views, l.clicks].map(v => `"${String(v).replace(/"/g, '""')}"`).join(",")));
+      const blob = new Blob(["\uFEFF" + lines.join("\n")], { type: "text/csv;charset=utf-8;" });
+      const url = URL.createObjectURL(blob); const a = document.createElement("a"); a.href = url; a.download = "garak_directory.csv"; a.click(); URL.revokeObjectURL(url);
+      showToast("تم تصدير قاعدة البيانات CSV");
+    });
+    document.getElementById("btn-backup-json").addEventListener("click", () => {
+      const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json;charset=utf-8" });
+      const url = URL.createObjectURL(blob); const a = document.createElement("a"); a.href = url; a.download = "garak_backup.json"; a.click(); URL.revokeObjectURL(url);
+      showToast("تم حفظ نسخة احتياطية JSON");
+    });
+    document.getElementById("input-restore-json").addEventListener("change", e => {
+      const f = e.target.files[0]; if (!f) return;
+      const r = new FileReader(); r.onload = ev => {
+        try { const p = JSON.parse(ev.target.result); if (p && Array.isArray(p.listings)) { state = p; saveState(); populateDropdowns(); renderAdmin(); showToast("تمت الاستعادة بنجاح!"); } }
+        catch { showToast("ملف JSON غير صالح"); }
+      }; r.readAsText(f); e.target.value = "";
+    });
+
+    // Profile Events
+    const openProf = () => {
+      if (state.profile) {
+        document.getElementById("prof-name").value = state.profile.name || "";
+        document.getElementById("prof-phone").value = state.profile.phone || "";
+      }
+      document.getElementById("prof-village-custom").classList.add("hidden");
+      document.getElementById("modal-profile").classList.remove("hidden");
+      const _pLoginBtn = document.getElementById("btn-profile-cloud-login");
+      if (_pLoginBtn) {
+        _pLoginBtn.parentElement.classList.toggle("hidden", !!(window.GARAK_CLOUD?.user));
+        _pLoginBtn.onclick = () => openCloudLoginForm("أدخل بريدك الإلكتروني وكلمة المرور لتسجيل الدخول");
+      }
+    };
+    document.getElementById("btn-open-profile-desk").addEventListener("click", openProf);
+    document.getElementById("btn-open-profile-mob").addEventListener("click", openProf);
+    document.getElementById("btn-close-profile").addEventListener("click", () => document.getElementById("modal-profile").classList.add("hidden"));
+    document.getElementById("form-profile").addEventListener("submit", e => {
+      e.preventDefault();
+      let v = document.getElementById("prof-village").value;
+      if (v === CUSTOM_VAL) { v = document.getElementById("prof-village-custom").value.trim() || "الصوة"; if (!state.customVillages.includes(v)) state.customVillages.push(v); }
+      state.profile = { name: document.getElementById("prof-name").value.trim(), phone: document.getElementById("prof-phone").value.trim(), village: v };
+      document.getElementById("profile-label-desk").textContent = `أهلاً، ${state.profile.name.split(" ")[0]}`;
+      pushNotification("signup", `تسجيل مستخدم جديد: ${state.profile.name}`, `الهاتف: ${state.profile.phone} • القرية: ${state.profile.village}`);
+      saveState(); populateDropdowns(); document.getElementById("modal-profile").classList.add("hidden"); showToast("تم حفظ بياناتك وإبلاغ الإدارة ✓");
+    });
+
+    // Master CMS Events
+    document.querySelectorAll(".theme-btn").forEach(b => b.addEventListener("click", () => {
+      state.settings.theme = b.dataset.theme;
+      saveState(); applySiteSettings();
+      showToast("تم تغيير لون هوية الموقع فوراً ✓");
+    }));
+
+    document.getElementById("form-site-settings").addEventListener("submit", e => {
+      e.preventDefault();
+      state.settings = {
+        ...state.settings,
+        brandName: document.getElementById("set-brand-name").value.trim() || DEFAULT_SETTINGS.brandName,
+        brandSub: document.getElementById("set-brand-sub").value.trim() || DEFAULT_SETTINGS.brandSub,
+        heroTitle: document.getElementById("set-hero-title").value.trim() || DEFAULT_SETTINGS.heroTitle,
+        bannerText: document.getElementById("set-banner-text").value.trim(),
+        showBanner: document.getElementById("set-banner-show").checked,
+        priceFeatured: Number(document.getElementById("set-price-featured").value) || 0,
+        priceVerified: Number(document.getElementById("set-price-verified").value) || 0,
+        ownerWhatsApp: document.getElementById("set-owner-wa").value.trim() || "201126630356",
+        ownerEmail: document.getElementById("set-owner-email").value.trim() || "tarek500500@gmail.com",
+        notifSound: document.getElementById("set-notif-sound").checked
+      };
+      saveState(); applySiteSettings(); renderAdmin();
+      showToast("تم حفظ وتطبيق إعدادات الموقع بنجاح ✓");
+    });
+
+    document.getElementById("btn-open-reset-cms").addEventListener("click", () => document.getElementById("modal-reset-cms").classList.remove("hidden"));
+    document.getElementById("btn-cancel-reset-cms").addEventListener("click", () => document.getElementById("modal-reset-cms").classList.add("hidden"));
+    document.getElementById("btn-confirm-reset-cms").addEventListener("click", () => {
+      state = createInitialState();
+      selectedProvId = state.listings[0] ? state.listings[0].id : null;
+      saveState(); applySiteSettings(); populateDropdowns();
+      document.getElementById("modal-reset-cms").classList.add("hidden");
+      renderAdmin();
+      showToast("تمت إعادة ضبط الموقع والبيانات الافتراضية");
+    });
+
+    // Dark Mode Toggle
+    document.getElementById("btn-toggle-theme").addEventListener("click", () => {
+      state.settings.darkMode = !state.settings.darkMode;
+      saveState(); applySiteSettings(); lucide.createIcons();
+      showToast(state.settings.darkMode ? "تم تفعيل الوضع الليلي 🌙" : "تم تفعيل الوضع النهاري ☀️");
+    });
+
+    // Notification Center Events
+    document.getElementById("btn-open-notifs").addEventListener("click", () => {
+      renderNotificationsModal();
+      document.getElementById("modal-notifications").classList.remove("hidden");
+      lucide.createIcons();
+    });
+    document.getElementById("btn-close-notifs").addEventListener("click", () => document.getElementById("modal-notifications").classList.add("hidden"));
+    document.querySelectorAll(".nf-btn").forEach(b => b.addEventListener("click", () => {
+      notifFilter = b.dataset.nf;
+      document.querySelectorAll(".nf-btn").forEach(x => {
+        x.className = x.dataset.nf === notifFilter
+          ? "nf-btn px-2.5 py-1 rounded-full text-xs font-black bg-zinc-950 text-[#FFD100]"
+          : "nf-btn px-2.5 py-1 rounded-full text-xs font-bold bg-white border border-zinc-200 text-zinc-700";
+      });
+      renderNotificationsModal();
+    }));
+    document.getElementById("btn-mark-all-read").addEventListener("click", () => {
+      (state.notifications || []).forEach(n => n.read = true);
+      saveState(); updateNotifBadges(); renderNotificationsModal();
+      showToast("تم تعليم جميع الإشعارات كمقروءة ✓");
+    });
+    document.getElementById("btn-clear-notifs").addEventListener("click", () => {
+      state.notifications = [];
+      saveState(); updateNotifBadges(); renderNotificationsModal();
+      showToast("تم مسح سجل الإشعارات");
+    });
+    document.getElementById("btn-enable-browser-notif").addEventListener("click", async () => {
+      if (!("Notification" in window)) { showToast("هذا المتصفح لا يدعم إشعارات الهاتف"); return; }
+      const p = await Notification.requestPermission();
+      if (p === "granted") {
+        const wp = await subscribeUserWebPush();
+        if (wp.ok) showToast("تم تفعيل إشعارات الهاتف بنجاح (حتى والتطبيق مغلق) 🔔");
+        else if (wp.reason === "not_logged_in") showToast("سجّل الدخول أولاً لتصلك إشعارات طلباتك على الهاتف");
+        else showToast("تم تفعيل إشعارات المتصفح بنجاح 🔔");
+      } else {
+        showToast("لم يُسمح بإشعارات المتصفح — التنبيهات الداخلية مفعّلة");
+      }
+    });
+    const runTestNotif = () => {
+      pushNotification("signup", "إشعار تجريبي: تسجيل مستخدم جديد", "الاسم: عميل تجريبي • الهاتف: 01000000000 • القرية: الصوة");
+      showToast("وصل إشعار تجريبي الآن إلى الجرس! 🔔");
+    };
+    document.getElementById("btn-test-notif-modal").addEventListener("click", runTestNotif);
+    document.getElementById("btn-test-notif-cms").addEventListener("click", runTestNotif);
+
+
+    document.getElementById("btn-owner-logout").addEventListener("click", () => {
+      ownerSession = null;
+      
+      renderProvider();
+      showToast("تم تسجيل الخروج بنجاح");
+    });
+
+    document.getElementById("btn-owner-cloud-login").addEventListener("click", () => {
+      const f = document.getElementById("cl-form");
+      if (!f) return showToast(window.GARAK_CLOUD?.user ? "لا يوجد نشاط مرتبط بحسابك بعد" : "الدخول يحتاج اتصالاً بالإنترنت");
+      f.hidden = false; f.scrollIntoView({ behavior: "smooth", block: "center" });
+    });
+    // === GARAK LIVE PULSE v4 LOGIC ===
+    let officialPrices = {};
+    let priceBoardIdx = 0;
+    let priceBoardTimer = null;
+    let priceBoardPaused = false;
+    let priceBoardViewAll = false;
+    const PRICE_ROTATE_MS = 4800;
+
+    function buildPriceEntries() {
+      ensurePulseState();
+      const keyMap = { poultry: "chicken" };
+      const localByKey = {};
+      (state.dailyPrices || []).forEach(p => {
+        localByKey[keyMap[p.id] || p.id] = p;
+      });
+      const seen = new Set();
+      const entries = [];
+      // 1) Official auto-fetched prices ALWAYS come first and are the primary source
+      Object.values(officialPrices).forEach(o => {
+        if (!o || o.price === null || o.price === undefined || o.price === "") return;
+        const k = o.key || "";
+        if (!k || seen.has(k)) return;
+        seen.add(k);
+        const local = localByKey[k] || null;
+        entries.push({ key: k, label: o.label || (local && local.item) || k, official: o, local });
+      });
+      // 2) Any local items without an official auto-fetched entry
+      (state.dailyPrices || []).forEach(p => {
+        const k = keyMap[p.id] || p.id;
+        if (seen.has(k)) return;
+        seen.add(k);
+        entries.push({ key: k, label: p.item || k, official: null, local: p });
+      });
+      return entries;
+    }
+
+    function stopPriceBoardTimer() {
+      if (priceBoardTimer) { clearInterval(priceBoardTimer); priceBoardTimer = null; }
+    }
+
+    function startPriceBoardTimer() {
+      stopPriceBoardTimer();
+      const reduced = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      if (priceBoardViewAll || priceBoardPaused || reduced) return;
+      const entries = buildPriceEntries();
+      if (entries.length <= 1) return;
+      priceBoardTimer = setInterval(() => {
+        if (document.hidden || priceBoardPaused || priceBoardViewAll) return;
+        const cur = buildPriceEntries();
+        if (cur.length <= 1) return;
+        priceBoardIdx = (priceBoardIdx + 1) % cur.length;
+        renderPriceBoardSpotlight(cur, true);
+      }, PRICE_ROTATE_MS);
+    }
+
+    function formatPriceWhen(d, t) {
+      if (!d) return "";
+      try {
+        return new Date(d).toLocaleString("ar-EG", {
+          timeZone: "Africa/Cairo",
+          day: "numeric",
+          month: "long",
+          ...(t ? { hour: "numeric", minute: "2-digit" } : {})
+        });
+      } catch (e) { return ""; }
+    }
+
+    function renderPriceBoardSpotlight(entries, animate) {
+      const row = document.getElementById("daily-prices-row");
+      if (!row || !entries.length) return;
+      if (priceBoardIdx >= entries.length) priceBoardIdx = 0;
+      if (priceBoardIdx < 0) priceBoardIdx = entries.length - 1;
+      const item = entries[priceBoardIdx];
+      const o = item.official;
+      const l = item.local;
+      const hasLocal = l && l.price !== null && l.price !== undefined && l.price !== "";
+      const ageHours = d => (Date.now() - new Date(d).getTime()) / 36e5;
+      const linkHtml = o && /^https:\/\//.test(o.source_url || "")
+        ? `<a href="${esc(o.source_url)}" target="_blank" rel="noopener noreferrer" data-src class="pb-source-link">${esc(o.source)}</a>`
+        : (o && o.source ? `<span>${esc(o.source)}</span>` : "");
+
+      let badgeHtml = "";
+      let mainPriceHtml = "";
+      let metaHtml = "";
+
+      if (o) {
+        badgeHtml = `<span class="pb-badge pb-badge-auto"><span class="pb-live-dot"></span>تحديث تلقائي</span>`;
+        mainPriceHtml = `<div class="pb-price-line"><span class="pb-price-val">${esc(String(o.price))}</span><span class="pb-price-unit">ج / ${esc(o.unit || "")}</span></div>`;
+        const hrs = o.published_at ? ageHours(o.published_at) : null;
+        const freshPill = hrs === null ? ""
+          : hrs <= 36 ? `<span class="pb-fresh is-today">محدّث اليوم</span>`
+          : hrs <= 72 ? `<span class="pb-fresh is-recent">منذ ${Math.max(1, Math.round(hrs / 24))} يوم</span>`
+          : `<span class="pb-fresh is-old">منذ ${Math.round(hrs / 24)} يوم</span>`;
+        const stale = hrs !== null && hrs > 72 && item.key !== "gas";
+        metaHtml = `<div class="pb-meta-line">${linkHtml}${o.published_at ? `<span>• نُشر ${esc(formatPriceWhen(o.published_at, o.has_time))}</span>` : ""}${freshPill}</div>` +
+          (stale ? `<p class="pb-stale">تنبيه: يُفضّل التأكد من السعر الحالي مع التاجر</p>` : "");
+      } else if (hasLocal) {
+        badgeHtml = `<span class="pb-badge pb-badge-local">سعر التاجر</span>`;
+        mainPriceHtml = `<div class="pb-price-line"><span class="pb-price-val">${esc(String(l.price))}</span><span class="pb-price-unit">ج / ${esc(l.unit || "")}</span></div>`;
+        metaHtml = `<div class="pb-meta-line"><span>${esc(l.source_shop || l.village || "")}</span>${l.updated_at ? `<span>• ${esc(formatPriceWhen(l.updated_at, true))}</span>` : ""}</div>`;
+      } else {
+        badgeHtml = `<span class="pb-badge pb-badge-wait">بانتظار السعر</span>`;
+        mainPriceHtml = `<p class="pb-wait-text">لم يُنشر سعر رسمي لهذه السلعة بعد</p>`;
+      }
+
+      const dotsHtml = entries.length > 1
+        ? entries.map((_, i) => `<button type="button" class="pb-dot ${i === priceBoardIdx ? "is-active" : ""}" data-pb-dot="${i}" aria-label="عرض السلعة ${i + 1} من ${entries.length}"></button>`).join("")
+        : "";
+
+      row.className = "pb-wrap";
+      row.innerHTML = `
+        <div class="pb-card ${priceBoardPaused ? "is-paused" : ""}" data-price-id="${esc(l ? l.id : item.key)}">
+          ${entries.length > 1 ? `<div class="pb-progress-track"><div class="pb-progress-bar" style="animation-duration:${PRICE_ROTATE_MS}ms"></div></div>` : ""}
+          <div class="pb-slide ${animate ? "pb-slide-right" : ""}">
+            <div class="pb-card-top">
+              <p class="pb-item-name">${esc(item.label)}</p>
+              ${badgeHtml}
+            </div>
+            ${mainPriceHtml}
+            ${metaHtml}
+          </div>
+          ${entries.length > 1 ? `
+          <div class="pb-controls">
+            <div class="pb-nav-group">
+              <button type="button" class="pb-nav-btn" data-pb-prev aria-label="السلعة السابقة">›</button>
+              <button type="button" class="pb-nav-btn" data-pb-next aria-label="السلعة التالية">‹</button>
+              <span class="pb-counter">${priceBoardIdx + 1} / ${entries.length}</span>
+            </div>
+            <div class="pb-dots">${dotsHtml}</div>
+            <button type="button" class="pb-pause-btn" data-pb-toggle aria-label="${priceBoardPaused ? "تشغيل التبديل التلقائي" : "إيقاف التبديل التلقائي"}">${priceBoardPaused ? "تشغيل" : "إيقاف"}</button>
+          </div>` : ""}
+        </div>`;
+
+      const card = row.querySelector(".pb-card");
+      row.querySelectorAll("[data-src]").forEach(x => x.addEventListener("click", e => e.stopPropagation()));
+      row.querySelector("[data-pb-prev]")?.addEventListener("click", e => {
+        e.stopPropagation();
+        const cur = buildPriceEntries();
+        priceBoardIdx = (priceBoardIdx - 1 + cur.length) % cur.length;
+        renderPriceBoardSpotlight(cur, true);
+        startPriceBoardTimer();
+      });
+      row.querySelector("[data-pb-next]")?.addEventListener("click", e => {
+        e.stopPropagation();
+        const cur = buildPriceEntries();
+        priceBoardIdx = (priceBoardIdx + 1) % cur.length;
+        renderPriceBoardSpotlight(cur, true);
+        startPriceBoardTimer();
+      });
+      row.querySelectorAll("[data-pb-dot]").forEach(btn => {
+        btn.addEventListener("click", e => {
+          e.stopPropagation();
+          const cur = buildPriceEntries();
+          priceBoardIdx = Number(btn.dataset.pbDot) || 0;
+          renderPriceBoardSpotlight(cur, true);
+          startPriceBoardTimer();
+        });
+      });
+      row.querySelector("[data-pb-toggle]")?.addEventListener("click", e => {
+        e.stopPropagation();
+        priceBoardPaused = !priceBoardPaused;
+        renderPriceBoardSpotlight(buildPriceEntries(), false);
+        startPriceBoardTimer();
+      });
+      if (card) {
+        let touchX = null;
+        card.addEventListener("touchstart", e => {
+          touchX = e.touches && e.touches[0] ? e.touches[0].clientX : null;
+          card.classList.add("is-paused");
+          stopPriceBoardTimer();
+        }, { passive: true });
+        card.addEventListener("touchend", e => {
+          const endX = e.changedTouches && e.changedTouches[0] ? e.changedTouches[0].clientX : null;
+          if (touchX !== null && endX !== null && Math.abs(endX - touchX) > 40) {
+            const cur = buildPriceEntries();
+            // In RTL, swipe left moves to next? Keep intuitive directional step
+            priceBoardIdx = endX < touchX ? (priceBoardIdx + 1) % cur.length : (priceBoardIdx - 1 + cur.length) % cur.length;
+            renderPriceBoardSpotlight(cur, true);
+          } else if (!priceBoardPaused) {
+            card.classList.remove("is-paused");
+          }
+          touchX = null;
+          startPriceBoardTimer();
+        }, { passive: true });
+        card.addEventListener("mouseenter", () => { if (!priceBoardPaused) { card.classList.add("is-paused"); stopPriceBoardTimer(); } });
+        card.addEventListener("mouseleave", () => { if (!priceBoardPaused) { card.classList.remove("is-paused"); startPriceBoardTimer(); } });
+        card.addEventListener("click", () => {
+          const id = card.dataset.priceId;
+          if (id) openPriceModal(id);
+        });
+      }
+    }
+
+    function renderDailyPrices() {
+      const row = document.getElementById("daily-prices-row");
+      if (!row) return;
+      const modeBtn = document.getElementById("btn-prices-mode");
+      if (modeBtn) modeBtn.innerHTML = `<span>${priceBoardViewAll ? "لوحة متحركة" : "عرض الكل"}</span>`;
+      const entries = buildPriceEntries();
+      if (!entries.length) {
+        stopPriceBoardTimer();
+        row.innerHTML = `<p class="text-xs text-zinc-500">لا توجد أسعار متاحة حالياً.</p>`;
+        return;
+      }
+      if (!priceBoardViewAll) {
+        renderPriceBoardSpotlight(entries, false);
+        startPriceBoardTimer();
+        return;
+      }
+      stopPriceBoardTimer();
+      row.className = "flex gap-2.5 overflow-x-auto no-scrollbar pb-1";
+      row.innerHTML = entries.map(item => {
+        const o = item.official;
+        const l = item.local;
+        const hasLocal = l && l.price !== null && l.price !== undefined && l.price !== "";
+        const link = o && /^https:\/\//.test(o.source_url || "") ? `<a href="${esc(o.source_url)}" target="_blank" rel="noopener noreferrer" data-src class="underline font-bold">${esc(o.source)}</a>` : "";
+        const body = o
+          ? `<div class="flex items-center justify-between gap-1"><span class="pb-badge pb-badge-auto"><span class="pb-live-dot"></span>تحديث تلقائي</span></div>
+             <p class="font-black text-base text-emerald-700">${esc(String(o.price))} <span class="text-xs">ج/${esc(o.unit || "")}</span></p>
+             <p class="text-[11px] text-zinc-600">${link}</p>
+             <p class="text-[11px] text-zinc-500">نُشر ${esc(formatPriceWhen(o.published_at, o.has_time))}</p>`
+          : hasLocal
+          ? `<div class="flex items-center justify-between gap-1"><span class="pb-badge pb-badge-local">سعر التاجر</span></div>
+             <p class="font-black text-base text-emerald-700">${esc(String(l.price))} <span class="text-xs">ج/${esc(l.unit || "")}</span></p>
+             <p class="text-[11px] text-zinc-600 truncate">${esc(l.source_shop || l.village || "")}</p>
+             <p class="text-[11px] text-zinc-500">${esc(formatPriceWhen(l.updated_at, true))}</p>`
+          : `<p class="text-xs font-bold text-amber-700">بانتظار السعر</p>`;
+        return `
+          <div class="price-tile shrink-0 rounded-2xl border ${o ? 'border-emerald-200 bg-emerald-50/40' : 'border-zinc-200 bg-zinc-50'} p-3 space-y-1 cursor-pointer hover:border-amber-400 transition" data-price-id="${esc(l ? l.id : item.key)}">
+            <p class="font-black text-xs text-zinc-900 truncate">${esc(item.label)}</p>${body}
+          </div>`;
+      }).join("");
+      row.querySelectorAll("[data-src]").forEach(x => x.addEventListener("click", e => e.stopPropagation()));
+      row.querySelectorAll("[data-price-id]").forEach(el => {
+        el.onclick = () => openPriceModal(el.dataset.priceId);
+      });
+    }
+
+    document.getElementById("btn-prices-mode")?.addEventListener("click", () => {
+      priceBoardViewAll = !priceBoardViewAll;
+      renderDailyPrices();
+    });
+
+    function openPriceModal(preselectId) {
+      const modal = document.getElementById("modal-price");
+      if (!modal) return;
+      const pv = document.getElementById("pr-village");
+      if (pv && !pv.options.length) {
+        pv.innerHTML = getAllVillages().map(v => `<option value="${esc(v)}">${esc(v)}</option>`).join("");
+      }
+      if (preselectId) {
+        const sel = document.getElementById("pr-item");
+        for (const opt of sel.options) {
+          if (opt.value.startsWith(preselectId + "|")) { sel.value = opt.value; break; }
+        }
+      }
+      modal.classList.remove("hidden");
+    }
+
+    function updateOpenRequestsBadge() {
+      ensurePulseState();
+      const openCount = state.requests.filter(r => r.status !== "closed").length;
+      const badge = document.getElementById("open-requests-badge");
+      if (badge) {
+        badge.textContent = openCount;
+        badge.classList.toggle("hidden", openCount === 0);
+      }
+    }
+
+    function renderRequests() {
+      ensurePulseState();
+      const rc = document.getElementById("req-category");
+      const rv = document.getElementById("req-village");
+      if (rc && !rc.options.length) rc.innerHTML = getAllCategories().map(c => `<option value="${esc(c)}">${esc(c)}</option>`).join("");
+      if (rv && !rv.options.length) rv.innerHTML = getAllVillages().map(v => `<option value="${esc(v)}">${esc(v)}</option>`).join("");
+
+      const openReqs = state.requests.filter(r => r.status !== "closed").sort((a, b) => new Date(b.created_at || 0) - new Date(a.created_at || 0));
+      document.getElementById("requests-list-count").textContent = `${openReqs.length} طلب مفتوح`;
+      document.getElementById("requests-empty").classList.toggle("hidden", openReqs.length > 0);
+      const list = document.getElementById("requests-list");
+      list.innerHTML = openReqs.map(r => {
+        const cleanPh = cleanDigits(r.phone);
+        const waMsg = `أهلاً يا ${r.author_name || ''}، شفت طلبك على منصة جارك بخصوص: "${r.title}" — أنا جاهز أساعدك.`;
+        const waHref = supportsWhatsApp(r.phone) ? waLink(r.phone, waMsg) : "";
+        return `
+          <div class="bg-white rounded-2xl border border-zinc-200 p-4 shadow-sm space-y-2.5 flex flex-col justify-between">
+            <div class="space-y-1.5">
+              <div class="flex items-center justify-between gap-2 text-xs font-black">
+                <span class="bg-amber-50 text-amber-800 border border-amber-200 px-2 py-0.5 rounded-full">${esc(r.village)} • ${esc(r.category)}</span>
+                <span class="text-zinc-400">${esc(timeAgoAr(r.created_at))}</span>
+              </div>
+              <p class="font-black text-sm text-zinc-950 leading-snug">${esc(r.title)}</p>
+              ${r.note ? `<p class="text-xs text-zinc-600">${esc(r.note)}</p>` : ''}
+              <p class="text-xs text-zinc-500">الطالب: <b>${esc(r.author_name || "من أهل البلد")}</b></p>
+            </div>
+            <div class="flex flex-wrap gap-2 pt-2 border-t border-zinc-100">
+              ${waHref ? `<a href="${esc(waHref)}" target="_blank" rel="noopener noreferrer" class="flex-1 text-center px-3 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-black transition">رد على واتساب</a>` : ''}
+              ${cleanPh ? `<a href="tel:${esc(cleanPh)}" class="px-3 py-2 rounded-xl bg-[#0F2342] text-[#F6B21B] text-xs font-black">اتصال</a>` : ''}
+              ${(window.GARAK_CLOUD?.isAdmin || (window.GARAK_CLOUD?.user?.id && r.owner === window.GARAK_CLOUD.user.id)) ? `<button type="button" data-close-req="${esc(r.id)}" class="px-2.5 py-2 rounded-xl border border-zinc-200 hover:bg-zinc-100 text-xs font-bold text-zinc-600">تم ✓</button>` : ''}
+            </div>
+          </div>
+        `;
+      }).join("");
+      list.querySelectorAll("[data-close-req]").forEach(btn => {
+        btn.onclick = async () => {
+          const id = btn.dataset.closeReq;
+          if (!window.confirm("هل تم تنفيذ هذا الطلب وتريد إغلاقه؟")) return;
+          if (window.GARAK_CLOUD?.enabled && window.GARAK_CLOUD?.closeRequest) {
+            const res = await window.GARAK_CLOUD.closeRequest(id);
+            if (!res?.ok) {
+              showToast("تعذّر إغلاق الطلب: " + (res?.error || "متاح لصاحب الطلب أو المشرف فقط"));
+              return;
+            }
+          }
+          const r = state.requests.find(x => x.id === id);
+          if (r) r.status = "closed";
+          saveState();
+          renderRequests();
+          updateOpenRequestsBadge();
+          showToast("تم إغلاق الطلب كمنفّذ");
+        };
+      });
+      lucide.createIcons();
+    }
+
+
+    // ================= DELIVERY & COURIERS ENGINE (v19) =================
+    let couriersData = (() => { try { const r = JSON.parse(localStorage.getItem("garak_couriers_cache_v1") || "[]"); return Array.isArray(r) ? r : []; } catch (_) { return []; } })();
+    let courierReviewsData = (() => { try { const r = JSON.parse(localStorage.getItem("garak_crevs_cache_v1") || "[]"); return Array.isArray(r) ? r : []; } catch (_) { return []; } })();
+    function cacheDeliveryLocal() {
+      try {
+        localStorage.setItem("garak_couriers_cache_v1", JSON.stringify(couriersData || []));
+        localStorage.setItem("garak_crevs_cache_v1", JSON.stringify(courierReviewsData || []));
+      } catch (_) {}
+    }
+    let deliveryOrdersData = [];
+    const ORDER_STATUS_AR = {
+      new: { label: "طلب جديد", cls: "bg-blue-50 text-blue-800 border-blue-200" },
+      accepted: { label: "تم القبول", cls: "bg-amber-50 text-amber-900 border-amber-200" },
+      on_the_way: { label: "في الطريق", cls: "bg-purple-50 text-purple-800 border-purple-200" },
+      delivered: { label: "تم التسليم ✓", cls: "bg-emerald-50 text-emerald-800 border-emerald-200" },
+      cancelled: { label: "ملغي", cls: "bg-red-50 text-red-700 border-red-200" }
+    };
+
+    function renderDeliveryView() {
+      const grid = document.getElementById("couriers-grid");
+      const badge = document.getElementById("couriers-online-badge");
+      const sel = document.getElementById("deliv-courier-select");
+      if (!grid) return;
+
+      const approved = [...(couriersData || [])]
+        .filter(c => c.approved)
+        .sort((a, b) => (Number(!!b.is_available) - Number(!!a.is_available)) || (Number(!!b.id_verified) - Number(!!a.id_verified)) || (Number(b.plan === "مميز") - Number(a.plan === "مميز")) || (Number(b.rating_avg || 0) - Number(a.rating_avg || 0)));
+      const availCount = approved.filter(c => c.is_available).length;
+      if (badge) badge.textContent = `${availCount} متاح الآن`;
+
+      if (sel) {
+        const curVal = sel.value;
+        sel.innerHTML = `<option value="">أقرب مندوب متاح (تنسيق عبر الإدارة)</option>` +
+          approved.map(c => {
+            const done = Number(c.completed_orders) || 0;
+            const rAvg = Number(c.rating_avg) || 0;
+            const rCnt = Number(c.rating_count) || 0;
+            const vBadge = (c.id_verified && done >= 10 && rAvg >= 4.5) ? "🛡️ موثوق" : (c.id_verified ? "✓ موثّق" : "جديد");
+            const parts = [c.vehicle, c.village, vBadge];
+            if (rCnt > 0 || rAvg > 0) parts.push(`★ ${rAvg.toFixed(1)}`);
+            if (done > 0) parts.push(`${done} طلب`);
+            parts.push(c.is_available ? "متاح الآن" : "غير متاح");
+            return `<option value="${esc(c.id)}">${esc(c.name)} — ${parts.map(p => esc(p)).join(" • ")}</option>`;
+          }).join("");
+        if (curVal) sel.value = curVal;
+        const renderCourPreview = () => {
+          const prev = document.getElementById("deliv-courier-preview");
+          if (!prev) return;
+          const c = approved.find(x => x.id === sel.value);
+          if (!c) { prev.classList.add("hidden"); prev.innerHTML = ""; return; }
+          const done = Number(c.completed_orders) || 0;
+          const rAvg = Number(c.rating_avg) || 0;
+          const rCnt = Number(c.rating_count) || 0;
+          const trust = (c.id_verified && done >= 10 && rAvg >= 4.5)
+            ? '<span class="px-2 py-0.5 rounded-full bg-emerald-600 text-white font-black">🛡️ موثوق</span>'
+            : (c.id_verified
+              ? '<span class="px-2 py-0.5 rounded-full bg-blue-600 text-white font-black">✓ موثّق</span>'
+              : '<span class="px-2 py-0.5 rounded-full bg-amber-100 text-amber-900 border border-amber-300 font-black">⚠ جديد — عاين الطلب</span>');
+          prev.classList.remove("hidden");
+          prev.innerHTML = `<div class="flex items-center justify-between gap-2 flex-wrap"><strong class="text-zinc-950">${esc(c.name)} • ${esc(c.vehicle)}</strong>${trust}</div>
+            <div class="flex items-center gap-2 flex-wrap text-zinc-700 font-bold">
+              <span>📍 ${esc(c.village || "")}</span>
+              ${rCnt > 0 ? `<span class="text-amber-600">★ ${rAvg.toFixed(1)} (${rCnt})</span>` : '<span class="text-zinc-500">لا توجد تقييمات بعد</span>'}
+              ${done > 0 ? `<span class="text-emerald-700">✓ ${done} طلب منجز</span>` : ''}
+              ${c.rate_note ? `<span>💰 ${esc(c.rate_note)}</span>` : ''}
+            </div>`;
+        };
+        sel.onchange = renderCourPreview;
+        renderCourPreview();
+      }
+
+      const myUid = window.GARAK_CLOUD?.user?.id || null;
+      const isAdm = !!window.GARAK_CLOUD?.isAdmin;
+
+      if (!approved.length) {
+        grid.innerHTML = `<div class="col-span-full bg-white border border-dashed border-zinc-300 rounded-2xl p-6 text-center space-y-2">
+          <p class="font-black text-sm text-zinc-800">لا يوجد مندوبون معتمدون بعد</p>
+          <p class="text-xs text-zinc-500">يمكنك إرسال طلب التوصيل في النموذج بالأسفل وسيتم التنسيق عبر الإدارة، أو سجّل كمندوب لتكون الأول!</p>
+        </div>`;
+      } else {
+        grid.innerHTML = approved.map(c => {
+          const canToggle = isAdm || (myUid && c.owner === myUid);
+          const wa = waLink(c.phone, `مرحباً ${c.name}، أريد طلب توصيل عبر منصة جارك`);
+          const adminWa = state.settings?.ownerWhatsApp || "201126630356";
+          const reportWa = waLink(adminWa, `⚠️ بلاغ/ملاحظة عن مندوب توصيل في جارك:\nالاسم: ${c.name}\nالمعرّف: ${c.id}\nالسبب: `);
+          const done = Number(c.completed_orders) || 0;
+          const rAvg = Number(c.rating_avg) || 0;
+          const rCnt = Number(c.rating_count) || 0;
+          const trustBadge = (c.id_verified && done >= 10 && rAvg >= 4.5)
+            ? '<span class="gk-cour-trust is-gold">🛡️ موثوق</span>'
+            : c.id_verified
+              ? '<span class="gk-cour-trust is-blue">✓ موثّق بالمعاينة</span>'
+              : '<span class="gk-cour-trust is-amber">⚠ جديد — عاين الطلب</span>';
+          return `<div class="gk-cour-card ${c.plan === 'مميز' ? 'is-featured' : ''}">
+            <div class="gk-cour-head">
+              <div class="gk-cour-id">
+                <h4 class="gk-cour-name">${esc(c.name)}</h4>
+                <div class="gk-cour-badges">
+                  ${c.plan === 'مميز' ? '<span class="gk-cour-trust is-star">⭐ مميز</span>' : ''}
+                  ${trustBadge}
+                </div>
+              </div>
+              <span class="gk-cour-status ${c.is_available ? 'is-on' : 'is-off'}">${c.is_available ? '<span class="gk-live-dot"></span> متاح الآن' : 'غير متاح'}</span>
+            </div>
+            <div class="gk-cour-meta">
+              <span class="gk-cour-chip">🛵 ${esc(c.vehicle)} • ${esc(c.village)}</span>
+              ${c.service_area ? `<span class="gk-cour-chip">📍 ${esc(c.service_area)}</span>` : ''}
+              ${c.rate_note ? `<span class="gk-cour-chip is-rate">💰 ${esc(c.rate_note)}</span>` : ''}
+              ${rCnt > 0 ? `<span class="gk-cour-chip is-rating">★ ${rAvg.toFixed(1)} (${rCnt})</span>` : ''}
+              ${done > 0 ? `<span class="gk-cour-chip is-done">✓ ${done} توصيلة منجزة</span>` : ''}
+            </div>
+            ${(() => {
+              const cRevs = (typeof courierReviewsData !== "undefined" ? courierReviewsData : []).filter(r => r.courier_id === c.id && r.approved);
+              if (!cRevs.length) return '';
+              return `<details class="mt-1 rounded-xl border border-amber-200/80 bg-amber-50/60 px-2.5 py-1.5 text-xs">
+                <summary class="cursor-pointer font-black text-amber-950 select-none">💬 آراء العملاء (${cRevs.length})</summary>
+                <div class="mt-1.5 space-y-1.5">${cRevs.slice(0, 5).map(r => `<div class="rounded-lg bg-white/90 border border-amber-100 px-2.5 py-1.5"><div class="flex items-center justify-between gap-2"><strong class="text-zinc-900">${esc(r.author || "عميل")}</strong><span class="text-amber-500">${"★".repeat(Number(r.stars) || 0)}</span></div>${r.text ? `<p class="text-zinc-600 mt-0.5 leading-relaxed">${esc(r.text)}</p>` : ''}</div>`).join("")}</div>
+              </details>`;
+            })()}
+            <div class="gk-cour-actions-primary">
+              ${wa ? `<a href="${esc(wa)}" target="_blank" rel="noopener noreferrer" class="gk-cbtn gk-cbtn-wa">واتساب</a>` : ''}
+              <a href="tel:${esc(cleanDigits(c.phone))}" class="gk-cbtn gk-cbtn-call">اتصال</a>
+            </div>
+            <div class="gk-cour-actions-secondary">
+              <button type="button" data-pick-courier="${esc(c.id)}" class="gk-cbtn gk-cbtn-sub">اطلب منه</button>
+              <button type="button" data-rate-courier="${esc(c.id)}" data-rate-name="${esc(c.name)}" class="gk-cbtn gk-cbtn-rate">⭐ قيّم</button>
+              ${reportWa ? `<a href="${esc(reportWa)}" target="_blank" rel="noopener noreferrer" class="gk-cbtn gk-cbtn-rep">⚠ إبلاغ</a>` : ''}
+            </div>
+            ${canToggle ? `<div class="gk-cour-owner"><button type="button" data-toggle-avail="${esc(c.id)}" data-cur="${c.is_available ? '1' : '0'}" class="gk-cbtn gk-cbtn-toggle ${c.is_available ? 'is-busy' : 'is-free'}">${c.is_available ? 'تغيير إلى غير متاح' : '✓ أنا متاح الآن للتوصيل'}</button></div>` : ''}
+          </div>`;
+        }).join("");
+
+        grid.querySelectorAll("[data-pick-courier]").forEach(btn => {
+          btn.onclick = () => {
+            if (sel) sel.value = btn.dataset.pickCourier;
+            document.getElementById("form-delivery-order")?.classList.remove("hidden");
+            document.getElementById("form-register-courier")?.classList.add("hidden");
+            document.getElementById("form-delivery-order")?.scrollIntoView({ behavior: "smooth", block: "start" });
+          };
+        });
+        grid.querySelectorAll("[data-rate-courier]").forEach(btn => {
+          btn.onclick = () => {
+            const c = window.GARAK_CLOUD;
+            const o = (Array.isArray(deliveryOrdersData) ? deliveryOrdersData : []).find(x =>
+              x.courier_id === btn.dataset.rateCourier
+              && x.status === "delivered"
+              && x.owner === c?.user?.id
+              && !(Array.isArray(courierReviewsData) ? courierReviewsData : []).some(r => r.order_id === x.id)
+            );
+            if (c?.enabled && c.user && !c.isAdmin && !o) {
+              return showToast("التقييم متاح بعد طلب تم تسليمه مع هذا المندوب");
+            }
+            openCourierReviewModal(btn.dataset.rateCourier, btn.dataset.rateName, o?.id || "");
+          };
+        });
+        grid.querySelectorAll("[data-toggle-avail]").forEach(btn => {
+          btn.onclick = async () => {
+            const nextVal = btn.dataset.cur !== "1";
+            const res = await window.GARAK_CLOUD?.toggleCourierAvail?.(btn.dataset.toggleAvail, nextVal);
+            if (!res?.ok) { showToast("تعذّر تحديث الحالة: " + (res?.error || "")); return; }
+            const c = couriersData.find(x => x.id === btn.dataset.toggleAvail);
+            if (c) c.is_available = nextVal;
+            renderDeliveryView();
+            if (typeof renderLiveTicker === "function") renderLiveTicker();
+            showToast(nextVal ? "أصبحت متاحاً الآن للتوصيل 🟢" : "تم تحديث حالتك إلى غير متاح");
+          };
+        });
+      }
+
+      // My Delivery Orders
+      const myWrap = document.getElementById("my-delivery-orders-wrap");
+      const myList = document.getElementById("my-delivery-orders-list");
+      if (myWrap && myList) {
+        if (deliveryOrdersData.length) {
+          myWrap.classList.remove("hidden");
+          const myUid = window.GARAK_CLOUD?.user?.id || "";
+          myList.innerHTML = deliveryOrdersData.map(o => {
+            const st = ORDER_STATUS_AR[o.status] || ORDER_STATUS_AR.new;
+            const assigned = o.courier_id ? (couriersData || []).find(c => c.id === o.courier_id) : null;
+            const isAssignedCourier = !!(assigned && myUid && assigned.owner === myUid);
+            const isOrderOwner = !!(myUid && o.owner === myUid);
+            const isClosed = ["delivered", "cancelled"].includes(o.status);
+            const pinActive = isOrderOwner && o.delivery_pin && !isClosed;
+            const adminWa = state.settings?.ownerWhatsApp || "201126630356";
+            const repOrd = waLink(adminWa, `⚠️ بلاغ عن طلب توصيل:\nمن: ${o.pickup_place} إلى: ${o.dropoff_area}\nرقم الطلب: ${o.id}\nالمشكلة: `);
+            const custWa = o.customer_phone ? waLink(o.customer_phone, `أهلاً ${o.customer_name || ""}، أنا مندوب جارك بخصوص طلب التوصيل من ${o.pickup_place} إلى ${o.dropoff_area}`) : "";
+
+            const courierPanelHtml = (isAssignedCourier && !isClosed) ? `
+              <div class="rounded-2xl bg-emerald-50/80 border border-emerald-200 p-3 space-y-2.5">
+                <div class="flex items-center justify-between gap-2 flex-wrap">
+                  <span class="font-black text-emerald-900">🛵 لوحة المندوب — طلب مُسند إليك</span>
+                  ${custWa ? `<a href="${esc(custWa)}" target="_blank" rel="noopener noreferrer" class="px-2.5 py-1 rounded-lg bg-emerald-600 text-white font-black">واتساب العميل</a>` : ''}
+                </div>
+                <p class="text-zinc-700 font-bold">العميل: ${esc(o.customer_name || "")} • <span dir="ltr">${esc(o.customer_phone || "")}</span></p>
+                <div class="flex items-center gap-2 flex-wrap">
+                  ${o.status === "new" ? `<button type="button" data-cour-step="${esc(o.id)}" data-cour-next="accepted" class="px-3 py-1.5 rounded-xl bg-[#0F2342] text-[#F6B21B] font-black">✓ قبول الطلب</button>` : ''}
+                  ${o.status === "accepted" ? `<button type="button" data-cour-step="${esc(o.id)}" data-cour-next="on_the_way" class="px-3 py-1.5 rounded-xl bg-amber-500 text-[#0F2342] font-black">🛵 في الطريق الآن</button>` : ''}
+                </div>
+                <div style="display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding-top:10px;border-top:1px solid rgba(16,185,129,0.28);width:100%;box-sizing:border-box;">
+                  <input type="text" inputmode="numeric" maxlength="4" placeholder="0000" data-pin-input="${esc(o.id)}" aria-label="كود الاستلام السري من العميل" dir="ltr" style="flex:0 0 108px;width:108px;max-width:100%;height:42px;box-sizing:border-box;border-radius:12px;border:1.5px solid #6ee7b7;background:#ffffff;color:#0f2342;padding:0 10px;text-align:center;font-weight:900;font-size:16px;letter-spacing:0.22em;">
+                  <button type="button" data-pin-confirm="${esc(o.id)}" style="flex:1 1 150px;min-width:0;height:42px;border-radius:12px;border:0;background:#047857;color:#ffffff;font-weight:900;font-size:12.5px;padding:0 12px;cursor:pointer;white-space:nowrap;box-shadow:0 2px 6px rgba(4,120,87,.22);">✓ تأكيد التسليم بالكود</button>
+                </div>
+              </div>` : '';
+
+            return `<div class="bg-white rounded-2xl border ${isAssignedCourier ? 'border-emerald-300' : 'border-zinc-200'} p-3.5 text-xs space-y-2">
+              <div class="flex items-center justify-between gap-2 flex-wrap">
+                <strong class="text-zinc-950">${esc(o.pickup_place)} ← ${esc(o.dropoff_area)}</strong>
+                <span class="px-2 py-0.5 rounded-full border font-black ${st.cls}">${st.label}</span>
+              </div>
+              <p class="text-zinc-600">${esc(o.items_text)}</p>
+              ${courierPanelHtml}
+              ${pinActive ? `<div class="flex items-center justify-between gap-2 rounded-xl bg-blue-50 border border-blue-200 px-3 py-1.5"><span class="font-bold text-blue-900">🔐 كود الاستلام السري (أعطه للمندوب عند استلام الطلب فقط):</span><span class="font-black text-base text-blue-950 tracking-widest" dir="ltr">${esc(o.delivery_pin)}</span></div>` : ((isOrderOwner && !isClosed) ? `<button type="button" data-show-pin="${esc(o.id)}" class="w-full text-center rounded-xl bg-blue-50 border border-blue-200 text-blue-900 font-black py-1.5 px-3 text-xs">🔐 إظهار كود الاستلام السري الخاص بك</button>` : '')}
+              <div class="flex items-center justify-between gap-2 flex-wrap pt-1 border-t border-zinc-100">
+                <span class="text-zinc-400 font-bold">${new Date(o.created_at).toLocaleString("ar-EG", { dateStyle: "short", timeStyle: "short" })} • الدفع عند الاستلام</span>
+                <div class="flex items-center gap-1.5">
+                  ${(assigned && isOrderOwner && o.status === "delivered") ? `<button type="button" data-ord-rate="${esc(assigned.id)}" data-ord-rate-name="${esc(assigned.name)}" data-ord-id="${esc(o.id)}" class="px-2 py-1 rounded-lg bg-amber-50 border border-amber-200 text-amber-900 font-black">⭐ قيّم المندوب</button>` : ''}
+                  ${repOrd ? `<a href="${esc(repOrd)}" target="_blank" rel="noopener noreferrer" class="px-2 py-1 rounded-lg bg-red-50 border border-red-200 text-red-700 font-black">⚠ إبلاغ</a>` : ''}
+                </div>
+              </div>
+            </div>`;
+          }).join("");
+          myList.querySelectorAll("[data-ord-rate]").forEach(btn => {
+            btn.onclick = () => openCourierReviewModal(btn.dataset.ordRate, btn.dataset.ordRateName, btn.dataset.ordId);
+          });
+          myList.querySelectorAll("[data-cour-step]").forEach(btn => {
+            btn.onclick = async () => {
+              const oid = btn.dataset.courStep;
+              const nextSt = btn.dataset.courNext;
+              btn.disabled = true;
+              const res = await window.GARAK_CLOUD?.updateOrderStatus?.(oid, nextSt);
+              btn.disabled = false;
+              if (!res?.ok) { showToast("تعذّر تحديث الحالة: " + (res?.error || "")); return; }
+              const ord = deliveryOrdersData.find(x => x.id === oid);
+              if (ord) ord.status = nextSt;
+              renderDeliveryView();
+              if (typeof renderAdminOrders === "function") renderAdminOrders();
+              showToast(nextSt === "accepted" ? "تم قبول الطلب ✓" : "تم تحديث الحالة: في الطريق 🛵");
+            };
+          });
+          myList.querySelectorAll("[data-pin-confirm]").forEach(btn => {
+            btn.onclick = async () => {
+              const oid = btn.dataset.pinConfirm;
+              const inp = myList.querySelector(`[data-pin-input="${CSS.escape(oid)}"]`);
+              const pin = (inp?.value || "").replace(/\D/g, "").trim();
+              if (pin.length !== 4) { showToast("أدخل كود الاستلام المكوّن من 4 أرقام من العميل"); inp?.focus(); return; }
+              btn.disabled = true;
+              btn.textContent = "جاري التحقق...";
+              const res = await window.GARAK_CLOUD?.confirmDeliveryWithPin?.(oid, pin);
+              if (!res?.ok) {
+                btn.disabled = false;
+                btn.textContent = "✓ تأكيد التسليم بالكود";
+                showToast(res?.error || "كود الاستلام غير صحيح");
+                return;
+              }
+              const ord = deliveryOrdersData.find(x => x.id === oid);
+              if (ord) ord.status = "delivered";
+              renderDeliveryView();
+              if (typeof renderAdminOrders === "function") renderAdminOrders();
+              showToast("تم تأكيد التسليم بنجاح بالكود السري ✓🎉");
+            };
+          });
+        } else {
+          myWrap.classList.add("hidden");
+        }
+      }
+      lucide.createIcons();
+    }
+
+    function renderAdminCouriers() {
+      const box = document.getElementById("panel-couriers");
+      if (!box) return;
+      if (typeof updateAdmBadges === "function") updateAdmBadges();
+      if (!couriersData.length) {
+        box.innerHTML = `<p class="text-xs text-zinc-400 text-center py-6">لا يوجد مندوبون مسجلون بعد.</p>`;
+        return;
+      }
+      const pendingCrevs = (courierReviewsData || []).filter(r => !r.approved);
+      const crevsHtml = pendingCrevs.length ? `
+        <button type="button" id="btn-jump-pending-crevs" class="w-full mt-2 p-3 rounded-xl border border-amber-300 bg-amber-50 text-amber-950 text-xs font-black flex items-center justify-between gap-2">
+          <span>⭐ يوجد (${pendingCrevs.length}) تقييم مندوب بانتظار المراجعة</span>
+          <span class="underline">فتح التقييمات ←</span>
+        </button>` : "";
+
+      box.innerHTML = couriersData.map(c => `
+        <div class="adm-cour-card ${c.approved ? '' : 'is-pending'} text-xs">
+          <div class="flex flex-col gap-1">
+            <div class="flex items-center gap-1.5 flex-wrap">
+              <strong class="text-zinc-950 text-sm">${esc(c.name)}</strong>
+              <span class="text-zinc-500 font-bold">(${esc(c.vehicle)} • ${esc(c.village)})</span>
+              <span class="px-2 py-0.5 rounded-full text-xs font-black ${c.approved ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-200 text-amber-950'}">${c.approved ? 'معتمد' : 'بانتظار الموافقة'}</span>
+              ${c.id_verified ? '<span class="px-2 py-0.5 rounded-full bg-blue-100 text-blue-900 font-black">✓ موثّق</span>' : ''}
+              ${c.plan === 'مميز' ? '<span class="px-2 py-0.5 rounded-full bg-amber-100 text-amber-900 font-black">⭐ مميز</span>' : ''}
+              ${Number(c.rating_count) > 0 ? `<span class="font-black text-amber-600">★ ${Number(c.rating_avg).toFixed(1)} (${c.rating_count})</span>` : ''}
+            </div>
+            <p class="text-zinc-600 font-bold" dir="ltr" style="text-align:right">${esc(c.phone)} ${c.service_area ? '• ' + esc(c.service_area) : ''}</p>
+          </div>
+          <div class="adm-cour-actions">
+            ${!c.approved
+              ? `<button type="button" data-adm-cour-approve="${esc(c.id)}" class="adm-cour-btn adm-cour-btn-approve">✓ اعتماد</button>`
+              : `<button type="button" data-adm-cour-suspend="${esc(c.id)}" class="adm-cour-btn adm-cour-btn-suspend">إيقاف مؤقت</button>`}
+            <button type="button" data-adm-cour-verify="${esc(c.id)}" data-cur="${c.id_verified ? '1' : '0'}" class="adm-cour-btn adm-cour-btn-verify ${c.id_verified ? 'is-on' : ''}">${c.id_verified ? 'إلغاء التوثيق' : 'توثيق بالمعاينة ✓'}</button>
+            <button type="button" data-adm-cour-plan="${esc(c.id)}" data-cur="${esc(c.plan)}" class="adm-cour-btn adm-cour-btn-plan">${c.plan === 'مميز' ? 'تحويل لمجاني' : 'ترقية لمميز ⭐'}</button>
+            <button type="button" data-adm-cour-del="${esc(c.id)}" class="adm-cour-btn adm-cour-btn-del">🗑️ حذف</button>
+          </div>
+        </div>
+      `).join("") + crevsHtml;
+
+      document.getElementById("btn-jump-pending-crevs")?.addEventListener("click", () => {
+        document.querySelector('.adm-tab-btn[data-atab="reviews"]')?.click();
+      });
+
+      box.querySelectorAll("[data-adm-cour-approve]").forEach(b => b.onclick = async () => {
+        const res = await window.GARAK_CLOUD?.updateCourier?.(b.dataset.admCourApprove, { approved: true });
+        if (!res?.ok) return showToast("تعذّر الاعتماد: " + (res?.error || ""));
+        const c = couriersData.find(x => x.id === b.dataset.admCourApprove);
+        if (c) c.approved = true;
+        renderAdminCouriers(); renderDeliveryView(); showToast("تم اعتماد المندوب بنجاح ✓");
+      });
+      box.querySelectorAll("[data-adm-cour-suspend]").forEach(b => b.onclick = async () => {
+        const res = await window.GARAK_CLOUD?.updateCourier?.(b.dataset.admCourSuspend, { approved: false, is_available: false });
+        if (!res?.ok) return showToast("تعذّر الإيقاف: " + (res?.error || ""));
+        const c = couriersData.find(x => x.id === b.dataset.admCourSuspend);
+        if (c) { c.approved = false; c.is_available = false; }
+        renderAdminCouriers(); renderDeliveryView(); showToast("تم إيقاف المندوب مؤقتاً وحجب بيانات العملاء عنه ✓");
+      });
+      box.querySelectorAll("[data-adm-cour-verify]").forEach(b => b.onclick = async () => {
+        const nextVal = b.dataset.cur !== "1";
+        const res = await window.GARAK_CLOUD?.updateCourier?.(b.dataset.admCourVerify, { id_verified: nextVal });
+        if (!res?.ok) return showToast("تعذّر التحديث: " + (res?.error || "يرجى المحاولة لاحقاً"));
+        const c = couriersData.find(x => x.id === b.dataset.admCourVerify);
+        if (c) c.id_verified = nextVal;
+        renderAdminCouriers(); renderDeliveryView(); showToast(nextVal ? "تم توثيق المندوب بالمعاينة ✓" : "تم إلغاء شارة التوثيق");
+      });
+      box.querySelectorAll("[data-crev-ok]").forEach(b => b.onclick = async () => {
+        const res = await window.GARAK_CLOUD?.approveCourierReview?.(b.dataset.crevOk);
+        if (!res?.ok) return showToast("تعذّر الاعتماد: " + (res?.error || ""));
+        const r = courierReviewsData.find(x => x.id === b.dataset.crevOk);
+        if (r) r.approved = true;
+        renderAdminCouriers(); renderDeliveryView(); showToast("تم اعتماد تقييم المندوب ✓");
+      });
+      box.querySelectorAll("[data-crev-del]").forEach(b => b.onclick = async () => {
+        const res = await window.GARAK_CLOUD?.deleteCourierReview?.(b.dataset.crevDel);
+        if (!res?.ok) return showToast("تعذّر الحذف: " + (res?.error || ""));
+        courierReviewsData = courierReviewsData.filter(x => x.id !== b.dataset.crevDel);
+        renderAdminCouriers(); renderDeliveryView(); showToast("تم حذف التقييم");
+      });
+      box.querySelectorAll("[data-adm-cour-plan]").forEach(b => b.onclick = async () => {
+        const nextPlan = b.dataset.cur === "مميز" ? "مجاني" : "مميز";
+        const res = await window.GARAK_CLOUD?.updateCourier?.(b.dataset.admCourPlan, { plan: nextPlan });
+        if (!res?.ok) return showToast("تعذّر تحديث الباقة: " + (res?.error || ""));
+        const c = couriersData.find(x => x.id === b.dataset.admCourPlan);
+        if (c) c.plan = nextPlan;
+        renderAdminCouriers(); renderDeliveryView(); showToast(`تم تغيير باقة المندوب إلى ${nextPlan}`);
+      });
+      box.querySelectorAll("[data-adm-cour-del]").forEach(b => b.onclick = async () => {
+        const target = couriersData.find(x => x.id === b.dataset.admCourDel);
+        if (!confirm(`هل أنت متأكد من حذف المندوب "${target?.name || ""}" نهائياً؟`)) return;
+        const res = await window.GARAK_CLOUD?.deleteCourier?.(b.dataset.admCourDel);
+        if (!res?.ok) return showToast("تعذّر الحذف: " + (res?.error || ""));
+        couriersData = couriersData.filter(x => x.id !== b.dataset.admCourDel);
+        renderAdminCouriers(); renderDeliveryView(); if (typeof updateNotifBadges === "function") updateNotifBadges(); showToast("تم حذف المندوب");
+      });
+    }
+
+    let adminOrderFilter = "all";
+    function renderAdminOrders() {
+      const box = document.getElementById("panel-orders");
+      if (!box) return;
+      if (typeof updateAdmBadges === "function") updateAdmBadges();
+      if (!deliveryOrdersData.length) {
+        box.innerHTML = `<p class="text-xs text-zinc-400 text-center py-6">لا توجد طلبات توصيل بعد.</p>`;
+        return;
+      }
+      const counts = {
+        all: deliveryOrdersData.length,
+        new: deliveryOrdersData.filter(o => o.status === "new").length,
+        active: deliveryOrdersData.filter(o => o.status === "accepted" || o.status === "on_the_way").length,
+        delivered: deliveryOrdersData.filter(o => o.status === "delivered").length,
+        cancelled: deliveryOrdersData.filter(o => o.status === "cancelled").length
+      };
+      const filtered = deliveryOrdersData.filter(o => {
+        if (adminOrderFilter === "all") return true;
+        if (adminOrderFilter === "active") return o.status === "accepted" || o.status === "on_the_way";
+        return o.status === adminOrderFilter;
+      });
+      const pills = [
+        ["all", `الكل (${counts.all})`],
+        ["new", `جديد (${counts.new})`],
+        ["active", `جاري (${counts.active})`],
+        ["delivered", `مُسلّم (${counts.delivered})`],
+        ["cancelled", `ملغي (${counts.cancelled})`]
+      ];
+      const toolbarHtml = `
+        <div class="flex flex-wrap items-center justify-between gap-2 pb-2 mb-2 border-b border-zinc-200">
+          <div class="flex flex-wrap gap-1.5">
+            ${pills.map(([k, lbl]) => `<button type="button" data-ord-filter="${k}" class="px-2.5 py-1 rounded-full text-[11px] font-black border transition ${adminOrderFilter === k ? 'bg-[#0F2342] text-[#F6B21B] border-[#0F2342]' : 'bg-white text-zinc-700 border-zinc-200'}">${lbl}</button>`).join("")}
+          </div>
+          ${counts.cancelled > 0 ? `<button type="button" id="btn-del-cancelled-orders" class="px-3 py-1 rounded-xl bg-red-50 hover:bg-red-100 border border-red-200 text-red-700 text-[11px] font-black">🗑️ حذف كل الملغي (${counts.cancelled})</button>` : ''}
+        </div>`;
+
+      const approvedCouriers = (couriersData || []).filter(c => c.approved);
+      const cardsHtml = filtered.length ? filtered.map(o => {
+        const st = ORDER_STATUS_AR[o.status] || ORDER_STATUS_AR.new;
+        const assigned = (couriersData || []).find(c => c.id === o.courier_id);
+        return `<div class="p-3.5 rounded-2xl border border-zinc-200 bg-white text-xs space-y-2.5 shadow-sm">
+          <div class="flex items-start justify-between gap-2">
+            <div class="min-w-0">
+              <strong class="text-zinc-950 block">${esc(o.pickup_place)} ← ${esc(o.dropoff_area)}</strong>
+              <p class="text-zinc-600 mt-0.5">${esc(o.customer_name)} • <span dir="ltr">${esc(o.customer_phone)}</span></p>
+              <p class="text-zinc-800 mt-0.5 font-semibold">${esc(o.items_text)}</p>
+              <p class="text-zinc-500 mt-0.5 font-bold">المندوب: ${assigned ? esc(assigned.name) + ' (' + esc(assigned.vehicle) + ')' : 'لم يُسند بعد'}</p>
+            </div>
+            <span class="px-2 py-0.5 rounded-full border font-black shrink-0 ${st.cls}">${st.label}</span>
+          </div>
+          <div class="grid grid-cols-2 gap-2 pt-2 border-t border-zinc-100">
+            <select data-ord-status="${esc(o.id)}" class="w-full rounded-xl border border-zinc-300 px-2.5 py-1.5 text-xs font-bold bg-zinc-50">
+              ${Object.entries(ORDER_STATUS_AR).map(([k, v]) => `<option value="${k}" ${o.status === k ? 'selected' : ''}>${v.label}</option>`).join("")}
+            </select>
+            <select data-ord-courier="${esc(o.id)}" class="w-full rounded-xl border border-zinc-300 px-2.5 py-1.5 text-xs font-bold bg-white">
+              <option value="">إسناد لمندوب...</option>
+              ${approvedCouriers.map(c => `<option value="${esc(c.id)}" ${o.courier_id === c.id ? 'selected' : ''}>${esc(c.name)} (${esc(c.vehicle)})</option>`).join("")}
+            </select>
+          </div>
+          <div class="flex items-center gap-1.5 flex-wrap">
+            <a href="${esc(waLink(o.customer_phone, 'مرحباً بخصوص طلب التوصيل الخاص بك من جارك'))}" target="_blank" rel="noopener noreferrer" class="flex-1 text-center px-2.5 py-1.5 rounded-xl bg-emerald-600 text-white font-black whitespace-nowrap">واتساب العميل</a>
+            ${assigned ? `<a href="${esc(waLink(assigned.phone, `🛵 طلب توصيل جديد:
+من: ${o.pickup_place}
+إلى: ${o.dropoff_area}
+الطلب: ${o.items_text}
+العميل: ${o.customer_name} (${o.customer_phone})`))}" target="_blank" rel="noopener noreferrer" class="flex-1 text-center px-2.5 py-1.5 rounded-xl bg-[#0F2342] text-[#F6B21B] font-black whitespace-nowrap">واتساب المندوب</a>` : ''}
+            <button type="button" data-ord-del="${esc(o.id)}" class="px-2.5 py-1.5 rounded-xl bg-red-50 hover:bg-red-100 border border-red-200 text-red-700 font-black whitespace-nowrap">🗑️ حذف</button>
+          </div>
+        </div>`;
+      }).join("") : `<p class="text-xs text-zinc-400 text-center py-6">لا توجد طلبات مطابقة لهذا التصنيف.</p>`;
+
+      box.innerHTML = toolbarHtml + `<div class="space-y-2.5">${cardsHtml}</div>`;
+
+      box.querySelectorAll("[data-ord-filter]").forEach(btn => btn.onclick = () => {
+        adminOrderFilter = btn.dataset.ordFilter;
+        renderAdminOrders();
+      });
+      document.getElementById("btn-del-cancelled-orders")?.addEventListener("click", async () => {
+        if (!window.confirm(`هل تريد حذف جميع الطلبات الملغاة (${counts.cancelled}) نهائياً؟`)) return;
+        const res = await window.GARAK_CLOUD?.deleteCancelledOrders?.();
+        if (!res?.ok) return showToast("تعذّر الحذف: " + (res?.error || ""));
+        deliveryOrdersData = deliveryOrdersData.filter(o => o.status !== "cancelled");
+        if (adminOrderFilter === "cancelled") adminOrderFilter = "all";
+        renderAdminOrders(); renderDeliveryView(); if (typeof updateNotifBadges === "function") updateNotifBadges();
+        showToast(`تم حذف ${counts.cancelled} طلب ملغي بنجاح ✓`);
+      });
+      box.querySelectorAll("[data-ord-del]").forEach(btn => btn.onclick = async () => {
+        const oid = btn.dataset.ordDel;
+        if (!window.confirm("هل تريد حذف هذا الطلب نهائياً؟")) return;
+        const res = await window.GARAK_CLOUD?.deleteDeliveryOrder?.(oid);
+        if (!res?.ok) return showToast("تعذّر الحذف: " + (res?.error || ""));
+        deliveryOrdersData = deliveryOrdersData.filter(o => o.id !== oid);
+        renderAdminOrders(); renderDeliveryView(); if (typeof updateNotifBadges === "function") updateNotifBadges();
+        showToast("تم حذف الطلب نهائياً ✓");
+      });
+      box.querySelectorAll("[data-ord-status]").forEach(sel => sel.onchange = async () => {
+        const res = await window.GARAK_CLOUD?.updateOrderStatus?.(sel.dataset.ordStatus, sel.value);
+        if (!res?.ok) return showToast("تعذّر تحديث الحالة: " + (res?.error || ""));
+        const o = deliveryOrdersData.find(x => x.id === sel.dataset.ordStatus);
+        if (o) o.status = sel.value;
+        renderAdminOrders(); renderDeliveryView(); showToast("تم تحديث حالة الطلب ✓");
+      });
+      box.querySelectorAll("[data-ord-courier]").forEach(sel => sel.onchange = async () => {
+        const cid = sel.value || null;
+        const res = await window.GARAK_CLOUD?.assignOrderCourier?.(sel.dataset.ordCourier, cid);
+        if (!res?.ok) return showToast("تعذّر إسناد المندوب: " + (res?.error || ""));
+        const o = deliveryOrdersData.find(x => x.id === sel.dataset.ordCourier);
+        if (o) o.courier_id = cid;
+        renderAdminOrders(); renderDeliveryView(); showToast(cid ? "تم إسناد الطلب للمندوب ✓" : "تم إلغاء إسناد المندوب");
+      });
+    }
+
+    function openCourierReviewModal(courierId, courierName, orderId) {
+      if (window.GARAK_CLOUD?.enabled && !window.GARAK_CLOUD.user) {
+        openCloudLoginForm("سجّل دخولك أولاً لتقييم مندوب التوصيل");
+        return;
+      }
+      document.getElementById("crev-courier-id").value = courierId || "";
+      document.getElementById("crev-order-id").value = orderId || "";
+      document.getElementById("crev-courier-name").textContent = courierName || "";
+      document.getElementById("modal-courier-review")?.classList.remove("hidden");
+    }
+    document.getElementById("btn-close-crev")?.addEventListener("click", () => document.getElementById("modal-courier-review")?.classList.add("hidden"));
+    document.getElementById("modal-courier-review")?.addEventListener("click", e => {
+      if (e.target.id === "modal-courier-review") e.target.classList.add("hidden");
+    });
+    document.getElementById("form-courier-review")?.addEventListener("submit", async e => {
+      e.preventDefault();
+      const rec = {
+        id: "crev-" + Date.now(),
+        courier_id: document.getElementById("crev-courier-id").value,
+        order_id: document.getElementById("crev-order-id").value || null,
+        author: document.getElementById("crev-author").value.trim(),
+        stars: Number(document.getElementById("crev-stars").value) || 5,
+        text: document.getElementById("crev-text").value.trim(),
+        approved: false,
+        created_at: new Date().toISOString()
+      };
+      const res = await window.GARAK_CLOUD?.addCourierReview?.(rec);
+      if (!res?.ok) return showToast("تعذّر إرسال التقييم: " + (res?.error || "يرجى المحاولة لاحقاً"));
+      courierReviewsData.unshift(rec);
+      e.target.reset();
+      document.getElementById("modal-courier-review")?.classList.add("hidden");
+      showLiveAlert("شكراً لتقييمك!", "تم استلام تقييمك للمندوب وسيُعرض بعد مراجعة الإدارة ✓", "حسناً", () => {});
+    });
+
+    document.getElementById("btn-deliv-tab-order")?.addEventListener("click", () => {
+      document.getElementById("form-delivery-order")?.classList.remove("hidden");
+      document.getElementById("form-register-courier")?.classList.add("hidden");
+      document.getElementById("form-delivery-order")?.scrollIntoView({ behavior: "smooth", block: "start" });
+    });
+    document.getElementById("btn-deliv-tab-courier")?.addEventListener("click", () => {
+      document.getElementById("form-register-courier")?.classList.remove("hidden");
+      document.getElementById("form-delivery-order")?.classList.add("hidden");
+      document.getElementById("form-register-courier")?.scrollIntoView({ behavior: "smooth", block: "start" });
+    });
+
+    document.getElementById("form-delivery-order")?.addEventListener("submit", async e => {
+      e.preventDefault();
+      if (window.GARAK_CLOUD?.enabled && !window.GARAK_CLOUD.user) {
+        openCloudLoginForm("سجّل دخولك أولاً لإرسال طلب توصيل محفوظ");
+        return;
+      }
+      const courierId = document.getElementById("deliv-courier-select").value || null;
+      const listingId = document.getElementById("deliv-listing-id").value || null;
+      const linkedListing = listingId ? (state.listings || []).find(l => l.id === listingId) : null;
+      const rec = {
+        id: "ord-" + Date.now(),
+        listing_id: listingId,
+        listing_name: linkedListing ? String(linkedListing.name || "").slice(0, 120) : "",
+        pickup_place: document.getElementById("deliv-pickup").value.trim(),
+        dropoff_area: document.getElementById("deliv-dropoff").value.trim(),
+        customer_name: document.getElementById("deliv-cust-name").value.trim(),
+        customer_phone: document.getElementById("deliv-cust-phone").value.trim(),
+        items_text: document.getElementById("deliv-items").value.trim(),
+        courier_id: courierId,
+        status: "new",
+        created_at: new Date().toISOString()
+      };
+      if (window.GARAK_CLOUD?.addDeliveryOrder) {
+        const res = await window.GARAK_CLOUD.addDeliveryOrder(rec);
+        if (!res?.ok) { showToast("تعذّر حفظ الطلب: " + (res?.error || "يرجى المحاولة لاحقاً")); return; }
+        if (res.delivery_pin) rec.delivery_pin = res.delivery_pin;
+      }
+      deliveryOrdersData.unshift(rec);
+      const chosen = couriersData.find(c => c.id === courierId);
+      const targetWa = chosen ? chosen.phone : (state.settings?.ownerWhatsApp || "201126630356");
+      const msg = `🛵 طلب توصيل جديد عبر جارك\n📍 من: ${rec.pickup_place}\n🏠 إلى: ${rec.dropoff_area}\n📦 الطلب: ${rec.items_text}\n👤 العميل: ${rec.customer_name} (${rec.customer_phone})\n💵 الدفع عند الاستلام`;
+      e.target.reset();
+      document.getElementById("deliv-listing-id").value = "";
+      renderDeliveryView();
+      const href = waLink(targetWa, msg);
+      if (href) {
+        const oldBar = document.getElementById("deliv-wa-bar");
+        if (oldBar) oldBar.remove();
+        const formEl = document.getElementById("form-delivery-order");
+        if (formEl && formEl.parentNode) {
+          const bar = document.createElement("div");
+          bar.id = "deliv-wa-bar";
+          bar.className = "mt-3 bg-emerald-50 border border-emerald-200 rounded-2xl p-3 flex flex-wrap items-center justify-between gap-2";
+          bar.innerHTML = `<span class="text-xs font-black text-emerald-900">✓ تم تسجيل طلبك بنجاح</span><a href="${esc(href)}" target="_blank" rel="noopener noreferrer" class="bg-emerald-600 text-white text-xs font-black px-4 py-2 rounded-xl shadow-sm">افتح واتساب للتنسيق الآن</a>`;
+          formEl.parentNode.insertBefore(bar, formEl.nextSibling);
+          bar.scrollIntoView({ behavior: "smooth", block: "center" });
+        }
+        try { window.open(href, "_blank", "noopener,noreferrer"); } catch {}
+      }
+      showToast("تم تسجيل طلب التوصيل بنجاح ✓");
+    });
+
+    document.getElementById("form-register-courier")?.addEventListener("submit", async e => {
+      e.preventDefault();
+      if (window.GARAK_CLOUD?.enabled && !window.GARAK_CLOUD.user) {
+        openCloudLoginForm("سجّل دخولك أولاً للتسجيل كمندوب توصيل");
+        return;
+      }
+      const rec = {
+        id: "cour-" + Date.now(),
+        name: document.getElementById("cour-name").value.trim(),
+        phone: document.getElementById("cour-phone").value.trim(),
+        vehicle: document.getElementById("cour-vehicle").value,
+        village: document.getElementById("cour-village").value.trim() || "الصوة",
+        service_area: document.getElementById("cour-area").value.trim(),
+        rate_note: document.getElementById("cour-rate").value.trim(),
+        is_available: true,
+        approved: false,
+        plan: "مجاني",
+        created_at: new Date().toISOString()
+      };
+      if (window.GARAK_CLOUD?.registerCourier) {
+        const res = await window.GARAK_CLOUD.registerCourier(rec);
+        if (!res?.ok) { showToast("تعذّر تسجيل المندوب: " + (res?.error || "يرجى المحاولة لاحقاً")); return; }
+      }
+      couriersData.unshift(rec);
+      e.target.reset();
+      renderDeliveryView();
+      showLiveAlert("تم استلام طلبك كمندوب", "سيظهر ملفك للجميع فور موافقة الإدارة ✓", "حسناً", () => {});
+    });
+
+    // Bind Pulse Controls
+    document.getElementById("btn-toggle-live")?.addEventListener("click", () => { onlyLiveBtn = !onlyLiveBtn; renderDirectory(); });
+    document.getElementById("btn-toggle-gov")?.addEventListener("click", () => {
+      govExpanded = !govExpanded;
+      document.getElementById("gov-grid").classList.toggle("hidden", !govExpanded);
+      document.getElementById("gov-chevron").style.transform = govExpanded ? "rotate(180deg)" : "";
+    });
+    document.getElementById("btn-open-price-modal")?.addEventListener("click", () => openPriceModal());
+    document.getElementById("btn-close-price-modal")?.addEventListener("click", () => document.getElementById("modal-price").classList.add("hidden"));
+    document.getElementById("modal-price")?.addEventListener("click", e => {
+      if (e.target.id === "modal-price") e.target.classList.add("hidden");
+    });
+    document.addEventListener("keydown", e => {
+      if (e.key === "Escape") document.getElementById("modal-price")?.classList.add("hidden");
+    });
+    document.getElementById("btn-open-privacy")?.addEventListener("click", () => document.getElementById("modal-privacy")?.classList.remove("hidden"));
+    document.getElementById("btn-close-privacy")?.addEventListener("click", () => document.getElementById("modal-privacy")?.classList.add("hidden"));
+    document.getElementById("modal-privacy")?.addEventListener("click", e => {
+      if (e.target.id === "modal-privacy") e.target.classList.add("hidden");
+    });
+    document.addEventListener("keydown", e => {
+      if (e.key === "Escape") document.getElementById("modal-privacy")?.classList.add("hidden");
+    });
+
+    document.getElementById("btn-cta-post-request")?.addEventListener("click", () => { switchMode("requests"); document.getElementById("req-title")?.focus(); });
+    document.getElementById("btn-cta-view-requests")?.addEventListener("click", () => switchMode("requests"));
+    document.querySelectorAll(".req-quick-chip").forEach(chip => {
+      chip.addEventListener("click", () => {
+        document.getElementById("req-title").value = chip.dataset.title || "";
+        const rc = document.getElementById("req-category");
+        if (rc && chip.dataset.cat) rc.value = chip.dataset.cat;
+        document.getElementById("req-title").focus();
+      });
+    });
+
+    document.getElementById("price-form")?.addEventListener("submit", async e => {
+      e.preventDefault();
+      ensurePulseState();
+      const [id, item, unit] = document.getElementById("pr-item").value.split("|");
+      const price = Number(document.getElementById("pr-value").value);
+      const source_shop = document.getElementById("pr-shop").value.trim();
+      const village = document.getElementById("pr-village").value;
+      const updated_at = new Date().toISOString();
+      if (!price || price <= 0) return;
+      const rec = { id, item, unit, price, source_shop, village, updated_at };
+      if (window.GARAK_CLOUD?.enabled) {
+        const res = await window.GARAK_CLOUD.savePrice(rec);
+        if (!res?.ok) {
+          showToast("لم يُحفظ السعر: " + (res?.error || "تعديل الأسعار متاح للمشرف فقط"));
+          return;
+        }
+      }
+      const idx = state.dailyPrices.findIndex(p => p.id === id);
+      if (idx >= 0) state.dailyPrices[idx] = rec; else state.dailyPrices.push(rec);
+      saveState();
+      document.getElementById("modal-price").classList.add("hidden");
+      e.target.reset();
+      renderDailyPrices();
+      renderLiveTicker();
+      showToast("تم نشر سعر اليوم للجميع بنجاح ✓");
+    });
+
+    document.getElementById("req-form")?.addEventListener("submit", async e => {
+      e.preventDefault();
+      ensurePulseState();
+      const isUrgent = !!document.getElementById("req-urgent")?.checked;
+      const rawNote = document.getElementById("req-note").value.trim();
+      const rec = {
+        id: "req-" + Date.now(),
+        title: document.getElementById("req-title").value.trim(),
+        category: document.getElementById("req-category").value,
+        village: document.getElementById("req-village").value,
+        author_name: document.getElementById("req-author").value.trim(),
+        phone: document.getElementById("req-phone").value.trim(),
+        note: isUrgent ? (rawNote ? "⚡ عاجل • " + rawNote : "⚡ عاجل الآن") : rawNote,
+        urgent: isUrgent,
+        status: "open",
+        created_at: new Date().toISOString()
+      };
+      if (!rec.title || !rec.phone) return;
+      if (window.GARAK_CLOUD?.enabled) {
+        if (!window.GARAK_CLOUD.user) {
+          openCloudLoginForm("سجّل دخولك أولاً لنشر طلب في البلد");
+          return;
+        }
+        const res = await window.GARAK_CLOUD.addRequest(rec);
+        if (!res?.ok) {
+          showToast("تعذّر نشر الطلب: " + (res?.error || "حاول مرة أخرى"));
+          return;
+        }
+      }
+      state.requests.unshift(rec);
+      saveState();
+      e.target.reset();
+      if (typeof updateReqMatchPreview === "function") updateReqMatchPreview();
+      renderRequests();
+      updateOpenRequestsBadge();
+      renderLiveTicker();
+      if (typeof showReqDispatchPanel === "function") showReqDispatchPanel(rec);
+      showToast("تم نشر طلبك! اختر الأنشطة المطابقة وأرسل لها عبر واتساب الآن.");
+    });
+
+    function renderLiveTicker() {
+      const track = document.getElementById("garak-ticker-track");
+      if (!track) return;
+      ensurePulseState();
+      const items = [];
+
+      // 1) Official auto-fetched prices first (matching Rotating Price Board — zero stale test overrides!)
+      const tickerPrices = (typeof buildPriceEntries === "function" ? buildPriceEntries() : [])
+        .map(e => e.official
+          ? { label: e.label, price: e.official.price, unit: e.official.unit || "" }
+          : (e.local && e.local.price !== null && e.local.price !== undefined && e.local.price !== ""
+              ? { label: e.label, price: e.local.price, unit: e.local.unit || "" }
+              : null))
+        .filter(Boolean);
+      if (tickerPrices.length > 0) {
+        for (const p of tickerPrices) {
+          items.push({
+            action: "prices",
+            html: `📈 ${esc(p.label)}: <span class="garak-ticker-val">${esc(String(p.price))} ج/${esc(p.unit)}</span>`
+          });
+        }
+      } else {
+        items.push({
+          action: "prices",
+          html: `📈 <span class="garak-ticker-val">أسعار اليوم</span> في أبوحماد وكل قراها — اضغط هنا لإضافة أول سعر من السوق`
+        });
+      }
+
+      // 2) Live Open Requests count
+      const openReqs = (state.requests || []).filter(r => r.status !== "closed").length;
+      if (openReqs > 0) {
+        items.push({
+          action: "requests",
+          html: `📣 <span class="garak-ticker-live">${openReqs} طلب مفتوح الآن</span> في «مين عنده؟» — رد مباشرةً على واتساب`
+        });
+      } else {
+        items.push({
+          action: "requests",
+          html: `📣 قسم «مين عنده؟» — اكتب احتياجك في ثانية ويرد عليك تجار وحرفيو بلدك`
+        });
+      }
+
+      // 2.5) Available Couriers in Live Ticker
+      const onlineCouriers = (typeof couriersData !== "undefined" ? couriersData : []).filter(c => c.approved && c.is_available).length;
+      if (onlineCouriers > 0) {
+        items.push({ action: "delivery", html: `🛵 <span class="garak-ticker-live">${onlineCouriers} مندوب متاح الآن</span> للتوصيل السريع` });
+      }
+
+      // 3) Live Check-ins count
+      const liveNowCount = (state.listings || []).filter(l => l.active && isLiveNow(l)).length;
+      if (liveNowCount > 0) {
+        items.push({
+          action: "live",
+          html: `🟢 <span class="garak-ticker-live">${liveNowCount} نشاط</span> مؤكّد إنه مفتوح ومتاح الآن`
+        });
+      }
+
+      // 3.5) Latest approved community reviews in the live ticker!
+      const approvedRevs = (state.listings || []).flatMap(l =>
+        (l.reviews || []).filter(r => r.approved !== false).map(r => ({
+          shopId: l.id,
+          shopName: l.name,
+          author: r.author,
+          stars: r.stars,
+          text: r.text
+        }))
+      ).slice(0, 3);
+      for (const rv of approvedRevs) {
+        const snippet = String(rv.text || "").slice(0, 42);
+        items.push({
+          action: "review",
+          listingId: rv.shopId,
+          html: `⭐ <span class="garak-ticker-val">${esc(String(rv.stars))}/5</span> على ${esc(rv.shopName)}: ${esc(snippet)}`
+        });
+      }
+
+      // 4) 24/7 Emergency Services
+      const count24h = (state.listings || []).filter(l => l.active && l.open24h).length;
+      if (count24h > 0) {
+        items.push({
+          action: "24h",
+          html: `💊 <span class="garak-ticker-val">${count24h} صيدليات ومستشفيات</span> تعمل 24 ساعة في المنطقة`
+        });
+      }
+
+      // 5) Free Merchant Registration CTA
+      items.push({
+        action: "provider",
+        html: `🏪 عندك محل أو مهنة؟ <span class="garak-ticker-val">سجّل مجاناً</span> واظهر أول الصفحة بدون أي عمولة`
+      });
+
+      // 6) Admin custom banner message if set
+      const customMsg = (state.settings && state.settings.bannerText ? String(state.settings.bannerText).trim() : "");
+      if (customMsg) {
+        items.push({
+          action: "top",
+          html: `✨ ${esc(customMsg)}`
+        });
+      }
+
+      const groupHtml = items.map(it =>
+        `<span class="garak-ticker-item" data-ticker-action="${it.action}" ${it.listingId ? `data-listing-id="${esc(it.listingId)}"` : ""}>${it.html}</span><span class="garak-ticker-sep">◆</span>`
+      ).join("");
+
+      // Duplicate twice for seamless infinite RTL loop
+      track.innerHTML = `<span class="garak-ticker-group">${groupHtml}</span><span class="garak-ticker-group" aria-hidden="true">${groupHtml}</span>`;
+
+      // Adjust speed gently by item count so reading stays comfortable
+      const dur = Math.max(64, Math.min(125, items.length * 15));
+      track.style.animationDuration = `${dur}s`;
+
+      track.querySelectorAll("[data-ticker-action]").forEach(el => {
+        el.onclick = () => {
+          const act = el.dataset.tickerAction;
+          if (act === "prices") {
+            switchMode("directory");
+            setTimeout(() => {
+              const fold = document.getElementById("gk-prices-fold");
+              if (fold) fold.open = true;
+              document.getElementById("prices-section")?.scrollIntoView({ behavior: "smooth", block: "center" });
+            }, 60);
+          } else if (act === "delivery") {
+            switchMode("delivery");
+          } else if (act === "requests") {
+            switchMode("requests");
+          } else if (act === "live") {
+            onlyLiveBtn = true;
+            switchMode("directory");
+            setTimeout(() => document.getElementById("dir-filter-card")?.scrollIntoView({ behavior: "smooth", block: "start" }), 60);
+          } else if (act === "24h") {
+            only24hBtn = true;
+            switchMode("directory");
+            setTimeout(() => document.getElementById("dir-filter-card")?.scrollIntoView({ behavior: "smooth", block: "start" }), 60);
+          } else if (act === "review" && el.dataset.listingId) {
+            openDetail(el.dataset.listingId);
+          } else if (act === "provider") {
+            switchMode("provider");
+            document.getElementById("prov-tab-register")?.click();
+          }
+        };
+      });
+    }
+
+    async function loadOfficialPrices() {
+      const metaEl = document.getElementById("prices-source-meta");
+      if (!metaEl) return;
+      try {
+        const res = await fetch("./prices.json", { cache: "no-store" });
+        if (!res.ok) return;
+        const official = await res.json();
+        if (!official || !official.source_name) return;
+        const safeHref = /^https?:\/\//i.test(official.source_url || "") ? official.source_url : "#";
+        const updatedIso = official.updated_at || "";
+        const updatedFmt = updatedIso
+          ? new Date(updatedIso).toLocaleString("ar-EG", { timeZone: "Africa/Cairo", day: "numeric", month: "long", hour: "numeric", minute: "2-digit" })
+          : "";
+        const dayText = [official.day_ar, official.date_ar].filter(Boolean).join(" ");
+        const timeText = updatedFmt ? `آخر جلب تلقائي: ${updatedFmt}` : (official.time_ar ? `آخر تحديث: ${official.time_ar}` : "");
+        metaEl.innerHTML = `
+          <div class="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[10.5px] sm:text-xs text-zinc-600">
+            <span class="font-bold text-emerald-700">● المصدر: <a href="${esc(safeHref)}" target="_blank" rel="noopener noreferrer" class="underline">${esc(String(official.source_name))}</a></span>
+            ${dayText ? `<span>• ${esc(dayText)}</span>` : ""}
+            ${timeText ? `<span>• ${esc(timeText)}</span>` : ""}
+          </div>`;
+        if (Array.isArray(official.items)) {
+          ensurePulseState();
+          officialPrices = Object.fromEntries(official.items.filter(i => i.price && i.published_at).map(i => [i.key, i]));
+          renderDailyPrices();
+          // تنبيه عند ظهور نشرة أحدث من آخر زيارة
+          const newest = Object.values(officialPrices).map(i => i.published_at).sort().pop();
+          try {
+            const seen = localStorage.getItem("garak_prices_seen");
+            if (newest && seen && newest > seen && typeof showToast === "function")
+              showToast("أسعار جديدة منشورة بتاريخ " + new Date(newest).toLocaleDateString("ar-EG", { timeZone: "Africa/Cairo", day: "numeric", month: "long" }));
+            if (newest) localStorage.setItem("garak_prices_seen", newest);
+          } catch (e) {}
+        }
+        renderLiveTicker();
+      } catch (e) {}
+    }
+    document.getElementById("btn-refresh-prices")?.addEventListener("click", async () => {
+      const btn = document.getElementById("btn-refresh-prices");
+      if (!btn || btn.disabled) return;
+      btn.disabled = true;
+      btn.classList.add("opacity-60");
+      try {
+        await loadOfficialPrices();
+        if (typeof showToast === "function") showToast("تم تحديث الأسعار الرسمية الآن ✓");
+      } finally {
+        btn.disabled = false;
+        btn.classList.remove("opacity-60");
+      }
+    });
+    setInterval(() => { if (!document.hidden) loadOfficialPrices(); }, 15 * 60 * 1000);
+
+    // Init
+    applySiteSettings();
+    renderLiveTicker();
+    loadOfficialPrices();
+    document.addEventListener("visibilitychange", () => {
+      if (!document.hidden) {
+        loadOfficialPrices();
+        if (typeof startPriceBoardTimer === "function") startPriceBoardTimer();
+      } else if (typeof stopPriceBoardTimer === "function") {
+        stopPriceBoardTimer();
+      }
+    });
+    if (state.profile && state.profile.name) document.getElementById("profile-label-desk").textContent = `أهلاً، ${state.profile.name.split(" ")[0]}`;
+    switchMode("directory");
+
+    // Lazy offline seed fallback: only fetched if cloud sync fails AND local listings are empty
+    let _offlineSeedLoading = false;
+    window.ensureGarakOfflineSeed = function() {
+      if (_offlineSeedLoading) return;
+      if (state && Array.isArray(state.listings) && state.listings.length > 0) return;
+      _offlineSeedLoading = true;
+      const apply = () => {
+        try {
+          if (typeof window.createGarakSeedListings !== "function") return;
+          if (state.listings.length > 0) return;
+          const deletedSet = new Set(Array.isArray(state.deletedSeedIds) ? state.deletedSeedIds : []);
+          const seeds = window.createGarakSeedListings(IMAGES).filter(l => !deletedSet.has(l.id));
+          if (seeds.length) {
+            window.__garakCloudLoading = false;
+            state.listings = seeds;
+            saveState();
+            if (typeof renderDirectory === "function") renderDirectory();
+            if (typeof renderAdmin === "function") renderAdmin();
+          }
+        } catch (e) {}
+      };
+      if (typeof window.createGarakSeedListings === "function") {
+        apply();
+        return;
+      }
+      const s = document.createElement("script");
+      s.src = "./seed-listings.js";
+      s.async = true;
+      s.onload = apply;
+      s.onerror = () => { _offlineSeedLoading = false; };
+      document.head.appendChild(s);
+    };
