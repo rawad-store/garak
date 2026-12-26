@@ -59,6 +59,7 @@ def build_page(row):
     if phone:
         ld["telephone"] = "+" + wa_num if wa_num else phone
 
+    ld_json = json.dumps(ld, ensure_ascii=False).replace("<", "\\u003c")
     esc = lambda v: html.escape(str(v or ""), quote=True)
     wa_btn = f'<a class="btn wa" href="https://wa.me/{esc(wa_num)}" target="_blank" rel="noopener noreferrer">تواصل واتساب</a>' if len(wa_num) >= 10 else ""
     call_btn = f'<a class="btn call" href="tel:{esc(phone)}">اتصال مباشر</a>' if len(phone) >= 10 else ""
@@ -80,7 +81,7 @@ def build_page(row):
   <meta property="og:description" content="{esc(desc[:160])}">
   <meta property="og:url" content="{esc(page_url)}">
   <meta property="og:image" content="{esc(img)}">
-  <script type="application/ld+json">{json.dumps(ld, ensure_ascii=False)}</script>
+  <script type="application/ld+json">{ld_json}</script>
   <style>
     body{{margin:0;font-family:system-ui,-apple-system,"Segoe UI",sans-serif;background:#f6f7f9;color:#18181b;line-height:1.6}}
     .wrap{{max-width:680px;margin:24px auto;padding:16px}}
@@ -130,15 +131,22 @@ def main():
     today = datetime.now(TZ).strftime("%Y-%m-%d")
     urls = [(f"{SITE}/", today, "daily", "1.0")]
     count = 0
+    generated_files = set()
     for row in rows:
         page = build_page(row)
         if not page:
             continue
         lid = str(row["id"])
-        with open(os.path.join("places", f"{lid}.html"), "w", encoding="utf-8") as f:
+        fname = f"{lid}.html"
+        generated_files.add(fname)
+        with open(os.path.join("places", fname), "w", encoding="utf-8") as f:
             f.write(page)
-        urls.append((f"{SITE}/places/{lid}.html", today, "weekly", "0.8"))
+        urls.append((f"{SITE}/places/{fname}", today, "weekly", "0.8"))
         count += 1
+    # Clean up stale SEO pages for deleted or unapproved listings
+    for existing in os.listdir("places"):
+        if existing.endswith(".html") and existing not in generated_files:
+            os.remove(os.path.join("places", existing))
     lines = ['<?xml version="1.0" encoding="UTF-8"?>', '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">']
     for loc, lastmod, freq, prio in urls:
         lines.append(f"  <url><loc>{html.escape(loc)}</loc><lastmod>{lastmod}</lastmod><changefreq>{freq}</changefreq><priority>{prio}</priority></url>")
