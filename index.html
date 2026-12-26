@@ -3675,13 +3675,13 @@ html[data-theme="dark"] #btn-ai-search{background:var(--brand)!important;color:#
         const detailUrl = `${window.location.origin}${window.location.pathname}?id=${encodeURIComponent(l.id)}`;
         if (navigator.share) {
           try {
-            await navigator.share({ title: l.name || "جارك", text: shareMsg, url: detailUrl });
+            await navigator.share({ title: l.name || "جارك", text: shareMsg });
             return;
           } catch (err) {
             if (err && err.name === "AbortError") return;
           }
         }
-        copyText(`${shareMsg}\n${detailUrl}`, "تم نسخ بطاقة النشاط للمشاركة ✓");
+        copyText(shareMsg, "تم نسخ بطاقة النشاط للمشاركة ✓");
       };
       const _detDelivBtn = document.getElementById("det-delivery-btn");
       if (_detDelivBtn) {
@@ -4138,10 +4138,23 @@ html[data-theme="dark"] #btn-ai-search{background:var(--brand)!important;color:#
     document.getElementById("btn-share-platform").addEventListener("click", async () => {
       const shareUrl = window.location.origin + window.location.pathname;
       const brand = state.settings.brandName || "جارك";
-      const text = `🌟 جرّب منصة *${brand}* — الدليل الذكي لمحلات وحرفيي وخدمات قرية الصوة ومركز أبوحماد والشرقية!\nابحث بالذكاء الاصطناعي وتواصل واتساب أو اطلب التوصيل المباشر في منطقتك.\n\n🔗 ${shareUrl}`;
+      const text = [
+        `✨ *${brand} | Garak* — كل خدمات منطقتك في مكان واحد`,
+        `دليل قرية الصوة ومركز أبوحماد و34 قرية بالشرقية`,
+        ``,
+        `🔎 ابحث بالذكاء الاصطناعي عن أي محل أو حرفي أو خدمة`,
+        `💬 تواصل واتساب أو اتصال مباشر *بدون عمولة*`,
+        `🛵 اطلب توصيل سريع لحد باب بيتك`,
+        `📊 أسعار اليوم • «مين عنده؟» • «لقيناها»`,
+        ``,
+        `🏪 عندك محل أو صنعة؟ أضف نشاطك *مجاناً* في أقل من دقيقة!`,
+        ``,
+        `🔗 افتح المنصة الآن:`,
+        shareUrl
+      ].join("\n");
       if (navigator.share) {
         try {
-          await navigator.share({ title: `${brand} — دليل منطقتك الذكي`, text, url: shareUrl });
+          await navigator.share({ title: `${brand} | Garak — كل خدمات منطقتك`, text });
           return;
         } catch (err) {
           if (err && err.name === "AbortError") return;
