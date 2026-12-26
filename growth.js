@@ -86,7 +86,7 @@
       const cfg = window.GARAK_CONFIG || {};
       if (!cfg.url || !cfg.key) return;
       const nowIso = encodeURIComponent(new Date().toISOString());
-      const url = `${cfg.url.replace(/\/+$/, "")}/rest/v1/flash_deals?select=id,listing_id,biz_name,title,village,phone,expires_at,created_at&expires_at=gt.${nowIso}&order=created_at.desc&limit=30`;
+      const url = `${cfg.url.replace(/\/+$/, "")}/rest/v1/flash_deals?select=id,owner,listing_id,biz_name,title,village,phone,expires_at,created_at&expires_at=gt.${nowIso}&order=created_at.desc&limit=30`;
       const res = await fetch(url, {
         headers: { apikey: cfg.key, Authorization: `Bearer ${cfg.key}` }
       });
@@ -95,6 +95,7 @@
       if (!Array.isArray(rows)) return;
       const mapped = rows.map(r => ({
         id: String(r.id || ""),
+        owner: r.owner ? String(r.owner) : "",
         listingId: r.listing_id ? String(r.listing_id) : "",
         bizName: String(r.biz_name || ""),
         title: String(r.title || ""),
@@ -128,6 +129,34 @@
         phone: String(deal.phone || "").slice(0, 25),
         expires_at: new Date(deal.expiresAt).toISOString()
       });
+      return !error;
+    } catch (_) {
+      return false;
+    }
+  }
+
+  let editingFlashId = null;
+
+  function canManageFlash(d) {
+    if (!d) return false;
+    if (!d.shared) return true;
+    const c = window.GARAK_CLOUD;
+    if (!c || !c.user) return false;
+    return !!(c.isAdmin || (d.owner && c.user.id === d.owner));
+  }
+
+  async function updateFlashInCloud(deal) {
+    try {
+      const c = window.GARAK_CLOUD;
+      if (!c || !c.db || !c.user) return false;
+      const { error } = await c.db.from("flash_deals").update({
+        listing_id: deal.listingId ? String(deal.listingId).slice(0, 80) : null,
+        biz_name: String(deal.bizName || "").slice(0, 120),
+        title: String(deal.title || "").slice(0, 200),
+        village: String(deal.village || "").slice(0, 80),
+        phone: String(deal.phone || "").slice(0, 25),
+        expires_at: new Date(deal.expiresAt).toISOString()
+      }).eq("id", deal.id);
       return !error;
     } catch (_) {
       return false;
@@ -260,16 +289,50 @@
           </div>
           <div class="gk-flash-my-btns">
             <a href="${esc(shareHref)}" target="_blank" rel="noopener noreferrer" class="gk-btn-mini is-wa">واتساب</a>
-            <button type="button" class="gk-btn-mini is-del" data-del-flash="${esc(d.id)}">حذف</button>
+            ${canManageFlash(d) ? `<button type="button" class="gk-btn-mini is-edit" data-edit-flash="${esc(d.id)}">تعديل</button><button type="button" class="gk-btn-mini is-del" data-del-flash="${esc(d.id)}">حذف</button>` : ""}
           </div>
         </div>`;
     }).join("");
+    wrap.querySelectorAll("[data-edit-flash]").forEach(btn => {
+      btn.onclick = () => {
+        const id = btn.getAttribute("data-edit-flash");
+        const d = getActiveFlashDeals().find(x => x.id === id);
+        if (!d || !canManageFlash(d)) { notify("غير مصرح لك بتعديل هذا العرض"); return; }
+        editingFlashId = d.id;
+        const biz = document.getElementById("gk-flash-biz");
+        const title = document.getElementById("gk-flash-title");
+        const vil = document.getElementById("gk-flash-village");
+        const ph = document.getElementById("gk-flash-phone");
+        const sel = document.getElementById("gk-flash-listing");
+        const hrs = document.getElementById("gk-flash-hours");
+        if (biz) biz.value = d.bizName || "";
+        if (title) title.value = d.title || "";
+        if (vil) vil.value = d.village || "";
+        if (ph) ph.value = d.phone || "";
+        if (sel && d.listingId) sel.value = d.listingId;
+        if (hrs) {
+          const leftHrs = Math.max(1, Math.min(48, Math.round((Number(d.expiresAt) - Date.now()) / 3600000)));
+          if ([...hrs.options].some(o => Number(o.value) === leftHrs)) hrs.value = String(leftHrs);
+        }
+        const subBtn = document.querySelector('#gk-flash-form button[type="submit"]');
+        if (subBtn) subBtn.textContent = "حفظ التعديل ✓";
+        document.getElementById("gk-flash-form-wrap")?.scrollIntoView({ behavior: "smooth", block: "center" });
+        title?.focus();
+      };
+    });
     wrap.querySelectorAll("[data-del-flash]").forEach(btn => {
       btn.onclick = () => {
         const id = btn.getAttribute("data-del-flash");
+        const d = getActiveFlashDeals().find(x => x.id === id);
+        if (d && !canManageFlash(d)) { notify("غير مصرح لك بحذف هذا العرض"); return; }
         const next = getActiveFlashDeals().filter(x => x.id !== id);
         saveJson(FLASH_KEY, next);
         deleteFlashFromCloud(id);
+        if (editingFlashId === id) {
+          editingFlashId = null;
+          const subBtn = document.querySelector('#gk-flash-form button[type="submit"]');
+          if (subBtn) subBtn.textContent = "نشر العرض الخاطف";
+        }
         renderFlashSection();
         renderProviderFlashList();
         notify("تم حذف العرض الخاطف");
@@ -312,8 +375,10 @@
         return;
       }
 
+      const curUser = window.GARAK_CLOUD?.user;
       const deal = {
-        id: "fd_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6),
+        id: editingFlashId || ("fd_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6)),
+        owner: curUser ? curUser.id : "",
         listingId,
         bizName,
         title,
@@ -322,21 +387,41 @@
         createdAt: Date.now(),
         expiresAt: Date.now() + Math.max(1, hours) * 3600 * 1000
       };
-      const deals = getActiveFlashDeals();
+      const wasEditing = !!editingFlashId;
+      const existingDeal = wasEditing ? getActiveFlashDeals().find(x => x.id === editingFlashId) : null;
+      if (wasEditing && existingDeal) {
+        deal.owner = existingDeal.owner || deal.owner;
+        deal.shared = existingDeal.shared;
+      }
+      const deals = getActiveFlashDeals().filter(x => x.id !== deal.id);
       deals.unshift(deal);
       saveJson(FLASH_KEY, deals.slice(0, 30));
+      editingFlashId = null;
       form.reset();
+      const subBtn = document.querySelector('#gk-flash-form button[type="submit"]');
+      if (subBtn) subBtn.textContent = "نشر العرض الخاطف";
       renderFlashSection();
       renderProviderFlashList();
-      pushFlashToCloud(deal).then(ok => {
-        if (ok) {
-          deal.shared = true;
-          notify("⚡ تم نشر العرض الخاطف لجميع الجيران! شاركه الآن على واتساب");
-          syncFlashFromCloud();
-        } else {
-          notify("تم حفظ العرض على جهازك — سجّل دخولك بحسابك ليظهر لجميع الجيران");
-        }
-      });
+      if (wasEditing) {
+        updateFlashInCloud(deal).then(ok => {
+          if (ok) {
+            notify("✓ تم حفظ تعديل العرض الخاطف لجميع الجيران");
+            syncFlashFromCloud();
+          } else {
+            notify("تم تعديل العرض محلياً — تأكد من تسجيل الدخول وصلاحية التعديل");
+          }
+        });
+      } else {
+        pushFlashToCloud(deal).then(ok => {
+          if (ok) {
+            deal.shared = true;
+            notify("⚡ تم نشر العرض الخاطف لجميع الجيران! شاركه الآن على واتساب");
+            syncFlashFromCloud();
+          } else {
+            notify("تم حفظ العرض على جهازك — سجّل دخولك بحسابك ليظهر لجميع الجيران");
+          }
+        });
+      }
     };
 
     renderProviderFlashList();
