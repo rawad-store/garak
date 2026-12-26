@@ -6,7 +6,7 @@
 */
 (function () {
   "use strict";
-  const POS_KEY = "garak_qj_pos_v1";
+  const POS_KEY = "garak_qj_pos_v2";
   const MIN_KEY = "garak_qj_min_v1";
 
   function getPersonalAlert() {
@@ -295,13 +295,34 @@
       btn.className = `gk-qj-btn ${it.tone}`;
       ico.textContent = it.ico;
       txt.textContent = it.text;
+      if (!dragging && !isMin) {
+        const s = loadPos();
+        if (s) {
+          requestAnimationFrame(() => applyPos(wrap, s.x, s.y));
+        } else {
+          requestAnimationFrame(() => {
+            const w = wrap.offsetWidth || 190;
+            const h = wrap.offsetHeight || 38;
+            applyPos(wrap, Math.max(12, window.innerWidth - w - 12), Math.max(64, window.innerHeight - h - 88), w, h);
+          });
+        }
+      }
     }
 
-    // Restore saved position (or default clean bottom-right position)
-    const saved = loadPos();
-    if (saved) {
-      requestAnimationFrame(() => applyPos(wrap, saved.x, saved.y));
-    }
+    // Compute clean default inside bottom-right viewport (never overlapping bottom nav or ↑ button)
+    const placeInitial = () => {
+      const saved = loadPos();
+      const w = wrap.offsetWidth || 190;
+      const h = wrap.offsetHeight || 38;
+      if (saved) {
+        applyPos(wrap, saved.x, saved.y, w, h);
+      } else {
+        const defX = Math.max(12, window.innerWidth - w - 12);
+        const defY = Math.max(64, window.innerHeight - h - 88);
+        applyPos(wrap, defX, defY, w, h);
+      }
+    };
+    requestAnimationFrame(placeInitial);
 
     // Smooth 60fps GPU-accelerated Pointer Drag (zero layout reflow on Android!)
     let dragging = false;
@@ -315,8 +336,8 @@
       moved = false;
       paused = true;
       const rect = wrap.getBoundingClientRect();
-      dragW = rect.width || 180;
-      dragH = rect.height || 40;
+      dragW = wrap.offsetWidth || rect.width || 180;
+      dragH = wrap.offsetHeight || rect.height || 40;
       startX = e.clientX;
       startY = e.clientY;
       origX = rect.left;
