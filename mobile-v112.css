@@ -1,0 +1,89 @@
+/* v112: تحسينات الهاتف */
+.btn-fav{width:44px!important;height:44px!important}
+.gka-qbtn,.gka-chip,.gk-reels-tab,.gk-reel-play,.pb-nav-btn{min-height:40px}
+#btn-header-reels,#btn-open-guide,#btn-toggle-theme,#btn-open-notifs{min-width:40px;min-height:40px}
+:is(button,a,summary,select,input):focus-visible{outline:3px solid var(--brand);outline-offset:2px}
+button{touch-action:manipulation}
+#adm-sortbar{display:none}
+@media (max-width:767px){
+ input,select,textarea{font-size:16px!important}
+ #ai-search-input{text-overflow:ellipsis;min-width:0}
+ #btn-scroll-top{transform:scale(.82);left:10px!important}
+ #adm-table-scroll-hint{display:none!important}
+ #adm-sortbar{display:flex;gap:8px;width:100%}
+ #adm-sortbar select{flex:1}
+ #adm-sortbar :is(select,button){min-height:44px;border:1px solid var(--line);border-radius:12px;padding:0 12px;background:var(--surface);color:var(--ink);font-weight:700}
+ #tbl-listings:not(.hidden){display:block;min-width:0;white-space:normal}
+ #tbl-listings thead{display:none}
+ #tbl-listings :is(tbody,tfoot){display:block}
+ #tbody-listings tr{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px;padding:12px;border:1px solid var(--line);border-radius:16px;background:var(--surface)}
+ #tbody-listings td{display:flex;flex-direction:column;align-items:flex-start;gap:3px;padding:0;min-width:0}
+ #tbody-listings td::before{content:attr(data-label);font-size:11px;color:var(--muted);font-weight:600}
+ #tbody-listings td:first-child{grid-column:1/-1;font-size:15px}
+ #tbody-listings td:first-child::before{content:none}
+ #tbody-listings td:nth-child(n+6){display:none}
+ #tbody-listings tr.open td:nth-child(n+6){display:flex;animation:v112in .22s ease-out}
+ #tbody-listings td:last-child{grid-column:1/-1;flex-direction:row!important}
+ #tbody-listings td:last-child::before{content:none}
+ #tbody-listings :is(button,select){min-height:40px}
+ #tbody-listings td:nth-child(4),#tbody-listings td:nth-child(5){font-size:18px;font-variant-numeric:tabular-nums}
+ #tbody-listings td:nth-child(4)::after,#tbody-listings td:nth-child(5)::after{content:"";width:100%;height:5px;border-radius:9px;background:linear-gradient(to left,var(--brand) var(--p,0),var(--surface-2) 0)}
+ .adm-more{display:flex;justify-content:space-between;width:100%;font-weight:800;text-align:right}
+ .adm-more::after{content:"⌄";color:var(--muted)}
+ tr.open .adm-more::after{content:"⌃"}
+ #tfoot-listings tr{display:flex;flex-wrap:wrap;justify-content:space-between}
+}
+@keyframes v112in{from{opacity:0;transform:translateY(-4px)}}
+@media (prefers-reduced-motion:reduce){#tbody-listings td{animation:none!important}}
+
+/* v113: الرئيسية */
+@media (max-width:767px){
+ .gk-away{display:none!important}
+ #gk-tiles{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-block:12px}
+ #gk-tiles button{display:flex;flex-direction:column;align-items:center;gap:2px;min-height:64px;justify-content:center;border-radius:16px;border:1px solid var(--line);background:var(--surface);color:var(--ink);font-size:12px;font-weight:700}
+ #gk-tiles span{font-size:20px}
+ #gk-tiles button[aria-expanded=true]{background:var(--brand-soft);border-color:var(--brand)}
+ #gk-filter-toggle{width:100%;min-height:44px;font-weight:800;font-size:13px;color:var(--ink)}
+}
+
+/* v114: لافتة الشارع — صاج أزرق مطلي بإطار أبيض ومسامير */
+@media (max-width:767px){
+ #view-directory .hero-surface{padding:18px 14px!important;border-radius:18px!important;background:linear-gradient(165deg,#1d5aa0,var(--sign) 45%,var(--sign-deep))!important;box-shadow:inset 0 0 0 3px var(--sign-deep),inset 0 0 0 5px #f4f7fb,0 12px 24px -16px rgb(8 30 60/.8)!important}
+ #view-directory .hero-surface>.absolute{display:none}
+ #view-directory .hero-surface::before{content:"";position:absolute;inset:9px;pointer-events:none;z-index:11;--s:radial-gradient(circle,#fff 0 1px,#9fb0c6 1.5px 3px,transparent 3.5px);background:var(--s) top left,var(--s) top right,var(--s) bottom left,var(--s) bottom right;background-size:8px 8px;background-repeat:no-repeat}
+ #view-directory .hero-surface::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(105deg,transparent 35%,rgb(255 255 255/.22) 50%,transparent 65%) no-repeat 220% 0/250% 100%;animation:v114sheen 1.3s .4s ease-out 1 both}
+ #view-directory .hero-surface .lg\:col-span-8>.flex.flex-wrap>div:first-child{display:none}
+ #view-directory .hero-surface .lg\:col-span-8>*+*{margin-top:8px!important}
+ #site-hero-title{font-size:21px!important;line-height:1.35!important}
+ #gk-tiles button,#listings-grid button,#listings-grid a{transition:transform .12s ease-out}
+ #gk-tiles button:active,#listings-grid button:active,#listings-grid a:active{transform:scale(.96)}
+ #listings-grid .listing-card>.relative:first-child{height:150px!important}
+}
+@media (max-width:400px){#btn-header-reels,#btn-open-guide,#btn-toggle-theme,#btn-open-notifs{min-width:36px}}
+@keyframes v114sheen{from{background-position:220% 0}to{background-position:-120% 0}}
+@media (prefers-reduced-motion:reduce){#view-directory .hero-surface::after{animation:none}}
+@media (max-width:767px){
+ #dir-filter-card{padding:4px 8px 8px!important}
+ #dir-filter-card>*+*{margin-top:2px!important}
+ #garak-auth-bar{padding-block:2px!important;min-height:0!important}
+}
+#gk-seg{display:none}
+@media (max-width:767px){
+ #gk-tiles{grid-template-columns:repeat(5,1fr);gap:5px;margin-block:10px}
+ #gk-tiles button{font-size:11px;padding:4px 0;line-height:1.3}
+ #dir-filter-card{background:transparent!important;border:0!important;box-shadow:none!important;padding:0!important}
+ #gk-filter-toggle{border:1px solid var(--line);border-radius:12px;background:var(--surface);min-height:40px}
+ #dir-filter-card>*+*{margin-top:8px!important}
+ #listings-grid .listing-card>.relative:first-child img{width:100%!important;height:100%!important;object-fit:cover!important}
+ #gk-seg{display:flex;gap:4px;margin:8px;padding:4px;border-radius:14px;background:var(--surface-2)}
+ #gk-seg button{flex:1;min-height:40px;border-radius:10px;font-weight:800;font-size:13px;color:var(--muted)}
+ #gk-seg button[aria-pressed=true]{background:var(--surface);color:var(--ink);box-shadow:var(--shadow)}
+ #gk-prices-fold[data-tab="0"] #gk-analytics-v106,#gk-prices-fold[data-tab="1"] #prices-section{display:none!important}
+}
+@media (max-width:767px){
+ #view-requests>.pulse-card:first-child{padding:14px!important}
+ #view-requests>.pulse-card:first-child p{font-size:12px;line-height:1.6}
+}
+/* v116: الأزرار الكحلية كانت تذوب في خلفية الوضع الليلي */
+html[data-theme="dark"] main :is(button,a):is(.bg-zinc-950,.bg-zinc-900,.pill-active,.active):not(.hero-surface *){background:var(--brand)!important;color:var(--brand-ink)!important;border-color:var(--brand)!important}
+html[data-theme="dark"] main button.bg-\[\#0F2342\]{background:var(--brand)!important;color:#0F2342!important}

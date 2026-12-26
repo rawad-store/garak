@@ -224,8 +224,8 @@
       height: 100%;
       display: flex;
       align-items: center;
-      -webkit-mask-image: linear-gradient(to left, transparent 0%, #000 6%, #000 95%, transparent 100%);
-      mask-image: linear-gradient(to left, transparent 0%, #000 6%, #000 95%, transparent 100%);
+      -webkit-mask-image: linear-gradient(to left, transparent 0%, #000 11%, #000 93%, transparent 100%);
+      mask-image: linear-gradient(to left, transparent 0%, #000 11%, #000 93%, transparent 100%);
     }
     .garak-ticker-track {
       display: inline-flex;
@@ -783,8 +783,8 @@ main { padding-bottom: calc(6.5rem + env(safe-area-inset-bottom, 0px)) !importan
 .gk-hdr-reels:active { transform: scale(0.94); }
 .gk-hdr-reels-badge {
   position: absolute;
-  top: -5px;
-  right: -5px;
+  top: -3px;
+  right: -3px;
   min-width: 17px;
   height: 17px;
   padding: 0 4px;
@@ -1099,4 +1099,216 @@ main { padding-bottom: calc(6.5rem + env(safe-area-inset-bottom, 0px)) !importan
 }
 .gk-qj-btn {
   max-width: calc(100vw - 56px);
+}
+
+/* v110: Keep AI Concierge close button rock-steady when replies grow */
+#modal-ai-concierge > div {
+  max-height: 82dvh;
+}
+#ai-chat-messages {
+  max-height: 52dvh;
+  overflow-y: auto;
+}
+
+
+/* === GARAK v111: Mobile Visual Polish, Arabic Typography, Tables & Tactile Motion === */
+
+/* 1. Crisp Arabic typography & numeric alignment across mobile */
+html, body {
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+}
+body {
+  line-height: 1.55;
+  overflow-x: clip;
+}
+h1, h2, h3, h4 {
+  line-height: 1.32;
+  letter-spacing: -0.01em;
+}
+#daily-prices-row,
+#tbl-listings td,
+#tfoot-listings td,
+.gk-pcard-price,
+[data-stat],
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+@media (min-width:768px){
+/* 2. Listings & Admin Table (#tbl-listings) — Sticky first column, readable density & smooth touch scroll */
+#tbl-listings {
+  border-collapse: separate;
+  border-spacing: 0;
+  font-size: 0.76rem;
+  line-height: 1.45;
+}
+#tbl-listings thead th {
+  position: sticky;
+  top: 0;
+  z-index: 3;
+  background: #f1f5f9;
+  color: #0f2342;
+  font-weight: 800;
+  font-size: 0.72rem;
+  padding: 0.72rem 0.7rem;
+  border-bottom: 2px solid #cbd5e1;
+  white-space: nowrap;
+}
+#tbl-listings tbody td {
+  padding: 0.68rem 0.7rem;
+  vertical-align: middle;
+  border-bottom: 1px solid #e2e8f0;
+  overflow-wrap: anywhere;
+}
+#tbl-listings tbody tr:nth-child(even) {
+  background: rgba(248, 250, 252, 0.75);
+}
+#tbl-listings tbody tr {
+  transition: background-color 0.16s ease;
+}
+#tbl-listings tbody tr:hover {
+  background: rgba(255, 209, 0, 0.11);
+}
+#tbl-listings th:first-child,
+#tbl-listings td:first-child {
+  position: sticky;
+  right: 0;
+  z-index: 2;
+  background: inherit;
+  min-width: 148px;
+  max-width: 195px;
+  white-space: normal;
+  box-shadow: -4px 0 10px rgba(15, 35, 66, 0.06);
+}
+#tbl-listings thead th:first-child {
+  z-index: 4;
+  background: #e8eef6;
+}
+#tfoot-listings td {
+  padding: 0.72rem 0.7rem;
+  color: #0f2342;
+}
+[data-theme="dark"] #tbl-listings thead th {
+  background: #1e293b;
+  color: #f8fafc;
+  border-bottom-color: #334155;
+}
+[data-theme="dark"] #tbl-listings thead th:first-child {
+  background: #0f172a;
+}
+[data-theme="dark"] #tbl-listings tbody td {
+  border-bottom-color: #1e293b;
+  color: #e2e8f0;
+}
+[data-theme="dark"] #tbl-listings tbody tr:nth-child(even) {
+  background: rgba(30, 41, 59, 0.45);
+}
+[data-theme="dark"] #tbl-listings tbody tr:hover {
+  background: rgba(255, 209, 0, 0.08);
+}
+[data-theme="dark"] #tbl-listings th:first-child,
+[data-theme="dark"] #tbl-listings td:first-child {
+  box-shadow: -4px 0 12px rgba(0, 0, 0, 0.35);
+}
+[data-theme="dark"] #tfoot-listings td {
+  background: #172033;
+  color: #fde68a;
+  border-top-color: #ca8a04;
+}
+}
+
+/* Smooth momentum horizontal scrolling on mobile tables & strips */
+.overflow-x-auto,
+#deliv-subtabs,
+.gk-dlv-filters,
+.gk-reels-track,
+.gg-reels-track {
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: none;
+}
+.overflow-x-auto::-webkit-scrollbar,
+#deliv-subtabs::-webkit-scrollbar,
+.gk-dlv-filters::-webkit-scrollbar {
+  display: none;
+}
+
+/* 3. Scroll-to-top button — compact & tucked away from card buttons on mobile */
+@media (max-width: 640px) {
+  #btn-scroll-top {
+    width: 40px !important;
+    height: 40px !important;
+    left: 10px !important;
+    bottom: 80px !important;
+    opacity: 0.92;
+  }
+  #adm-table-scroll-hint {
+    font-size: 0.72rem;
+    padding: 0.45rem 0.75rem;
+    letter-spacing: 0;
+  }
+  #listings-grid {
+    gap: 0.75rem !important;
+  }
+  #panel-orders {
+    padding: 0.75rem !important;
+  }
+  #panel-orders > div {
+    border-radius: 1rem;
+    line-height: 1.5;
+  }
+  /* Consistent tap feedback without jarring jumps */
+  .listing-card,
+  .ai-match-card,
+  .gk-cbtn-wa,
+  .gk-cbtn-call,
+  .gk-dlv-tab,
+  .gk-dfilt {
+    -webkit-tap-highlight-color: transparent;
+  }
+  .listing-card:active,
+  .ai-match-card:active {
+    transform: scale(0.985);
+    transition: transform 0.12s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+}
+
+/* 4. Daily prices card polish on narrow screens */
+#daily-prices-row {
+  gap: 0.55rem;
+}
+#daily-prices-row > * {
+  border-radius: 0.85rem;
+  line-height: 1.4;
+}
+
+/* 5. Ensure AI modal text & cards breathe cleanly */
+#ai-chat-messages {
+  padding-bottom: 0.75rem;
+  scroll-behavior: smooth;
+}
+.ai-chat-bubble p {
+  line-height: 1.62;
+  overflow-wrap: anywhere;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #tbl-listings tbody tr,
+  .listing-card,
+  .ai-match-card {
+    transition: none !important;
+    transform: none !important;
+  }
+}
+
+/* === GARAK v117: Ticker fade breathing room & scroll-top clearance === */
+.garak-ticker-viewport {
+  padding-inline-start: 6px;
+}
+@media (max-width: 640px) {
+  #btn-scroll-top {
+    bottom: 84px !important;
+    left: 10px !important;
+  }
 }

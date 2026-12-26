@@ -1076,7 +1076,8 @@ ${lines.join("\n")}`;
       aiChatHistory.push({ role: "user", text: clean });
 
       const intent = analyzeArabicIntent(clean);
-      const matches = state.listings.filter(l => {
+      const rankFn = (a, b) => (PLAN_PRICES[b.plan] || 0) - (PLAN_PRICES[a.plan] || 0) || b.clicks - a.clicks;
+      let matches = state.listings.filter(l => {
         if (!l.active) return false;
         if (intent.only24h && !l.open24h) return false;
         if (intent.onlyOffers && !l.offer) return false;
@@ -1084,7 +1085,24 @@ ${lines.join("\n")}`;
         if (intent.village !== "all" && l.village !== intent.village) return false;
         if (intent.keyword && !normalizeArAI(`${l.name} ${l.category} ${l.village} ${l.address} ${l.offer || ""} ${(l.items || []).map(i => i.name).join(" ")}`).includes(normalizeArAI(intent.keyword))) return false;
         return true;
-      }).sort((a, b) => (PLAN_PRICES[b.plan] || 0) - (PLAN_PRICES[a.plan] || 0) || b.clicks - a.clicks).slice(0, 3);
+      }).sort(rankFn).slice(0, 3);
+
+      let relaxedNote = "";
+      if (!matches.length && (intent.only24h || intent.onlyOffers || intent.keyword) && intent.category !== "الكل") {
+        matches = state.listings.filter(l => {
+          if (!l.active) return false;
+          if (l.category !== intent.category) return false;
+          if (intent.village !== "all" && l.village !== intent.village) return false;
+          return true;
+        }).sort(rankFn).slice(0, 3);
+        if (matches.length) {
+          relaxedNote = intent.only24h
+            ? "مافيش نشاط مسجّل كـ 24 ساعة حالياً، لكن دي أقرب الاختيارات المتاحة في نفس القسم:"
+            : (intent.onlyOffers
+                ? "مافيش عروض حالية مسجّلة في القسم ده، لكن دي أبرز الاختيارات المتاحة:"
+                : "دي أقرب الاختيارات المتاحة في نفس القسم:");
+        }
+      }
 
       const cfg = window.GARAK_CONFIG || {};
       const isOnline = navigator.onLine !== false;
@@ -1093,7 +1111,7 @@ ${lines.join("\n")}`;
       const isPriceQuery = /سعر|اسعار|أسعار|بكام|كام\s*سعر/.test(clean);
 
       const pricesData = await loadCachedPricesAI();
-      const fallbackReply = buildSmartLocalReply(clean, matches, intent, pricesData);
+      const fallbackReply = relaxedNote ? `${relaxedNote}` : buildSmartLocalReply(clean, matches, intent, pricesData);
       const shouldAutoCloud = forceCloud || (matches.length === 0 && !isPriceQuery);
 
       // Show instant local reply immediately (0ms!) — never block the user behind a 14s spinner
@@ -1728,8 +1746,8 @@ ${lines.join("\n")}`;
 
     function renderAdmin() {
       const mrr = state.listings.reduce((a, l) => a + (PLAN_PRICES[l.plan] || 0), 0);
-      const views = state.listings.reduce((a, l) => a + l.views, 0);
-      const clicks = state.listings.reduce((a, l) => a + l.clicks, 0);
+      const views = state.listings.reduce((a, l) => a + (Number(l.views) || 0), 0);
+      const clicks = state.listings.reduce((a, l) => a + (Number(l.clicks) || 0), 0);
       const coveredUnits = ABU_HAMMAD_UNITS.filter(u => state.listings.some(l => u.villages.includes(l.village))).length;
 
       document.getElementById("adm-kpi-mrr").textContent = `${mrr.toLocaleString("en-US")} ج.م`;
@@ -1738,31 +1756,41 @@ ${lines.join("\n")}`;
       document.getElementById("adm-kpi-clicks").textContent = clicks.toLocaleString("en-US");
       document.getElementById("adm-kpi-coverage").textContent = `${coveredUnits} من ${ABU_HAMMAD_UNITS.length}`;
 
-      const vills = [...new Set(state.listings.map(l => l.village))];
-      const vViews = vills.map(v => state.listings.filter(l => l.village === v).reduce((a, x) => a + x.views, 0));
-      const vClicks = vills.map(v => state.listings.filter(l => l.village === v).reduce((a, x) => a + x.clicks, 0));
-
-      const cats = [...new Set(state.listings.map(l => l.category))];
+      // أعلى 8 ثم «أخرى» حتى تبقى الأسماء مقروءة على الهاتف
+      const group = (key, val) => {
+        const m = new Map();
+        state.listings.forEach(l => { const k = l[key] || "غير محدد"; const c = m.get(k) || [0, 0]; val(l).forEach((v, i) => c[i] += v); m.set(k, c); });
+        const all = [...m].sort((a, b) => (b[1][0] + b[1][1]) - (a[1][0] + a[1][1]));
+        if (all.length > 9) { const rest = all.splice(8); all.push(["أخرى", rest.reduce((t, [, c]) => [t[0] + c[0], t[1] + c[1]], [0, 0])]); }
+        return all;
+      };
+      const vills = group("village", l => [Number(l.views) || 0, Number(l.clicks) || 0]);
+      const cats = group("category", () => [1, 0]);
       ensureChartJs().then(() => {
         if (!window.Chart) return;
-        const cv = document.getElementById("chart-villages");
-        const cc = document.getElementById("chart-cats");
-        if (cv) {
-          if (chartVillages) chartVillages.destroy();
-          chartVillages = new Chart(cv, {
+        const css = getComputedStyle(document.documentElement), v = n => css.getPropertyValue(n).trim();
+        const draw = (id, old, rows, sets, stacked) => {
+          const el = document.getElementById(id);
+          if (!el) return old;
+          old?.destroy();
+          el.parentElement.style.height = Math.max(220, rows.length * 34 + 60) + "px";
+          return new Chart(el, {
             type: "bar",
-            data: { labels: vills, datasets: [{ label: "مشاهدات", data: vViews, backgroundColor: "#18181B", borderRadius: 8 }, { label: "نقرات واتساب/اتصال", data: vClicks, backgroundColor: "#FFD100", borderRadius: 8 }] },
-            options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: "bottom" } } }
+            data: { labels: rows.map(r => r[0]), datasets: sets.map(([label, color], i) => ({ label, data: rows.map(r => r[1][i]), backgroundColor: color, borderRadius: 6 })) },
+            options: {
+              indexAxis: "y", responsive: true, maintainAspectRatio: false,
+              animation: matchMedia("(prefers-reduced-motion: reduce)").matches ? false : { duration: 500 },
+              interaction: { mode: "index", axis: "y", intersect: false },
+              scales: {
+                x: { stacked, beginAtZero: true, ticks: { precision: 0, color: v("--muted") }, grid: { color: v("--line") } },
+                y: { stacked, ticks: { autoSkip: false, color: v("--ink") }, grid: { display: false } }
+              },
+              plugins: { legend: { display: sets.length > 1, position: "bottom", labels: { color: v("--ink") } }, tooltip: { rtl: true } }
+            }
           });
-        }
-        if (cc) {
-          if (chartCats) chartCats.destroy();
-          chartCats = new Chart(cc, {
-            type: "doughnut",
-            data: { labels: cats, datasets: [{ data: cats.map(c => state.listings.filter(l => l.category === c).length), backgroundColor: ["#FFD100", "#18181B", "#10B981", "#F59E0B", "#3B82F6", "#8B5CF6", "#EC4899"] }] },
-            options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: "bottom" } } }
-          });
-        }
+        };
+        chartVillages = draw("chart-villages", chartVillages, vills, [["مشاهدات", "#2F6FBD"], ["نقرات واتساب/اتصال", "#F6B21B"]], true);
+        chartCats = draw("chart-cats", chartCats, cats, [["عدد الأنشطة", "#2F6FBD"]], false);
       }).catch(() => {});
 
       renderAdminContent();
@@ -1790,6 +1818,7 @@ ${lines.join("\n")}`;
       let list = state.listings.filter(l => !q || `${l.name} ${l.category} ${l.village} ${l.plan}`.toLowerCase().includes(q));
       list = [...list].sort((a, b) => {
         const av = a[admSort.key] ?? ""; const bv = b[admSort.key] ?? "";
+        if (admSort.key === "views" || admSort.key === "clicks") return (admSort.dir === "asc" ? 1 : -1) * ((Number(av) || 0) - (Number(bv) || 0));
         if (typeof av === "number") return admSort.dir === "asc" ? av - bv : bv - av;
         return admSort.dir === "asc" ? String(av).localeCompare(String(bv), "ar") : String(bv).localeCompare(String(av), "ar");
       });
@@ -2977,7 +3006,7 @@ ${lines.join("\n")}`;
               ${c.service_area ? `<span class="gk-cour-chip">📍 ${esc(c.service_area)}</span>` : ''}
               ${c.rate_note ? `<span class="gk-cour-chip is-rate">💰 ${esc(c.rate_note)}</span>` : ''}
               ${rCnt > 0 ? `<span class="gk-cour-chip is-rating">★ ${rAvg.toFixed(1)} (${rCnt})</span>` : ''}
-              ${done > 0 ? `<span class="gk-cour-chip is-done">✓ ${done} توصيلة منجزة</span>` : ''}
+              ${done > 0 ? `<span class="gk-cour-chip is-done">✓ ${done === 1 ? 'توصيلة واحدة منجزة' : (done === 2 ? 'توصيلتان منجزتان' : (done <= 10 ? done + ' توصيلات منجزة' : done + ' توصيلة منجزة'))}</span>` : ''}
             </div>
             ${(() => {
               const cRevs = (typeof courierReviewsData !== "undefined" ? courierReviewsData : []).filter(r => r.courier_id === c.id && r.approved);
