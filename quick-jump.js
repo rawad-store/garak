@@ -1,11 +1,13 @@
-/* === GARAK v98 — مؤشر الانتقال السريع الذكي + التنبيهات الشخصية المباشرة ===
-   Prioritizes personal urgent alerts (new delivery orders, active order updates, unread bell alerts)
-   and rotates through live actions: شاهد الآن.. / عرض خاطف / لقيناها / مين عنده؟ / توصيل / أضف نشاطك
+/* === GARAK v101 — مؤشر الانتقال السريع الذكي القابل للسحب والتحريك + زر الاسترجاع المصغّر ===
+   - Drag anywhere on screen (touch & mouse) with smart tap-vs-drag detection
+   - Remembers last position in localStorage and clamps cleanly inside viewport
+   - Closing (×) minimizes into a sleek edge bubble (one tap brings it right back!)
+   - Urgent personal alerts auto-pulse the mini bubble & surface immediately
 */
 (function () {
   "use strict";
-  const DISMISS_KEY = "garak_qj_dismissed_v1";
-  try { if (sessionStorage.getItem(DISMISS_KEY) === "1") return; } catch (e) {}
+  const POS_KEY = "garak_qj_pos_v1";
+  const MIN_KEY = "garak_qj_min_v1";
 
   function getPersonalAlert() {
     try {
@@ -15,7 +17,6 @@
       const couriers = typeof couriersData !== "undefined" && Array.isArray(couriersData) ? couriersData : [];
       const myCourierIds = uid ? new Set(couriers.filter(c => c.owner === uid).map(c => c.id)) : new Set();
 
-      // 1) New delivery order assigned to me as courier
       if (myCourierIds.size) {
         const assignedNew = orders.filter(o => o.status === "new" && myCourierIds.has(o.courier_id));
         if (assignedNew.length) {
@@ -32,7 +33,6 @@
         }
       }
 
-      // 2) Active delivery order for me as customer (accepted / on_the_way)
       if (uid) {
         const myActive = orders.filter(o => o.owner === uid && (o.status === "accepted" || o.status === "on_the_way"));
         if (myActive.length) {
@@ -50,7 +50,6 @@
         }
       }
 
-      // 3) Admin: new delivery orders waiting
       if (isAdm) {
         const waitingOrders = orders.filter(o => o.status === "new");
         if (waitingOrders.length) {
@@ -67,7 +66,6 @@
         }
       }
 
-      // 4) Unread bell notification (latest)
       const notifs = (typeof state !== "undefined" && state && Array.isArray(state.notifications))
         ? state.notifications.filter(n => !n.read)
         : [];
@@ -200,31 +198,88 @@
     });
   }
 
+  function clampPos(el, x, y) {
+    const rect = el.getBoundingClientRect();
+    const w = rect.width || 180;
+    const h = rect.height || 40;
+    const pad = 8;
+    const maxX = Math.max(pad, window.innerWidth - w - pad);
+    const maxY = Math.max(58, window.innerHeight - h - 78);
+    return {
+      x: Math.min(Math.max(pad, x), maxX),
+      y: Math.min(Math.max(58, y), maxY)
+    };
+  }
+
+  function applyPos(el, x, y) {
+    const p = clampPos(el, x, y);
+    el.style.left = p.x + "px";
+    el.style.top = p.y + "px";
+    el.style.right = "auto";
+    el.style.bottom = "auto";
+    return p;
+  }
+
+  function loadPos() {
+    try {
+      const raw = localStorage.getItem(POS_KEY);
+      if (!raw) return null;
+      const p = JSON.parse(raw);
+      return (p && typeof p.x === "number" && typeof p.y === "number") ? p : null;
+    } catch (e) { return null; }
+  }
+
+  function savePos(x, y) {
+    try { localStorage.setItem(POS_KEY, JSON.stringify({ x: Math.round(x), y: Math.round(y) })); } catch (e) {}
+  }
+
   function mount() {
     if (document.getElementById("garak-quick-jump")) return;
+
     const wrap = document.createElement("div");
     wrap.id = "garak-quick-jump";
     wrap.setAttribute("role", "region");
-    wrap.setAttribute("aria-label", "انتقال سريع وتنبيهات");
+    wrap.setAttribute("aria-label", "انتقال سريع وتنبيهات قابلة للتحريك");
     wrap.innerHTML = `
-      <button type="button" id="gk-qj-btn" class="gk-qj-btn is-reels" aria-live="polite">
+      <button type="button" id="gk-qj-btn" class="gk-qj-btn is-reels" aria-live="polite" title="اضغط للانتقال أو اسحب لتحريك الشريط">
+        <span class="gk-qj-grip" aria-hidden="true">⠿</span>
         <span class="gk-qj-dot" aria-hidden="true"></span>
         <span class="gk-qj-ico" id="gk-qj-ico">🎬</span>
         <span class="gk-qj-txt" id="gk-qj-txt">شاهد الآن.. 11 شرح سريع</span>
       </button>
-      <button type="button" id="gk-qj-close" class="gk-qj-close" aria-label="إخفاء التنبيه">×</button>
+      <button type="button" id="gk-qj-close" class="gk-qj-close" aria-label="تصغير التنبيه">×</button>
     `;
     document.body.appendChild(wrap);
+
+    // Sleek minimized restore bubble (appears whenever user closes ×)
+    const mini = document.createElement("button");
+    mini.id = "gk-qj-mini";
+    mini.type = "button";
+    mini.className = "gk-qj-mini hidden";
+    mini.setAttribute("aria-label", "إظهار شريط الانتقال السريع");
+    mini.setAttribute("title", "إظهار التنبيهات والانتقال السريع");
+    mini.innerHTML = `<span class="gk-qj-mini-ico">⚡</span><span class="gk-qj-mini-dot hidden" id="gk-qj-mini-dot"></span>`;
+    document.body.appendChild(mini);
 
     const btn = wrap.querySelector("#gk-qj-btn");
     const ico = wrap.querySelector("#gk-qj-ico");
     const txt = wrap.querySelector("#gk-qj-txt");
     const close = wrap.querySelector("#gk-qj-close");
+    const miniDot = mini.querySelector("#gk-qj-mini-dot");
 
     let idx = 0;
     let paused = false;
+    let isMin = false;
     let lastPersonalId = null;
+    try { isMin = sessionStorage.getItem(MIN_KEY) === "1"; } catch (e) {}
     const calm = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+    function setMinimized(val) {
+      isMin = !!val;
+      try { sessionStorage.setItem(MIN_KEY, isMin ? "1" : "0"); } catch (e) {}
+      wrap.classList.toggle("is-minimized", isMin);
+      mini.classList.toggle("hidden", !isMin);
+    }
 
     function showItem(i) {
       const items = getItems();
@@ -235,42 +290,114 @@
       txt.textContent = it.text;
     }
 
-    btn.addEventListener("click", () => {
-      const items = getItems();
-      const it = items[idx] || items[0];
-      if (it && typeof it.action === "function") it.action();
+    // Restore saved position (or default clean bottom-right position)
+    const saved = loadPos();
+    if (saved) {
+      requestAnimationFrame(() => applyPos(wrap, saved.x, saved.y));
+    }
+
+    // Smooth Pointer Drag (works on Android touch + desktop mouse!)
+    let dragging = false;
+    let moved = false;
+    let startX = 0, startY = 0, origX = 0, origY = 0;
+
+    btn.addEventListener("pointerdown", (e) => {
+      if (e.button !== undefined && e.button !== 0) return;
+      dragging = true;
+      moved = false;
+      paused = true;
+      const rect = wrap.getBoundingClientRect();
+      startX = e.clientX;
+      startY = e.clientY;
+      origX = rect.left;
+      origY = rect.top;
+      wrap.classList.add("is-dragging");
+      try { btn.setPointerCapture(e.pointerId); } catch (_) {}
     });
 
+    btn.addEventListener("pointermove", (e) => {
+      if (!dragging) return;
+      const dx = e.clientX - startX;
+      const dy = e.clientY - startY;
+      if (!moved && Math.hypot(dx, dy) > 6) moved = true;
+      if (moved) {
+        e.preventDefault();
+        applyPos(wrap, origX + dx, origY + dy);
+      }
+    });
+
+    const endDrag = (e) => {
+      if (!dragging) return;
+      dragging = false;
+      wrap.classList.remove("is-dragging");
+      setTimeout(() => { paused = false; }, 1200);
+      try { btn.releasePointerCapture(e.pointerId); } catch (_) {}
+      if (moved) {
+        const rect = wrap.getBoundingClientRect();
+        savePos(rect.left, rect.top);
+      } else {
+        const items = getItems();
+        const it = items[idx] || items[0];
+        if (it && typeof it.action === "function") it.action();
+      }
+    };
+    btn.addEventListener("pointerup", endDrag);
+    btn.addEventListener("pointercancel", endDrag);
+
+    // Close minimizes into sleek edge bubble (one tap brings it back!)
     close.addEventListener("click", (e) => {
       e.stopPropagation();
-      wrap.remove();
-      try { sessionStorage.setItem(DISMISS_KEY, "1"); } catch (err) {}
+      setMinimized(true);
+    });
+
+    // Restore from mini bubble
+    mini.addEventListener("click", () => {
+      setMinimized(false);
+      showItem(idx);
+      const s = loadPos();
+      if (s) requestAnimationFrame(() => applyPos(wrap, s.x, s.y));
+    });
+
+    // Public helper to reopen from anywhere
+    window.showGarakQuickJump = () => {
+      setMinimized(false);
+      showItem(0);
+    };
+
+    // Keep inside viewport on orientation/resize change
+    window.addEventListener("resize", () => {
+      const s = loadPos();
+      if (s && !isMin) applyPos(wrap, s.x, s.y);
     });
 
     wrap.addEventListener("mouseenter", () => { paused = true; });
-    wrap.addEventListener("mouseleave", () => { paused = false; });
-    wrap.addEventListener("touchstart", () => { paused = true; }, { passive: true });
-    wrap.addEventListener("touchend", () => { setTimeout(() => { paused = false; }, 1500); }, { passive: true });
+    wrap.addEventListener("mouseleave", () => { if (!dragging) paused = false; });
 
     const syncVisibility = () => {
-      wrap.classList.toggle("is-hidden", anyModalOpen());
-      // Surface new personal urgent alert immediately when it arrives!
+      const modalOpen = anyModalOpen();
+      wrap.classList.toggle("is-hidden", modalOpen);
+      mini.classList.toggle("is-hidden", modalOpen);
       const p = getPersonalAlert();
       const pid = p ? `${p.id}:${p.text}` : null;
+      if (miniDot) miniDot.classList.toggle("hidden", !pid);
       if (pid && pid !== lastPersonalId) {
         lastPersonalId = pid;
         showItem(0);
+        // Auto-pulse mini bubble when a NEW urgent personal alert arrives
+        if (isMin) mini.classList.add("is-urgent-pulse");
       } else if (!pid) {
         lastPersonalId = null;
+        mini.classList.remove("is-urgent-pulse");
       }
     };
     setInterval(syncVisibility, 900);
+    setMinimized(isMin);
     syncVisibility();
 
     showItem(0);
     if (!calm) {
       setInterval(() => {
-        if (!paused && !wrap.classList.contains("is-hidden")) {
+        if (!paused && !isMin && !wrap.classList.contains("is-hidden")) {
           btn.classList.add("is-swap");
           setTimeout(() => {
             showItem(idx + 1);

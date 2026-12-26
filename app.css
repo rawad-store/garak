@@ -808,3 +808,250 @@ main { padding-bottom: calc(6.5rem + env(safe-area-inset-bottom, 0px)) !importan
   color: #0f2342;
   border-color: #0f172a;
 }
+
+/* === GARAK v100: Pixel-Perfect Mobile Header, Sub-Tabs & Quick-Jump Docking === */
+/* 1) Header zero-overlap on narrow phones */
+@media (max-width: 440px) {
+  header .w-9.h-9,
+  header .gk-hdr-reels {
+    width: 34px !important;
+    height: 34px !important;
+    border-radius: 10px !important;
+  }
+  header .flex.items-center.gap-1\.5.shrink-0 {
+    gap: 4px !important;
+  }
+  #site-brand-sub {
+    max-width: 96px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .gk-hdr-reels-badge {
+    min-width: 15px !important;
+    height: 15px !important;
+    line-height: 15px !important;
+    font-size: 8.5px !important;
+    top: -4px !important;
+    right: -4px !important;
+  }
+  #btn-open-guide {
+    font-size: 13px !important;
+  }
+}
+
+/* 2) Delivery 4 sub-tabs: crisp fit with zero ellipsis */
+.gk-dlv-tab {
+  font-size: 0.7rem !important;
+  padding: 0.52rem 0.15rem !important;
+  text-overflow: clip !important;
+}
+
+/* 3) Tuck Quick-Jump Pill cleanly on bottom-right edge (opposite ↑ button on left!) */
+#garak-quick-jump {
+  left: auto !important;
+  right: 0.75rem !important;
+  bottom: calc(5.05rem + env(safe-area-inset-bottom, 0px)) !important;
+  max-width: calc(100vw - 4.75rem) !important;
+}
+.gk-qj-btn {
+  padding: 0.38rem 0.68rem !important;
+  font-size: 0.68rem !important;
+}
+.gk-qj-close {
+  width: 21px !important;
+  height: 21px !important;
+  font-size: 0.82rem !important;
+}
+
+/* === GARAK v101: Draggable Quick-Jump Pill & Mini Restore Bubble === */
+#garak-quick-jump {
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+#garak-quick-jump.is-minimized {
+  opacity: 0 !important;
+  pointer-events: none !important;
+  transform: scale(0.75) !important;
+}
+#garak-quick-jump.is-dragging .gk-qj-btn {
+  transform: scale(1.04) !important;
+  box-shadow: 0 14px 32px rgba(15, 35, 66, 0.36) !important;
+  cursor: grabbing !important;
+}
+.gk-qj-btn {
+  touch-action: none;
+  cursor: grab;
+}
+.gk-qj-grip {
+  font-size: 0.78rem;
+  opacity: 0.65;
+  line-height: 1;
+  margin-inline-end: -1px;
+}
+
+.gk-qj-mini {
+  position: fixed;
+  right: 0.75rem;
+  bottom: calc(5.05rem + env(safe-area-inset-bottom, 0px));
+  z-index: 44;
+  width: 38px;
+  height: 38px;
+  border-radius: 999px;
+  border: 1.5px solid #ffd100;
+  background: #0f2342;
+  color: #ffd100;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 6px 18px rgba(15, 35, 66, 0.28);
+  transition: transform 0.16s ease, opacity 0.2s ease;
+}
+.gk-qj-mini.hidden { display: none !important; }
+.gk-qj-mini.is-hidden { opacity: 0; pointer-events: none; }
+.gk-qj-mini:active { transform: scale(0.92); }
+.gk-qj-mini-ico { font-size: 1rem; line-height: 1; }
+.gk-qj-mini-dot {
+  position: absolute;
+  top: -2px;
+  left: -2px;
+  width: 11px;
+  height: 11px;
+  border-radius: 999px;
+  background: #ef4444;
+  border: 2px solid #fff;
+}
+.gk-qj-mini-dot.hidden { display: none !important; }
+.gk-qj-mini.is-urgent-pulse {
+  animation: gkQjMiniPulse 1.4s ease-in-out infinite;
+}
+@keyframes gkQjMiniPulse {
+  0%, 100% { box-shadow: 0 6px 18px rgba(15, 35, 66, 0.28), 0 0 0 0 rgba(255, 209, 0, 0.65); }
+  50% { box-shadow: 0 6px 18px rgba(15, 35, 66, 0.28), 0 0 0 8px rgba(255, 209, 0, 0); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .gk-qj-mini.is-urgent-pulse { animation: none !important; }
+}
+
+/* === GARAK v102: UX Pro Pack (Scroll Ring, Pull-to-Refresh, Nav Live Dots, Quick Preview Sheet) === */
+#btn-scroll-top { position: fixed !important; overflow: visible !important; }
+.gk-scroll-ring {
+  position: absolute;
+  inset: -3px;
+  width: calc(100% + 6px);
+  height: calc(100% + 6px);
+  transform: rotate(-90deg);
+  pointer-events: none;
+}
+.gk-scroll-ring circle {
+  fill: none;
+  stroke: #ffd100;
+  stroke-width: 2.8;
+  stroke-linecap: round;
+  transition: stroke-dashoffset 0.1s linear;
+}
+
+/* Pull-to-Refresh Indicator */
+#gk-ptr {
+  position: fixed;
+  top: 0;
+  left: 50%;
+  transform: translate(-50%, -64px);
+  z-index: 60;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  background: #0f2342;
+  color: #fff;
+  border: 1.5px solid #ffd100;
+  border-radius: 999px;
+  padding: 0.4rem 0.85rem;
+  font-size: 0.72rem;
+  font-weight: 900;
+  box-shadow: 0 8px 24px rgba(15, 35, 66, 0.28);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.2s ease, transform 0.2s ease;
+}
+#gk-ptr.is-show { opacity: 1; }
+#gk-ptr.is-ready { background: #047857; border-color: #6ee7b7; }
+.gk-ptr-ico { display: inline-block; font-size: 0.95rem; font-weight: 900; color: #ffd100; }
+#gk-ptr.is-loading .gk-ptr-ico { animation: gkPtrSpin 0.7s linear infinite; }
+@keyframes gkPtrSpin { to { transform: rotate(360deg); } }
+
+/* Live Status Dots on Bottom Nav */
+.gk-nav-live {
+  position: absolute;
+  top: 3px;
+  left: 14px;
+  min-width: 8px;
+  height: 8px;
+  border-radius: 999px;
+  pointer-events: none;
+}
+.gk-nav-live.hidden { display: none !important; }
+.gk-nav-live.is-online {
+  background: #10b981;
+  border: 1.5px solid #fff;
+  box-shadow: 0 0 0 2px rgba(16, 185, 129, 0.25);
+}
+.gk-nav-live.is-count {
+  min-width: 16px;
+  height: 16px;
+  padding: 0 4px;
+  top: 0;
+  left: 8px;
+  background: #ef4444;
+  color: #fff;
+  font-size: 9px;
+  font-weight: 900;
+  line-height: 16px;
+  text-align: center;
+  border: 1.5px solid #fff;
+}
+
+/* Quick Preview Bottom Sheet */
+.gk-qsheet {
+  position: fixed;
+  inset: 0;
+  z-index: 70;
+  background: rgba(15, 23, 42, 0.5);
+  backdrop-filter: blur(4px);
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  padding: 0.5rem;
+}
+.gk-qsheet.hidden { display: none !important; }
+.gk-qsheet-panel {
+  width: 100%;
+  max-width: 480px;
+  background: #fff;
+  border-radius: 1.5rem 1.5rem 1rem 1rem;
+  padding: 0.65rem 1rem calc(1.1rem + env(safe-area-inset-bottom, 0px));
+  box-shadow: 0 -10px 36px rgba(15, 35, 66, 0.25);
+  animation: gkSheetUp 0.22s ease-out;
+}
+@keyframes gkSheetUp { from { transform: translateY(36px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+.gk-qsheet-bar { width: 40px; height: 4px; border-radius: 999px; background: #cbd5e1; margin: 0 auto 0.75rem; }
+.gk-qsheet-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 0.5rem; }
+.gk-qsheet-title { font-size: 1rem; font-weight: 900; color: #0f2342; }
+.gk-qsheet-sub { font-size: 0.75rem; font-weight: 700; color: #64748b; margin-top: 2px; }
+.gk-qsheet-x { width: 32px; height: 32px; border-radius: 999px; background: #f1f5f9; border: 0; font-size: 1.15rem; font-weight: 900; color: #334155; }
+.gk-qsheet-meta { font-size: 0.76rem; font-weight: 700; color: #334155; margin-top: 0.65rem; }
+.gk-qsheet-offer { margin-top: 0.5rem; background: #fef3c7; border: 1px solid #fcd34d; color: #78350f; border-radius: 0.85rem; padding: 0.5rem 0.75rem; font-size: 0.78rem; font-weight: 800; }
+.gk-qsheet-actions { display: grid; grid-template-columns: repeat(auto-fit, minmax(92px, 1fr)); gap: 0.5rem; margin-top: 0.9rem; }
+.gk-qs-btn { text-align: center; padding: 0.65rem 0.5rem; border-radius: 0.85rem; font-size: 0.8rem; font-weight: 900; text-decoration: none; border: 0; }
+.gk-qs-btn.is-wa { background: #059669; color: #fff; }
+.gk-qs-btn.is-call { background: #0f2342; color: #fff; }
+.gk-qs-btn.is-det { background: #ffd100; color: #0f2342; }
+
+[data-theme="dark"] .gk-qsheet-panel { background: #131c31; color: #f1f5f9; }
+[data-theme="dark"] .gk-qsheet-title { color: #f8fafc; }
+[data-theme="dark"] .gk-qsheet-sub, [data-theme="dark"] .gk-qsheet-meta { color: #cbd5e1; }
+[data-theme="dark"] .gk-qsheet-x { background: #1e293b; color: #e2e8f0; }
+
+@media (prefers-reduced-motion: reduce) {
+  .gk-qsheet-panel, #gk-ptr.is-loading .gk-ptr-ico { animation: none !important; }
+}
