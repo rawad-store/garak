@@ -108,13 +108,15 @@
     }
     return {
       cls: "is-fresh",
-      badge: `✓ متوفر الآن • ${timeAgo(s.ts)}`,
-      note: "تأكيد حديث من جارك أو صاحب المحل.",
+      badge: age < 60000 ? "✓ متوفر الآن" : `✓ متوفر • ${timeAgo(s.ts)}`,
+      note: "تأكيد حديث من مستخدم على جارك.",
       needsAskAgain: false
     };
   }
 
   function buildShareUrl(s) {
+    // رابط قصير لو الكارت محفوظ في السحابة
+    if (s.shared && s.id) return `${BASE_URL}?f=${encodeURIComponent(s.id)}`;
     const p = new URLSearchParams();
     p.set("found", "1");
     p.set("item", s.item || "");
@@ -201,9 +203,11 @@
 
   function upsertSighting(s, localOnly) {
     const arr = loadSightings();
-    const id = `fn_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`;
+    const keep = !!(localOnly && s.shared && s.id); // كارت قادم من السحابة يحتفظ بمعرّفه
+    const id = keep ? s.id : `fn_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`;
     const nextItem = {
       id,
+      shared: keep,
       item: String(s.item || "").trim(),
       shop: String(s.shop || "").trim(),
       village: String(s.village || "").trim(),
@@ -215,8 +219,36 @@
     const filtered = arr.filter(x => !(x.id === id || (x.item === nextItem.item && x.shop === nextItem.shop)));
     filtered.unshift(nextItem);
     saveSightings(filtered);
-    if (!localOnly) pushFoundToCloud(nextItem);
+    if (!localOnly) pushFoundToCloud(nextItem).then(ok => { if (ok) markShared(nextItem); });
     return nextItem;
+  }
+
+  function markShared(item) {
+    item.shared = true;
+    saveSightings(loadSightings().map(x => (x.id === item.id ? { ...x, shared: true } : x)));
+    const a = document.querySelector(`#gk-found-modal-inner a.is-wa[data-fid="${item.id}"]`);
+    if (a) a.href = `https://wa.me/?text=${encodeURIComponent(buildShareMessage(item))}`;
+    try { renderFoundList(); } catch (_) {}
+  }
+
+  async function openSharedById(fid) {
+    try {
+      const cfg = window.GARAK_CONFIG || {};
+      const res = await fetch(`${cfg.url.replace(/\/+$/, "")}/rest/v1/found_sightings?select=id,item,shop,village,listing_id,status,created_at&id=eq.${encodeURIComponent(fid)}`,
+        { headers: { apikey: cfg.key, Authorization: `Bearer ${cfg.key}` } });
+      const r = res.ok ? (await res.json())[0] : null;
+      if (!r) return notify("الكارت غير متاح أو تم حذفه");
+      const l = getListings().find(x => x && x.id === r.listing_id);
+      const sighting = upsertSighting({
+        id: r.id, shared: true, item: r.item, shop: r.shop, village: r.village,
+        phone: l ? (l.whatsapp || l.phone || "") : "",
+        listingId: r.listing_id || "", status: r.status, ts: Date.parse(r.created_at)
+      }, true);
+      renderAll();
+      openFoundCard(sighting);
+    } catch (_) {
+      notify("تعذّر فتح الكارت — تأكد من الاتصال بالإنترنت");
+    }
   }
 
   function askAgain(itemText, villageText) {
@@ -306,7 +338,7 @@
 
       <div class="gk-fn-actions">
         ${meta.needsAskAgain ? `<button type="button" class="gk-fn-btn is-ask full" id="gk-fn-ask-again">🔁 اسأل تاني في «مين عنده؟»</button>` : ""}
-        <a href="${esc(shareHref)}" target="_blank" rel="noopener noreferrer" class="gk-fn-btn is-wa">📲 شارك الكارت واتساب</a>
+        <a href="${esc(shareHref)}" target="_blank" rel="noopener noreferrer" class="gk-fn-btn is-wa${hasShopWa ? "" : " full"}" data-fid="${esc(s.id)}">📲 شارك الكارت واتساب</a>
         ${hasShopWa ? `<a href="${esc(waUrl(s.phone, `مرحباً، شفت كارت «لقيناها» على جارك بخصوص: ${s.item} — هل ما زال متوفراً؟`))}" target="_blank" rel="noopener noreferrer" class="gk-fn-btn is-shop">تواصل مع المحل</a>` : ""}
         ${s.listingId ? `<button type="button" class="gk-fn-btn is-soft full" id="gk-fn-open-shop">افتح صفحة المحل على جارك</button>` : ""}
         ${!meta.needsAskAgain ? `<button type="button" class="gk-fn-btn is-soft full" id="gk-fn-ask-again">🔁 اسأل تاني عن بدائل</button>` : ""}
@@ -500,6 +532,8 @@
   function checkDeepLinkFound() {
     try {
       const p = new URLSearchParams(window.location.search);
+      const fid = p.get("f");
+      if (fid && /^[A-Za-z0-9_-]{1,80}$/.test(fid)) { openSharedById(fid); return; }
       if (p.get("found") !== "1") return;
       const item = (p.get("item") || "").trim();
       const shop = (p.get("shop") || "").trim();

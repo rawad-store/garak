@@ -81,6 +81,67 @@
     return `${pad(h)}:${pad(m)}:${pad(sec)}`;
   }
 
+  async function syncFlashFromCloud() {
+    try {
+      const cfg = window.GARAK_CONFIG || {};
+      if (!cfg.url || !cfg.key) return;
+      const nowIso = encodeURIComponent(new Date().toISOString());
+      const url = `${cfg.url.replace(/\/+$/, "")}/rest/v1/flash_deals?select=id,listing_id,biz_name,title,village,phone,expires_at,created_at&expires_at=gt.${nowIso}&order=created_at.desc&limit=30`;
+      const res = await fetch(url, {
+        headers: { apikey: cfg.key, Authorization: `Bearer ${cfg.key}` }
+      });
+      if (!res.ok) return;
+      const rows = await res.json();
+      if (!Array.isArray(rows)) return;
+      const mapped = rows.map(r => ({
+        id: String(r.id || ""),
+        listingId: r.listing_id ? String(r.listing_id) : "",
+        bizName: String(r.biz_name || ""),
+        title: String(r.title || ""),
+        village: String(r.village || ""),
+        phone: String(r.phone || ""),
+        createdAt: r.created_at ? Date.parse(r.created_at) : Date.now(),
+        expiresAt: r.expires_at ? Date.parse(r.expires_at) : Date.now(),
+        shared: true
+      })).filter(d => d.id && d.bizName && d.title && d.expiresAt > Date.now());
+      const cloudIds = new Set(mapped.map(x => x.id));
+      const locals = getActiveFlashDeals().filter(x => !x.shared && !cloudIds.has(x.id));
+      const merged = [...mapped, ...locals].sort((a, b) => Number(b.createdAt || 0) - Number(a.createdAt || 0)).slice(0, 30);
+      saveJson(FLASH_KEY, merged);
+      renderFlashSection();
+      renderProviderFlashList();
+    } catch (_) {}
+  }
+
+  async function pushFlashToCloud(deal) {
+    try {
+      const c = window.GARAK_CLOUD;
+      if (!c || !c.db || !c.user) return false;
+      const safeId = String(deal.id || "").replace(/[^A-Za-z0-9_-]/g, "").slice(0, 80);
+      const { error } = await c.db.from("flash_deals").insert({
+        id: safeId,
+        owner: c.user.id,
+        listing_id: deal.listingId ? String(deal.listingId).slice(0, 80) : null,
+        biz_name: String(deal.bizName || "").slice(0, 120),
+        title: String(deal.title || "").slice(0, 200),
+        village: String(deal.village || "").slice(0, 80),
+        phone: String(deal.phone || "").slice(0, 25),
+        expires_at: new Date(deal.expiresAt).toISOString()
+      });
+      return !error;
+    } catch (_) {
+      return false;
+    }
+  }
+
+  async function deleteFlashFromCloud(id) {
+    try {
+      const c = window.GARAK_CLOUD;
+      if (!c || !c.db || !c.user) return;
+      await c.db.from("flash_deals").delete().eq("id", id);
+    } catch (_) {}
+  }
+
   function getActiveFlashDeals() {
     const now = Date.now();
     const list = loadJson(FLASH_KEY, []);
@@ -208,6 +269,7 @@
         const id = btn.getAttribute("data-del-flash");
         const next = getActiveFlashDeals().filter(x => x.id !== id);
         saveJson(FLASH_KEY, next);
+        deleteFlashFromCloud(id);
         renderFlashSection();
         renderProviderFlashList();
         notify("تم حذف العرض الخاطف");
@@ -262,11 +324,19 @@
       };
       const deals = getActiveFlashDeals();
       deals.unshift(deal);
-      saveJson(FLASH_KEY, deals.slice(0, 20));
+      saveJson(FLASH_KEY, deals.slice(0, 30));
       form.reset();
       renderFlashSection();
       renderProviderFlashList();
-      notify("⚡ تم نشر العرض الخاطف! شاركه الآن على واتساب");
+      pushFlashToCloud(deal).then(ok => {
+        if (ok) {
+          deal.shared = true;
+          notify("⚡ تم نشر العرض الخاطف لجميع الجيران! شاركه الآن على واتساب");
+          syncFlashFromCloud();
+        } else {
+          notify("تم حفظ العرض على جهازك — سجّل دخولك بحسابك ليظهر لجميع الجيران");
+        }
+      });
     };
 
     renderProviderFlashList();
@@ -576,4 +646,5 @@
     },
     openQrPoster
   };
+  setTimeout(syncFlashFromCloud, 900);
 })();
