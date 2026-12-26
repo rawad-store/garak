@@ -33,6 +33,10 @@ function isRateLimited(key: string): boolean {
   return false;
 }
 
+// 60-second answer cache for identical questions (saves free-tier Gemini quota)
+const CACHE_TTL_MS = 60 * 1000;
+const answerCache = new Map<string, { answer: string; model: string; ts: number }>();
+
 function corsHeaders(req: Request) {
   const origin = req.headers.get("origin") || "";
   const allow = ALLOWED_ORIGINS.has(origin) ? origin : "https://rawad-store.github.io";
@@ -69,6 +73,12 @@ Deno.serve(async (req) => {
   }
   if (!GEMINI_API_KEY) {
     return new Response(JSON.stringify({ ok: false, error: "GEMINI_API_KEY not configured" }), { status: 503, headers });
+  }
+
+  const cacheKey = question.toLowerCase();
+  const cached = answerCache.get(cacheKey);
+  if (cached && Date.now() - cached.ts < CACHE_TTL_MS) {
+    return new Response(JSON.stringify({ ok: true, model: cached.model, answer: cached.answer, cached: true }), { headers });
   }
 
   const supabase = createClient(SUPABASE_URL, SERVICE_KEY);
@@ -126,6 +136,11 @@ ${pricesSummary || "لا توجد أسعار حالياً"}
         const answer =
           json?.candidates?.[0]?.content?.parts?.[0]?.text ||
           "معلش، مقدرتش أجاوب حالياً. جرّب تكتب سؤالك بشكل أوضح.";
+        answerCache.set(cacheKey, { answer, model, ts: Date.now() });
+        if (answerCache.size > 100) {
+          const firstKey = answerCache.keys().next().value;
+          if (firstKey) answerCache.delete(firstKey);
+        }
         return new Response(JSON.stringify({ ok: true, model, answer }), { headers });
       }
 
