@@ -209,7 +209,7 @@ ${couriersSummary || "لا يوجد مندوبون حالياً"}
           signal: AbortSignal.timeout(12000),
           body: JSON.stringify({
             contents: [{ parts: [{ text: prompt }] }],
-            generationConfig: { maxOutputTokens: 320 },
+            generationConfig: { maxOutputTokens: 700, thinkingConfig: { thinkingBudget: 0 } },
           }),
         }
       );
