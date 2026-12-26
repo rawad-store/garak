@@ -1513,7 +1513,14 @@
         refreshing = true;
         window.location.reload();
       });
-      navigator.serviceWorker.register("./sw.js").then(reg => {
+      navigator.serviceWorker.register("./sw.js", { updateViaCache: "none" }).then(reg => {
+        let lastUpd = Date.now();
+        document.addEventListener("visibilitychange", () => {
+          if (document.visibilityState === "visible" && Date.now() - lastUpd > 30000) {
+            lastUpd = Date.now();
+            reg.update().catch(() => {});
+          }
+        });
         reg.addEventListener("updatefound", () => {
           const nw = reg.installing;
           if (!nw) return;
