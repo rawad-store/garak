@@ -136,10 +136,10 @@ def live_probe() -> tuple[int, int]:
     # 3. Anonymous INSERT/DELETE MUST be rejected with 401 or 403
     write_probes = [
         ("listings", "POST", {"id": "__rls_audit_block__", "data": {}}),
-        ("flash_deals", "POST", {"id": "__rls_audit_block__", "listing_id": "__none__", "offer": "x"}),
-        ("found_sightings", "POST", {"id": "__rls_audit_block__", "listing_id": "__none__", "label": "x"}),
-        ("requests", "POST", {"id": "__rls_audit_block__", "text": "x"}),
-        ("couriers", "POST", {"id": "__rls_audit_block__", "name": "x"}),
+        ("flash_deals", "POST", {"id": "__rls_audit_block__", "biz_name": "test", "title": "test", "expires_at": "2099-01-01T00:00:00Z"}),
+        ("found_sightings", "POST", {"id": "__rls_audit_block__", "item": "test", "shop": "test"}),
+        ("requests", "POST", {"id": "__rls_audit_block__", "title": "test", "phone": "01000000000", "status": "open"}),
+        ("couriers", "POST", {"id": "__rls_audit_block__", "name": "test"}),
         ("delivery_orders", "POST", {"id": "__rls_audit_block__"}),
         ("push_subscriptions", "POST", {"endpoint": "https://example.invalid/rls"}),
     ]
