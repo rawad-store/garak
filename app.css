@@ -1312,3 +1312,26 @@ h1, h2, h3, h4 {
     left: 10px !important;
   }
 }
+
+/* === GARAK v119: Bulletproof #modal-detail pinned top bar (Close + Share never vanish) === */
+#modal-detail {
+  padding-top: max(12px, env(safe-area-inset-top));
+  padding-bottom: max(12px, env(safe-area-inset-bottom));
+}
+#modal-detail-card {
+  max-height: min(88dvh, calc(100vh - 28px)) !important;
+}
+#det-topbar {
+  position: sticky;
+  top: 0;
+  z-index: 40;
+  opacity: 1 !important;
+  visibility: visible !important;
+  pointer-events: auto !important;
+}
+#det-topbar button {
+  opacity: 1 !important;
+  visibility: visible !important;
+  pointer-events: auto !important;
+  position: static !important;
+}

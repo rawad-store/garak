@@ -1577,13 +1577,15 @@ ${lines.join("\n")}`;
       const shareMsg = buildShareMessage(l);
       document.getElementById("det-wa-share-btn").href = `https://wa.me/?text=${encodeURIComponent(shareMsg)}`;
       document.getElementById("btn-share-detail").onclick = async () => {
-        const detailUrl = `${window.location.origin}${window.location.pathname}?id=${encodeURIComponent(l.id)}`;
         if (navigator.share) {
           try {
             await navigator.share({ title: l.name || "جارك", text: shareMsg });
             return;
           } catch (err) {
             if (err && err.name === "AbortError") return;
+          } finally {
+            const tb = document.getElementById("det-topbar");
+            if (tb) tb.style.display = "flex";
           }
         }
         copyText(shareMsg, "تم نسخ بطاقة النشاط للمشاركة ✓");
@@ -2113,6 +2115,9 @@ ${lines.join("\n")}`;
 
     // Detail Modal Events
     document.getElementById("btn-close-detail").addEventListener("click", closeDetailModal);
+    document.addEventListener("keydown", e => {
+      if (e.key === "Escape" && !document.getElementById("modal-detail")?.classList.contains("hidden")) closeDetailModal();
+    });
     document.getElementById("modal-detail")?.addEventListener("click", e => { if (e.target.id === "modal-detail") closeDetailModal(); });
     document.getElementById("det-item-search").addEventListener("input", e => {
       detItemFilter = e.target.value;
