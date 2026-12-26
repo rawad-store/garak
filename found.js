@@ -140,9 +140,68 @@
     return lines.join("\n");
   }
 
-  function upsertSighting(s) {
+  async function syncFoundFromCloud() {
+    try {
+      const cfg = window.GARAK_CONFIG || {};
+      if (!cfg.url || !cfg.key) return;
+      const url = `${cfg.url.replace(/\/+$/, "")}/rest/v1/found_sightings?select=id,item,shop,village,listing_id,status,created_at&order=created_at.desc&limit=40`;
+      const res = await fetch(url, {
+        headers: { apikey: cfg.key, Authorization: `Bearer ${cfg.key}` }
+      });
+      if (!res.ok) return;
+      const rows = await res.json();
+      if (!Array.isArray(rows) || !rows.length) return;
+      const mapped = rows.map(r => ({
+        id: String(r.id || ""),
+        item: String(r.item || ""),
+        shop: String(r.shop || ""),
+        village: String(r.village || ""),
+        listingId: r.listing_id ? String(r.listing_id) : "",
+        phone: "",
+        status: r.status === "out" ? "out" : "ok",
+        ts: r.created_at ? Date.parse(r.created_at) : Date.now(),
+        shared: true
+      })).filter(x => x.id && x.item && x.shop);
+      // Merge cloud sightings first, keep any unsynced local ones
+      const cloudIds = new Set(mapped.map(x => x.id));
+      const locals = loadSightings().filter(x => !cloudIds.has(x.id));
+      const keys = new Set();
+      const merged = [...mapped, ...locals]
+        .sort((a, b) => Number(b.ts || 0) - Number(a.ts || 0))
+        .filter(x => { const k = x.item + "|" + x.shop; if (keys.has(k)) return false; keys.add(k); return true; })
+        .slice(0, 40);
+      saveSightings(merged);
+      try { renderHomeStrip(); } catch (_) {}
+      try { renderFoundList(); } catch (_) {}
+    } catch (_) {}
+  }
+
+  async function pushFoundToCloud(item) {
+    try {
+      const c = window.GARAK_CLOUD;
+      if (!c || !c.db || !c.user) return false;
+      const safeId = String(item.id || "").replace(/[^A-Za-z0-9_-]/g, "").slice(0, 80);
+      if (!safeId) return false;
+      const payload = {
+        id: safeId,
+        owner: c.user.id,
+        item: String(item.item || "").slice(0, 120),
+        shop: String(item.shop || "").slice(0, 120),
+        village: String(item.village || "").slice(0, 80),
+        listing_id: item.listingId ? String(item.listingId).slice(0, 80) : null,
+        status: item.status === "out" ? "out" : "ok"
+      };
+      if (payload.item.length < 2 || payload.shop.length < 2) return false;
+      const { error } = await c.db.from("found_sightings").insert(payload);
+      return !error;
+    } catch (_) {
+      return false;
+    }
+  }
+
+  function upsertSighting(s, localOnly) {
     const arr = loadSightings();
-    const id = s.id || `fn_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`;
+    const id = `fn_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`;
     const nextItem = {
       id,
       item: String(s.item || "").trim(),
@@ -156,6 +215,7 @@
     const filtered = arr.filter(x => !(x.id === id || (x.item === nextItem.item && x.shop === nextItem.shop)));
     filtered.unshift(nextItem);
     saveSightings(filtered);
+    if (!localOnly) pushFoundToCloud(nextItem);
     return nextItem;
   }
 
@@ -457,7 +517,7 @@
         listingId: lid,
         status: p.get("st") === "out" ? "out" : "ok",
         ts: Number(p.get("ts") || Date.now())
-      });
+      }, true); // رابط مشاركة: يُحفظ محلياً فقط ولا يُنشر للجميع
       renderAll();
       setTimeout(() => openFoundCard(sighting), 250);
     } catch (_) {}
@@ -490,6 +550,8 @@
     refresh: renderAll,
     openFoundCard
   };
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", () => setTimeout(syncFoundFromCloud, 800));
+  else setTimeout(syncFoundFromCloud, 800);
 })();
 
 /* v56: keep primary WhatsApp/Call bar pinned outside scroll container */
@@ -506,3 +568,4 @@
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", moveBar);
   else moveBar();
 })();
+

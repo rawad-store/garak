@@ -1626,6 +1626,7 @@ html[data-theme="dark"] #btn-ai-search{background:var(--brand)!important;color:#
           <div>
             <h3 class="font-black text-sm sm:text-base">مساعد جارك الذكي</h3>
             <p class="text-xs text-emerald-400 font-bold flex items-center gap-1"><span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span> يفهم لهجة منطقتك ويرشّح لك الأفضل</p>
+            <p class="text-[10px] text-zinc-400 font-semibold mt-0.5">تُرسل الأسئلة إلى Google Gemini لتوليد الرد</p>
           </div>
         </div>
         <button id="btn-close-ai-concierge" class="w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center"><i data-lucide="x" class="w-4 h-4"></i></button>
@@ -5517,9 +5518,22 @@ html[data-theme="dark"] #btn-ai-search{background:var(--brand)!important;color:#
       e.target.reset();
       document.getElementById("deliv-listing-id").value = "";
       renderDeliveryView();
-      showToast("تم تسجيل طلب التوصيل بنجاح! جارٍ فتح واتساب للتنسيق ✓");
       const href = waLink(targetWa, msg);
-      if (href) window.open(href, "_blank", "noopener");
+      if (href) {
+        const oldBar = document.getElementById("deliv-wa-bar");
+        if (oldBar) oldBar.remove();
+        const formEl = document.getElementById("form-delivery-order");
+        if (formEl && formEl.parentNode) {
+          const bar = document.createElement("div");
+          bar.id = "deliv-wa-bar";
+          bar.className = "mt-3 bg-emerald-50 border border-emerald-200 rounded-2xl p-3 flex flex-wrap items-center justify-between gap-2";
+          bar.innerHTML = `<span class="text-xs font-black text-emerald-900">✓ تم تسجيل طلبك بنجاح</span><a href="${esc(href)}" target="_blank" rel="noopener noreferrer" class="bg-emerald-600 text-white text-xs font-black px-4 py-2 rounded-xl shadow-sm">افتح واتساب للتنسيق الآن</a>`;
+          formEl.parentNode.insertBefore(bar, formEl.nextSibling);
+          bar.scrollIntoView({ behavior: "smooth", block: "center" });
+        }
+        try { window.open(href, "_blank", "noopener,noreferrer"); } catch {}
+      }
+      showToast("تم تسجيل طلب التوصيل بنجاح ✓");
     });
 
     document.getElementById("form-register-courier")?.addEventListener("submit", async e => {
@@ -5879,6 +5893,7 @@ html[data-theme="dark"] #btn-ai-search{background:var(--brand)!important;color:#
   // Expose cloud helpers to main app
   window.GARAK_CLOUD = {
     enabled: true,
+    db,
     isAdmin: admin,
     get user() { return user; },
     async bumpMetric(id, kind) {
@@ -6523,17 +6538,29 @@ html[data-theme="dark"] #btn-ai-search{background:var(--brand)!important;color:#
       .on("postgres_changes", { event: "*", schema: "public", table: "listings" }, payload => {
         if (payload.eventType === "DELETE" && payload.old?.id) {
           state.listings = state.listings.filter(x => x.id !== payload.old.id);
+          seen.delete(payload.old.id);
+          ids.delete(payload.old.id);
         } else if (payload.new && payload.new.data) {
           const item = { ...payload.new.data, id: payload.new.id };
           if (typeof payload.new.views === "number") item.views = payload.new.views;
           if (typeof payload.new.clicks === "number") item.clicks = payload.new.clicks;
           if (typeof payload.new.approved === "boolean") item.approved = payload.new.approved;
+          Object.assign(item, {
+            _cloud: true,
+            _owner: payload.new.owner,
+            _approved: !!payload.new.approved
+          });
           const idx = state.listings.findIndex(x => x.id === item.id);
           if (idx >= 0) {
             const oldRevs = state.listings[idx].reviews || [];
             state.listings[idx] = { ...state.listings[idx], ...item, reviews: item.reviews || oldRevs };
           } else {
             state.listings.unshift({ ...item, reviews: item.reviews || [] });
+          }
+          const m = state.listings.find(x => x.id === payload.new?.id);
+          if (m) {
+            seen.set(m.id, sig(m));
+            ids.add(m.id);
           }
         }
         renderDirectory();
@@ -6602,9 +6629,10 @@ html[data-theme="dark"] #btn-ai-search{background:var(--brand)!important;color:#
 (() => {
   if ("serviceWorker" in navigator) {
     window.addEventListener("load", () => {
+      const hadController = !!navigator.serviceWorker.controller;
       let refreshing = false;
       navigator.serviceWorker.addEventListener("controllerchange", () => {
-        if (refreshing) return;
+        if (!hadController || refreshing) return;
         refreshing = true;
         window.location.reload();
       });
