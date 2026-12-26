@@ -211,13 +211,20 @@
     };
   }
 
-  function applyPos(el, x, y) {
-    const p = clampPos(el, x, y);
-    el.style.left = p.x + "px";
-    el.style.top = p.y + "px";
+  function applyPos(el, x, y, cachedW, cachedH) {
+    const w = cachedW || el.offsetWidth || 180;
+    const h = cachedH || el.offsetHeight || 40;
+    const pad = 8;
+    const maxX = Math.max(pad, window.innerWidth - w - pad);
+    const maxY = Math.max(58, window.innerHeight - h - 78);
+    const cx = Math.min(Math.max(pad, x), maxX);
+    const cy = Math.min(Math.max(58, y), maxY);
+    el.style.left = "0px";
+    el.style.top = "0px";
     el.style.right = "auto";
     el.style.bottom = "auto";
-    return p;
+    el.style.transform = `translate3d(${Math.round(cx)}px, ${Math.round(cy)}px, 0)`;
+    return { x: cx, y: cy };
   }
 
   function loadPos() {
@@ -296,10 +303,11 @@
       requestAnimationFrame(() => applyPos(wrap, saved.x, saved.y));
     }
 
-    // Smooth Pointer Drag (works on Android touch + desktop mouse!)
+    // Smooth 60fps GPU-accelerated Pointer Drag (zero layout reflow on Android!)
     let dragging = false;
     let moved = false;
-    let startX = 0, startY = 0, origX = 0, origY = 0;
+    let startX = 0, startY = 0, origX = 0, origY = 0, curX = 0, curY = 0;
+    let dragW = 180, dragH = 40, rafId = 0;
 
     btn.addEventListener("pointerdown", (e) => {
       if (e.button !== undefined && e.button !== 0) return;
@@ -307,10 +315,14 @@
       moved = false;
       paused = true;
       const rect = wrap.getBoundingClientRect();
+      dragW = rect.width || 180;
+      dragH = rect.height || 40;
       startX = e.clientX;
       startY = e.clientY;
       origX = rect.left;
       origY = rect.top;
+      curX = origX;
+      curY = origY;
       wrap.classList.add("is-dragging");
       try { btn.setPointerCapture(e.pointerId); } catch (_) {}
     });
@@ -319,22 +331,31 @@
       if (!dragging) return;
       const dx = e.clientX - startX;
       const dy = e.clientY - startY;
-      if (!moved && Math.hypot(dx, dy) > 6) moved = true;
+      if (!moved && Math.abs(dx) + Math.abs(dy) > 7) moved = true;
       if (moved) {
         e.preventDefault();
-        applyPos(wrap, origX + dx, origY + dy);
+        curX = origX + dx;
+        curY = origY + dy;
+        if (!rafId) {
+          rafId = requestAnimationFrame(() => {
+            rafId = 0;
+            const p = applyPos(wrap, curX, curY, dragW, dragH);
+            curX = p.x; curY = p.y;
+          });
+        }
       }
     });
 
     const endDrag = (e) => {
       if (!dragging) return;
       dragging = false;
+      if (rafId) { cancelAnimationFrame(rafId); rafId = 0; }
       wrap.classList.remove("is-dragging");
       setTimeout(() => { paused = false; }, 1200);
       try { btn.releasePointerCapture(e.pointerId); } catch (_) {}
       if (moved) {
-        const rect = wrap.getBoundingClientRect();
-        savePos(rect.left, rect.top);
+        const p = applyPos(wrap, curX, curY, dragW, dragH);
+        savePos(p.x, p.y);
       } else {
         const items = getItems();
         const it = items[idx] || items[0];
@@ -374,6 +395,7 @@
     wrap.addEventListener("mouseleave", () => { if (!dragging) paused = false; });
 
     const syncVisibility = () => {
+      if (dragging) return;
       const modalOpen = anyModalOpen();
       wrap.classList.toggle("is-hidden", modalOpen);
       mini.classList.toggle("is-hidden", modalOpen);

@@ -74,7 +74,8 @@
       .some(m => window.getComputedStyle(m).display !== "none");
 
     window.addEventListener("touchstart", (e) => {
-      if (refreshing || window.scrollY > 2 || modalVisible()) return;
+      if (refreshing || window.scrollY > 1 || modalVisible()) return;
+      if (e.target && e.target.closest && e.target.closest("#garak-quick-jump, #gk-qj-mini, .gk-dlv-filters, .gg-reels-track, .gk-reels-track, input, textarea, select")) return;
       if (e.touches && e.touches.length === 1) {
         startY = e.touches[0].clientY;
         pulling = true;
@@ -92,7 +93,7 @@
         return;
       }
       dist = Math.min(100, dy * 0.55);
-      if (dist > 14) {
+      if (dist > 26) {
         ptr.classList.add("is-show");
         ptr.style.transform = `translate(-50%, ${dist - 48}px)`;
         ico.style.transform = `rotate(${dist * 4}deg)`;
@@ -112,7 +113,7 @@
         ptr.style.transform = "translate(-50%, 16px)";
         txt.textContent = "جاري التحديث...";
         try {
-          window.dispatchEvent(new Event("online"));
+          /* v103: no fake online event — silent live refresh only */
           if (typeof renderDirectory === "function") renderDirectory();
           if (typeof renderDeliveryView === "function") renderDeliveryView();
           if (typeof window.syncFlashFromCloud === "function") window.syncFlashFromCloud();

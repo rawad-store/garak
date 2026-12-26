@@ -1055,3 +1055,15 @@ main { padding-bottom: calc(6.5rem + env(safe-area-inset-bottom, 0px)) !importan
 @media (prefers-reduced-motion: reduce) {
   .gk-qsheet-panel, #gk-ptr.is-loading .gk-ptr-ico { animation: none !important; }
 }
+
+/* === GARAK v103: Silky 60fps GPU Dragging === */
+#garak-quick-jump {
+  will-change: transform;
+  backface-visibility: hidden;
+}
+#garak-quick-jump.is-dragging {
+  transition: none !important;
+}
+#garak-quick-jump.is-dragging .gk-qj-btn {
+  transition: none !important;
+}
