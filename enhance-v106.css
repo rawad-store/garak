@@ -155,29 +155,32 @@ header.gk-scrolled {
   z-index: 1;
 }
 
-/* 6. Live Connectivity Pill */
+/* 6. Slim Bottom Online-Restored Pill (no overlap with header or native offline banner) */
 #gk-net-pill {
   position: fixed;
-  top: 14px;
+  bottom: 88px;
   left: 50%;
-  transform: translateX(-50%) translateY(-80px);
-  z-index: 9998;
+  transform: translateX(-50%) translateY(32px);
+  opacity: 0;
+  z-index: 60;
   display: inline-flex;
   align-items: center;
   gap: 8px;
   padding: 8px 16px;
   border-radius: 999px;
+  white-space: nowrap;
   font-family: "IBM Plex Sans Arabic", system-ui, sans-serif;
-  font-size: 13px;
+  font-size: 12.5px;
   font-weight: 700;
   color: #fff;
-  background: #DC2626;
-  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.24);
-  transition: transform 320ms var(--gk-ease), background-color 220ms ease;
+  background: #059669;
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.22);
+  transition: transform 280ms var(--gk-ease), opacity 240ms ease;
   pointer-events: none;
 }
 #gk-net-pill.gk-show {
   transform: translateX(-50%) translateY(0);
+  opacity: 1;
 }
 #gk-net-pill.gk-online {
   background: #059669;

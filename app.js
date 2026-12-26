@@ -927,7 +927,7 @@ const IMAGES = {
                   ? `<div class="text-[10px] font-black text-sky-700 flex items-center gap-1"><span>⚡</span><span>رد فوري من دليل جارك</span></div>`
                   : ""));
         const retryBtn = (msg.source === "offline" || msg.source === "local") && msg.retryQuestion && navigator.onLine !== false
-          ? `<button type="button" class="ai-retry-cloud mt-1.5 inline-flex items-center gap-1 text-[11px] font-black text-[#164A8A] bg-amber-50 border border-amber-300 rounded-lg px-2.5 py-1 hover:bg-amber-100 transition" data-q="${esc(msg.retryQuestion)}">🔄 اسأل الذكاء الاصطناعي المباشر</button>`
+          ? `<button type="button" class="ai-retry-cloud mt-1.5 inline-flex items-center gap-1 text-[11px] font-black text-[#164A8A] bg-amber-50 border border-amber-300 rounded-lg px-2.5 py-1 hover:bg-amber-100 transition" data-q="${esc(msg.retryQuestion)}">✨ اسأل الذكاء الاصطناعي لإجابة أوسع</button>`
           : "";
         const bodyHtml = msg.pending
           ? `<p class="text-zinc-500 animate-pulse">جاري التفكير والبحث في دليل جارك…</p>`
@@ -950,7 +950,7 @@ const IMAGES = {
       }));
       box.querySelectorAll(".ai-retry-cloud").forEach(btn => btn.addEventListener("click", () => {
         const q = btn.getAttribute("data-q") || "";
-        if (q) sendAIChat(q);
+        if (q) sendAIChat(q, { forceCloud: true });
       }));
       box.scrollTop = box.scrollHeight;
     }
@@ -1069,7 +1069,7 @@ ${lines.join("\n")}`;
     }
 
     let _aiChatInFlight = false;
-    async function sendAIChat(text) {
+    async function sendAIChat(text, opts = {}) {
       const clean = (text || "").trim().slice(0, 300);
       if (!clean || _aiChatInFlight) return;
       _aiChatInFlight = true;
@@ -1086,23 +1086,32 @@ ${lines.join("\n")}`;
         return true;
       }).sort((a, b) => (PLAN_PRICES[b.plan] || 0) - (PLAN_PRICES[a.plan] || 0) || b.clicks - a.clicks).slice(0, 3);
 
-      const pendingMsg = { role: "ai", text: "", pending: true, matches: [] };
+      const cfg = window.GARAK_CONFIG || {};
+      const isOnline = navigator.onLine !== false;
+      const canUseCloudAI = Boolean(cfg.url && cfg.key && isOnline);
+      const forceCloud = Boolean(opts && opts.forceCloud);
+      const isPriceQuery = /سعر|اسعار|أسعار|بكام|كام\s*سعر/.test(clean);
+
+      const pricesData = await loadCachedPricesAI();
+      const fallbackReply = buildSmartLocalReply(clean, matches, intent, pricesData);
+      const shouldAutoCloud = forceCloud || (matches.length === 0 && !isPriceQuery);
+
+      // Show instant local reply immediately (0ms!) — never block the user behind a 14s spinner
+      const pendingMsg = {
+        role: "ai",
+        text: forceCloud ? "" : fallbackReply,
+        pending: forceCloud,
+        source: forceCloud ? "" : (isOnline ? "local" : "offline"),
+        retryQuestion: (!forceCloud && isOnline) ? clean : "",
+        matches
+      };
       aiChatHistory.push(pendingMsg);
       renderAIChat();
       lucide.createIcons();
 
-      const pricesData = await loadCachedPricesAI();
-      const fallbackReply = buildSmartLocalReply(clean, matches, intent, pricesData);
-
-      const cfg = window.GARAK_CONFIG || {};
-      const isOnline = navigator.onLine !== false;
-      const canUseCloudAI = Boolean(cfg.url && cfg.key && isOnline);
-      let finalReply = fallbackReply;
-      let source = isOnline ? "local" : "offline";
-
-      if (canUseCloudAI) {
+      if (canUseCloudAI && shouldAutoCloud) {
         const ctrl = new AbortController();
-        const timer = setTimeout(() => ctrl.abort(), 14000);
+        const timer = setTimeout(() => ctrl.abort(), 9000);
         try {
           const res = await fetch(`${cfg.url.replace(/\/+$/, "")}/functions/v1/garak-ai`, {
             method: "POST",
@@ -1116,22 +1125,27 @@ ${lines.join("\n")}`;
           if (res.ok) {
             const data = await res.json();
             if (data && data.ok && typeof data.answer === "string" && data.answer.trim()) {
-              finalReply = data.answer.trim();
-              source = "cloud";
+              pendingMsg.text = data.answer.trim();
+              pendingMsg.source = "cloud";
+              pendingMsg.retryQuestion = "";
             }
           }
         } catch {
-          source = navigator.onLine === false ? "offline" : "local";
+          if (forceCloud) {
+            pendingMsg.text = fallbackReply;
+            pendingMsg.source = navigator.onLine === false ? "offline" : "local";
+            pendingMsg.retryQuestion = clean;
+          }
         } finally {
           clearTimeout(timer);
         }
+      } else if (forceCloud) {
+        pendingMsg.text = fallbackReply;
+        pendingMsg.source = navigator.onLine === false ? "offline" : "local";
+        pendingMsg.retryQuestion = clean;
       }
 
       pendingMsg.pending = false;
-      pendingMsg.text = finalReply;
-      pendingMsg.source = source;
-      pendingMsg.retryQuestion = source === "cloud" ? "" : clean;
-      pendingMsg.matches = matches;
       _aiChatInFlight = false;
       renderAIChat();
       lucide.createIcons();

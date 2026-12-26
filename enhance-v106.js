@@ -75,9 +75,10 @@
       document.body.appendChild(rail);
     }
 
+    const existingTopBtn = document.getElementById("btn-scroll-top");
     const CIRC = 2 * Math.PI * 20;
-    let btn = document.getElementById("gk-back-top");
-    if (!btn) {
+    let btn = existingTopBtn ? null : document.getElementById("gk-back-top");
+    if (!existingTopBtn && !btn) {
       btn = document.createElement("button");
       btn.id = "gk-back-top";
       btn.type = "button";
@@ -96,7 +97,7 @@
     }
 
     const bar = document.querySelector("#gk-scroll-progress > span");
-    const ringFg = btn.querySelector(".gk-ring-fg");
+    const ringFg = btn ? btn.querySelector(".gk-ring-fg") : null;
     const header = document.querySelector("header");
     let ticking = false;
 
@@ -185,7 +186,7 @@
         timer = setTimeout(() => pill.classList.remove("gk-show"), 3200);
       }
     }
-    window.addEventListener("offline", () => show(false));
+    // App already displays its native offline banner — only celebrate coming back online
     window.addEventListener("online", () => show(true));
   }
 
