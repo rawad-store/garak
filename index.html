@@ -228,7 +228,7 @@
             <div class="hero-search-dock bg-white rounded-2xl p-1.5 border border-black/5 flex flex-col sm:flex-row gap-1.5">
               <div class="relative flex-1 flex items-center">
                 <i data-lucide="sparkles" class="w-4 h-4 text-amber-500 absolute right-3.5 pointer-events-none"></i>
-                <input id="ai-search-input" type="text" placeholder="ابحث: صيدلية 24 ساعة، كهربائي..." class="w-full bg-transparent rounded-xl pr-10 pl-11 py-3 text-xs sm:text-sm font-bold text-zinc-900 placeholder:text-zinc-400 focus:outline-none">
+                <input id="ai-search-input" type="text" placeholder="ابحث: صيدلية 24 ساعة، كهربائي..." class="w-full bg-transparent rounded-xl pr-10 pl-11 py-3 text-xs sm:text-sm font-bold text-zinc-900 placeholder:text-zinc-400 focus:outline-none" aria-label="بحث ذكي في الأنشطة والخدمات">
                 <button id="btn-voice-search" type="button" title="بحث بالصوت" aria-label="بحث بالصوت" class="absolute left-2 w-8 h-8 rounded-xl bg-zinc-100 hover:bg-zinc-200 text-zinc-700 flex items-center justify-center transition">
                   <i data-lucide="mic" class="w-4 h-4"></i>
                 </button>
@@ -345,7 +345,7 @@
       <div id="dir-filter-card" class="space-y-2.5 bg-white p-3 sm:p-3.5 border border-zinc-200/80 shadow-sm">
         <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-2">
           <div class="grid grid-cols-2 sm:flex sm:flex-wrap sm:items-center gap-2 w-full lg:w-auto">
-            <select id="dir-village-filter" class="w-full sm:w-48 rounded-xl border border-zinc-300 bg-zinc-50 px-2 py-2 text-xs sm:text-xs font-bold text-zinc-900 brand-focus"></select>
+            <select id="dir-village-filter" class="w-full sm:w-48 rounded-xl border border-zinc-300 bg-zinc-50 px-2 py-2 text-xs sm:text-xs font-bold text-zinc-900 brand-focus" aria-label="تصفية الأنشطة حسب القرية أو المنطقة"></select>
             <select id="dir-sort-select" aria-label="ترتيب النتائج" class="w-full sm:w-44 rounded-xl border border-zinc-300 bg-zinc-50 px-2 py-2 text-xs sm:text-xs font-bold text-zinc-900 brand-focus">
               <option value="featured">ترتيب: المميزة</option>
               <option value="rating">الأعلى تقييماً ★</option>
@@ -522,11 +522,11 @@
           <input id="crev-order-id" type="hidden">
           <div>
             <label class="block text-xs font-bold text-zinc-700 mb-1">اسمك *</label>
-            <input id="crev-author" type="text" required placeholder="مثال: أحمد" class="w-full rounded-xl border border-zinc-300 px-3 py-2 text-sm">
+            <input id="crev-author" type="text" required placeholder="مثال: أحمد" class="w-full rounded-xl border border-zinc-300 px-3 py-2 text-sm" aria-label="اسم كاتب التقييم">
           </div>
           <div>
             <label class="block text-xs font-bold text-zinc-700 mb-1">التقييم *</label>
-            <select id="crev-stars" class="w-full rounded-xl border border-zinc-300 px-3 py-2 text-sm font-bold bg-white">
+            <select id="crev-stars" class="w-full rounded-xl border border-zinc-300 px-3 py-2 text-sm font-bold bg-white" aria-label="تقييم المندوب بالنجوم">
               <option value="5">★★★★★ (5 — ممتاز وموثوق)</option>
               <option value="4">★★★★ (4 — جيد جداً)</option>
               <option value="3">★★★ (3 — مقبول)</option>
@@ -536,7 +536,7 @@
           </div>
           <div>
             <label class="block text-xs font-bold text-zinc-700 mb-1">تعليق مختصر (اختياري)</label>
-            <textarea id="crev-text" rows="2" placeholder="اكتب رأيك بصراحة لمساعدة أهل المنطقة..." class="w-full rounded-xl border border-zinc-300 px-3 py-2 text-sm"></textarea>
+            <textarea id="crev-text" rows="2" placeholder="اكتب رأيك بصراحة لمساعدة أهل المنطقة..." class="w-full rounded-xl border border-zinc-300 px-3 py-2 text-sm" aria-label="نص تقييم المندوب"></textarea>
           </div>
           <p class="text-[11px] text-zinc-500">يُراجع التقييم من الإدارة قبل النشر لمنع التقييمات الوهمية أو الكيدية.</p>
           <button type="submit" class="w-full py-2.5 rounded-xl bg-[#0F2342] text-[#F6B21B] font-black text-sm">إرسال التقييم</button>
@@ -577,28 +577,28 @@
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div>
             <label class="block text-xs font-bold text-zinc-700 mb-1">اسم المحل أو مكان الاستلام *</label>
-            <input id="deliv-pickup" type="text" required placeholder="مثال: صيدلية د. عماد أو سوبر ماركت..." class="w-full rounded-xl border border-zinc-300 px-3 py-2 text-sm brand-focus">
+            <input id="deliv-pickup" type="text" required placeholder="مثال: صيدلية د. عماد أو سوبر ماركت..." class="w-full rounded-xl border border-zinc-300 px-3 py-2 text-sm brand-focus" aria-label="مكان الاستلام أو اسم المحل">
           </div>
           <div>
             <label class="block text-xs font-bold text-zinc-700 mb-1">القرية / عنوان التسليم *</label>
-            <input id="deliv-dropoff" type="text" required placeholder="مثال: الصوة - بجوار المسجد..." class="w-full rounded-xl border border-zinc-300 px-3 py-2 text-sm brand-focus">
+            <input id="deliv-dropoff" type="text" required placeholder="مثال: الصوة - بجوار المسجد..." class="w-full rounded-xl border border-zinc-300 px-3 py-2 text-sm brand-focus" aria-label="عنوان التوصيل">
           </div>
           <div>
             <label class="block text-xs font-bold text-zinc-700 mb-1">اسمك *</label>
-            <input id="deliv-cust-name" type="text" required placeholder="الاسم" class="w-full rounded-xl border border-zinc-300 px-3 py-2 text-sm brand-focus">
+            <input id="deliv-cust-name" type="text" required placeholder="الاسم" class="w-full rounded-xl border border-zinc-300 px-3 py-2 text-sm brand-focus" aria-label="اسم العميل">
           </div>
           <div>
             <label class="block text-xs font-bold text-zinc-700 mb-1">رقم هاتفك / واتساب *</label>
-            <input id="deliv-cust-phone" type="tel" required placeholder="010..." class="w-full rounded-xl border border-zinc-300 px-3 py-2 text-sm brand-focus" dir="ltr">
+            <input id="deliv-cust-phone" type="tel" required placeholder="010..." class="w-full rounded-xl border border-zinc-300 px-3 py-2 text-sm brand-focus" dir="ltr" aria-label="رقم هاتف العميل للتوصيل">
           </div>
         </div>
         <div>
           <label class="block text-xs font-bold text-zinc-700 mb-1">تفاصيل الطلب / المشوار *</label>
-          <textarea id="deliv-items" rows="2" required placeholder="اكتب الأصناف المطلوبة أو وصف المشوار..." class="w-full rounded-xl border border-zinc-300 px-3 py-2 text-sm brand-focus"></textarea>
+          <textarea id="deliv-items" rows="2" required placeholder="اكتب الأصناف المطلوبة أو وصف المشوار..." class="w-full rounded-xl border border-zinc-300 px-3 py-2 text-sm brand-focus" aria-label="الأصناف المطلوبة أو وصف المشوار"></textarea>
         </div>
         <div>
           <label class="block text-xs font-bold text-zinc-700 mb-1">اختر مندوباً (اختياري)</label>
-          <select id="deliv-courier-select" class="w-full rounded-xl border border-zinc-300 px-3 py-2 text-sm font-bold bg-white brand-focus">
+          <select id="deliv-courier-select" class="w-full rounded-xl border border-zinc-300 px-3 py-2 text-sm font-bold bg-white brand-focus" aria-label="اختيار مندوب التوصيل">
             <option value="">أقرب مندوب متاح (تنسيق عبر الإدارة)</option>
           </select>
           <div id="deliv-courier-preview" class="hidden mt-2 rounded-xl border border-emerald-200 bg-emerald-50/70 p-2.5 text-xs space-y-1"></div>
@@ -617,15 +617,15 @@
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div>
             <label class="block text-xs font-bold text-zinc-700 mb-1">الاسم بالكامل *</label>
-            <input id="cour-name" type="text" required placeholder="مثال: أحمد محمد" class="w-full rounded-xl border border-zinc-300 px-3 py-2 text-sm brand-focus">
+            <input id="cour-name" type="text" required placeholder="مثال: أحمد محمد" class="w-full rounded-xl border border-zinc-300 px-3 py-2 text-sm brand-focus" aria-label="اسم المندوب">
           </div>
           <div>
             <label class="block text-xs font-bold text-zinc-700 mb-1">رقم واتساب *</label>
-            <input id="cour-phone" type="tel" required placeholder="010..." class="w-full rounded-xl border border-zinc-300 px-3 py-2 text-sm brand-focus" dir="ltr">
+            <input id="cour-phone" type="tel" required placeholder="010..." class="w-full rounded-xl border border-zinc-300 px-3 py-2 text-sm brand-focus" dir="ltr" aria-label="رقم هاتف المندوب">
           </div>
           <div>
             <label class="block text-xs font-bold text-zinc-700 mb-1">نوع المركبة *</label>
-            <select id="cour-vehicle" class="w-full rounded-xl border border-zinc-300 px-3 py-2 text-sm font-bold bg-white brand-focus">
+            <select id="cour-vehicle" class="w-full rounded-xl border border-zinc-300 px-3 py-2 text-sm font-bold bg-white brand-focus" aria-label="وسيلة التوصيل">
               <option value="موتوسيكل">موتوسيكل</option>
               <option value="توك توك">توك توك</option>
               <option value="تروسكل">تروسكل</option>
@@ -635,15 +635,15 @@
           </div>
           <div>
             <label class="block text-xs font-bold text-zinc-700 mb-1">القرية الأساسية *</label>
-            <input id="cour-village" type="text" required value="الصوة" class="w-full rounded-xl border border-zinc-300 px-3 py-2 text-sm brand-focus">
+            <input id="cour-village" type="text" required value="الصوة" class="w-full rounded-xl border border-zinc-300 px-3 py-2 text-sm brand-focus" aria-label="قرية المندوب الأساسية">
           </div>
           <div>
             <label class="block text-xs font-bold text-zinc-700 mb-1">نطاق التوصيل</label>
-            <input id="cour-area" type="text" placeholder="مثال: أبوحماد والقرى المجاورة" class="w-full rounded-xl border border-zinc-300 px-3 py-2 text-sm brand-focus">
+            <input id="cour-area" type="text" placeholder="مثال: أبوحماد والقرى المجاورة" class="w-full rounded-xl border border-zinc-300 px-3 py-2 text-sm brand-focus" aria-label="مناطق التغطية">
           </div>
           <div>
             <label class="block text-xs font-bold text-zinc-700 mb-1">ملاحظة التسعيرة</label>
-            <input id="cour-rate" type="text" placeholder="مثال: حسب المسافة" class="w-full rounded-xl border border-zinc-300 px-3 py-2 text-sm brand-focus">
+            <input id="cour-rate" type="text" placeholder="مثال: حسب المسافة" class="w-full rounded-xl border border-zinc-300 px-3 py-2 text-sm brand-focus" aria-label="سعر التوصيل التقريبي">
           </div>
         </div>
         <button type="submit" class="w-full sm:w-auto px-6 py-3 rounded-xl bg-[#0F2342] text-[#F6B21B] font-black text-sm shadow-sm">إرسال طلب التسجيل كمندوب</button>
@@ -700,27 +700,27 @@
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div class="sm:col-span-2">
             <label class="block text-xs font-bold text-zinc-700 mb-1">إيه اللي محتاجه؟ *</label>
-            <input id="req-title" required maxlength="140" placeholder="مثال: محتاج كهربائي شاطر يصلح قفلة في الصوة" class="w-full rounded-xl border border-zinc-300 px-3 py-2.5 text-sm brand-focus">
+            <input id="req-title" required maxlength="140" placeholder="مثال: محتاج كهربائي شاطر يصلح قفلة في الصوة" class="w-full rounded-xl border border-zinc-300 px-3 py-2.5 text-sm brand-focus" aria-label="عنوان الطلب">
           </div>
           <div>
             <label class="block text-xs font-bold text-zinc-700 mb-1">القسم *</label>
-            <select id="req-category" class="w-full rounded-xl border border-zinc-300 px-3 py-2.5 text-sm bg-white brand-focus"></select>
+            <select id="req-category" class="w-full rounded-xl border border-zinc-300 px-3 py-2.5 text-sm bg-white brand-focus" aria-label="تصنيف الطلب"></select>
           </div>
           <div>
             <label class="block text-xs font-bold text-zinc-700 mb-1">القرية / المنطقة *</label>
-            <select id="req-village" class="w-full rounded-xl border border-zinc-300 px-3 py-2.5 text-sm bg-white brand-focus"></select>
+            <select id="req-village" class="w-full rounded-xl border border-zinc-300 px-3 py-2.5 text-sm bg-white brand-focus" aria-label="قرية الطلب"></select>
           </div>
           <div>
             <label class="block text-xs font-bold text-zinc-700 mb-1">اسمك *</label>
-            <input id="req-author" required maxlength="60" placeholder="مثال: أحمد محمد" class="w-full rounded-xl border border-zinc-300 px-3 py-2.5 text-sm brand-focus">
+            <input id="req-author" required maxlength="60" placeholder="مثال: أحمد محمد" class="w-full rounded-xl border border-zinc-300 px-3 py-2.5 text-sm brand-focus" aria-label="اسم صاحب الطلب">
           </div>
           <div>
             <label class="block text-xs font-bold text-zinc-700 mb-1">رقم واتساب للتواصل *</label>
-            <input id="req-phone" required maxlength="15" inputmode="tel" placeholder="010XXXXXXXX" class="w-full rounded-xl border border-zinc-300 px-3 py-2.5 text-sm brand-focus">
+            <input id="req-phone" required maxlength="15" inputmode="tel" placeholder="010XXXXXXXX" class="w-full rounded-xl border border-zinc-300 px-3 py-2.5 text-sm brand-focus" aria-label="رقم واتساب للتواصل بخصوص الطلب">
           </div>
           <div class="sm:col-span-2">
             <label class="block text-xs font-bold text-zinc-700 mb-1">تفاصيل إضافية (اختياري)</label>
-            <input id="req-note" maxlength="240" placeholder="مثال: متاح النهاردة بعد الساعة 5 مساءً" class="w-full rounded-xl border border-zinc-300 px-3 py-2.5 text-sm brand-focus">
+            <input id="req-note" maxlength="240" placeholder="مثال: متاح النهاردة بعد الساعة 5 مساءً" class="w-full rounded-xl border border-zinc-300 px-3 py-2.5 text-sm brand-focus" aria-label="تفاصيل إضافية للطلب">
           </div>
         </div>
         <div class="rd-form-extras">
@@ -744,11 +744,11 @@
         <h3>📍 لقيناها — شارك توفر الحاجة مع جيرانك</h3>
         <p class="gk-muted-note">لما تلاقي حاجة سألت عليها (زي بيض بلدي أو دواء أو أنبوبة)، سجّلها هنا. جارك يتحوّل لإجابة بكارت واتساب يفتح بدون تسجيل، ولو التأكيد قديم الكارت نفسه يقول «التوفر محتاج تأكيد».</p>
         <form id="gk-found-form" class="gk-fn-form-grid">
-          <select id="gk-found-listing" class="full"></select>
-          <input id="gk-found-item" class="full" type="text" placeholder="لقيت إيه؟ (بيض، دواء، أنبوبة) *" required>
-          <input id="gk-found-shop" type="text" placeholder="اسم المحل *" required>
-          <input id="gk-found-village" type="text" placeholder="القرية">
-          <input id="gk-found-phone" class="full" type="tel" placeholder="رقم واتساب المحل (اختياري)" dir="ltr">
+          <select id="gk-found-listing" class="full" aria-label="اختيار النشاط من الدليل"></select>
+          <input id="gk-found-item" class="full" type="text" placeholder="لقيت إيه؟ (بيض، دواء، أنبوبة) *" required aria-label="اسم السلعة أو الخدمة التي وجدتها">
+          <input id="gk-found-shop" type="text" placeholder="اسم المحل *" required aria-label="اسم المحل">
+          <input id="gk-found-village" type="text" placeholder="القرية" aria-label="قرية المحل">
+          <input id="gk-found-phone" class="full" type="tel" placeholder="رقم واتساب المحل (اختياري)" dir="ltr" aria-label="رقم واتساب المحل اختياري">
           <button type="submit" class="gk-fn-btn is-ok full">✓ لقيته هنا — اعمل كارت واتساب</button>
         </form>
         <div id="gk-found-list" class="gk-fn-list"></div>
@@ -772,12 +772,12 @@
         <h3>⚡ أنشئ عرض خاطف (لفترة محدودة)</h3>
         <p class="gk-muted-note">مثالي لعروض آخر اليوم، المطاعم، المخابز، الخضار، أو تحريك البيع في أوقات الهدوء. يظهر فوراً في الرئيسية مع عدّاد تنازلي وزرار مشاركة واتساب.</p>
         <form id="gk-flash-form" class="gk-flash-form-grid">
-          <select id="gk-flash-listing" class="full"></select>
-          <input id="gk-flash-biz" type="text" placeholder="اسم النشاط *" required>
-          <input id="gk-flash-village" type="text" placeholder="القرية">
-          <input id="gk-flash-title" class="full" type="text" placeholder="نص العرض (مثال: خصم 20% الآن) *" required>
-          <input id="gk-flash-phone" type="tel" placeholder="رقم واتساب" dir="ltr">
-          <select id="gk-flash-hours">
+          <select id="gk-flash-listing" class="full" aria-label="اختيار نشاطك للعرض الخاطف"></select>
+          <input id="gk-flash-biz" type="text" placeholder="اسم النشاط *" required aria-label="اسم النشاط صاحب العرض">
+          <input id="gk-flash-village" type="text" placeholder="القرية" aria-label="قرية النشاط صاحب العرض">
+          <input id="gk-flash-title" class="full" type="text" placeholder="نص العرض (مثال: خصم 20% الآن) *" required aria-label="نص العرض الخاطف">
+          <input id="gk-flash-phone" type="tel" placeholder="رقم واتساب" dir="ltr" aria-label="رقم واتساب للعرض الخاطف">
+          <select id="gk-flash-hours" aria-label="مدة صلاحية العرض الخاطف">
             <option value="1">لمدة ساعة</option>
             <option value="2" selected>لمدة ساعتين</option>
             <option value="4">لمدة 4 ساعات</option>
@@ -864,29 +864,67 @@
               <h3 id="item-form-title" class="font-black text-base text-zinc-950">إضافة منتج أو خدمة أو عرض</h3>
               <button type="button" id="btn-cancel-item-edit" class="hidden text-xs font-bold text-red-600 underline">إلغاء التعديل</button>
             </div>
-            <form id="form-add-item" class="space-y-3">
-              <input id="item-name" type="text" required placeholder="اسم المنتج أو الخدمة" class="w-full rounded-xl border border-zinc-300 px-3 py-2.5 text-sm brand-focus">
-              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-                <input id="item-price" type="text" required placeholder="السعر (مثال: 150 ج.م)" class="w-full rounded-xl border border-zinc-300 px-3 py-2.5 text-sm brand-focus">
-                <input id="item-desc" type="text" placeholder="وصف مختصر (اختياري)" class="w-full rounded-xl border border-zinc-300 px-3 py-2.5 text-sm brand-focus">
-              </div>
-              <div class="flex items-center gap-3 p-2.5 rounded-xl border border-dashed border-zinc-300 bg-zinc-50">
-                <div id="item-photo-preview-wrap" class="w-14 h-14 rounded-xl bg-zinc-200 overflow-hidden shrink-0 flex items-center justify-center">
-                  <i data-lucide="image-plus" class="w-5 h-5 text-zinc-400"></i>
-                </div>
-                <div class="flex-1 min-w-0 space-y-1">
-                  <label class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-zinc-950 text-[#FFD100] text-xs font-black cursor-pointer hover:bg-zinc-800">
-                    <i data-lucide="camera" class="w-3.5 h-3.5"></i>
-                    <span>رفع صورة حقيقية</span>
-                    <input id="item-photo-input" type="file" accept="image/*" class="hidden">
-                  </label>
-                  <button type="button" id="btn-clear-item-photo" class="hidden mr-2 text-xs font-bold text-red-600 underline">إزالة</button>
-                  <p class="text-xs text-zinc-500">تُضغط الصورة تلقائياً لتعمل بسرعة على الجوال</p>
+            <form id="form-add-item" class="gk-prod-studio space-y-3">
+              <!-- Live Customer Card Preview -->
+              <div id="item-live-preview" class="gk-prod-preview" aria-live="polite">
+                <span class="gk-prod-preview-label">👁 معاينة مباشرة كما يراها العميل</span>
+                <div class="gk-prod-preview-card">
+                  <div id="item-lp-img" class="gk-prod-thumb">★</div>
+                  <div class="flex-1 min-w-0">
+                    <p id="item-lp-name" class="font-black text-xs sm:text-sm text-zinc-950 truncate">اسم المنتج أو الخدمة</p>
+                    <p id="item-lp-desc" class="text-[11px] text-zinc-500 truncate mt-0.5">وصف مختصر يوضح المميزات...</p>
+                    <span id="item-lp-price" class="gk-prod-price-pill mt-1">0 ج.م</span>
+                  </div>
+                  <span class="gk-prod-wa-pill shrink-0">واتساب</span>
                 </div>
               </div>
-              <button id="btn-submit-item" type="submit" class="w-full keeta-yellow keeta-yellow-hover font-black py-2.5 rounded-xl text-sm shadow-sm">إضافة لصفحتي</button>
+
+              <div class="space-y-1">
+                <label for="item-name" class="block text-xs font-black text-zinc-700">اسم المنتج أو الخدمة *</label>
+                <input id="item-name" type="text" required maxlength="80" placeholder="مثال: طباعة ملونة، تورتة، باقة صيانة..." class="w-full rounded-xl border border-zinc-300 px-3.5 py-2.5 text-sm brand-focus">
+              </div>
+
+              <div class="space-y-1.5">
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                  <div>
+                    <label for="item-price" class="block text-xs font-black text-zinc-700 mb-1">السعر *</label>
+                    <input id="item-price" type="text" required maxlength="30" placeholder="مثال: 150 أو حسب الطلب" class="w-full rounded-xl border border-zinc-300 px-3.5 py-2.5 text-sm brand-focus">
+                  </div>
+                  <div>
+                    <label for="item-desc" class="block text-xs font-black text-zinc-700 mb-1">وصف مختصر (اختياري)</label>
+                    <input id="item-desc" type="text" maxlength="140" placeholder="المقاس، الكمية، أو مدة التنفيذ..." class="w-full rounded-xl border border-zinc-300 px-3.5 py-2.5 text-sm brand-focus">
+                  </div>
+                </div>
+                <div id="item-price-chips" class="gk-price-chips" aria-label="أسعار سريعة">
+                  <button type="button" data-qprice="50">50 ج.م</button>
+                  <button type="button" data-qprice="100">100 ج.م</button>
+                  <button type="button" data-qprice="150">150 ج.م</button>
+                  <button type="button" data-qprice="250">250 ج.م</button>
+                  <button type="button" data-qprice="500">500 ج.م</button>
+                  <button type="button" data-qprice="حسب الطلب">حسب الطلب</button>
+                </div>
+              </div>
+
+              <div class="gk-prod-upload">
+                <div id="item-photo-preview-wrap" class="w-16 h-16 rounded-2xl bg-zinc-200 overflow-hidden shrink-0 flex items-center justify-center border border-zinc-200">
+                  <i data-lucide="image-plus" class="w-6 h-6 text-zinc-400"></i>
+                </div>
+                <div class="flex-1 min-w-0 space-y-1.5">
+                  <div class="flex flex-wrap items-center gap-2">
+                    <label class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-zinc-950 text-[#FFD100] text-xs font-black cursor-pointer hover:bg-zinc-800 active:scale-95 transition">
+                      <i data-lucide="camera" class="w-3.5 h-3.5"></i>
+                      <span>رفع صورة حقيقية</span>
+                      <input id="item-photo-input" type="file" accept="image/*" class="hidden">
+                    </label>
+                    <button type="button" id="btn-clear-item-photo" class="hidden px-2.5 py-1.5 rounded-lg bg-red-50 border border-red-200 text-xs font-black text-red-600 hover:bg-red-100">إزالة ×</button>
+                  </div>
+                  <p class="text-[11px] text-zinc-500">تُضغط الصورة تلقائياً لتفتح بسرعة فائقة على الجوال</p>
+                </div>
+              </div>
+
+              <button id="btn-submit-item" type="submit" class="w-full keeta-yellow keeta-yellow-hover font-black py-3 rounded-xl text-sm shadow-sm active:scale-[0.99] transition">إضافة لصفحتي</button>
             </form>
-            <ul id="prov-items-list" class="divide-y divide-zinc-100 text-xs max-h-72 overflow-y-auto"></ul>
+            <ul id="prov-items-list" class="gk-prov-items-grid max-h-96 overflow-y-auto pt-1"></ul>
           </div>
 
           <!-- Update Cover Photo, Business Info & Daily Deal -->
@@ -894,7 +932,7 @@
             <div class="bg-white rounded-2xl p-5 border border-zinc-200 shadow-sm space-y-3">
               <h3 class="font-black text-base text-zinc-950">تحديث العرض اليومي</h3>
               <form id="form-update-deal" class="space-y-3">
-                <input id="prov-deal-input" type="text" placeholder="مثال: خصم 15% لأهالي الصوة اليوم" class="w-full rounded-xl border border-zinc-300 px-3 py-2.5 text-sm brand-focus">
+                <input id="prov-deal-input" type="text" placeholder="مثال: خصم 15% لأهالي الصوة اليوم" class="w-full rounded-xl border border-zinc-300 px-3 py-2.5 text-sm brand-focus" aria-label="عرض خاص أو خصم لنشاطك">
                 <button type="submit" class="w-full bg-zinc-950 text-[#FFD100] font-black py-2.5 rounded-xl text-sm hover:bg-zinc-800">نشر العرض في الرئيسية</button>
               </form>
             </div>
@@ -911,10 +949,10 @@
               </div>
               <form id="form-edit-biz" class="space-y-2.5 pt-2 border-t border-zinc-100">
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                  <input id="edit-biz-phone" type="tel" placeholder="رقم الهاتف / واتساب" class="w-full rounded-xl border border-zinc-300 px-3 py-2 text-xs font-bold brand-focus">
-                  <input id="edit-biz-hours" type="text" placeholder="مواعيد العمل" class="w-full rounded-xl border border-zinc-300 px-3 py-2 text-xs font-bold brand-focus">
+                  <input id="edit-biz-phone" type="tel" placeholder="رقم الهاتف / واتساب" class="w-full rounded-xl border border-zinc-300 px-3 py-2 text-xs font-bold brand-focus" aria-label="تعديل رقم الهاتف أو واتساب">
+                  <input id="edit-biz-hours" type="text" placeholder="مواعيد العمل" class="w-full rounded-xl border border-zinc-300 px-3 py-2 text-xs font-bold brand-focus" aria-label="تعديل مواعيد العمل">
                 </div>
-                <input id="edit-biz-address" type="text" placeholder="العنوان أو العلامة المميزة" class="w-full rounded-xl border border-zinc-300 px-3 py-2 text-xs font-bold brand-focus">
+                <input id="edit-biz-address" type="text" placeholder="العنوان أو العلامة المميزة" class="w-full rounded-xl border border-zinc-300 px-3 py-2 text-xs font-bold brand-focus" aria-label="تعديل العنوان أو العلامة المميزة">
                 <button type="submit" class="w-full border border-zinc-950 text-zinc-950 hover:bg-zinc-950 hover:text-[#FFD100] font-black py-2 rounded-xl text-xs transition">حفظ تحديثات النشاط</button>
               </form>
             </div>
@@ -934,36 +972,36 @@
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div>
                 <label class="block text-xs font-bold text-zinc-700 mb-1">اسم النشاط / صاحب المهنة *</label>
-                <input id="reg-name" type="text" required placeholder="مثال: ورشة النور للكهرباء" class="w-full rounded-xl border border-zinc-300 px-3 py-2.5 text-sm brand-focus">
+                <input id="reg-name" type="text" required placeholder="مثال: ورشة النور للكهرباء" class="w-full rounded-xl border border-zinc-300 px-3 py-2.5 text-sm brand-focus" aria-label="اسم النشاط التجاري">
               </div>
               <div>
                 <label class="block text-xs font-bold text-zinc-700 mb-1">المجال / التصنيف *</label>
-                <select id="reg-cat" class="w-full rounded-xl border border-zinc-300 px-3 py-2.5 text-sm bg-white brand-focus"></select>
-                <input id="reg-cat-custom" type="text" placeholder="اكتب المجال الجديد..." class="hidden mt-2 w-full rounded-xl border border-amber-400 bg-amber-50/40 px-3 py-2 text-xs font-bold">
+                <select id="reg-cat" class="w-full rounded-xl border border-zinc-300 px-3 py-2.5 text-sm bg-white brand-focus" aria-label="تصنيف النشاط التجاري"></select>
+                <input id="reg-cat-custom" type="text" placeholder="اكتب المجال الجديد..." class="hidden mt-2 w-full rounded-xl border border-amber-400 bg-amber-50/40 px-3 py-2 text-xs font-bold" aria-label="اكتب المجال الجديد">
               </div>
             </div>
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div>
                 <label class="block text-xs font-bold text-zinc-700 mb-1">القرية / البلد *</label>
-                <select id="reg-village" class="w-full rounded-xl border border-zinc-300 px-3 py-2.5 text-sm bg-white brand-focus"></select>
-                <input id="reg-village-custom" type="text" placeholder="اكتب اسم القرية أو البلد..." class="hidden mt-2 w-full rounded-xl border border-amber-400 bg-amber-50/40 px-3 py-2 text-xs font-bold">
+                <select id="reg-village" class="w-full rounded-xl border border-zinc-300 px-3 py-2.5 text-sm bg-white brand-focus" aria-label="قرية أو منطقة النشاط"></select>
+                <input id="reg-village-custom" type="text" placeholder="اكتب اسم القرية أو البلد..." class="hidden mt-2 w-full rounded-xl border border-amber-400 bg-amber-50/40 px-3 py-2 text-xs font-bold" aria-label="اكتب اسم القرية أو البلد">
               </div>
               <div>
                 <label class="block text-xs font-bold text-zinc-700 mb-1">رقم الهاتف / واتساب *</label>
-                <input id="reg-phone" type="tel" required placeholder="010XXXXXXXX" class="w-full rounded-xl border border-zinc-300 px-3 py-2.5 text-sm brand-focus">
+                <input id="reg-phone" type="tel" required placeholder="010XXXXXXXX" class="w-full rounded-xl border border-zinc-300 px-3 py-2.5 text-sm brand-focus" aria-label="رقم هاتف النشاط أو واتساب">
               </div>
             </div>
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div>
                 <label class="block text-xs font-bold text-zinc-700 mb-1">العنوان أو العلامة المميزة *</label>
-                <input id="reg-address" type="text" required placeholder="بجوار المسجد الكبير / طريق أبوحماد" class="w-full rounded-xl border border-zinc-300 px-3 py-2.5 text-sm brand-focus">
+                <input id="reg-address" type="text" required placeholder="بجوار المسجد الكبير / طريق أبوحماد" class="w-full rounded-xl border border-zinc-300 px-3 py-2.5 text-sm brand-focus" aria-label="عنوان النشاط التفصيلي">
               </div>
               <div>
                 <label class="block text-xs font-bold text-zinc-700 mb-1">مواعيد العمل</label>
-                <input id="reg-hours" type="text" value="يومياً 9 ص - 11 م" class="w-full rounded-xl border border-zinc-300 px-3 py-2.5 text-sm brand-focus">
+                <input id="reg-hours" type="text" value="يومياً 9 ص - 11 م" class="w-full rounded-xl border border-zinc-300 px-3 py-2.5 text-sm brand-focus" aria-label="مواعيد عمل النشاط">
               </div>
             </div>
-            <input id="reg-offer" type="text" placeholder="عرض ترحيبي أو خصم حالي (اختياري)" class="w-full rounded-xl border border-zinc-300 px-3 py-2.5 text-sm brand-focus">
+            <input id="reg-offer" type="text" placeholder="عرض ترحيبي أو خصم حالي (اختياري)" class="w-full rounded-xl border border-zinc-300 px-3 py-2.5 text-sm brand-focus" aria-label="عرض ترحيبي أو خصم حالي اختياري">
             <div class="flex items-center gap-3 p-3 rounded-2xl border border-dashed border-zinc-300 bg-zinc-50">
               <div id="reg-photo-preview-wrap" class="w-16 h-14 rounded-xl bg-zinc-200 overflow-hidden shrink-0 flex items-center justify-center">
                 <i data-lucide="image-plus" class="w-5 h-5 text-zinc-400"></i>
@@ -978,7 +1016,7 @@
               </div>
             </div>
             <label class="flex items-center gap-2 text-sm font-bold text-zinc-700 cursor-pointer">
-              <input id="reg-24h" type="checkbox" class="w-4 h-4 accent-zinc-950">
+              <input id="reg-24h" type="checkbox" class="w-4 h-4 accent-zinc-950" aria-label="النشاط يعمل 24 ساعة">
               <span>متاح 24 ساعة / خدمة طوارئ</span>
             </label>
             <button type="submit" class="w-full bg-zinc-950 hover:bg-zinc-800 text-[#FFD100] font-black py-3 rounded-xl text-sm shadow">
@@ -1039,7 +1077,7 @@
           </div>
           <!-- Contextual toolbar: ONLY visible in Listings tab -->
           <div id="adm-listings-toolbar" class="hidden flex items-center gap-2 flex-wrap pt-2 border-t border-zinc-100">
-            <input id="adm-search" type="text" placeholder="بحث في الأنشطة والباقات..." class="flex-1 min-w-[150px] rounded-xl border border-zinc-300 px-3 py-2 text-xs font-bold brand-focus">
+            <input id="adm-search" type="text" placeholder="بحث في الأنشطة والباقات..." class="flex-1 min-w-[150px] rounded-xl border border-zinc-300 px-3 py-2 text-xs font-bold brand-focus" aria-label="بحث في الأنشطة والباقات">
             <button id="btn-export-csv" class="px-2.5 py-2 rounded-xl border border-zinc-300 text-xs font-bold text-zinc-700 hover:bg-zinc-50 whitespace-nowrap">تصدير CSV</button>
             <button id="btn-backup-json" class="px-2.5 py-2 rounded-xl border border-emerald-300 bg-emerald-50 text-xs font-bold text-emerald-800 whitespace-nowrap">نسخ JSON</button>
             <label class="px-2.5 py-2 rounded-xl border border-blue-300 bg-blue-50 text-xs font-bold text-blue-800 cursor-pointer whitespace-nowrap">
@@ -1084,22 +1122,22 @@
                 <h4 class="font-black text-sm text-zinc-950">الهوية والواجهة الرئيسية</h4>
                 <div>
                   <label class="block text-xs font-bold text-zinc-600 mb-1">اسم الموقع</label>
-                  <input id="set-brand-name" type="text" class="w-full rounded-xl border border-zinc-300 px-3 py-2 text-xs font-bold bg-white brand-focus">
+                  <input id="set-brand-name" type="text" class="w-full rounded-xl border border-zinc-300 px-3 py-2 text-xs font-bold bg-white brand-focus" aria-label="اسم المنصة">
                 </div>
                 <div>
                   <label class="block text-xs font-bold text-zinc-600 mb-1">الوصف أسفل الاسم</label>
-                  <input id="set-brand-sub" type="text" class="w-full rounded-xl border border-zinc-300 px-3 py-2 text-xs font-bold bg-white brand-focus">
+                  <input id="set-brand-sub" type="text" class="w-full rounded-xl border border-zinc-300 px-3 py-2 text-xs font-bold bg-white brand-focus" aria-label="الوصف الفرعي للمنصة">
                 </div>
                 <div>
                   <label class="block text-xs font-bold text-zinc-600 mb-1">العنوان الرئيسي في الصفحة الأولى</label>
-                  <input id="set-hero-title" type="text" class="w-full rounded-xl border border-zinc-300 px-3 py-2 text-xs font-bold bg-white brand-focus">
+                  <input id="set-hero-title" type="text" class="w-full rounded-xl border border-zinc-300 px-3 py-2 text-xs font-bold bg-white brand-focus" aria-label="عنوان الواجهة الرئيسية">
                 </div>
                 <div>
                   <label class="block text-xs font-bold text-zinc-600 mb-1">شريط الإعلان العلوي</label>
-                  <input id="set-banner-text" type="text" class="w-full rounded-xl border border-zinc-300 px-3 py-2 text-xs bg-white brand-focus">
+                  <input id="set-banner-text" type="text" class="w-full rounded-xl border border-zinc-300 px-3 py-2 text-xs bg-white brand-focus" aria-label="نص الشريط الإعلاني">
                 </div>
                 <label class="flex items-center gap-2 text-xs font-bold text-zinc-700 cursor-pointer">
-                  <input id="set-banner-show" type="checkbox" class="w-4 h-4 accent-zinc-950">
+                  <input id="set-banner-show" type="checkbox" class="w-4 h-4 accent-zinc-950" aria-label="إظهار الشريط الإعلاني">
                   <span>إظهار شريط الإعلان العلوي</span>
                 </label>
               </div>
@@ -1109,11 +1147,11 @@
                 <div class="grid grid-cols-2 gap-2.5">
                   <div>
                     <label class="block text-xs font-bold text-zinc-600 mb-1">سعر باقة مميز (ج.م)</label>
-                    <input id="set-price-featured" type="number" min="0" class="w-full rounded-xl border border-zinc-300 px-3 py-2 text-xs font-bold bg-white brand-focus">
+                    <input id="set-price-featured" type="number" min="0" class="w-full rounded-xl border border-zinc-300 px-3 py-2 text-xs font-bold bg-white brand-focus" aria-label="سعر باقة مميز">
                   </div>
                   <div>
                     <label class="block text-xs font-bold text-zinc-600 mb-1">سعر باقة موثق (ج.م)</label>
-                    <input id="set-price-verified" type="number" min="0" class="w-full rounded-xl border border-zinc-300 px-3 py-2 text-xs font-bold bg-white brand-focus">
+                    <input id="set-price-verified" type="number" min="0" class="w-full rounded-xl border border-zinc-300 px-3 py-2 text-xs font-bold bg-white brand-focus" aria-label="سعر باقة موثق">
                   </div>
                 </div>
                 <div>
@@ -1128,12 +1166,12 @@
                 <div class="pt-3 border-t border-zinc-200 space-y-2.5">
                   <h5 class="font-black text-xs text-zinc-950 flex items-center gap-1.5"><i data-lucide="bell-ring" class="w-3.5 h-3.5 text-red-600"></i> إعدادات إشعارات المالك الفورية</h5>
                   <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                    <input id="set-owner-wa" type="tel" placeholder="واتساب الإشعارات (مثال: 201126630356)" class="w-full rounded-xl border border-zinc-300 px-3 py-2 text-xs font-bold bg-white brand-focus">
-                    <input id="set-owner-email" type="email" placeholder="بريد الإشعارات" class="w-full rounded-xl border border-zinc-300 px-3 py-2 text-xs font-bold bg-white brand-focus">
+                    <input id="set-owner-wa" type="tel" placeholder="واتساب الإشعارات (مثال: 201126630356)" class="w-full rounded-xl border border-zinc-300 px-3 py-2 text-xs font-bold bg-white brand-focus" aria-label="رقم واتساب إشعارات الإدارة">
+                    <input id="set-owner-email" type="email" placeholder="بريد الإشعارات" class="w-full rounded-xl border border-zinc-300 px-3 py-2 text-xs font-bold bg-white brand-focus" aria-label="بريد إشعارات الإدارة">
                   </div>
                   <div class="flex flex-wrap items-center justify-between gap-2">
                     <label class="flex items-center gap-2 text-xs font-bold text-zinc-700 cursor-pointer">
-                      <input id="set-notif-sound" type="checkbox" class="w-4 h-4 accent-zinc-950">
+                      <input id="set-notif-sound" type="checkbox" class="w-4 h-4 accent-zinc-950" aria-label="تفعيل صوت الإشعارات">
                       <span>تنبيه صوتي عند أي تسجيل جديد</span>
                     </label>
                     <button type="button" id="btn-test-notif-cms" class="px-3 py-1 rounded-lg bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs font-black hover:bg-emerald-100">تجربة إشعار الآن 🔔</button>
@@ -1208,13 +1246,15 @@
 
       <div class="p-3 bg-white border-t border-zinc-200 space-y-2.5 shrink-0">
         <div class="flex gap-1.5 overflow-x-auto no-scrollbar pb-0.5">
+          <button type="button" class="gb-start-chip shrink-0 text-xs font-black px-3 py-1.5 rounded-full" data-gb-start="listing">🏪 سجّل نشاطي</button>
+          <button type="button" class="gb-start-chip gb-start-chip-prod shrink-0 text-xs font-black px-3 py-1.5 rounded-full" data-gb-start="product">📦 أضف منتجاً</button>
           <button type="button" class="ai-chat-quick shrink-0 text-xs font-bold bg-amber-50 text-amber-900 border border-amber-200 px-3 py-1.5 rounded-full" data-q="عايز صيدلية فاتحة 24 ساعة">صيدلية 24 ساعة</button>
           <button type="button" class="ai-chat-quick shrink-0 text-xs font-bold bg-zinc-100 text-zinc-800 px-3 py-1.5 rounded-full" data-q="إيه عروض اليوم؟">عروض اليوم 🔥</button>
           <button type="button" class="ai-chat-quick shrink-0 text-xs font-bold bg-zinc-100 text-zinc-800 px-3 py-1.5 rounded-full" data-q="عايز كهربائي أو سباك">كهربائي/سباك</button>
           <button type="button" class="ai-chat-quick shrink-0 text-xs font-bold bg-zinc-100 text-zinc-800 px-3 py-1.5 rounded-full" data-q="فين ألبان بلدي؟">ألبان بلدي</button>
         </div>
         <form id="form-ai-chat" class="flex gap-2">
-          <input id="ai-chat-input" type="text" required placeholder="اسألني: محتاج سباك في الصوة..." class="flex-1 min-w-0 rounded-xl border border-zinc-300 px-3 py-2.5 text-xs sm:text-sm font-bold brand-focus">
+          <input id="ai-chat-input" type="text" required placeholder="اسألني: محتاج سباك في الصوة..." class="flex-1 min-w-0 rounded-xl border border-zinc-300 px-3 py-2.5 text-xs sm:text-sm font-bold brand-focus" aria-label="اكتب سؤالك للمساعد الذكي">
           <button type="submit" class="bg-zinc-950 text-[#FFD100] px-4 rounded-xl font-black text-xs flex items-center justify-center gap-1 shrink-0">
             <i data-lucide="send" class="w-4 h-4"></i>
           </button>
@@ -1235,26 +1275,45 @@
       <div class="space-y-2.5">
         <div>
           <label class="block text-xs font-bold text-zinc-700 mb-1">السلعة *</label>
-          <select id="pr-item" class="w-full rounded-xl border border-zinc-300 px-3 py-2 text-sm bg-white brand-focus">
-            <option value="poultry|الفراخ البيضاء|كيلو">الفراخ البيضاء (كيلو)</option>
-            <option value="eggs|طبق البيض الأبيض|طبق">طبق البيض الأبيض (طبق)</option>
+          <select id="pr-item" class="w-full rounded-xl border border-zinc-300 px-3 py-2 text-sm bg-white brand-focus" aria-label="اختيار السلعة">
+            <option value="chicken|الفراخ البيضاء|كيلو">الفراخ البيضاء (كيلو)</option>
             <option value="beef|اللحمة البلدي|كيلو">اللحمة البلدي (كيلو)</option>
-            <option value="gas|أنبوبة البوتاجاز|أنبوبة">أنبوبة البوتاجاز (توصيل)</option>
-            <option value="sugar|السكر الحر|كيلو">السكر الحر (كيلو)</option>
-            <option value="oil|زيت الطعام|زجاجة">زيت الطعام (زجاجة)</option>
+            <option value="eggs|طبق البيض الأبيض|طبق (جملة)">طبق البيض الأبيض (طبق (جملة))</option>
+            <option value="baladi_egg|البيض البلدي|بيضة واحدة">البيض البلدي (بيضة واحدة)</option>
+            <option value="gas|أنبوبة البوتاجاز|أنبوبة">أنبوبة البوتاجاز (أنبوبة)</option>
+            <option value="sugar|السكر المعبأ|كيلو">السكر المعبأ (كيلو)</option>
+            <option value="oil|زيت عباد الشمس|لتر">زيت عباد الشمس (لتر)</option>
+            <option value="corn_oil|زيت الذرة|لتر">زيت الذرة (لتر)</option>
+            <option value="rice|الأرز المعبأ|كيلو">الأرز المعبأ (كيلو)</option>
+            <option value="rice_bulk|الأرز السائب|كيلو">الأرز السائب (كيلو)</option>
+            <option value="pasta|المكرونة المعبأة|كيلو">المكرونة المعبأة (كيلو)</option>
+            <option value="flour|الدقيق المعبأ|كيلو">الدقيق المعبأ (كيلو)</option>
+            <option value="fava|الفول المعبأ|كيلو">الفول المعبأ (كيلو)</option>
+            <option value="fava_bulk|الفول الصحيح السائب|كيلو">الفول الصحيح السائب (كيلو)</option>
+            <option value="lentils|العدس المعبأ|كيلو">العدس المعبأ (كيلو)</option>
+            <option value="white_cheese|الجبن الأبيض|كيلو">الجبن الأبيض (كيلو)</option>
+            <option value="romi_cheese|الجبن الرومي|كيلو">الجبن الرومي (كيلو)</option>
+            <option value="milk_bulk|اللبن السائب|كيلو">اللبن السائب (كيلو)</option>
+            <option value="ghee|المسلى الصناعي|كيلو">المسلى الصناعي (كيلو)</option>
+            <option value="__custom__||">+ سلعة أخرى (اكتب الاسم والوحدة)</option>
           </select>
+          <div id="pr-custom-wrap" class="hidden grid grid-cols-2 gap-2 mt-2">
+            <input id="pr-custom-name" maxlength="50" placeholder="اسم السلعة (مثال: طماطم)" class="rounded-xl border border-zinc-300 px-3 py-2 text-sm brand-focus" aria-label="اسم السلعة المخصصة">
+            <input id="pr-custom-unit" maxlength="25" placeholder="الوحدة (مثال: كيلو)" class="rounded-xl border border-zinc-300 px-3 py-2 text-sm brand-focus" aria-label="وحدة قياس السلعة">
+          </div>
+          <p class="mt-1.5 text-[11px] font-bold text-emerald-700 bg-emerald-50 border border-emerald-200 rounded-lg px-2.5 py-1.5">السعر اليدوي يُعرض كـ «سعر التاجر المحلي» بجانب السعر الرسمي التلقائي — بدون أي تعارض أو استبدال.</p>
         </div>
         <div>
           <label class="block text-xs font-bold text-zinc-700 mb-1">السعر اليوم (بالجنيه) *</label>
-          <input id="pr-value" type="number" step="0.5" min="1" required placeholder="مثال: 85" class="w-full rounded-xl border border-zinc-300 px-3 py-2 text-sm brand-focus">
+          <input id="pr-value" type="number" step="0.5" min="1" required placeholder="مثال: 85" class="w-full rounded-xl border border-zinc-300 px-3 py-2 text-sm brand-focus" aria-label="سعر السلعة اليوم بالجنيه">
         </div>
         <div>
           <label class="block text-xs font-bold text-zinc-700 mb-1">اسم المحل / المصدّر *</label>
-          <input id="pr-shop" required maxlength="60" placeholder="مثال: طيور البركة - الصوة" class="w-full rounded-xl border border-zinc-300 px-3 py-2 text-sm brand-focus">
+          <input id="pr-shop" required maxlength="60" placeholder="مثال: طيور البركة - الصوة" class="w-full rounded-xl border border-zinc-300 px-3 py-2 text-sm brand-focus" aria-label="اسم المحل أو المصدر">
         </div>
         <div>
           <label class="block text-xs font-bold text-zinc-700 mb-1">القرية *</label>
-          <select id="pr-village" class="w-full rounded-xl border border-zinc-300 px-3 py-2 text-sm bg-white brand-focus"></select>
+          <select id="pr-village" class="w-full rounded-xl border border-zinc-300 px-3 py-2 text-sm bg-white brand-focus" aria-label="قرية السعر المسجل"></select>
         </div>
       </div>
       <button type="submit" class="w-full py-2.5 rounded-xl bg-[#0F2342] hover:bg-[#164A8A] text-[#F6B21B] text-sm font-black shadow transition">حفظ ونشر السعر الآن</button>
@@ -1327,7 +1386,7 @@
         <div class="space-y-2.5">
           <div class="flex items-center justify-between gap-2">
             <h4 class="font-black text-sm text-zinc-950">المنتجات / الخدمات والأسعار</h4>
-            <input id="det-item-search" type="text" placeholder="ابحث داخل الأصناف..." class="hidden w-40 rounded-lg border border-zinc-300 px-2.5 py-1 text-xs font-bold brand-focus">
+            <input id="det-item-search" type="text" placeholder="ابحث داخل الأصناف..." class="hidden w-40 rounded-lg border border-zinc-300 px-2.5 py-1 text-xs font-bold brand-focus" aria-label="بحث داخل منتجات النشاط">
           </div>
           <div id="det-items" class="space-y-2"></div>
         </div>
@@ -1337,13 +1396,13 @@
           <h4 class="font-black text-sm text-zinc-950">تقييمات أهالي المنطقة</h4>
           <div id="det-reviews" class="space-y-2"></div>
           <form id="form-add-review" class="flex flex-col sm:flex-row gap-2 bg-zinc-50 p-3 rounded-2xl border border-zinc-200">
-            <select id="rev-stars" class="rounded-xl border border-zinc-300 px-2.5 py-2 text-xs font-bold bg-white">
+            <select id="rev-stars" class="rounded-xl border border-zinc-300 px-2.5 py-2 text-xs font-bold bg-white" aria-label="تقييم النشاط بالنجوم">
               <option value="5">5 ★ ممتاز</option>
               <option value="4">4 ★ جيد جداً</option>
               <option value="3">3 ★ جيد</option>
               <option value="2">2 ★ مقبول</option>
             </select>
-            <input id="rev-comment" type="text" required placeholder="اكتب تجربتك مع هذا المحل أو الخدمة..." class="flex-1 rounded-xl border border-zinc-300 px-3 py-2 text-xs brand-focus">
+            <input id="rev-comment" type="text" required placeholder="اكتب تجربتك مع هذا المحل أو الخدمة..." class="flex-1 rounded-xl border border-zinc-300 px-3 py-2 text-xs brand-focus" aria-label="كتابة تجربتك مع هذا المحل">
             <button type="submit" class="keeta-yellow font-black px-4 py-2 rounded-xl text-xs shrink-0">إرسال</button>
           </form>
         </div>
@@ -1363,10 +1422,10 @@
         <button type="button" id="btn-profile-cloud-login" class="w-full bg-[#0F2342] hover:opacity-95 text-[#F6B21B] font-black py-2 rounded-xl text-xs">تسجيل الدخول بالبريد الإلكتروني</button>
       </div>
       <form id="form-profile" class="space-y-3">
-        <input id="prof-name" type="text" required placeholder="الاسم بالكامل" class="w-full rounded-xl border border-zinc-300 px-3 py-2 text-sm brand-focus">
-        <input id="prof-phone" type="tel" required placeholder="رقم الهاتف (010...)" class="w-full rounded-xl border border-zinc-300 px-3 py-2 text-sm brand-focus">
-        <select id="prof-village" class="w-full rounded-xl border border-zinc-300 px-3 py-2 text-sm font-bold bg-white brand-focus"></select>
-        <input id="prof-village-custom" type="text" placeholder="اكتب اسم القرية أو البلد..." class="hidden w-full rounded-xl border border-amber-400 bg-amber-50/40 px-3 py-2 text-xs font-bold">
+        <input id="prof-name" type="text" required placeholder="الاسم بالكامل" class="w-full rounded-xl border border-zinc-300 px-3 py-2 text-sm brand-focus" aria-label="الاسم بالكامل">
+        <input id="prof-phone" type="tel" required placeholder="رقم الهاتف (010...)" class="w-full rounded-xl border border-zinc-300 px-3 py-2 text-sm brand-focus" aria-label="رقم الهاتف الشخصي">
+        <select id="prof-village" class="w-full rounded-xl border border-zinc-300 px-3 py-2 text-sm font-bold bg-white brand-focus" aria-label="قريتك أو منطقتك"></select>
+        <input id="prof-village-custom" type="text" placeholder="اكتب اسم القرية أو البلد..." class="hidden w-full rounded-xl border border-amber-400 bg-amber-50/40 px-3 py-2 text-xs font-bold" aria-label="اكتب اسم قريتك أو بلدك">
         <button type="submit" class="w-full keeta-yellow font-black py-2.5 rounded-xl text-sm">حفظ</button>
       </form>
     </div>
@@ -1504,6 +1563,7 @@
   </div>
 
     <script src="vendor/lucide.js"></script>
+  <script src="./assistant.js"></script>
   <script src="./app.js"></script>
 <script src="config.js"></script>
 <script src="vendor/supabase.js"></script>
@@ -2248,6 +2308,7 @@ ${GARAK_URL}`;
 <script src="./ux-pro.js"></script>
 <script src="./enhance-v106.js"></script>
 <script src="./mobile-v112.js"></script>
+<script src="./garak-builder.js"></script>
 <script>
   (function(){
     var f=document.getElementById("gk-prices-fold");

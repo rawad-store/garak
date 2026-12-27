@@ -1,9 +1,10 @@
-const CACHE_NAME = "garak-pwa-v124";
+const CACHE_NAME = "garak-pwa-v131";
 const NETWORK_TIMEOUT_MS = 3000;
 const APP_SHELL = [
   "./",
   "./index.html",
   "./app.css",
+  "./assistant.js",
   "./app.js",
   "./cloud.js",
   "./seed-listings.js",
@@ -22,6 +23,7 @@ const APP_SHELL = [
   "./enhance-v106.js",
   "./mobile-v112.css",
   "./mobile-v112.js",
+  "./garak-builder.js",
   "./images/a5635623.webp",
   "./vendor/tailwind.css",
   "./vendor/lucide.js",
@@ -44,7 +46,8 @@ self.addEventListener("install", event => {
 self.addEventListener("activate", event => {
   event.waitUntil(
     caches.keys().then(keys =>
-      Promise.all(keys.filter(k => k !== CACHE_NAME).map(k => caches.delete(k)))
+      // Only delete Garak caches so sibling PWAs on rawad-store.github.io stay intact
+      Promise.all(keys.filter(k => k.startsWith("garak-") && k !== CACHE_NAME).map(k => caches.delete(k)))
     )
   );
   self.clients.claim();

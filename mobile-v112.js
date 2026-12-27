@@ -148,3 +148,94 @@
   new MutationObserver(paint).observe(g, { childList: true });
   paint();
 })();
+
+/* v126: تحديث لمبات الضوء النابضة والعدادات الحية على أزرار #gk-tiles */
+(() => {
+  const nav = document.getElementById("gk-tiles");
+  if (!nav) return;
+
+  function setLamp(btn, cls, count, isDotOnly) {
+    if (!btn) return;
+    btn.classList.remove("has-live-flash", "has-live-req", "has-live-found", "has-live-prices", "has-live-ai");
+    let lamp = btn.querySelector(".gk-tile-lamp");
+    if (!count && !isDotOnly) {
+      if (lamp) lamp.remove();
+      return;
+    }
+    btn.classList.add(cls);
+    if (!lamp) {
+      lamp = document.createElement("span");
+      lamp.className = "gk-tile-lamp";
+      lamp.setAttribute("aria-hidden", "true");
+      btn.appendChild(lamp);
+    }
+    if (isDotOnly) {
+      lamp.classList.add("is-dot");
+      lamp.textContent = "";
+    } else {
+      lamp.classList.remove("is-dot");
+      lamp.textContent = count > 99 ? "99+" : String(count);
+    }
+  }
+
+  function countFlash() {
+    try {
+      const el = document.getElementById("garak-flash-deals") || document.getElementById("flash-deals-strip");
+      if (!el) return 0;
+      const cards = el.querySelectorAll("[data-flash-id], .gk-flash-card, .flash-card");
+      if (cards.length) return cards.length;
+      const m = (el.textContent || "").match(/\((\d+)\)/);
+      return m ? Number(m[1]) || 0 : 0;
+    } catch { return 0; }
+  }
+
+  function countFound() {
+    try {
+      const el = document.getElementById("garak-found-strip") || document.getElementById("found-strip");
+      if (!el) return 0;
+      const cards = el.querySelectorAll("[data-found-id], .gk-found-item");
+      if (cards.length) return cards.length;
+      const m = (el.textContent || "").match(/\((\d+)\)/);
+      return m ? Number(m[1]) || 0 : 0;
+    } catch { return 0; }
+  }
+
+  function countOpenReq() {
+    try {
+      if (typeof state !== "undefined" && state && Array.isArray(state.requests)) {
+        return state.requests.filter(r => r && r.status !== "closed").length;
+      }
+      const b = document.getElementById("open-requests-badge");
+      return b ? (Number(b.textContent) || 0) : 0;
+    } catch { return 0; }
+  }
+
+  function hasLivePrices() {
+    try {
+      const hasOfficial = typeof officialPrices !== "undefined" && officialPrices && Object.keys(officialPrices).length > 0;
+      const hasLocal = typeof state !== "undefined" && state && Array.isArray(state.dailyPrices) && state.dailyPrices.some(p => p && p.price > 0);
+      return hasOfficial || hasLocal;
+    } catch { return false; }
+  }
+
+  function syncLamps() {
+    const btns = [...nav.querySelectorAll("button")];
+    btns.forEach(btn => {
+      const t = (btn.textContent || "").trim();
+      if (t.includes("عروض")) {
+        setLamp(btn, "has-live-flash", countFlash(), false);
+      } else if (t.includes("نداء")) {
+        setLamp(btn, "has-live-req", countOpenReq(), false);
+      } else if (t.includes("لقيناها")) {
+        setLamp(btn, "has-live-found", countFound(), false);
+      } else if (t.includes("أسعار")) {
+        setLamp(btn, "has-live-prices", hasLivePrices() ? 1 : 0, true);
+      } else if (t.includes("المساعد")) {
+        setLamp(btn, "has-live-ai", 1, true);
+      }
+    });
+  }
+
+  syncLamps();
+  setInterval(syncLamps, 2000);
+})();

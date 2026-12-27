@@ -630,6 +630,7 @@ const IMAGES = {
     let chartCats = null;
     let toastTimer = null;
     let aiChatHistory = [];
+    const garakMemory = {};
 
     function showToast(msg) {
       const el = document.getElementById("toast");
@@ -939,6 +940,7 @@ const IMAGES = {
               ${bodyHtml}
               ${cards ? `<div class="space-y-1.5 pt-1">${cards}</div>` : ""}
               ${retryBtn}
+              ${(msg.chips || []).length ? `<div class="flex flex-wrap gap-1.5">${msg.chips.map(c => `<button type="button" class="ai-chip text-[11px] font-black bg-zinc-100 border border-zinc-200 rounded-full px-2.5 py-1" data-q="${esc(c)}">${esc(c)}</button>`).join("")}</div>` : ""}
             </div>
           </div>`;
       }).join("");
@@ -952,6 +954,7 @@ const IMAGES = {
         const q = btn.getAttribute("data-q") || "";
         if (q) sendAIChat(q, { forceCloud: true });
       }));
+      box.querySelectorAll(".ai-chip").forEach(b => b.addEventListener("click", () => sendAIChat(b.getAttribute("data-q"))));
       box.scrollTop = box.scrollHeight;
     }
 
@@ -982,14 +985,139 @@ const IMAGES = {
       return { items: [], updated_at: "" };
     }
 
-    function buildSmartLocalReply(clean, matches, intent, pricesData) {
+    const AI_CHAT_STOPWORDS_V130 = new Set([
+      "في","من","علي","عن","ايه","كم","بكام","كام","عايز","عاوز","محتاج","ممكن","فين","هل",
+      "اليوم","دلوقتي","النهارده","سعر","اسعار","محل","محلات","رقم","تليفون","هاتف","واتساب",
+      "واتس","عنوان","مواعيد","اريد","موجود","عندكم","بتاع","لو","سمحت","يا","اللي","ده","دي","دا",
+      "اقرب","احسن","افضل","شغال","فاتح","فاتحه","مفتوح","مفتوحه","تواصل","معاهم","معاه"
+    ]);
+
+    function tokenizeArAI(s) {
+      return normalizeArAI(s)
+        .replace(/[^\u0600-\u06FFa-z0-9\s]/g, " ")
+        .split(/\s+/)
+        .map(t => t.replace(/^ال/, ""))
+        .filter(t => t.length >= 2 && !AI_CHAT_STOPWORDS_V130.has(t) && !AI_CHAT_STOPWORDS_V130.has("ال" + t));
+    }
+
+    function scoreListingForAI(l, clean, intent, tokens) {
+      if (!l || !l.active) return -1;
+      let score = 0;
+      const nName = normalizeArAI(l.name || "");
+      const nCat = normalizeArAI(l.category || "");
+      const nVill = normalizeArAI(l.village || "");
+      const nAddr = normalizeArAI(l.address || "");
+      const nOffer = normalizeArAI(l.offer || "");
+      const itemsText = (l.items || []).map(i => `${i.name || ""} ${i.desc || ""}`).join(" ");
+      const nItems = normalizeArAI(itemsText);
+      const nAll = `${nName} ${nCat} ${nVill} ${nAddr} ${nOffer} ${nItems}`;
+      const nQuery = normalizeArAI(clean);
+
+      if (intent.only24h && l.open24h) score += 35;
+      if (intent.onlyOffers && l.offer) score += 35;
+      if (intent.category !== "الكل" && l.category === intent.category) score += 30;
+      if (intent.village !== "all" && l.village === intent.village) score += 28;
+
+      if (nQuery.length >= 3 && nName.includes(nQuery)) score += 120;
+      if (intent.keyword) {
+        const nkw = normalizeArAI(intent.keyword);
+        if (nName.includes(nkw)) score += 70;
+        else if (nItems.includes(nkw)) score += 50;
+        else if (nAll.includes(nkw)) score += 30;
+      }
+
+      let tokenHits = 0;
+      for (const tok of tokens) {
+        let hit = false;
+        if (nName.includes(tok)) { score += 34; hit = true; }
+        else if (nItems.includes(tok)) { score += 28; hit = true; }
+        else if (nCat.includes(tok)) { score += 20; hit = true; }
+        else if (nVill.includes(tok)) { score += 18; hit = true; }
+        else if (nOffer.includes(tok)) { score += 16; hit = true; }
+        else if (nAddr.includes(tok)) { score += 10; hit = true; }
+        if (hit) tokenHits += 1;
+      }
+      if (tokens.length > 1 && tokenHits === tokens.length) score += 25;
+
+      // Require at least one semantic match if user gave meaningful tokens or filters
+      const hasCriteria = tokens.length > 0 || intent.category !== "الكل" || intent.village !== "all" || intent.only24h || intent.onlyOffers || Boolean(intent.keyword);
+      if (hasCriteria && score === 0) return -1;
+
+      // Tie-breakers: plan priority + popularity
+      score += Math.min(12, Math.floor((PLAN_PRICES[l.plan] || 0) / 50));
+      score += Math.min(8, Math.floor((l.clicks || 0) / 5));
+      return score;
+    }
+
+    function getLocalFlashDealsAI() {
+      const nowMs = Date.now();
+      const out = [];
+      const seen = new Set();
+      try {
+        const raw = JSON.parse(localStorage.getItem("garak_flash_deals_v1") || "[]");
+        if (Array.isArray(raw)) {
+          raw.forEach(d => {
+            if (!d || (d.expires_at && Date.parse(d.expires_at) <= nowMs)) return;
+            const k = `${d.biz_name || ""}|${d.title || ""}`;
+            if (seen.has(k)) return;
+            seen.add(k);
+            out.push(d);
+          });
+        }
+      } catch (_) {}
+      // Also read live flash deals currently rendered on screen if cache is empty/stale
+      if (!out.length) {
+        try {
+          document.querySelectorAll("#gk-flash-list .gk-flash-card, .gk-flash-card").forEach(el => {
+            const title = (el.querySelector(".gk-flash-title, h4, strong")?.textContent || "").trim();
+            const biz = (el.querySelector(".gk-flash-biz, small, p")?.textContent || "").trim();
+            if (title) {
+              const k = `${biz}|${title}`;
+              if (!seen.has(k)) {
+                seen.add(k);
+                out.push({ biz_name: biz || "عرض خاطف", title, village: "" });
+              }
+            }
+          });
+        } catch (_) {}
+      }
+      return out;
+    }
+
+    function isLocalMetaQuery(nq) {
+      if (/^(السلام عليكم|سلام|اهلا|أهلا|مرحبا|صباح الخير|مساء الخير|ازيك|عامل ايه|هاي|hello|hi)$/.test(nq)) return "greeting";
+      if (/^(شكرا|شكراً|تسلم|جزاك الله|ممتاز|تمام|يعطيك العافيه)/.test(nq)) return "thanks";
+      if (/(كام|كم|عدد)\s*(نشاط|محل|مندوب|عرض|قريه)/.test(nq)) return "stats";
+      if (/(ازاي|كيف|فين).*(توصيل|اطلب|مندوب|اسعار|سعر|لقيناها|نداء البلد|اضف|تسجيل)/.test(nq)) return "help";
+      return "";
+    }
+
+    function buildSmartLocalReply(clean, matches, intent, pricesData, matchedProductNote) {
       const nq = normalizeArAI(clean);
-      const tokens = nq.split(" ").filter(t => t.length >= 2 && !["في", "من", "علي", "عن", "ايه", "كم", "بكام", "عايز", "محتاج", "ممكن", "فين", "هل", "اليوم", "دلوقتي", "النهارده", "سعر", "اسعار", "محل", "محلات", "رقم"].includes(t));
+      const tokens = tokenizeArAI(clean);
+
+      // 0. Instant Greeting / Thanks / Stats / Help (0ms, zero cloud quota)
+      const meta = isLocalMetaQuery(nq);
+      if (meta === "greeting") {
+        return "أهلاً بيك في **جارك** 👋\nتقدر تسألني عن أي محل أو صيدلية أو حرفي، أو عن **الأسعار اليومية**، أو تضغط **«🏪 سجّل نشاطي»** / **«📦 أضف منتجاً»** وأنا أبنيه معاك خطوة بخطوة!";
+      }
+      if (meta === "thanks") {
+        return "العفو يا فندم، في خدمتك دايماً 💛 لو محتاج أي نشاط أو سعر أو خدمة تانية ابعتلي في أي وقت.";
+      }
+      if (meta === "stats") {
+        const activeCount = (state.listings || []).filter(l => l.active).length;
+        const cList = (typeof couriersData !== "undefined" ? couriersData : []).filter(c => c.approved);
+        const dealsCount = getLocalFlashDealsAI().length;
+        return `إحصائيات جارك الحالية:\n• **${activeCount}** نشاط وخدمة معتمدة\n• **${cList.length}** مندوب توصيل مسجل\n• **${dealsCount}** عرض خاطف نشط حالياً`;
+      }
+      if (meta === "help") {
+        return "تقدر توصل لكل حاجة بسرعة:\n• **التوصيل:** من تبويب **«التوصيل»** بالأسفل لطلب مندوب بكود استلام سري.\n• **الأسعار اليومية:** من أيقونة **«أسعار اليوم»** أو اكتبلي مثلاً «سعر البيض».\n• **إضافة نشاط أو منتج:** اضغط **«🏪 سجّل نشاطي»** أو **«📦 أضف منتجاً»** هنا مباشرةً!";
+      }
 
       // 1. Prices intent (works 100% offline using cached prices.json!)
       const PRICE_SYNONYMS = {
         "بيض": ["eggs", "baladi_egg"],
-        "فراخ": ["chicken"], "دواجن": ["chicken"], "دجاج": ["chicken"],
+        "فراخ": ["chicken", "poultry"], "دواجن": ["chicken", "poultry"], "دجاج": ["chicken", "poultry"],
         "لحم": ["beef"], "لحمه": ["beef"],
         "سكر": ["sugar"],
         "زيت": ["oil", "corn_oil"], "ذره": ["corn_oil"], "عباد": ["oil"],
@@ -1014,56 +1142,50 @@ const IMAGES = {
           ? priceItems.filter(it => matchedPriceKeys.has(it.key))
           : priceItems.filter(it => {
               const nl = normalizeArAI(it.label);
-              return tokens.some(t => nl.includes(t.replace(/^ال/, "")));
+              return tokens.some(t => nl.includes(t));
             });
         if (!hitItems.length && isPriceAsk) hitItems = priceItems.slice(0, 6);
         if (hitItems.length) {
           const dt = pricesData.updated_at ? String(pricesData.updated_at).slice(0, 10) : "";
           const lines = hitItems.map(it => `• **${it.label}**: ${it.price} ج / ${it.unit}`);
-          return `آخر الأسعار المنشورة${dt ? ` (بتاريخ ${dt})` : ""}:
-${lines.join("\n")}`;
+          return `آخر الأسعار المنشورة${dt ? ` (بتاريخ ${dt})` : ""}:\n${lines.join("\n")}`;
         }
       }
 
-      // 2. Offers / Flash deals intent (reads cached flash_deals + active listing offers)
+      // 2. Offers / Flash deals intent (reads cache + live DOM + active listing offers)
       if (/(عرض|عروض|خصم|خصومات|تخفيض)/.test(nq)) {
-        let deals = [];
-        try {
-          const raw = JSON.parse(localStorage.getItem("garak_flash_deals_v1") || "[]");
-          const nowMs = Date.now();
-          if (Array.isArray(raw)) deals = raw.filter(d => d && (!d.expires_at || Date.parse(d.expires_at) > nowMs));
-        } catch (_) {}
+        const deals = getLocalFlashDealsAI();
         const listOffers = (state.listings || []).filter(l => l.active && l.offer);
         if (deals.length || listOffers.length) {
           const lines = [];
-          deals.slice(0, 4).forEach(d => lines.push(`🔥 **${d.biz_name || "عرض خاطف"}** (${d.village || ""}): ${d.title || ""}`));
-          listOffers.slice(0, 4).forEach(l => lines.push(`🏷️ **${l.name}** (${l.village || ""}): ${l.offer}`));
-          return `دي أبرز العروض المسجلة حالياً:
-${lines.join("\n")}`;
+          deals.slice(0, 4).forEach(d => lines.push(`🔥 **${d.biz_name || "عرض خاطف"}**${d.village ? ` (${d.village})` : ""}: ${d.title || ""}`));
+          listOffers.slice(0, 4).forEach(l => lines.push(`🏷️ **${l.name}**${l.village ? ` (${l.village})` : ""}: ${l.offer}`));
+          return `دي أبرز العروض المتاحة حالياً:\n${lines.join("\n")}\nاضغط على بطاقة النشاط أو قسم **«العروض الخاطفة»** للتواصل المباشر.`;
         }
-        return "لا توجد عروض خاطفة أو خصومات مسجلة حالياً في النسخة المحفوظة. تقدر تتابع قسم **«العروض الخاطفة»** في الصفحة الرئيسية عند عودة الإنترنت.";
+        return "لا توجد عروض خاطفة مسجلة حالياً في البيانات المحلية. تقدر تتابع قسم **«العروض الخاطفة»** في الصفحة الرئيسية أو تضغط بالأسفل للبحث المباشر.";
       }
 
-      // 3. Delivery / Couriers intent
+      // 3. Delivery / Couriers intent (privacy-safe: directs to Delivery tab instead of raw phones)
       if (/(توصيل|دليفري|مندوب|موتوسيكل|توكتوك)/.test(nq)) {
         const list = (typeof couriersData !== "undefined" ? couriersData : []).filter(c => c.approved);
         if (list.length) {
           const avail = list.filter(c => c.is_available);
           const pick = (avail.length ? avail : list).slice(0, 4);
-          const lines = pick.map(c => `🛵 **${c.name}** (${c.vehicle || "مندوب"} — ${c.village || ""})${c.phone ? ` • ${c.phone}` : ""}`);
-          return `متوفر حالياً **${avail.length || list.length}** مندوبين توصيل في الدليل:
-${lines.join("\n")}`;
+          const lines = pick.map(c => `🛵 **${c.name}** (${c.vehicle || "مندوب"} — ${c.village || "أبوحماد"}) ${c.is_available ? "• متاح الآن" : ""}`);
+          return `متاح حالياً **${avail.length || list.length}** مندوبين توصيل في الدليل:\n${lines.join("\n")}\nافتح تبويب **«التوصيل»** بالأسفل للتواصل الآمن أو إرسال طلب مباشر.`;
         }
       }
 
-      // 4. Register intent (stricter so "محلات مسجلة" won't falsely trigger)
-      if (/(عايز|عاوز|ازاي|كيف|اريد|ممكن|حابب).*(اسجل|اضيف)|(سجل|سجّل|اضف|أضف)\s+(محل|نشاط|خدم)/.test(nq)) {
-        return "تقدر تسجّل محلك أو خدمتك مجاناً في أقل من دقيقة من تبويب **«أضف نشاطك»** وترفع صور منتجاتك الحقيقية!";
+      // 4. Register / Add product fallback hint
+      if (/(عايز|عاوز|ازاي|كيف|اريد|ممكن|حابب).*(اسجل|اضيف)|(سجل|سجّل|اضف|أضف)\s+(محل|نشاط|خدم|منتج)/.test(nq)) {
+        return "تقدر تضغط زر **«🏪 سجّل نشاطي»** أو **«📦 أضف منتجاً»** فوق شريط الكتابة وهساعدك خطوة بخطوة في أقل من دقيقة!";
       }
 
-      // 5. Matches from local listings
+      // 5. Matches from smart scored directory search (with product hint when relevant)
       if (matches.length > 0) {
-        return `فهمت طلبك (${intent.reasons.join(" • ")}). دي أفضل **${matches.length} خيارات** متاحة للتواصل المباشر:`;
+        if (matchedProductNote) return matchedProductNote;
+        const why = intent.reasons && intent.reasons.length ? ` (${intent.reasons.join(" • ")})` : "";
+        return `لقيت لك أفضل **${matches.length} ${matches.length === 1 ? "خيار" : "خيارات"}** مطابقة${why}. اضغط على أي بطاقة للتفاصيل أو زر **واتساب** للتواصل المباشر:`;
       }
       return "ملقتش نتيجة مطابقة تماماً في البيانات المحفوظة حالياً. جرّب كلمة بحث أبسط أو اسأل عن **الأسعار اليومية** (مثل: سعر البيض، الفراخ، اللحمة، الأنبوبة) أو تصفّح الدليل.";
     }
@@ -1075,20 +1197,37 @@ ${lines.join("\n")}`;
       _aiChatInFlight = true;
       aiChatHistory.push({ role: "user", text: clean });
 
+      const nq = normalizeArAI(clean);
+      const tokens = tokenizeArAI(clean);
       const intent = analyzeArabicIntent(clean);
-      const rankFn = (a, b) => (PLAN_PRICES[b.plan] || 0) - (PLAN_PRICES[a.plan] || 0) || b.clicks - a.clicks;
-      let matches = state.listings.filter(l => {
-        if (!l.active) return false;
-        if (intent.only24h && !l.open24h) return false;
-        if (intent.onlyOffers && !l.offer) return false;
-        if (intent.category !== "الكل" && l.category !== intent.category) return false;
-        if (intent.village !== "all" && l.village !== intent.village) return false;
-        if (intent.keyword && !normalizeArAI(`${l.name} ${l.category} ${l.village} ${l.address} ${l.offer || ""} ${(l.items || []).map(i => i.name).join(" ")}`).includes(normalizeArAI(intent.keyword))) return false;
-        return true;
-      }).sort(rankFn).slice(0, 3);
+      const metaKind = isLocalMetaQuery(nq);
+      const isPriceQuery = /سعر|اسعار|أسعار|بكام|كام\s*سعر/.test(clean);
+
+      // Smart scored multi-token search across names, products, categories, villages, offers & addresses
+      const scored = (state.listings || [])
+        .map(l => ({ l, s: scoreListingForAI(l, clean, intent, tokens) }))
+        .filter(x => x.s > 0)
+        .sort((a, b) => b.s - a.s);
+
+      let matches = scored.slice(0, 3).map(x => x.l);
+      let matchedProductNote = "";
+
+      // Surface matched product/item directly when user searched for a product
+      if (matches.length && tokens.length) {
+        const top = matches[0];
+        const hitItem = (top.items || []).find(it => {
+          const ni = normalizeArAI(`${it.name || ""} ${it.desc || ""}`);
+          return tokens.some(t => ni.includes(t));
+        });
+        if (hitItem && !normalizeArAI(top.name).includes(tokens[0])) {
+          const priceTxt = hitItem.price ? ` (${String(hitItem.price).trim()}${/^\d+(\.\d+)?$/.test(String(hitItem.price).trim()) ? " ج.م" : ""})` : "";
+          matchedProductNote = `لقيت **${hitItem.name}**${priceTxt} متوفر عند **${top.name.replace(" (تجريبي)", "")}**! اضغط على البطاقة للتفاصيل أو زر **واتساب**:`;
+        }
+      }
 
       let relaxedNote = "";
-      if (!matches.length && (intent.only24h || intent.onlyOffers || intent.keyword) && intent.category !== "الكل") {
+      const rankFn = (a, b) => (PLAN_PRICES[b.plan] || 0) - (PLAN_PRICES[a.plan] || 0) || (b.clicks || 0) - (a.clicks || 0);
+      if (!matches.length && !metaKind && !isPriceQuery && (intent.only24h || intent.onlyOffers || intent.keyword) && intent.category !== "الكل") {
         matches = state.listings.filter(l => {
           if (!l.active) return false;
           if (l.category !== intent.category) return false;
@@ -1108,11 +1247,11 @@ ${lines.join("\n")}`;
       const isOnline = navigator.onLine !== false;
       const canUseCloudAI = Boolean(cfg.url && cfg.key && isOnline);
       const forceCloud = Boolean(opts && opts.forceCloud);
-      const isPriceQuery = /سعر|اسعار|أسعار|بكام|كام\s*سعر/.test(clean);
 
       const pricesData = await loadCachedPricesAI();
-      const fallbackReply = relaxedNote ? `${relaxedNote}` : buildSmartLocalReply(clean, matches, intent, pricesData);
-      const shouldAutoCloud = forceCloud || (matches.length === 0 && !isPriceQuery);
+      const fallbackReply = relaxedNote ? `${relaxedNote}` : buildSmartLocalReply(clean, matches, intent, pricesData, matchedProductNote);
+      const shouldAutoCloud = forceCloud; // local engine is primary, cloud only on request
+      const legacyAutoCloud = forceCloud || (!metaKind && matches.length === 0 && !isPriceQuery);
 
       // Show instant local reply immediately (0ms!) — never block the user behind a 14s spinner
       const pendingMsg = {
@@ -1120,42 +1259,67 @@ ${lines.join("\n")}`;
         text: forceCloud ? "" : fallbackReply,
         pending: forceCloud,
         source: forceCloud ? "" : (isOnline ? "local" : "offline"),
-        retryQuestion: (!forceCloud && isOnline) ? clean : "",
-        matches
+        retryQuestion: (!forceCloud && isOnline && !metaKind) ? clean : "",
+        matches: metaKind ? [] : matches
       };
       aiChatHistory.push(pendingMsg);
       renderAIChat();
       lucide.createIcons();
 
+      // Primary answer: on-device engine (the old rules remain as a fallback if it fails to load)
+      if (!forceCloud && window.GarakBrain) {
+        const r = window.GarakBrain.answer(clean, {
+          listings: state.listings, villages: getAllVillages(), isOpen: isLiveNow,
+          couriers: typeof couriersData !== "undefined" ? couriersData : [],
+          deals: getLocalFlashDealsAI(), prices: await loadCachedPricesAI()
+        }, garakMemory);
+        Object.assign(pendingMsg, { text: r.text, matches: r.matches, chips: r.chips, pending: false,
+          source: isOnline ? "local" : "offline", retryQuestion: clean });
+      }
+
       if (canUseCloudAI && shouldAutoCloud) {
         const ctrl = new AbortController();
         const timer = setTimeout(() => ctrl.abort(), 9000);
+        let cloudErrorNote = "";
         try {
           const res = await fetch(`${cfg.url.replace(/\/+$/, "")}/functions/v1/garak-ai`, {
             method: "POST",
             headers: {
               "Content-Type": "application/json",
-              "apikey": cfg.key
+              "apikey": cfg.key,
+              "Authorization": `Bearer ${cfg.key}`
             },
             body: JSON.stringify({ question: clean }),
             signal: ctrl.signal
           });
           if (res.ok) {
-            const data = await res.json();
+            const data = await res.json().catch(() => null);
             if (data && data.ok && typeof data.answer === "string" && data.answer.trim()) {
               pendingMsg.text = data.answer.trim();
               pendingMsg.source = "cloud";
               pendingMsg.retryQuestion = "";
+            } else {
+              cloudErrorNote = "تعذّر توليد رد من الذكاء الاصطناعي حالياً.";
             }
+          } else if (res.status === 429) {
+            cloudErrorNote = "تم تجاوز حد الأسئلة المؤقت، جرّب بعد دقائق قليلة.";
+          } else {
+            cloudErrorNote = `تعذّر الاتصال بالذكاء الاصطناعي مؤقتاً (${res.status}).`;
           }
         } catch {
-          if (forceCloud) {
-            pendingMsg.text = fallbackReply;
-            pendingMsg.source = navigator.onLine === false ? "offline" : "local";
-            pendingMsg.retryQuestion = clean;
-          }
+          cloudErrorNote = navigator.onLine === false
+            ? "لا يوجد اتصال بالإنترنت حالياً."
+            : "انتهت مهلة انتظار الذكاء الاصطناعي، جرّب مرة أخرى.";
         } finally {
           clearTimeout(timer);
+        }
+        // Never leave an empty white bubble if cloud call fails or returns non-OK
+        if (forceCloud && !pendingMsg.text) {
+          pendingMsg.text = cloudErrorNote
+            ? `${cloudErrorNote}\n\n${fallbackReply}`
+            : fallbackReply;
+          pendingMsg.source = navigator.onLine === false ? "offline" : "local";
+          pendingMsg.retryQuestion = clean;
         }
       } else if (forceCloud) {
         pendingMsg.text = fallbackReply;
@@ -1472,22 +1636,38 @@ ${lines.join("\n")}`;
       return lines.join("\n");
     }
 
+    function fmtItemPrice(raw) {
+      const s = String(raw ?? "").trim();
+      if (!s) return "حسب الطلب";
+      // Auto-append ج.م when merchant entered only digits/decimals (e.g., 250 -> 250 ج.م)
+      if (/^\d+(?:[.,]\d+)?$/.test(s)) return `${s} ج.م`;
+      return s;
+    }
+
     function renderDetailItems(l) {
       const q = detItemFilter.trim().toLowerCase();
       const items = (l.items || []).filter(it => !q || `${it.name} ${it.desc || ""} ${it.price}`.toLowerCase().includes(q));
       document.getElementById("det-items").innerHTML = items.length
-        ? items.map(it => `
-          <div class="flex items-center gap-3 p-2.5 rounded-2xl border border-zinc-200 bg-zinc-50/70">
-            ${it.image ? `<img src="${esc(safeUrl(it.image))}" alt="${esc(it.name)}" loading="lazy" decoding="async" class="w-14 h-14 rounded-xl object-cover shrink-0 border border-zinc-200">` : `<div class="w-12 h-12 rounded-xl brand-soft-bg flex items-center justify-center shrink-0 text-amber-700 font-black text-xs">★</div>`}
-            <div class="flex-1 min-w-0">
-              <p class="font-bold text-xs sm:text-sm text-zinc-950">${esc(it.name)}</p>
-              ${it.desc ? `<p class="text-xs text-zinc-500 mt-0.5">${esc(it.desc)}</p>` : ''}
-              <p class="text-amber-700 font-black text-xs mt-0.5">${esc(it.price)}</p>
+        ? items.map(it => {
+            const pTxt = fmtItemPrice(it.price);
+            return `
+          <div class="gk-det-item-card flex items-center gap-3 p-3 rounded-2xl border border-zinc-200 bg-white shadow-sm">
+            ${it.image ? `<img src="${esc(safeUrl(it.image))}" alt="${esc(it.name)}" loading="lazy" decoding="async" data-zoom-src="${esc(safeUrl(it.image))}" title="اضغط لتكبير الصورة" class="gk-item-zoom w-16 h-16 rounded-2xl object-cover shrink-0 border border-zinc-200 cursor-zoom-in">` : `<div class="w-16 h-16 rounded-2xl brand-soft-bg flex items-center justify-center shrink-0 text-amber-700 font-black text-lg">★</div>`}
+            <div class="flex-1 min-w-0 space-y-0.5">
+              <p class="font-black text-xs sm:text-sm text-zinc-950 leading-snug">${esc(it.name)}</p>
+              ${it.desc ? `<p class="text-[11px] text-zinc-500 leading-relaxed line-clamp-2">${esc(it.desc)}</p>` : ''}
+              <span class="gk-prod-price-pill mt-1">${esc(pTxt)}</span>
             </div>
-            ${supportsWhatsApp(l.phone) ? `<a href="${esc(waLink(l.phone, `مرحباً، أستفسر عبر ${state.settings.brandName || "جارك"} عن: ${it.name} (${it.price}) لدى ${l.name}`))}" target="_blank" rel="noopener noreferrer" class="det-item-wa px-2.5 py-1.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 text-emerald-800 text-xs font-black shrink-0">اسأل واتساب</a>` : ""}
-          </div>`).join("")
+            ${supportsWhatsApp(l.phone) ? `<a href="${esc(waLink(l.phone, `مرحباً، أستفسر عبر ${state.settings.brandName || "جارك"} عن: ${it.name} (${pTxt}) لدى ${l.name}`))}" target="_blank" rel="noopener noreferrer" class="det-item-wa gk-prod-wa-pill shrink-0">واتساب</a>` : ""}
+          </div>`;
+          }).join("")
         : `<p class="text-xs text-zinc-400">لا توجد منتجات مطابقة — يمكنك التواصل مباشرة للاستفسار.</p>`;
       document.querySelectorAll(".det-item-wa").forEach(a => a.addEventListener("click", () => { l.clicks += 1; saveState(); renderDirectory(); }));
+      document.querySelectorAll("#det-items .gk-item-zoom").forEach(img => img.addEventListener("click", () => {
+        const zm = document.getElementById("modal-img-zoom");
+        const zi = document.getElementById("img-zoom-target");
+        if (zm && zi) { zi.src = img.dataset.zoomSrc || img.src; zm.classList.remove("hidden"); }
+      }));
     }
 
     const _lastViewBumpAt = {};
@@ -1706,21 +1886,22 @@ ${lines.join("\n")}`;
       document.getElementById("edit-biz-hours").value = l.hours || "";
       document.getElementById("edit-biz-address").value = l.address || "";
 
-      document.getElementById("prov-items-list").innerHTML = l.items.map((it, idx) => `
-        <li class="flex items-center justify-between py-2.5 gap-2">
-          <div class="flex items-center gap-2.5 min-w-0">
-            ${it.image ? `<img src="${esc(safeUrl(it.image))}" alt="${esc(it.name)}" loading="lazy" class="w-10 h-10 rounded-lg object-cover border border-zinc-200 shrink-0">` : `<div class="w-10 h-10 rounded-lg bg-zinc-100 flex items-center justify-center text-zinc-400 shrink-0 text-xs font-bold">صورة</div>`}
-            <div class="min-w-0">
-              <p class="font-bold text-zinc-950 truncate">${esc(it.name)}</p>
-              <p class="text-xs font-black text-amber-700">${esc(it.price)}${it.desc ? ` <span class="font-normal text-zinc-500">• ${esc(it.desc)}</span>` : ''}</p>
-            </div>
+      document.getElementById("prov-items-list").innerHTML = (l.items || []).map((it, idx) => {
+        const pTxt = fmtItemPrice(it.price);
+        return `
+        <li class="gk-prov-item-card">
+          ${it.image ? `<img src="${esc(safeUrl(it.image))}" alt="${esc(it.name)}" loading="lazy" class="w-14 h-14 rounded-xl object-cover border border-zinc-200 shrink-0">` : `<div class="w-14 h-14 rounded-xl bg-zinc-100 flex items-center justify-center text-zinc-400 shrink-0 text-xs font-bold">★</div>`}
+          <div class="flex-1 min-w-0 space-y-0.5">
+            <p class="font-black text-xs sm:text-sm text-zinc-950 truncate">${esc(it.name)}</p>
+            ${it.desc ? `<p class="text-[11px] text-zinc-500 truncate">${esc(it.desc)}</p>` : ''}
+            <span class="gk-prod-price-pill">${esc(pTxt)}</span>
           </div>
-          <div class="flex items-center gap-2 shrink-0">
-            <button type="button" class="btn-edit-item px-2.5 py-1 rounded-lg bg-amber-50 border border-amber-200 text-amber-800 text-xs font-black hover:bg-amber-100" data-idx="${idx}">تعديل</button>
-            <button type="button" class="btn-del-item w-7 h-7 rounded-lg bg-red-50 text-red-600 font-black hover:bg-red-100" data-idx="${idx}" title="حذف">×</button>
+          <div class="flex flex-col gap-1.5 shrink-0">
+            <button type="button" class="btn-edit-item px-3 py-1.5 rounded-lg bg-amber-50 border border-amber-200 text-amber-900 text-xs font-black hover:bg-amber-100 active:scale-95 transition" data-idx="${idx}">تعديل</button>
+            <button type="button" class="btn-del-item px-3 py-1 rounded-lg bg-red-50 border border-red-200 text-red-600 text-[11px] font-black hover:bg-red-100 active:scale-95 transition" data-idx="${idx}" title="حذف">حذف</button>
           </div>
-        </li>
-      `).join("");
+        </li>`;
+      }).join("");
 
       document.querySelectorAll(".btn-edit-item").forEach(b => b.addEventListener("click", () => {
         const idx = Number(b.dataset.idx);
@@ -2789,13 +2970,20 @@ ${lines.join("\n")}`;
         const l = item.local;
         const hasLocal = l && l.price !== null && l.price !== undefined && l.price !== "";
         const link = o && /^https:\/\//.test(o.source_url || "") ? `<a href="${esc(o.source_url)}" target="_blank" rel="noopener noreferrer" data-src class="underline font-bold">${esc(o.source)}</a>` : "";
+        const localSnippet = hasLocal
+          ? `<div class="mt-1.5 pt-1.5 border-t border-amber-200/80 bg-amber-50/70 rounded-lg px-2 py-1">
+               <span class="pb-badge pb-badge-local">سعر التاجر المحلي</span>
+               <p class="font-black text-xs text-zinc-900 mt-0.5">${esc(String(l.price))} ج/${esc(l.unit || "")}</p>
+               <p class="text-[10.5px] text-zinc-600 truncate">${esc(l.source_shop || l.village || "")}</p>
+             </div>`
+          : "";
         const body = o
           ? `<div class="flex items-center justify-between gap-1"><span class="pb-badge pb-badge-auto"><span class="pb-live-dot"></span>تحديث تلقائي</span></div>
              <p class="font-black text-base text-emerald-700">${esc(String(o.price))} <span class="text-xs">ج/${esc(o.unit || "")}</span></p>
              <p class="text-[11px] text-zinc-600">${link}</p>
-             <p class="text-[11px] text-zinc-500">نُشر ${esc(formatPriceWhen(o.published_at, o.has_time))}</p>`
+             <p class="text-[11px] text-zinc-500">نُشر ${esc(formatPriceWhen(o.published_at, o.has_time))}</p>${localSnippet}`
           : hasLocal
-          ? `<div class="flex items-center justify-between gap-1"><span class="pb-badge pb-badge-local">سعر التاجر</span></div>
+          ? `<div class="flex items-center justify-between gap-1"><span class="pb-badge pb-badge-local">سعر التاجر المحلي</span></div>
              <p class="font-black text-base text-emerald-700">${esc(String(l.price))} <span class="text-xs">ج/${esc(l.unit || "")}</span></p>
              <p class="text-[11px] text-zinc-600 truncate">${esc(l.source_shop || l.village || "")}</p>
              <p class="text-[11px] text-zinc-500">${esc(formatPriceWhen(l.updated_at, true))}</p>`
@@ -2829,6 +3017,15 @@ ${lines.join("\n")}`;
           if (opt.value.startsWith(preselectId + "|")) { sel.value = opt.value; break; }
         }
       }
+      const prSel = document.getElementById("pr-item");
+      const prWrap = document.getElementById("pr-custom-wrap");
+      if (prSel && prWrap && !prSel.dataset.customBound) {
+        prSel.dataset.customBound = "1";
+        prSel.addEventListener("change", () => {
+          prWrap.classList.toggle("hidden", !prSel.value.startsWith("__custom__"));
+        });
+      }
+      if (prSel && prWrap) prWrap.classList.toggle("hidden", !prSel.value.startsWith("__custom__"));
       modal.classList.remove("hidden");
     }
 
@@ -3544,7 +3741,13 @@ ${lines.join("\n")}`;
     document.getElementById("price-form")?.addEventListener("submit", async e => {
       e.preventDefault();
       ensurePulseState();
-      const [id, item, unit] = document.getElementById("pr-item").value.split("|");
+      let [id, item, unit] = document.getElementById("pr-item").value.split("|");
+      if (id === "__custom__") {
+        item = (document.getElementById("pr-custom-name")?.value || "").trim();
+        unit = (document.getElementById("pr-custom-unit")?.value || "كيلو").trim() || "كيلو";
+        if (!item) { showToast("من فضلك اكتب اسم السلعة أولاً"); return; }
+        id = "custom_" + item.toLowerCase().replace(/[^a-z0-9\u0600-\u06FF]+/g, "_").replace(/^_|_$/g, "").slice(0, 32);
+      }
       const price = Number(document.getElementById("pr-value").value);
       const source_shop = document.getElementById("pr-shop").value.trim();
       const village = document.getElementById("pr-village").value;
@@ -3912,3 +4115,67 @@ ${lines.join("\n")}`;
       // Start clean on 'couriers' sub-tab
       window.setDeliverySubTab("couriers");
     })();
+
+
+/* === GARAK v127: Live Product Studio Preview & Quick Price Chips === */
+(function () {
+  function fmtP(raw) {
+    const s = String(raw ?? "").trim();
+    if (!s) return "0 ج.م";
+    return /^\d+(?:[.,]\d+)?$/.test(s) ? `${s} ج.م` : s;
+  }
+  function bindProductStudio() {
+    const form = document.getElementById("form-add-item");
+    if (!form || form.dataset.studioBound === "1") return;
+    form.dataset.studioBound = "1";
+    const nameIn = document.getElementById("item-name");
+    const priceIn = document.getElementById("item-price");
+    const descIn = document.getElementById("item-desc");
+    const lpName = document.getElementById("item-lp-name");
+    const lpDesc = document.getElementById("item-lp-desc");
+    const lpPrice = document.getElementById("item-lp-price");
+    const lpImg = document.getElementById("item-lp-img");
+    const srcWrap = document.getElementById("item-photo-preview-wrap");
+
+    function syncPreview() {
+      if (lpName) lpName.textContent = (nameIn?.value || "").trim() || "اسم المنتج أو الخدمة";
+      if (lpDesc) lpDesc.textContent = (descIn?.value || "").trim() || "وصف مختصر يوضح المميزات...";
+      if (lpPrice) lpPrice.textContent = fmtP(priceIn?.value || "");
+      if (lpImg && srcWrap) {
+        const img = srcWrap.querySelector("img");
+        if (img && img.src) {
+          lpImg.innerHTML = `<img src="${img.src}" alt="" class="w-full h-full object-cover rounded-xl">`;
+        } else {
+          lpImg.textContent = "★";
+        }
+      }
+      const isEditing = !document.getElementById("btn-cancel-item-edit")?.classList.contains("hidden");
+      form.classList.toggle("is-editing", isEditing);
+    }
+
+    [nameIn, priceIn, descIn].forEach(el => {
+      if (el) el.addEventListener("input", syncPreview);
+    });
+    if (srcWrap) new MutationObserver(syncPreview).observe(srcWrap, { childList: true, subtree: true, attributes: true });
+    const cancelBtn = document.getElementById("btn-cancel-item-edit");
+    if (cancelBtn) new MutationObserver(syncPreview).observe(cancelBtn, { attributes: true, attributeFilter: ["class"] });
+
+    document.querySelectorAll("#item-price-chips button[data-qprice]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        if (!priceIn) return;
+        priceIn.value = btn.getAttribute("data-qprice") || "";
+        priceIn.dispatchEvent(new Event("input", { bubbles: true }));
+        priceIn.focus();
+      });
+    });
+
+    form.addEventListener("submit", () => setTimeout(syncPreview, 120));
+    form.addEventListener("reset", () => setTimeout(syncPreview, 60));
+    syncPreview();
+  }
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", bindProductStudio);
+  } else {
+    bindProductStudio();
+  }
+})();

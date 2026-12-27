@@ -115,3 +115,24 @@ html[data-theme="dark"] main button.bg-\[\#0F2342\]{background:var(--brand)!impo
  #view-delivery .gk-cour-head::before{content:attr(data-ic);display:grid;place-items:center;width:48px;height:48px;border-radius:14px;background:var(--brand-soft);font-size:24px}
  #view-delivery .gk-cour-meta{margin-top:10px}
 }
+
+/* v126: لمبات ضوئية نابضة حية وعدادات على أزرار الاختصارات الخمسة (#gk-tiles) */
+@media (max-width:767px){
+ #gk-tiles button{position:relative;overflow:visible}
+ #gk-tiles .gk-tile-lamp{position:absolute;top:-5px;left:-4px;min-width:19px;height:19px;padding:0 5px;border-radius:999px;display:inline-flex;align-items:center;justify-content:center;font-size:10px;font-weight:900;line-height:1;color:#fff;border:2px solid var(--surface);box-shadow:0 2px 8px rgb(0 0 0/.22);pointer-events:none;font-variant-numeric:tabular-nums;z-index:2}
+ #gk-tiles .gk-tile-lamp.is-dot{min-width:11px;width:11px;height:11px;padding:0;top:5px;left:5px;border-width:1.5px}
+ #gk-tiles button.has-live-flash{border-color:#f59e0b;box-shadow:0 0 0 1px rgb(245 158 11/.25),0 6px 16px -10px rgb(245 158 11/.75)}
+ #gk-tiles button.has-live-flash .gk-tile-lamp{background:linear-gradient(135deg,#f59e0b,#ea580c);animation:gkLampAmber 1.7s ease-in-out infinite}
+ #gk-tiles button.has-live-req{border-color:#ef4444;box-shadow:0 0 0 1px rgb(239 68 68/.2),0 6px 16px -10px rgb(239 68 68/.6)}
+ #gk-tiles button.has-live-req .gk-tile-lamp{background:linear-gradient(135deg,#ef4444,#dc2626);animation:gkLampRed 1.9s ease-in-out infinite}
+ #gk-tiles button.has-live-found{border-color:#10b981;box-shadow:0 0 0 1px rgb(16 185 129/.22),0 6px 16px -10px rgb(16 185 129/.65)}
+ #gk-tiles button.has-live-found .gk-tile-lamp{background:linear-gradient(135deg,#10b981,#059669);animation:gkLampGreen 2.1s ease-in-out infinite}
+ #gk-tiles button.has-live-prices .gk-tile-lamp{background:#10b981;animation:gkLampGreen 2.6s ease-in-out infinite}
+ #gk-tiles button.has-live-ai .gk-tile-lamp{background:#38bdf8;animation:gkLampBlue 2.8s ease-in-out infinite}
+ #gk-tiles .gk-tile-label-wrap{line-height:1.25}
+}
+@keyframes gkLampAmber{0%,100%{box-shadow:0 0 0 0 rgb(245 158 11/.65)}60%{box-shadow:0 0 0 7px rgb(245 158 11/0)}}
+@keyframes gkLampRed{0%,100%{box-shadow:0 0 0 0 rgb(239 68 68/.6)}60%{box-shadow:0 0 0 7px rgb(239 68 68/0)}}
+@keyframes gkLampGreen{0%,100%{box-shadow:0 0 0 0 rgb(16 185 129/.6)}60%{box-shadow:0 0 0 6px rgb(16 185 129/0)}}
+@keyframes gkLampBlue{0%,100%{box-shadow:0 0 0 0 rgb(56 189 248/.55)}60%{box-shadow:0 0 0 6px rgb(56 189 248/0)}}
+@media (prefers-reduced-motion:reduce){#gk-tiles .gk-tile-lamp{animation:none!important}}

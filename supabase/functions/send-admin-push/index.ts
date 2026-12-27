@@ -1,7 +1,9 @@
-// Supabase Edge Function (FREE Tier): send-admin-push (v72 — Admin + Owner Response Push)
+// Supabase Edge Function (FREE Tier): send-admin-push (v131 — Moderated broadcast)
 // Sends signed high-urgency Web Push notifications to:
-//   - Admins on new DB INSERTs (delivery_orders, couriers, courier_reviews, reviews, listings, requests)
-//   - Request/submission OWNERS on DB UPDATEs (order status, courier assigned, approval, verification, review published)
+//   - Admins: every new submission that needs attention or review
+//   - Owners: status / approval updates on their own submissions
+//   - Everyone (broadcast): ONLY admin-published requests, flash deals, sightings, and daily prices
+// DB webhooks needed: INSERT on requests, flash_deals, found_sightings, daily_prices; UPDATE on flash_deals, daily_prices
 // Deploy: supabase functions deploy send-admin-push --no-verify-jwt
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import webpush from "npm:web-push@3.6.7";
@@ -27,7 +29,27 @@ function timingSafeEqualStr(a: string, b: string): boolean {
   return diff === 0;
 }
 
-type PushJob = { ownerIds: string[]; title: string; body: string; tag: string; url?: string };
+type PushJob = { ownerIds: string[]; title: string; body: string; tag: string; url?: string; broadcast?: boolean; exclude?: string };
+
+// Known browser push services only: a stored endpoint is user input, never POST to arbitrary hosts.
+const PUSH_HOSTS = ["fcm.googleapis.com", "android.googleapis.com", "push.services.mozilla.com", "push.apple.com", "notify.windows.com"];
+function isPushEndpoint(endpoint: unknown): boolean {
+  try {
+    const u = new URL(String(endpoint));
+    return u.protocol === "https:" && PUSH_HOSTS.some((h) => u.hostname === h || u.hostname.endsWith("." + h));
+  } catch {
+    return false;
+  }
+}
+
+function cut(value: unknown, max = 100): string {
+  const t = String(value ?? "").replace(/\s+/g, " ").trim();
+  return t.length > max ? t.slice(0, max - 1) + "…" : t;
+}
+
+function join(...parts: unknown[]): string {
+  return parts.map((p) => cut(p)).filter(Boolean).join(" • ");
+}
 
 Deno.serve(async (req) => {
   const providedSecret = req.headers.get("x-garak-webhook-secret") || "";
@@ -60,6 +82,14 @@ Deno.serve(async (req) => {
   }
 
   const jobs: PushJob[] = [];
+
+  const priceJob = (): PushJob => ({
+    ownerIds: [],
+    broadcast: true,
+    title: "📈 تحديث سعر محلي جديد",
+    body: `${cut(rec.item) || "سلعة"}: ${rec.price} ج/${cut(rec.unit, 30)} — ${cut(rec.source_shop || rec.village)}`,
+    tag: `garak-bc-price-${recId}-${rec.price}`
+  });
 
   if (eventType === "INSERT") {
     const adminIds = await getAdminIds();
@@ -110,16 +140,51 @@ Deno.serve(async (req) => {
         body: String(ldata.name || "نشاط جديد"),
         tag: `garak-adm-list-${recId}`
       });
-    } else if (table === "requests") {
-      jobs.push({
-        ownerIds: adminIds,
-        title: "📣 طلب «مين عنده؟» جديد",
-        body: `${rec.title || "طلب جديد"} — ${rec.village || ""}`.trim(),
-        tag: `garak-adm-req-${recId}`
-      });
+    } else if (table === "requests" || table === "flash_deals" || table === "found_sightings") {
+      const publisher = String(rec.owner || "");
+      const byAdmin = publisher !== "" && adminIds.includes(publisher);
+      const view = {
+        requests: {
+          pub: "📣 نداء جديد: مين عنده؟",
+          review: "🔎 راجع: طلب «مين عنده؟» جديد",
+          body: join(rec.title, rec.village),
+          detail: join(rec.title, rec.village, rec.phone)
+        },
+        flash_deals: {
+          pub: "⚡ عرض خاطف جديد الآن!",
+          review: "🔎 راجع: عرض خاطف جديد",
+          body: join(rec.title, rec.biz_name, rec.village),
+          detail: join(rec.biz_name, rec.title, rec.village, rec.phone)
+        },
+        found_sightings: {
+          pub: "✅ لقيناها الآن في منطقتك!",
+          review: "🔎 راجع: «لقيناها» جديدة",
+          body: join(rec.item, rec.shop, rec.village),
+          detail: join(rec.item, rec.shop, rec.village)
+        }
+      }[table as "requests" | "flash_deals" | "found_sightings"];
+      if (byAdmin) {
+        jobs.push({ ownerIds: [], broadcast: true, exclude: publisher, title: view.pub, body: view.body, tag: `garak-bc-${table}-${recId}` });
+      } else {
+        jobs.push({ ownerIds: adminIds, title: view.review, body: view.detail, tag: `garak-adm-${table}-${recId}` });
+      }
+    } else if (table === "daily_prices") {
+      // Only admins can write this table (RLS), so it is safe to broadcast.
+      if (rec.price) jobs.push(priceJob());
     }
   } else if (eventType === "UPDATE") {
-    if (table === "delivery_orders") {
+    if (table === "daily_prices") {
+      if (rec.price && String(oldRec.price ?? "") !== String(rec.price)) jobs.push(priceJob());
+    } else if (table === "flash_deals") {
+      // The publisher may edit a deal after the first review: tell the admins again.
+      const changed = ["biz_name", "title", "phone", "village"].some((k) => oldRec[k] !== rec[k]);
+      if (changed) {
+        const adminIds = await getAdminIds();
+        if (!adminIds.includes(String(rec.owner || ""))) {
+          jobs.push({ ownerIds: adminIds, title: "✏️ راجع: تم تعديل عرض خاطف", body: join(rec.biz_name, rec.title, rec.village, rec.phone), tag: `garak-adm-flash-edit-${recId}` });
+        }
+      }
+    } else if (table === "delivery_orders") {
       const owner = rec.owner ? String(rec.owner) : "";
       if (owner && oldRec.status !== rec.status) {
         const statusMap: Record<string, { title: string; body: string }> = {
@@ -235,15 +300,29 @@ Deno.serve(async (req) => {
   let failed = 0;
   let removed = 0;
 
+  type Sub = { endpoint: string; p256dh: string; auth: string; owner: string };
+
+  async function getSubs(job: PushJob): Promise<Sub[]> {
+    const owners = [...new Set(job.ownerIds.filter(Boolean))];
+    if (!job.broadcast && !owners.length) return [];
+    const all: Sub[] = [];
+    for (let from = 0; ; from += 1000) {
+      let query = supabase.from("push_subscriptions").select("endpoint,p256dh,auth,owner");
+      if (!job.broadcast) query = query.in("owner", owners);
+      const { data, error } = await query.order("endpoint").range(from, from + 999);
+      if (error) throw new Error(error.message);
+      all.push(...((data || []) as Sub[]));
+      if (!data || data.length < 1000) break;
+    }
+    return all.filter((x) => isPushEndpoint(x.endpoint) && !(job.exclude && x.owner === job.exclude));
+  }
+
   for (const job of jobs) {
-    const uniqOwners = [...new Set(job.ownerIds.filter(Boolean))];
-    if (!uniqOwners.length) continue;
-    const { data: subs, error } = await supabase
-      .from("push_subscriptions")
-      .select("endpoint,p256dh,auth,owner")
-      .in("owner", uniqOwners);
-    if (error) {
-      console.error("push_subscriptions query failed:", error.message);
+    let subs: Sub[];
+    try {
+      subs = await getSubs(job);
+    } catch (err) {
+      console.error("push_subscriptions query failed:", (err as Error).message);
       return new Response("Database error", { status: 500 });
     }
     const payload = JSON.stringify({
@@ -252,8 +331,8 @@ Deno.serve(async (req) => {
       url: job.url || "./",
       tag: job.tag
     });
-    totalSubs += (subs || []).length;
-    await Promise.all((subs || []).map(async (s) => {
+    totalSubs += subs.length;
+    await Promise.all(subs.map(async (s) => {
       try {
         await webpush.sendNotification(
           { endpoint: s.endpoint, keys: { p256dh: s.p256dh, auth: s.auth } },
