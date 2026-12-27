@@ -623,6 +623,13 @@ const IMAGES = {
     let activeDetailId = null;
     let detItemFilter = "";
     let selectedProvId = state.listings[0] ? state.listings[0].id : null;
+    // ما لم يختر المستخدم نشاطاً بنفسه، تفتح لوحة التاجر على نشاطه الموثّق
+    let provPicked = false;
+    function ownShopId(allowed) {
+      const uid = window.GARAK_CLOUD?.user?.id;
+      return uid ? allowed.find(x => x._owner === uid && x.ownerClaimed)?.id : null;
+    }
+    window.GARAK_openOwnShop = () => { provPicked = false; };
     let activeAdminTab = "orders";
     let admSearch = "";
     let admSort = { key: "views", dir: "desc" };
@@ -1955,11 +1962,15 @@ const IMAGES = {
         : `مالك موثّق (${ownerSession.phoneRaw}) — تحكّم حصري في صفحتك فقط`;
 
       const sel = document.getElementById("prov-listing-select");
+      const own = !provPicked && ownShopId(allowed);
+      if (own) selectedProvId = own;
       if (!selectedProvId || !allowed.some(l => l.id === selectedProvId)) selectedProvId = allowed[0] ? allowed[0].id : null;
       sel.innerHTML = allowed.map(l => `<option value="${l.id}" ${l.id === selectedProvId ? "selected" : ""}>${esc(l.name)} (${esc(l.village)})</option>`).join("");
       sel.parentElement.classList.toggle("hidden", allowed.length <= 1 && !ownerSession.isAdmin);
       const l = allowed.find(x => x.id === selectedProvId);
       if (!l) return;
+      const target = document.getElementById("item-target");
+      if (target) target.textContent = `سيُحفظ هذا الصنف في: ${l.name} (${l.village})`;
 
       document.getElementById("prov-plan-badge").textContent = `باقة: ${l.plan}${l.verified ? " • موثق ✓" : ""}`;
       document.getElementById("prov-kpi-views").textContent = l.views;
@@ -2160,7 +2171,7 @@ const IMAGES = {
       }));
       document.querySelectorAll(".btn-adm-edit-biz").forEach(b => b.addEventListener("click", () => {
         ownerSession = { phoneNorm: "admin", phoneRaw: "الإدارة", listingIds: [], isAdmin: true };
-        selectedProvId = b.dataset.id;
+        selectedProvId = b.dataset.id; provPicked = true;
         switchMode("provider");
         document.getElementById("prov-tab-manage").click();
       }));
@@ -2535,7 +2546,7 @@ const IMAGES = {
       document.getElementById("prov-panel-register").classList.remove("hidden");
       document.getElementById("prov-panel-manage").classList.add("hidden");
     });
-    document.getElementById("prov-listing-select").addEventListener("change", e => { selectedProvId = e.target.value; renderProvider(); });
+    document.getElementById("prov-listing-select").addEventListener("change", e => { selectedProvId = e.target.value; provPicked = true; renderProvider(); });
 
     function updateItemPhotoPreview(dataUrl) {
       const wrap = document.getElementById("item-photo-preview-wrap");
@@ -2650,7 +2661,7 @@ const IMAGES = {
         offer: document.getElementById("reg-offer").value.trim(), image: pendingRegPhoto || catImg(cat), items: [], reviews: []
       };
       item.ownerClaimed = true; item.source = "تسجيل مباشر من المالك";
-      state.listings.unshift(item); selectedProvId = item.id; pendingRegPhoto = null;
+      state.listings.unshift(item); selectedProvId = item.id; provPicked = true; pendingRegPhoto = null;
       const pNorm = normalizePhone(item.phone);
       if (ownerSession && !ownerSession.isAdmin && ownerSession.phoneNorm === pNorm) {
         ownerSession.listingIds.push(item.id);
@@ -4227,13 +4238,16 @@ const IMAGES = {
       if (lpName) lpName.textContent = (nameIn?.value || "").trim() || "اسم المنتج أو الخدمة";
       if (lpDesc) lpDesc.textContent = (descIn?.value || "").trim() || "وصف مختصر يوضح المميزات...";
       if (lpPrice) lpPrice.textContent = fmtP(priceIn?.value || "");
+      const action = document.getElementById("item-lp-action");
+      if (action) action.textContent = window.GARAK_ORDER?.priceOf(priceIn?.value) != null ? "+ أضف" : "اسأل";
       if (lpImg && srcWrap) {
         const img = srcWrap.querySelector("img");
         if (img && img.src) {
           lpImg.innerHTML = `<img src="${img.src}" alt="" class="w-full h-full object-cover rounded-xl">`;
         } else {
-          lpImg.textContent = "★";
+          lpImg.textContent = "";
         }
+        lpImg.hidden = !(img && img.src);
       }
       const isEditing = !document.getElementById("btn-cancel-item-edit")?.classList.contains("hidden");
       form.classList.toggle("is-editing", isEditing);

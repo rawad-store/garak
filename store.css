@@ -170,4 +170,20 @@ body footer.gk-footer .gk-foot-tile .gk-tile-txt{color:var(--ink)!important}
 #view-provider #prov-auth-gate{margin-inline:auto}
 @media (max-width:767px){ main{padding-bottom:88px} }
 body :is(.garak-ticker-item,.garak-ticker-sep,.garak-ticker-val,.garak-ticker-badge,.garak-ticker-badge span,.mob-btn,.mob-btn span,.gk-flash-cta){font-size:12px!important}
-body header p.leading-tight,body header .leading-tight p{font-size:12px}
+
+/* v135: منع تمدد الأعمدة خارج عرض الشاشة */
+.gk-det-body>*,.gk-det-section>*{min-width:0}
+.gk-det-section,.gk-cart-body{grid-template-columns:minmax(0,1fr)}
+.gk-menu:not(.is-grid){grid-template-columns:minmax(0,1fr)}
+.gk-det-section form :is(input,select),.gk-cart-body input[type=text],.gk-cart-body fieldset{width:100%;min-width:0;max-width:100%}
+/* عند مراجعة الطلب يبقى زر إرسال واحد */
+#gk-cart[open]~.gk-det-primary-bar{display:none!important}
+#gk-cart summary span::after{content:" ▾"}
+#gk-cart[open] summary span::after{content:" ▴"}
+/* شريط التنقل بخمسة أزرار للمشرف */
+body .mob-btn,body .mob-btn span{font-size:11px!important;white-space:nowrap}
+/* لوحة الإدارة على الجوال: قائمتان كاملتا العرض */
+@media (max-width:639px){ .grid:has(>[data-ord-status]){grid-template-columns:minmax(0,1fr)} :is([data-ord-status],[data-ord-courier]){min-height:44px} }
+#item-target{margin:0;padding:10px 12px;border-radius:10px;background:var(--brand-soft);color:var(--ink);font-size:13px;font-weight:700}
+.gk-add-look{padding:7px 14px;border-radius:99px;background:var(--brand);color:#0F2342;font-size:12px;font-weight:900}
+#item-lp-img[hidden]{display:none}

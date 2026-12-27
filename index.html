@@ -838,14 +838,13 @@
               <!-- Live Customer Card Preview -->
               <div id="item-live-preview" class="gk-prod-preview" aria-live="polite">
                 <span class="gk-prod-preview-label">👁 معاينة مباشرة كما يراها العميل</span>
-                <div class="gk-prod-preview-card">
-                  <div id="item-lp-img" class="gk-prod-thumb">★</div>
-                  <div class="flex-1 min-w-0">
-                    <p id="item-lp-name" class="font-black text-xs sm:text-sm text-zinc-950 truncate">اسم المنتج أو الخدمة</p>
-                    <p id="item-lp-desc" class="text-[11px] text-zinc-500 truncate mt-0.5">وصف مختصر يوضح المميزات...</p>
-                    <span id="item-lp-price" class="gk-prod-price-pill mt-1">0 ج.م</span>
+                <div class="gk-item gk-prod-preview-card">
+                  <div id="item-lp-img" class="gk-item-media" hidden></div>
+                  <div class="gk-item-text">
+                    <h5 id="item-lp-name">اسم المنتج أو الخدمة</h5>
+                    <p id="item-lp-desc">وصف مختصر يوضح المميزات...</p>
                   </div>
-                  <span class="gk-prod-wa-pill shrink-0">واتساب</span>
+                  <div class="gk-item-buy"><b id="item-lp-price" class="gk-item-price">0 ج.م</b><span id="item-lp-action" class="gk-add-look">+ أضف</span></div>
                 </div>
               </div>
 
@@ -892,6 +891,7 @@
                 </div>
               </div>
 
+              <p id="item-target"></p>
               <button id="btn-submit-item" type="submit" class="w-full keeta-yellow keeta-yellow-hover font-black py-3 rounded-xl text-sm shadow-sm active:scale-[0.99] transition">إضافة لصفحتي</button>
             </form>
             <ul id="prov-items-list" class="gk-prov-items-grid max-h-96 overflow-y-auto pt-1"></ul>

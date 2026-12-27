@@ -108,13 +108,15 @@
     document.getElementById("gk-owner-tip")?.remove();
     const cloud = window.GARAK_CLOUD;
     if (!(cloud?.enabled && cloud.user && l._owner === cloud.user.id)) return;
+    // المشرف مسجَّل مالكاً لأنشطة مستوردة كثيرة؛ لا ننبهه إلا في نشاطه الموثّق
+    if (cloud.isAdmin && !l.ownerClaimed) return;
     const noItemPhotos = (l.items || []).some(it => !it.image);
     if (shopPhoto(l) && !noItemPhotos) return;
     const tip = document.createElement("button");
     tip.type = "button"; tip.id = "gk-owner-tip";
     tip.textContent = shopPhoto(l) ? "أضف صوراً لأصنافك لتظهر للزبائن في شبكة صور" : "أضف صورة حقيقية لمحلك ليعرفه الزبائن";
     tip.onclick = () => { closeDetailModal(); switchMode("provider"); };
-    document.querySelector("#modal-detail .gk-det-body").prepend(tip);
+    document.getElementById("det-items").after(tip);
   }
 
   window.GARAK_ORDER = {
@@ -129,6 +131,14 @@
       paintItems(); paintPanel(); ownerTip(l);
     }
   };
+
+  // رقم موبايل مصري من 11 رقماً، بالأرقام العربية أو الإنجليزية
+  const phoneIn = document.getElementById("deliv-cust-phone");
+  phoneIn?.addEventListener("input", () => {
+    const d = phoneIn.value.replace(/[٠-٩]/g, c => "٠١٢٣٤٥٦٧٨٩".indexOf(c)).replace(/[\s()-]/g, "");
+    const ok = !d || /^(?:\+?20|0)1[0125]\d{8}$/.test(d);
+    phoneIn.setCustomValidity(ok ? "" : "اكتب رقم موبايل من 11 رقماً يبدأ بـ 010 أو 011 أو 012 أو 015");
+  });
 
   // زر الرجوع في الجوال يغلق صفحة النشاط بدل مغادرة التطبيق
   const modal = document.getElementById("modal-detail");

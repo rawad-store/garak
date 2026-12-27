@@ -478,7 +478,9 @@
     clearDraft();
     setInputPlaceholder("اسألني: محتاج سباك في الصوة...");
     closeAiModal();
+    window.GARAK_openOwnShop?.();
     openModeProvider();
+    document.getElementById("prov-tab-manage")?.click();
 
     setTimeout(() => {
       const nameEl = document.getElementById("item-name");
