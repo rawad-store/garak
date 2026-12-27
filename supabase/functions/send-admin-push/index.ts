@@ -1,9 +1,12 @@
-// Supabase Edge Function (FREE Tier): send-admin-push (v143 — Smart merchant & community push routing)
+// Supabase Edge Function (FREE Tier): send-admin-push (v151 — Safe moderated & rate-capped push routing)
 // Sends signed high-urgency Web Push notifications to:
-//   - Admins: every new submission that needs attention or review
+//   - Admins: full details for every new submission needing attention or review
 //   - Owners: status / approval updates on their own submissions
-//   - Everyone (broadcast): ONLY admin-published requests, flash deals, sightings, and daily prices
-// DB webhooks needed: INSERT on requests, flash_deals, found_sightings, daily_prices; UPDATE on flash_deals, daily_prices
+//   - Verified merchants: SAFE static alert (no untrusted user title/phone) on citizen «مين عنده؟» requests
+//   - Everyone (broadcast): daily prices, newly approved listings, admin posts, and approved-merchant
+//     flash_deals / found_sightings (capped at 2 public broadcasts per merchant per table per 24h via rate_events)
+// DB webhooks needed: INSERT/UPDATE on delivery_orders, courier_reviews, reviews, couriers, listings,
+//                     requests, flash_deals, daily_prices; INSERT on found_sightings
 // Deploy: supabase functions deploy send-admin-push --no-verify-jwt
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import webpush from "npm:web-push@3.6.7";
@@ -98,6 +101,30 @@ Deno.serve(async (req) => {
       if (data.length < 1000) break;
     }
     return [...ids];
+  }
+
+  const MAX_DAILY_MERCHANT_BROADCASTS = 2;
+  async function allowMerchantBroadcast(ownerId: string, tbl: string): Promise<boolean> {
+    const since = new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString();
+    const { count, error } = await supabase
+      .from("rate_events")
+      .select("created_at", { count: "exact", head: true })
+      .eq("owner", ownerId)
+      .eq("tbl", `push_${tbl}`)
+      .gte("created_at", since);
+    if (error) {
+      console.error("rate_events count failed:", error.message);
+      return false;
+    }
+    if ((count ?? 0) >= MAX_DAILY_MERCHANT_BROADCASTS) return false;
+    const { error: insErr } = await supabase
+      .from("rate_events")
+      .insert({ owner: ownerId, tbl: `push_${tbl}` });
+    if (insErr) {
+      console.error("rate_events insert failed:", insErr.message);
+      return false;
+    }
+    return true;
   }
 
   const jobs: PushJob[] = [];
@@ -206,6 +233,14 @@ Deno.serve(async (req) => {
           isApprovedMerchant = true;
         }
       }
+      let cappedOut = false;
+      if (canBroadcast && isApprovedMerchant) {
+        const allowed = await allowMerchantBroadcast(publisher, table);
+        if (!allowed) {
+          canBroadcast = false;
+          cappedOut = true;
+        }
+      }
       if (canBroadcast) {
         jobs.push({ ownerIds: [], broadcast: true, exclude: publisher, title: view.pub, body: view.body, tag: `garak-bc-${table}-${recId}` });
         if (isApprovedMerchant && adminIds.length) {
@@ -215,17 +250,21 @@ Deno.serve(async (req) => {
           jobs.push({ ownerIds: adminIds, title: admTitle, body: view.detail, tag: `garak-adm-${table}-${recId}` });
         }
       } else {
-        jobs.push({ ownerIds: adminIds, title: view.review, body: view.detail, tag: `garak-adm-${table}-${recId}` });
+        const admTitle = cappedOut
+          ? (table === "flash_deals" ? "⏸️ عرض خاطف (تجاوز حد البث اليومي)" : "⏸️ «لقيناها» (تجاوز حد البث اليومي)")
+          : view.review;
+        jobs.push({ ownerIds: adminIds, title: admTitle, body: view.detail, tag: `garak-adm-${table}-${recId}` });
         if (table === "requests") {
-          // Notify verified local merchants directly (no customer phone in push payload).
+          // Notify verified local merchants with a SAFE static text (never untrusted user title or phone).
           const merchants = (await getMerchantOwnerIds()).filter(
             (id) => id !== publisher && !adminIds.includes(id)
           );
           if (merchants.length) {
             jobs.push({
               ownerIds: merchants,
-              title: "📣 طلب «مين عنده؟» من جارك!",
-              body: view.body,
+              title: "📣 طلب جديد في «مين عنده؟»",
+              // القرية أيضاً نص حر (حتى 60 حرفاً) فلا تُرسل قبل المراجعة
+              body: "يوجد طلب جديد — اضغط للمشاهدة",
               tag: `garak-merch-req-${recId}`
             });
           }
