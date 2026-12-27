@@ -985,7 +985,7 @@ html[data-theme="dark"] #btn-open-guide {
 .rd-wa-btn {
   padding: 7px 12px;
   border-radius: 10px;
-  background: #10b981;
+  background: #047857;
   color: #fff;
   font-size: 11.5px;
   font-weight: 900;
@@ -1133,7 +1133,7 @@ html[data-theme="dark"] .rd-card-trigger {
 .sx-btn-wa {
   padding: 8px 13px;
   border-radius: 11px;
-  background: #059669;
+  background: #047857;
   color: #fff;
   font-size: 12px;
   font-weight: 900;
@@ -1173,7 +1173,7 @@ html[data-theme="dark"] .sx-btn-copy {
 .bg-amber-500 { background-color: #f59e0b !important; }
 .bg-blue-100 { background-color: #dbeafe !important; }
 .bg-emerald-700 { background-color: #047857 !important; }
-.bg-emerald-600 { background-color: #059669 !important; }
+.bg-emerald-600 { background-color: #047857 !important; }
 .bg-red-50 { background-color: #fef2f2; }
 .bg-amber-50 { background-color: #fffbeb; }
 .text-blue-800 { color: #1e40af; }
@@ -1303,7 +1303,7 @@ html[data-theme="dark"] .sx-btn-copy {
   transition: transform .12s ease, opacity .15s ease;
 }
 .adm-cour-btn:active { transform: scale(0.97); }
-.adm-cour-btn-approve { background: #059669; color: #ffffff; border: 1px solid #047857; }
+.adm-cour-btn-approve { background: #047857; color: #ffffff; border: 1px solid #065f46; }
 .adm-cour-btn-suspend { background: #e2e8f0; color: #1e293b; border: 1px solid #cbd5e1; }
 .adm-cour-btn-verify { background: #ffffff; color: #334155; border: 1px solid #cbd5e1; }
 .adm-cour-btn-verify.is-on { background: #dbeafe; color: #1e3a8a; border: 1px solid #93c5fd; }
@@ -1414,7 +1414,7 @@ html[data-theme="dark"] .adm-rev-section-head {
   gap: 10px;
   padding: 12px 16px;
   border-radius: 16px;
-  background: linear-gradient(135deg, #059669 0%, #047857 100%);
+  background: linear-gradient(135deg, #047857 0%, #065f46 100%);
   color: #ffffff;
   text-decoration: none;
   font-size: 13px;
@@ -1715,7 +1715,7 @@ html[data-theme="dark"] #tbl-listings tbody tr:nth-child(even) {
 }
 .gk-cbtn:active { transform: scale(0.97); }
 .gk-cbtn-wa {
-  background: linear-gradient(135deg, #059669 0%, #047857 100%);
+  background: linear-gradient(135deg, #047857 0%, #065f46 100%);
   color: #ffffff;
   border: 0;
   box-shadow: 0 6px 14px -8px rgba(4, 120, 87, 0.65);
@@ -1988,7 +1988,7 @@ html[data-theme="dark"] .gk-vid-card {
   font-weight: 900;
   text-decoration: none;
 }
-.gk-flash-claim { background: #10b981; color: #ffffff; }
+.gk-flash-claim { background: #047857; color: #ffffff; }
 .gk-flash-share { background: rgba(255, 255, 255, 0.14); color: #f8fafc; border: 1px solid rgba(255, 255, 255, 0.22); }
 
 /* Provider Flash Form */
@@ -2044,7 +2044,7 @@ html[data-theme="dark"] .gk-vid-card {
   cursor: pointer;
   text-decoration: none;
 }
-.gk-btn-mini.is-wa { background: #10b981; color: #fff; border-color: #059669; }
+.gk-btn-mini.is-wa { background: #047857; color: #ffffff; border-color: #065f46; }
 .gk-btn-mini.is-del { background: #fef2f2; color: #b91c1c; border-color: #fecaca; }
 
 /* Morning Digest Card */
@@ -2121,7 +2121,7 @@ html[data-theme="dark"] .gk-vid-card {
   cursor: pointer;
   border: none;
 }
-.gk-btn-wa-solid { background: #10b981; color: #ffffff; }
+.gk-btn-wa-solid { background: #047857; color: #ffffff; }
 .gk-btn-copy-soft { background: #ffffff; color: #0f2342; border: 1px solid #cbd5e1; }
 
 /* Village Leaderboard */
@@ -2159,7 +2159,7 @@ html[data-theme="dark"] .gk-vid-card {
 .gk-vil-chip:hover { border-color: #f6b21b; transform: translateY(-1px); }
 .gk-vil-medal { font-size: 18px; line-height: 1; }
 .gk-vil-name { font-size: 11.5px; font-weight: 900; color: #0f2342; line-height: 1.2; }
-.gk-vil-count { font-size: 10.5px; font-weight: 800; color: #059669; }
+.gk-vil-count { font-size: 10.5px; font-weight: 800; color: #047857; }
 .gk-vil-hint { margin: 0; font-size: 11px; color: #64748b; text-align: center; }
 
 /* People's Choice Badge & QR Poster */
@@ -2261,7 +2261,7 @@ html[data-theme="dark"] .gk-vid-card {
 .gk-qr-fallback { font-size: 11px; color: #475569; padding: 12px; word-break: break-all; }
 .gk-qr-biz-name { margin: 0; font-size: 17px; font-weight: 900; color: #0f2342; }
 .gk-qr-biz-meta { margin: 3px 0 0; font-size: 12px; font-weight: 700; color: #475569; }
-.gk-qr-biz-phone { margin: 4px 0 0; font-size: 13px; font-weight: 900; color: #059669; }
+.gk-qr-biz-phone { margin: 4px 0 0; font-size: 13px; font-weight: 900; color: #047857; }
 .gk-qr-url { margin-top: 10px; font-size: 13px; font-weight: 800; color: #0f2342; word-break: break-all; line-height: 1.45; }
 .gk-qr-actions { display: flex; gap: 8px; margin-top: 10px; }
 
@@ -2612,7 +2612,7 @@ html[data-theme="dark"] .gk-btn-mini.is-del {
   border-color: rgba(248, 113, 113, 0.35);
 }
 html[data-theme="dark"] .gk-btn-mini.is-wa {
-  background: #059669;
+  background: #047857;
   color: #ffffff;
   border-color: #10b981;
 }

@@ -1045,7 +1045,7 @@ main { padding-bottom: calc(6.5rem + env(safe-area-inset-bottom, 0px)) !importan
 .gk-qsheet-offer { margin-top: 0.5rem; background: #fef3c7; border: 1px solid #fcd34d; color: #78350f; border-radius: 0.85rem; padding: 0.5rem 0.75rem; font-size: 0.78rem; font-weight: 800; }
 .gk-qsheet-actions { display: grid; grid-template-columns: repeat(auto-fit, minmax(92px, 1fr)); gap: 0.5rem; margin-top: 0.9rem; }
 .gk-qs-btn { text-align: center; padding: 0.65rem 0.5rem; border-radius: 0.85rem; font-size: 0.8rem; font-weight: 900; text-decoration: none; border: 0; }
-.gk-qs-btn.is-wa { background: #059669; color: #fff; }
+.gk-qs-btn.is-wa { background: #047857; color: #ffffff; }
 .gk-qs-btn.is-call { background: #0f2342; color: #fff; }
 .gk-qs-btn.is-det { background: #ffd100; color: #0f2342; }
 

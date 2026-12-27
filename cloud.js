@@ -299,7 +299,7 @@
        <div id="cl-form" hidden style="margin-top:8px;display:flex;flex-wrap:wrap;gap:6px;justify-content:center;align-items:center">
          <input id="cl-mail" type="email" placeholder="البريد الإلكتروني" style="padding:7px 10px;border:1px solid #ccc;border-radius:8px;max-width:100%">
          <input id="cl-pass" type="password" placeholder="كلمة المرور (6 أحرف على الأقل)" style="padding:7px 10px;border:1px solid #ccc;border-radius:8px;max-width:100%">
-         <button id="cl-login" type="button" style="padding:7px 14px;background:var(--brand);color:var(--brand-ink);border-radius:8px;font-weight:700">دخول</button>
+         <button id="cl-login" type="button" style="padding:7px 14px;min-height:44px;background:#F6B21B;color:#0F2342;border-radius:8px;font-weight:700">دخول</button>
          <button id="cl-signup" type="button" style="padding:7px 14px;border:1px solid #0F2342;border-radius:8px;font-weight:700">إنشاء حساب جديد</button>
          <button id="cl-google" type="button" style="padding:7px 14px;background:#fff;color:#0F2342;border:1px solid #CBD5E1;border-radius:8px;font-weight:700;display:inline-flex;align-items:center;gap:6px">
            <span style="display:inline-flex;width:16px;height:16px;border-radius:999px;background:#4285F4;color:#fff;font-size:11px;font-weight:900;align-items:center;justify-content:center">G</span>

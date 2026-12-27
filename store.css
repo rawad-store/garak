@@ -161,7 +161,7 @@ main :is(button,a[href]):focus-visible,nav :is(button,a):focus-visible,header :i
 
 /* شريط الدخول: سطر خفيف لا صف كامل */
 #garak-auth-bar{min-height:0!important;padding-block:0!important}
-#garak-auth-bar #cl-in{min-height:34px;font-size:13px}
+#garak-auth-bar #cl-in{min-height:44px;font-size:13px}
 
 /* تذييل هادئ بلون واحد */
 body footer.gk-footer a.gk-foot-tile,body footer.gk-footer button.gk-foot-tile{background:var(--surface)!important;border:1px solid var(--line)!important;box-shadow:none!important;min-height:44px}
