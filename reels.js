@@ -1,4 +1,4 @@
-/* === GARAK v92 — شروحات جارك بالفيديو (11 ريلز) ===
+/* === GARAK v147 — شروحات جارك بالفيديو (12 ريلز) ===
    Self-contained, zero-bloat, fast interactive showcase module.
    No external thumbnails (0ms load), strict XSS escaping, native RTL.
 */
@@ -126,6 +126,17 @@
       title: "وصّل في وقت فراغك",
       desc: "اختار وسيلتك، سجّل للتوصيل، وحدّد إمتى تكون متاح.",
       url: "https://www.facebook.com/share/r/1ELdtLvi82/"
+    },
+    {
+      num: "12",
+      cat: "merchants",
+      catLabel: "أصحاب المحلات",
+      icon: "🤖",
+      grad: "linear-gradient(145deg,#0f2342 0%,#164a8a 55%,#2563eb 100%)",
+      accent: "#ffd100",
+      title: "سجّل نشاطك ومنتجاتك بالمساعد الذكي",
+      desc: "اضغط «سجّل نشاطي» أو «أضف منتجاً» وجاوب على الأسئلة فقط.",
+      url: "https://www.facebook.com/share/r/1JfrPgFt6E/"
     }
   ];
 

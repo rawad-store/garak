@@ -117,7 +117,7 @@
   async function pushFlashToCloud(deal) {
     try {
       const c = window.GARAK_CLOUD;
-      if (!c || !c.db || !c.user) return false;
+      if (!c || !c.db || !c.user) return { ok: false, error: "سجّل دخولك بحسابك أولاً لنشر العرض لجميع الجيران" };
       const safeId = String(deal.id || "").replace(/[^A-Za-z0-9_-]/g, "").slice(0, 80);
       const { error } = await c.db.from("flash_deals").insert({
         id: safeId,
@@ -129,9 +129,14 @@
         phone: String(deal.phone || "").slice(0, 25),
         expires_at: new Date(deal.expiresAt).toISOString()
       });
-      return !error;
-    } catch (_) {
-      return false;
+      if (error) {
+        console.warn("flash_deals insert error:", error.message || error);
+        return { ok: false, error: error.message || "تعذر نشر العرض على الخادم" };
+      }
+      return { ok: true, error: "" };
+    } catch (e) {
+      console.warn("flash_deals insert exception:", e);
+      return { ok: false, error: (e && e.message) || "تعذر الاتصال بالخادم" };
     }
   }
 
@@ -412,13 +417,13 @@
           }
         });
       } else {
-        pushFlashToCloud(deal).then(ok => {
-          if (ok) {
+        pushFlashToCloud(deal).then(res => {
+          if (res && res.ok) {
             deal.shared = true;
             notify("⚡ تم نشر العرض الخاطف لجميع الجيران! شاركه الآن على واتساب");
             syncFlashFromCloud();
           } else {
-            notify("تم حفظ العرض على جهازك — سجّل دخولك بحسابك ليظهر لجميع الجيران");
+            notify("⚠ لم يُنشر العرض للجميع: " + ((res && res.error) || "تحقق من اتصالك وصلاحية النشاط"));
           }
         });
       }

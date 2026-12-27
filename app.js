@@ -265,19 +265,20 @@ const IMAGES = {
 
     function getLiveAdminPending() {
       const isAdm = !!(typeof isAdmin === "function" ? isAdmin() : window.GARAK_CLOUD?.isAdmin);
-      if (!isAdm) return { openOrd: 0, pendCour: 0, pendRev: 0, total: 0 };
+      if (!isAdm) return { openOrd: 0, pendCour: 0, pendRev: 0, pendList: 0, total: 0 };
+      const pendList = (state.listings || []).filter(l => l._cloud && l._approved === false).length;
       const openOrd = (typeof deliveryOrdersData !== "undefined" ? deliveryOrdersData : []).filter(o => o.status === "new" || o.status === "accepted" || o.status === "on_the_way").length;
       const pendCour = (typeof couriersData !== "undefined" ? couriersData : []).filter(c => !c.approved).length;
       const pendRev = (state.listings || []).reduce((n, l) => n + (l.reviews || []).filter(r => r.approved === false).length, 0)
         + (typeof courierReviewsData !== "undefined" ? courierReviewsData : []).filter(r => !r.approved).length;
-      return { openOrd, pendCour, pendRev, total: openOrd + pendCour + pendRev };
+      return { openOrd, pendCour, pendRev, pendList, total: openOrd + pendCour + pendRev + pendList };
     }
 
     let _garakLastPendingTotal = null;
     function maybeShowSystemAdminNotif(pend) {
       if (_garakLastPendingTotal === null) { _garakLastPendingTotal = pend.total; return; }
       if (pend.total > _garakLastPendingTotal && "Notification" in window && Notification.permission === "granted") {
-        const body = `لديك ${pend.openOrd} طلب توصيل، ${pend.pendCour} مندوب، ${pend.pendRev} تقييم بانتظار المراجعة.`;
+        const body = `لديك ${pend.pendList || 0} نشاط جديد، ${pend.openOrd} طلب توصيل، ${pend.pendCour} مندوب، ${pend.pendRev} تقييم بانتظار المراجعة.`;
         if ("serviceWorker" in navigator) {
           navigator.serviceWorker.ready.then(reg => reg.showNotification("جارك — تنبيه إدارة جديد", {
             body, icon: "./icon-192.png", badge: "./icon-192.png", dir: "rtl", lang: "ar", tag: "garak-pending"
@@ -2100,6 +2101,9 @@ const IMAGES = {
       const q = admSearch.trim().toLowerCase();
       let list = state.listings.filter(l => !q || `${l.name} ${l.category} ${l.village} ${l.plan}`.toLowerCase().includes(q));
       list = [...list].sort((a, b) => {
+        const ap = a._cloud && a._approved === false ? 0 : 1;
+        const bp = b._cloud && b._approved === false ? 0 : 1;
+        if (ap !== bp) return ap - bp;
         const av = a[admSort.key] ?? ""; const bv = b[admSort.key] ?? "";
         if (admSort.key === "views" || admSort.key === "clicks") return (admSort.dir === "asc" ? 1 : -1) * ((Number(av) || 0) - (Number(bv) || 0));
         if (typeof av === "number") return admSort.dir === "asc" ? av - bv : bv - av;
@@ -2107,7 +2111,7 @@ const IMAGES = {
       });
 
       document.getElementById("tbody-listings").innerHTML = list.map(l => `
-        <tr class="hover:bg-amber-50/40">
+        <tr class="${l._cloud && l._approved === false ? 'bg-amber-50/80 ring-1 ring-inset ring-amber-300' : 'hover:bg-amber-50/40'}">
           <td class="px-4 py-3 font-bold text-zinc-950">${esc(l.name)}</td>
           <td class="px-4 py-3"><span class="inline-block bg-amber-50 text-amber-900 px-2 py-0.5 rounded-lg font-bold">${esc(l.category)}</span></td>
           <td class="px-4 py-3"><span class="inline-block bg-zinc-100 text-zinc-800 px-2.5 py-0.5 rounded-full font-bold">${esc(l.village)}</span></td>
