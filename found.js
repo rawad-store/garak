@@ -28,9 +28,10 @@
   function waUrl(phone, text) {
     let d = cleanDigits(phone);
     if (!d) return "https://wa.me/?text=" + encodeURIComponent(text || "");
-    if (d.startsWith("01") && d.length === 11) d = "2" + d;
-    else if (d.startsWith("0") && d.length >= 10) d = "2" + d;
-    return `https://wa.me/${d}?text=${encodeURIComponent(text || "")}`;
+    if (d.startsWith("0020")) d = d.slice(3);
+    else if (d.startsWith("20") && d.length === 12) d = "0" + d.slice(2);
+    if (!/^01[0125]\d{8}$/.test(d)) return "";
+    return `https://wa.me/2${d}?text=${encodeURIComponent(text || "")}`;
   }
 
   function notify(msg) {

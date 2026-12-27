@@ -107,6 +107,10 @@
       const relevant = cat ? inCat || specific.some(x => has(f[0][0], x) || has(f[1][0], x)) : !terms.length || text > 0;
       return { l, s: relevant ? 1 + text + (inCat ? 8 : 0) + (isOpen(l) ? 2 : 0) + Math.min(3, (l.clicks || 0) / 20) : 0 };
     }).filter(x => x.s > 0).sort((a, b) => b.s - a.s).map(x => x.l);
+    if (rx(/صيدلي|صيدليات|اجزخان/)) {
+      const onlyPharm = found.filter(l => /صيدلي|اجزخان/i.test(String(l.name || "") + " " + String(l.desc || "")));
+      if (onlyPharm.length) found = onlyPharm;
+    }
 
     const notes = [];
     if (village) { const v = found.filter(l => l.village === village); if (v.length) found = v; else if (found.length) notes.push(`مفيش في **${village}**، دي أقرب اختيارات من قرى تانية.`); }

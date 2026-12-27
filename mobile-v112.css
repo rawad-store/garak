@@ -220,3 +220,49 @@ html[data-theme="dark"] main button.bg-\[\#0F2342\]{background:var(--brand)!impo
   .gk-prov-hero { padding: 18px 14px; }
   .gk-prov-hero .gk-vid-pill.is-glass { width: 100%; justify-content: center; }
 }
+
+/* v153 stability, contrast, tap-target & visual overlap fixes */
+.listing-card{content-visibility:auto;contain-intrinsic-size:0 220px}
+.garak-ticker-badge{position:relative;z-index:3;box-shadow:-6px 0 12px rgba(15,35,66,.45)}
+.garak-ticker-viewport{position:relative;z-index:1;overflow:hidden;padding-inline-start:10px}
+#btn-scroll-top{bottom:calc(84px + env(safe-area-inset-bottom,0px))!important}
+@media (min-width:768px){#btn-scroll-top{bottom:24px!important}}
+#garak-auth-bar #cl-in{display:inline-flex;align-items:center;gap:6px;padding:6px 14px;border-radius:999px;border:1px solid #cbd5e1;background:#f8fafc;color:#0f2342;text-decoration:none;font-size:12px;font-weight:800;min-height:36px}
+html[data-theme="dark"] #garak-auth-bar #cl-in{background:#172a42;border-color:#334e70;color:#eaf1fa}
+html[data-theme="dark"] :is(.text-zinc-500,.text-zinc-400,.text-slate-500,.text-slate-400):not(.hero-search-dock *){color:#b4c4d8!important}
+#dir-cat-pills,#gk-cat-chips{mask-image:linear-gradient(to left,transparent 0,#000 22px,#000 100%);-webkit-mask-image:linear-gradient(to left,transparent 0,#000 22px,#000 100%)}
+@media (max-width:767px){
+  .ai-chip,#dir-cat-pills button{min-height:40px;display:inline-flex;align-items:center}
+}
+
+/* v154 WCAG 44x44 minimum touch targets */
+.ai-chip,
+#dir-cat-pills button,
+#gk-cat-chips button,
+#dir-filter-card button,
+#gk-tiles button,
+#gk-admin-tabs button,
+.adm-tab-btn,
+footer button,
+footer a {
+  min-height: 44px;
+  min-width: 44px;
+}
+#gk-tiles button { min-height: 56px; }
+
+/* v154 (merged): حجز أماكن الرئيسية قبل أن ترتّبها mobile-v112.js، فلا تقفز الصفحة */
+@media (max-width:767px){
+ #view-directory .hero-surface:not(:has(+ #gk-tiles)){margin-bottom:86px}
+ #gk-prices-fold:not([data-tab]),html:not(:has(#gk-tiles)) :is(#requests-preview-bar,#gk-flash-section,#gk-found-home-strip),
+ #dir-filter-card:not(:has(#gk-filter-toggle))>div:first-child,
+ #view-directory .hero-surface .lg\:col-span-8>.flex.flex-wrap:has(#btn-open-ai-concierge-mob){display:none!important}
+ #dir-filter-card:not(:has(#gk-filter-toggle))::before{content:"";display:block;height:40px}
+}
+/* v154 (merged): ارتفاع محجوز للمحتوى المتأخر، وتباين 4.5 فأعلى */
+@media (max-width:767px){
+ #gk-digest-card{min-height:147px}
+ #garak-guide-overlay .gg-sheet{min-height:min(641px,calc(100dvh - 50px))}
+}
+body #gk-digest-wa{background:#047857!important;color:#fff!important}
+body .gk-vil-count{color:#047857!important}
+html[data-theme="dark"] body .gk-vil-count{color:#34d399!important}

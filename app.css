@@ -1673,12 +1673,12 @@ body #toast { z-index: 10000 !important; }
 }
 .gb-btn-primary:active { transform: scale(.98); }
 
-html.dark .gb-card, body.dark .gb-card { background: #18181b; border-color: #27272a; color: #f4f4f5; }
-html.dark .gb-prompt, body.dark .gb-prompt { color: #f4f4f5; }
-html.dark .gb-summary, body.dark .gb-summary { background: #0f172a; border-color: #334155; }
-html.dark .gb-sum-title, body.dark .gb-sum-title,
-html.dark .gb-sum-row strong, body.dark .gb-sum-row strong { color: #f8fafc; }
-html.dark .gb-sum-row, body.dark .gb-sum-row { color: #cbd5e1; }
-html.dark .gb-chip, body.dark .gb-chip { background: #27272a; border-color: #3f3f46; color: #f4f4f5; }
-html.dark .gb-ctrl-btn, body.dark .gb-ctrl-btn { background: #27272a; border-color: #3f3f46; color: #e4e4e7; }
-html.dark .gb-start-chip-prod, body.dark .gb-start-chip-prod { background: #064e3b; color: #a7f3d0; border-color: #059669; }
+html[data-theme="dark"] .gb-card { background: #18181b; border-color: #27272a; color: #f4f4f5; }
+html[data-theme="dark"] .gb-prompt { color: #f4f4f5; }
+html[data-theme="dark"] .gb-summary { background: #0f172a; border-color: #334155; }
+html[data-theme="dark"] .gb-sum-title,
+html[data-theme="dark"] .gb-sum-row strong { color: #f8fafc; }
+html[data-theme="dark"] .gb-sum-row { color: #cbd5e1; }
+html[data-theme="dark"] .gb-chip { background: #27272a; border-color: #3f3f46; color: #f4f4f5; }
+html[data-theme="dark"] .gb-ctrl-btn { background: #27272a; border-color: #3f3f46; color: #e4e4e7; }
+html[data-theme="dark"] .gb-start-chip-prod { background: #064e3b; color: #a7f3d0; border-color: #059669; }

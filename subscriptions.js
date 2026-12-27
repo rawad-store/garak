@@ -99,7 +99,11 @@
       const w = who[k] || { name: x.target_id }, days = Math.ceil((new Date(x.ends + "T12:00:00") - Date.now()) / 864e5);
       const li = el('<li style="display:flex;justify-content:space-between;align-items:center;gap:8px;border-top:1px solid #F1F5F9;padding-top:6px;font-size:11.5px"><span></span></li>');
       li.firstChild.textContent = `${w.name}: ${days < 0 ? "انتهى" : "ينتهي"} ${ar(x.ends)}`;
-      let p = String(w.phone || "").replace(/\D/g, ""); if (p.startsWith("0")) p = "2" + p;
+      const _am = { "٠":"0","١":"1","٢":"2","٣":"3","٤":"4","٥":"5","٦":"6","٧":"7","٨":"8","٩":"9" };
+      let p = String(w.phone || "").replace(/[٠-٩]/g, d => _am[d]).replace(/\D/g, "");
+      if (p.startsWith("0020")) p = p.slice(3);
+      else if (p.startsWith("20") && p.length === 12) p = "0" + p.slice(2);
+      p = /^01[0125]\d{8}$/.test(p) ? "2" + p : "";
       if (days <= 14 && p) {
         const a = el('<a target="_blank" rel="noopener noreferrer" style="text-decoration:underline;font-weight:800;color:#047857;white-space:nowrap">تذكير واتساب</a>');
         a.href = `https://wa.me/${p}?text=` + encodeURIComponent(`أهلاً، اشتراك «مميز» في جارك لنشاط ${w.name} ينتهي ${ar(x.ends)}. للتجديد ${cfg.price_featured} ج شهرياً.`);

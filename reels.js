@@ -172,7 +172,14 @@
     const st = document.createElement("style");
     st.id = "gk-reels-css";
     st.textContent = `
-      .gk-reels-sec{margin:28px 0 8px;padding:18px 16px;background:linear-gradient(180deg,#ffffff 0%,#f8fafc 100%);border:1px solid #e2e8f0;border-radius:24px;box-shadow:0 8px 28px rgba(15,41,66,.06)}
+      .gk-reels-sec{margin:28px 0 8px;padding:18px 16px;background:linear-gradient(180deg,#ffffff 0%,#f8fafc 100%);border:1px solid #e2e8f0;border-radius:24px;box-shadow:0 8px 28px rgba(15,41,66,.06);content-visibility:auto;contain-intrinsic-size:0 380px}
+      html[data-theme="dark"] .gk-reels-sec{background:linear-gradient(180deg,#101e31 0%,#0b1626 100%);border-color:#253b57;box-shadow:0 12px 32px rgba(0,0,0,.35)}
+      html[data-theme="dark"] .gk-reels-title{color:#f8fafc}
+      html[data-theme="dark"] .gk-reels-sub{color:#b4c4d8}
+      html[data-theme="dark"] .gk-reels-view-btn{background:#172a42;color:#ffd100;border-color:#334e70}
+      html[data-theme="dark"] .gk-reels-view-btn:hover{background:#ffd100;color:#0f2942;border-color:#ffd100}
+      html[data-theme="dark"] .gk-reels-tab{background:#172a42;color:#e2e8f0;border-color:#2b4363}
+      html[data-theme="dark"] .gk-reels-tab.is-active{background:#ffd100;color:#0f2942;border-color:#ffd100}
       .gk-reels-head{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px}
       .gk-reels-title-wrap{display:flex;align-items:center;gap:10px}
       .gk-reels-icon{width:40px;height:40px;border-radius:14px;background:#0f2942;color:#ffd100;display:flex;align-items:center;justify-content:center;font-size:19px;box-shadow:0 4px 12px rgba(15,41,66,.18);flex-shrink:0}

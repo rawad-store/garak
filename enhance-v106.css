@@ -19,9 +19,7 @@
   --gk-ease: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-html.dark,
-body.dark,
-[data-theme="dark"] {
+html[data-theme="dark"] {
   --gk-surface: #111827;
   --gk-surface-2: #1E293B;
   --gk-border: rgba(255, 255, 255, 0.10);
@@ -231,8 +229,7 @@ header.gk-scrolled {
   gap: 8px;
   margin: 0;
 }
-html.dark .gka-title,
-body.dark .gka-title {
+html[data-theme="dark"] .gka-title {
   color: var(--gk-brand-gold);
 }
 .gka-badge {
@@ -246,8 +243,7 @@ body.dark .gka-title {
   background: var(--gk-brand-gold-soft);
   color: #7A5B00;
 }
-html.dark .gka-badge,
-body.dark .gka-badge {
+html[data-theme="dark"] .gka-badge {
   color: var(--gk-brand-gold);
 }
 
@@ -376,8 +372,7 @@ body.dark .gka-badge {
   overflow: hidden;
   position: relative;
 }
-html.dark .gka-track,
-body.dark .gka-track {
+html[data-theme="dark"] .gka-track {
   background: rgba(255, 255, 255, 0.08);
 }
 .gka-fill {
@@ -395,8 +390,7 @@ body.dark .gka-track {
   white-space: nowrap;
   font-variant-numeric: tabular-nums;
 }
-html.dark .gka-price,
-body.dark .gka-price {
+html[data-theme="dark"] .gka-price {
   color: var(--gk-brand-gold);
 }
 .gka-qty {

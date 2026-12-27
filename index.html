@@ -30,6 +30,9 @@
   <meta name="twitter:image" content="https://rawad-store.github.io/garak/og-garak.jpg">
   <link rel="manifest" href="manifest.json">
   <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+  <link rel="icon" href="favicon.ico" sizes="any">
+  <link rel="icon" type="image/png" sizes="32x32" href="favicon-32x32.png">
+  <link rel="shortcut icon" href="favicon.ico">
   <link rel="apple-touch-icon" sizes="192x192" href="icon-192.png">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
@@ -246,7 +249,7 @@
               <button data-prompt="عروض اليوم" class="ai-chip bg-zinc-950 hover:bg-zinc-800 text-[#FFD100] text-xs font-black px-4 py-2 rounded-full shadow-sm transition flex items-center justify-center gap-1.5">🔥 عروض اليوم الحصرية</button>
               <button data-prompt="صيدلية 24 ساعة" class="ai-chip bg-white/95 hover:bg-white text-zinc-900 text-xs font-bold px-3.5 py-2 rounded-full shadow-sm border border-black/5 transition whitespace-nowrap">💊 صيدلية 24 ساعة</button>
               <button data-prompt="كهربائي أو سباك" class="ai-chip bg-white/95 hover:bg-white text-zinc-900 text-xs font-bold px-3.5 py-2 rounded-full shadow-sm border border-black/5 transition whitespace-nowrap">🔧 حرفيون وصيانة</button>
-              <button data-prompt="السناجرة صفط الحنة" class="ai-chip bg-white/95 hover:bg-white text-zinc-900 text-xs font-bold px-3.5 py-2 rounded-full shadow-sm border border-black/5 transition whitespace-nowrap">📍 قرى الصوة</button>
+              <button data-prompt="السناجرة صفط الحنة" class="ai-chip bg-white/95 hover:bg-white text-zinc-900 text-xs font-bold px-3.5 py-2 rounded-full shadow-sm border border-black/5 transition whitespace-nowrap">📍 الصوة</button>
               <button data-prompt="ألبان ومستلزمات زراعية" class="ai-chip bg-white/95 hover:bg-white text-zinc-900 text-xs font-bold px-3.5 py-2 rounded-full shadow-sm border border-black/5 transition whitespace-nowrap">🥛 ألبان وزراعة</button>
             </div>
           </div>
@@ -931,6 +934,17 @@
                   <input id="edit-biz-hours" type="text" placeholder="مواعيد العمل" class="w-full rounded-xl border border-zinc-300 px-3 py-2 text-xs font-bold brand-focus" aria-label="تعديل مواعيد العمل">
                 </div>
                 <input id="edit-biz-address" type="text" placeholder="العنوان أو العلامة المميزة" class="w-full rounded-xl border border-zinc-300 px-3 py-2 text-xs font-bold brand-focus" aria-label="تعديل العنوان أو العلامة المميزة">
+                <div id="edit-hours-json-box" class="rounded-2xl border border-zinc-200 bg-zinc-50 p-3 space-y-2">
+                  <div class="flex items-center justify-between gap-2 flex-wrap">
+                    <span class="text-xs font-black text-zinc-800">🕒 مواعيد العمل التفصيلية (اختياري)</span>
+                    <button type="button" id="btn-edit-copy-hours-all" class="px-2.5 py-1.5 rounded-lg bg-[#0F2342] text-[#FFD100] text-xs font-bold min-h-[36px]">نسخ لكل الأيام</button>
+                  </div>
+                  <label class="flex items-center gap-2 text-xs font-bold text-zinc-700 cursor-pointer">
+                    <input id="edit-biz-24h" type="checkbox" class="w-4 h-4 accent-zinc-950">
+                    <span>مفتوح 24 ساعة</span>
+                  </label>
+                  <div id="edit-hours-days" class="space-y-1.5"></div>
+                </div>
                 <button type="submit" class="w-full border border-zinc-950 text-zinc-950 hover:bg-zinc-950 hover:text-[#FFD100] font-black py-2 rounded-xl text-xs transition">حفظ تحديثات النشاط</button>
               </form>
             </div>
@@ -997,6 +1011,14 @@
               <input id="reg-24h" type="checkbox" class="w-4 h-4 accent-zinc-950" aria-label="النشاط يعمل 24 ساعة">
               <span>متاح 24 ساعة / خدمة طوارئ</span>
             </label>
+            <div id="reg-hours-json-box" class="rounded-2xl border border-zinc-200 bg-zinc-50 p-3 space-y-2">
+              <div class="flex items-center justify-between gap-2 flex-wrap">
+                <span class="text-xs font-black text-zinc-800">🕒 مواعيد العمل التفصيلية (اختياري)</span>
+                <button type="button" id="btn-copy-hours-all" class="px-2.5 py-1.5 rounded-lg bg-[#0F2342] text-[#FFD100] text-xs font-bold min-h-[36px]">نسخ لكل الأيام</button>
+              </div>
+              <p class="text-[11px] text-zinc-500">تُحسب حالة «مفتوح / مقفول» بتوقيت القاهرة. اتركها فارغة إن لم ترغب بتحديدها.</p>
+              <div id="reg-hours-days" class="space-y-1.5"></div>
+            </div>
             <button type="submit" class="w-full bg-zinc-950 hover:bg-zinc-800 text-[#FFD100] font-black py-3 rounded-xl text-sm shadow">
               نشر النشاط في الدليل فوراً
             </button>
@@ -1953,12 +1975,11 @@
       }
 
       function normalizeWaPhone(raw) {
-        let p = String(raw || "").replace(/\D/g, "");
-        if (!p) return "";
-        if (p.startsWith("00")) p = p.slice(2);
-        if (p.startsWith("0")) p = "2" + p;
-        else if (!p.startsWith("20") && p.length === 10) p = "20" + p;
-        return p;
+        const m = { "٠":"0","١":"1","٢":"2","٣":"3","٤":"4","٥":"5","٦":"6","٧":"7","٨":"8","٩":"9" };
+        let p = String(raw || "").replace(/[٠-٩]/g, d => m[d]).replace(/\D/g, "");
+        if (p.startsWith("0020")) p = p.slice(3);
+        else if (p.startsWith("20") && p.length === 12) p = "0" + p.slice(2);
+        return /^01[0125]\d{8}$/.test(p) ? "2" + p : "";
       }
 
       function buildReqMessage(rec, listingName) {
@@ -2144,12 +2165,11 @@
       const GARAK_URL = "https://rawad-store.github.io/garak/";
       const escFn = typeof esc === "function" ? esc : (s => String(s || "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c])));
       const normPhone = raw => {
-        let p = String(raw || "").replace(/\D/g, "");
-        if (!p) return "";
-        if (p.startsWith("00")) p = p.slice(2);
-        if (p.startsWith("0")) p = "2" + p;
-        else if (!p.startsWith("20") && p.length === 10) p = "20" + p;
-        return p;
+        const m = { "٠":"0","١":"1","٢":"2","٣":"3","٤":"4","٥":"5","٦":"6","٧":"7","٨":"8","٩":"9" };
+        let p = String(raw || "").replace(/[٠-٩]/g, d => m[d]).replace(/\D/g, "");
+        if (p.startsWith("0020")) p = p.slice(3);
+        else if (p.startsWith("20") && p.length === 12) p = "0" + p.slice(2);
+        return /^01[0125]\d{8}$/.test(p) ? "2" + p : "";
       };
 
       // A) Directory Search -> One-Tap Bridge to "مين عنده؟" Targeted WhatsApp Dispatch
@@ -2199,7 +2219,7 @@
         const strip = document.getElementById("dlv-smart-strip");
         if (!strip || typeof couriersData === "undefined") return;
         const avail = (couriersData || [])
-          .filter(c => c && c.approved && !c.suspended && c.is_available && normPhone(c.phone))
+          .filter(c => c && c.approved && !c.suspended && c.is_available && String(c.phone || "").replace(/\D/g, "").length >= 5)
           .sort((a, b) => {
             const ta = (a.id_verified ? 100 : 0) + (Number(a.rating_avg || 0) * 10) + Math.min(20, Number(a.completed_orders || 0));
             const tb = (b.id_verified ? 100 : 0) + (Number(b.rating_avg || 0) * 10) + Math.min(20, Number(b.completed_orders || 0));
@@ -2229,14 +2249,22 @@
                 `أهلاً كابتن ${c.name || ""}،`,
                 `محتاج مندوب توصيل متاح الآن — رد عليّ بالتكلفة والوقت المتاح 🙏`
               ].join("\n");
-              const wa = `https://wa.me/${normPhone(c.phone)}?text=${encodeURIComponent(msg)}`;
+              const waMob = normPhone(c.phone);
+              const wa = waMob ? `https://wa.me/${waMob}?text=${encodeURIComponent(msg)}` : "";
+              const rawTel = String(c.phone || "").replace(/\D/g, "");
+              const telHref = rawTel.startsWith("0020") ? "+20" + rawTel.slice(4)
+                : (rawTel.startsWith("20") && rawTel.length >= 11 ? "+" + rawTel
+                : (rawTel.startsWith("0") && rawTel.length >= 9 ? "+20" + rawTel.slice(1) : rawTel));
               return `
               <div class="sx-dlv-item">
                 <div class="sx-dlv-info">
                   <p class="sx-dlv-name">${escFn(c.name || "مندوب")}</p>
                   <p class="sx-dlv-meta">${badge}${rating > 0 ? ` • ⭐ ${rating.toFixed(1)}` : ""}${done > 0 ? ` • ${done} طلب` : ""}</p>
                 </div>
-                <a href="${escFn(wa)}" target="_blank" rel="noopener noreferrer" class="sx-btn-wa">اطلب واتساب</a>
+                <div style="display:flex;gap:6px;align-items:center">
+                  ${wa ? `<a href="${escFn(wa)}" target="_blank" rel="noopener noreferrer" class="sx-btn-wa">اطلب واتساب</a>` : ""}
+                  <a href="tel:${escFn(telHref)}" class="sx-btn-wa" style="background:#0F2342;color:#FFD100">اتصال</a>
+                </div>
               </div>`;
             }).join("")}
           </div>`;

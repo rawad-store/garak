@@ -19,22 +19,54 @@
       "purpose": "any"
     },
     {
-      "src": "icon-192.png",
-      "sizes": "192x192",
-      "type": "image/png",
-      "purpose": "maskable"
-    },
-    {
       "src": "icon-512.png",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "any"
     },
     {
-      "src": "icon-512.png",
+      "src": "icon-maskable-512.png",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "maskable"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "اطلب توصيل",
+      "short_name": "التوصيل",
+      "description": "اطلب مندوب توصيل سريع في أبوحماد وكل قراها",
+      "url": "./#delivery",
+      "icons": [
+        {
+          "src": "icon-192.png",
+          "sizes": "192x192"
+        }
+      ]
+    },
+    {
+      "name": "مين عنده؟",
+      "short_name": "مين عنده؟",
+      "description": "اسأل أهل البلد عن أي منتج أو خدمة",
+      "url": "./#requests",
+      "icons": [
+        {
+          "src": "icon-192.png",
+          "sizes": "192x192"
+        }
+      ]
+    },
+    {
+      "name": "أسعار اليوم",
+      "short_name": "الأسعار",
+      "description": "تابع أسعار السلع اليومية وحاسبة السلة",
+      "url": "./#prices",
+      "icons": [
+        {
+          "src": "icon-192.png",
+          "sizes": "192x192"
+        }
+      ]
     }
   ]
 }

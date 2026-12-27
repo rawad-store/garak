@@ -88,15 +88,32 @@ const IMAGES = {
       return cleanDigits(phone).length >= 5;
     }
 
+    function isEgyptianMobile(phone) {
+      let c = cleanDigits(phone);
+      if (c.startsWith("0020")) c = c.slice(3);
+      else if (c.startsWith("20") && c.length === 12) c = "0" + c.slice(2);
+      return /^01[0125]\d{8}$/.test(c);
+    }
+
+    function telLink(phone) {
+      let c = cleanDigits(phone);
+      if (!c) return "";
+      if (c.startsWith("0020")) c = "+20" + c.slice(4);
+      else if (c.startsWith("20") && c.length >= 11) c = "+" + c;
+      else if (c.startsWith("0") && c.length >= 9) c = "+20" + c.slice(1);
+      return c;
+    }
+
     function supportsWhatsApp(phone) {
-      return cleanDigits(phone).length >= 10;
+      return isEgyptianMobile(phone);
     }
 
     function waLink(phone, text) {
-      const clean = cleanDigits(phone);
-      if (clean.length < 10) return "";
-      const intl = clean.startsWith("0") ? "2" + clean : clean;
-      return `https://wa.me/${intl}?text=${encodeURIComponent(text || "")}`;
+      if (!isEgyptianMobile(phone)) return "";
+      let c = cleanDigits(phone);
+      if (c.startsWith("0020")) c = c.slice(2);
+      else if (c.startsWith("0")) c = "2" + c;
+      return `https://wa.me/${c}?text=${encodeURIComponent(text || "")}`;
     }
 
 
@@ -609,9 +626,219 @@ const IMAGES = {
       return `منذ ${days} يوم`;
     }
 
-    function isLiveNow(l) {
+    const GARAK_WEEKDAYS = [
+      { key: "sat", label: "السبت" },
+      { key: "sun", label: "الأحد" },
+      { key: "mon", label: "الاثنين" },
+      { key: "tue", label: "الثلاثاء" },
+      { key: "wed", label: "الأربعاء" },
+      { key: "thu", label: "الخميس" },
+      { key: "fri", label: "الجمعة" }
+    ];
+
+    function getOpenStatus(l, now = new Date()) {
+      const h = l && (l.hours_json || (l.data && l.data.hours_json));
+      if (!h || typeof h !== "object") return "unknown";
+      if (h.is24h === true) return "open";
+      const days = h.days;
+      if (!days || typeof days !== "object") return "unknown";
+      let parts;
+      try {
+        parts = new Intl.DateTimeFormat("en-GB", {
+          timeZone: "Africa/Cairo", weekday: "short", hour: "2-digit", minute: "2-digit", hour12: false
+        }).formatToParts(now);
+      } catch (e) { return "unknown"; }
+      const map = Object.fromEntries(parts.map(p => [p.type, p.value]));
+      const dayKey = String(map.weekday || "").toLowerCase().slice(0, 3);
+      const prevOrder = { sat: "fri", sun: "sat", mon: "sun", tue: "mon", wed: "tue", thu: "wed", fri: "thu" };
+      const curMin = (Number(map.hour) % 24) * 60 + Number(map.minute);
+      const toMin = t => {
+        const m = /^(\d{1,2}):(\d{2})$/.exec(String(t || "").trim());
+        return m ? Number(m[1]) * 60 + Number(m[2]) : null;
+      };
+      const checkDay = (key, fromPrev) => {
+        const d = days[key];
+        if (!d || typeof d !== "object") return null;
+        if (d.closed === true) return false;
+        const slots = Array.isArray(d.slots) ? d.slots : [];
+        if (!slots.length) return null;
+        for (const s of slots) {
+          const a = toMin(s && s.from), b = toMin(s && s.to);
+          if (a === null || b === null) continue;
+          if (fromPrev) { if (b < a && curMin < b) return true; }
+          else {
+            if (a === b) return true;
+            if (b > a && curMin >= a && curMin < b) return true;
+            if (b < a && curMin >= a) return true;
+          }
+        }
+        return false;
+      };
+      const prev = checkDay(prevOrder[dayKey], true);
+      if (prev === true) return "open";
+      const cur = checkDay(dayKey, false);
+      if (cur === true) return "open";
+      if (cur === false) return "closed";
+      return "unknown";
+    }
+    window.getOpenStatus = getOpenStatus;
+
+    function isRecentlyActive(l) {
       if (!l || !l.lastActiveAt) return false;
       return (Date.now() - new Date(l.lastActiveAt).getTime()) <= 12 * 3600 * 1000;
+    }
+    window.isRecentlyActive = isRecentlyActive;
+
+    function isLiveNow(l) {
+      return isRecentlyActive(l);
+    }
+
+    function buildHoursEditor(boxId, chk24Id, copyBtnId) {
+      const box = document.getElementById(boxId);
+      if (!box || box.dataset.init) return;
+      box.dataset.init = "1";
+      box.innerHTML = GARAK_WEEKDAYS.map(d => `
+        <div class="flex items-center justify-between gap-2 text-xs bg-white rounded-xl border border-zinc-200 px-2.5 py-1.5 flex-wrap" data-hday="${d.key}">
+          <span class="font-bold text-zinc-800 w-14">${d.label}</span>
+          <label class="flex items-center gap-1 text-zinc-600 font-bold cursor-pointer">
+            <input type="checkbox" class="hday-closed accent-red-600"> مقفول
+          </label>
+          <div class="flex items-center gap-1">
+            <input type="time" class="hday-from rounded-lg border border-zinc-300 px-1.5 py-1 text-xs" aria-label="من ${d.label}">
+            <span>–</span>
+            <input type="time" class="hday-to rounded-lg border border-zinc-300 px-1.5 py-1 text-xs" aria-label="إلى ${d.label}">
+          </div>
+        </div>
+      `).join("");
+      box.querySelectorAll("[data-hday]").forEach(row => {
+        const chk = row.querySelector(".hday-closed");
+        const fIn = row.querySelector(".hday-from");
+        const tIn = row.querySelector(".hday-to");
+        chk.addEventListener("change", () => { fIn.disabled = tIn.disabled = chk.checked; });
+      });
+      const reg24 = document.getElementById(chk24Id);
+      if (reg24) reg24.addEventListener("change", () => {
+        box.style.opacity = reg24.checked ? ".45" : "1";
+        box.style.pointerEvents = reg24.checked ? "none" : "auto";
+      });
+      const copyBtn = document.getElementById(copyBtnId);
+      if (copyBtn) copyBtn.addEventListener("click", () => {
+        const first = box.querySelector('[data-hday="sat"]');
+        if (!first) return;
+        const cl = first.querySelector(".hday-closed").checked;
+        const fr = first.querySelector(".hday-from").value;
+        const to = first.querySelector(".hday-to").value;
+        box.querySelectorAll("[data-hday]").forEach(r => {
+          r.querySelector(".hday-closed").checked = cl;
+          r.querySelector(".hday-from").value = fr;
+          r.querySelector(".hday-to").value = to;
+          r.querySelector(".hday-from").disabled = r.querySelector(".hday-to").disabled = cl;
+        });
+        if (typeof showToast === "function") showToast("تم نسخ مواعيد السبت لكل الأيام ✓");
+      });
+    }
+
+    function fillHoursEditor(boxId, chk24Id, hoursJson, fallbackOpen24h) {
+      buildHoursEditor(boxId, chk24Id, boxId === "edit-hours-days" ? "btn-edit-copy-hours-all" : "btn-copy-hours-all");
+      const box = document.getElementById(boxId);
+      const chk24 = document.getElementById(chk24Id);
+      const is24 = !!(hoursJson?.is24h === true || (!hoursJson && fallbackOpen24h));
+      if (chk24) chk24.checked = is24;
+      if (!box) return;
+      box.style.opacity = is24 ? ".45" : "1";
+      box.style.pointerEvents = is24 ? "none" : "auto";
+      const days = (hoursJson && hoursJson.days) || {};
+      box.querySelectorAll("[data-hday]").forEach(r => {
+        const d = days[r.dataset.hday];
+        const chk = r.querySelector(".hday-closed");
+        const fIn = r.querySelector(".hday-from");
+        const tIn = r.querySelector(".hday-to");
+        if (d && d.closed === true) {
+          chk.checked = true; fIn.value = ""; tIn.value = ""; fIn.disabled = tIn.disabled = true;
+        } else if (d && Array.isArray(d.slots) && d.slots[0]) {
+          chk.checked = false; fIn.value = d.slots[0].from || ""; tIn.value = d.slots[0].to || ""; fIn.disabled = tIn.disabled = false;
+        } else {
+          chk.checked = false; fIn.value = ""; tIn.value = ""; fIn.disabled = tIn.disabled = false;
+        }
+      });
+    }
+
+    function readHoursEditor(boxId, chk24Id) {
+      const reg24 = document.getElementById(chk24Id);
+      if (reg24 && reg24.checked) return { is24h: true, days: {} };
+      const box = document.getElementById(boxId);
+      if (!box) return null;
+      const days = {};
+      let anySet = false;
+      box.querySelectorAll("[data-hday]").forEach(r => {
+        const k = r.dataset.hday;
+        const cl = r.querySelector(".hday-closed").checked;
+        const fr = r.querySelector(".hday-from").value;
+        const to = r.querySelector(".hday-to").value;
+        if (cl) { days[k] = { closed: true, slots: [] }; anySet = true; }
+        else if (fr && to) { days[k] = { closed: false, slots: [{ from: fr, to }] }; anySet = true; }
+      });
+      return anySet ? { is24h: false, days } : null;
+    }
+
+    function initRegHoursEditor() {
+      const box = document.getElementById("reg-hours-days");
+      if (!box || box.dataset.init) return;
+      box.dataset.init = "1";
+      box.innerHTML = GARAK_WEEKDAYS.map(d => `
+        <div class="flex items-center justify-between gap-2 text-xs bg-white rounded-xl border border-zinc-200 px-2.5 py-1.5 flex-wrap" data-hday="${d.key}">
+          <span class="font-bold text-zinc-800 w-14">${d.label}</span>
+          <label class="flex items-center gap-1 text-zinc-600 font-bold cursor-pointer">
+            <input type="checkbox" class="hday-closed accent-red-600"> مقفول
+          </label>
+          <div class="flex items-center gap-1">
+            <input type="time" class="hday-from rounded-lg border border-zinc-300 px-1.5 py-1 text-xs" aria-label="من ${d.label}">
+            <span>–</span>
+            <input type="time" class="hday-to rounded-lg border border-zinc-300 px-1.5 py-1 text-xs" aria-label="إلى ${d.label}">
+          </div>
+        </div>
+      `).join("");
+      box.querySelectorAll("[data-hday]").forEach(row => {
+        const chk = row.querySelector(".hday-closed");
+        const fIn = row.querySelector(".hday-from");
+        const tIn = row.querySelector(".hday-to");
+        chk.addEventListener("change", () => { fIn.disabled = tIn.disabled = chk.checked; });
+      });
+      const reg24 = document.getElementById("reg-24h");
+      if (reg24) reg24.addEventListener("change", () => { box.style.opacity = reg24.checked ? ".45" : "1"; box.style.pointerEvents = reg24.checked ? "none" : "auto"; });
+      const copyBtn = document.getElementById("btn-copy-hours-all");
+      if (copyBtn) copyBtn.addEventListener("click", () => {
+        const first = box.querySelector('[data-hday="sat"]');
+        if (!first) return;
+        const cl = first.querySelector(".hday-closed").checked;
+        const fr = first.querySelector(".hday-from").value;
+        const to = first.querySelector(".hday-to").value;
+        box.querySelectorAll("[data-hday]").forEach(r => {
+          r.querySelector(".hday-closed").checked = cl;
+          r.querySelector(".hday-from").value = fr;
+          r.querySelector(".hday-to").value = to;
+          r.querySelector(".hday-from").disabled = r.querySelector(".hday-to").disabled = cl;
+        });
+        if (typeof showToast === "function") showToast("تم نسخ مواعيد السبت لكل الأيام ✓");
+      });
+    }
+
+    function readRegHoursJson() {
+      const reg24 = document.getElementById("reg-24h");
+      if (reg24 && reg24.checked) return { is24h: true, days: {} };
+      const box = document.getElementById("reg-hours-days");
+      if (!box) return null;
+      const days = {};
+      let anySet = false;
+      box.querySelectorAll("[data-hday]").forEach(r => {
+        const k = r.dataset.hday;
+        const cl = r.querySelector(".hday-closed").checked;
+        const fr = r.querySelector(".hday-from").value;
+        const to = r.querySelector(".hday-to").value;
+        if (cl) { days[k] = { closed: true, slots: [] }; anySet = true; }
+        else if (fr && to) { days[k] = { closed: false, slots: [{ from: fr, to }] }; anySet = true; }
+      });
+      return anySet ? { is24h: false, days } : null;
     }
 
     function ensurePulseState() {
@@ -929,7 +1156,7 @@ const IMAGES = {
               <p class="font-black text-xs text-zinc-950 truncate">${esc(l.name.replace(" (تجريبي)", ""))}</p>
               <p class="text-xs font-bold text-zinc-500 truncate">${esc(l.village)} • ${esc(l.hours)}</p>
             </div>
-            ${wa ? `<a href="${esc(wa)}" target="_blank" rel="noopener noreferrer" class="ai-match-wa bg-emerald-600 text-white text-xs font-black px-2.5 py-1.5 rounded-lg shrink-0">واتساب</a>` : (hasValidPhone(l.phone) ? `<a href="tel:${esc(cleanDigits(l.phone))}" class="ai-match-wa bg-zinc-950 text-[#FFD100] text-xs font-black px-2.5 py-1.5 rounded-lg shrink-0">اتصال</a>` : "")}
+            ${wa ? `<a href="${esc(wa)}" target="_blank" rel="noopener noreferrer" class="ai-match-wa bg-emerald-600 text-white text-xs font-black px-2.5 py-1.5 rounded-lg shrink-0">واتساب</a>` : (hasValidPhone(l.phone) ? `<a href="tel:${esc(telLink(l.phone))}" class="ai-match-wa bg-zinc-950 text-[#FFD100] text-xs font-black px-2.5 py-1.5 rounded-lg shrink-0">اتصال</a>` : "")}
           </div>`;
         }).join("");
         const aiBadge = msg.source === "cloud"
@@ -1482,7 +1709,7 @@ const IMAGES = {
         if (favsOnly && !state.favorites.includes(l.id)) return false;
         if (selVillage !== "all" && l.village !== selVillage) return false;
         if (selCategory !== "الكل" && l.category !== selCategory) return false;
-        if (onlyLiveBtn && !(isLiveNow(l) || l.open24h)) return false;
+        if (onlyLiveBtn && !(getOpenStatus(l) === "open" || l.open24h)) return false;
         if ((aiOnly24h || only24hBtn) && !l.open24h) return false;
         if (aiOnlyOffers && !l.offer) return false;
         if (aiKeyword && scoreListingForQuery(l, aiKeyword) <= 0) return false;
@@ -1514,7 +1741,10 @@ const IMAGES = {
       document.getElementById("dir-results-count").textContent = `${filtered.length} نشاط متاح`;
       document.getElementById("btn-toggle-24h").classList.toggle("bg-emerald-50", only24hBtn);
       const liveBtn = document.getElementById("btn-toggle-live");
+      const hasKnownHours = (state.listings || []).some(l => l.active && (l.open24h || getOpenStatus(l) !== "unknown"));
       if (liveBtn) {
+        liveBtn.classList.toggle("hidden", !hasKnownHours);
+        if (!hasKnownHours && onlyLiveBtn) onlyLiveBtn = false;
         liveBtn.classList.toggle("bg-emerald-600", onlyLiveBtn);
         liveBtn.classList.toggle("text-white", onlyLiveBtn);
         liveBtn.classList.toggle("border-emerald-600", onlyLiveBtn);
@@ -1602,7 +1832,7 @@ const IMAGES = {
               <p class="font-black text-xs text-zinc-900 truncate">${esc(l.name)}</p>
               <p class="text-xs text-zinc-500 truncate">${esc(l.village)} • ${esc(l.address)}</p>
             </div>
-            ${hasValidPhone(l.phone) ? `<a href="tel:${esc(cleanDigits(l.phone))}" class="shrink-0 px-2.5 py-1.5 rounded-lg bg-[#0F2342] text-[#F6B21B] text-xs font-black" onclick="event.stopPropagation()">اتصال</a>` : ''}
+            ${hasValidPhone(l.phone) ? `<a href="tel:${esc(telLink(l.phone))}" class="shrink-0 px-2.5 py-1.5 rounded-lg bg-[#0F2342] text-[#F6B21B] text-xs font-black" onclick="event.stopPropagation()">اتصال</a>` : ''}
           </div>
         `).join("");
         govGrid.querySelectorAll(".gov-item-card").forEach(c => c.addEventListener("click", () => openDetail(c.dataset.id)));
@@ -1619,8 +1849,14 @@ const IMAGES = {
         const clicks = Number(l.clicks) || 0;
         const fav = `<button type="button" class="btn-fav gk-shop-fav" data-id="${esc(l.id)}" aria-label="حفظ في المفضلة" aria-pressed="${isFav}"><i data-lucide="heart" class="${isFav ? 'is-on' : ''}"></i></button>`;
         const facts = [
-          isLiveNow(l) ? '<span class="gk-chip is-open">متاح الآن</span>' : '',
-          l.open24h ? '<span class="gk-chip is-open">مفتوح 24 ساعة</span>' : '',
+          (() => {
+            const st = getOpenStatus(l);
+            if (l.hours_json?.is24h === true || l.open24h) return '<span class="gk-chip is-open">مفتوح 24 ساعة</span>';
+            if (st === "open") return '<span class="gk-chip is-open">مفتوح الآن</span>';
+            if (st === "closed") return '<span class="gk-chip is-closed" style="background:#fee2e2;color:#991b1b">مغلق الآن</span>';
+            if (isRecentlyActive(l)) return '<span class="gk-chip is-open">متاح الآن</span>';
+            return '';
+          })(),
           l.verified ? '<span class="gk-chip is-verified">موثق ✓</span>' : '',
           avg ? `<span class="gk-chip is-rating">★ ${avg.toFixed(1)}</span>` : '',
           clicks >= 60 ? '<span class="gk-chip is-hot">الأكثر طلباً</span>' : ''
@@ -1645,7 +1881,7 @@ const IMAGES = {
                 <span class="card-clicks-count">${clicks > 0 ? `<i data-lucide="message-circle" class="w-3.5 h-3.5"></i> ${clicks} تواصل مباشر` : ''}</span>
                 <div class="gk-shop-actions">
                   ${canWa ? `<a href="${esc(waHref)}" target="_blank" rel="noopener noreferrer" class="card-wa-btn" data-id="${esc(l.id)}"><i data-lucide="message-circle"></i> واتساب</a>` : ""}
-                  ${canCall ? `<a href="tel:${esc(cleanDigits(l.phone))}" class="card-call-btn ${canWa ? '' : 'is-wide'}" data-id="${esc(l.id)}" aria-label="اتصال مباشر"><i data-lucide="phone"></i>${canWa ? '' : ' اتصال'}</a>` : `<span class="gk-nophone">الهاتف غير متوفر</span>`}
+                  ${canCall ? `<a href="tel:${esc(telLink(l.phone))}" class="card-call-btn ${canWa ? '' : 'is-wide'}" data-id="${esc(l.id)}" aria-label="اتصال مباشر"><i data-lucide="phone"></i>${canWa ? '' : ' اتصال'}</a>` : `<span class="gk-nophone">الهاتف غير متوفر</span>`}
                   <button type="button" class="gk-shop-more">التفاصيل</button>
                 </div>
               </div>
@@ -1846,7 +2082,7 @@ const IMAGES = {
       wa.classList.toggle("hidden", !canWaDet);
       call.classList.toggle("hidden", !canCallDet);
       wa.href = canWaDet ? waLink(l.phone, `مرحباً، وصلت لكم عبر منصة ${state.settings.brandName || "جارك"} بخصوص: ${l.name}`) : "#";
-      call.href = canCallDet ? `tel:${cleanDigits(l.phone)}` : "#";
+      call.href = canCallDet ? `tel:${telLink(l.phone)}` : "#";
       wa.onclick = () => { l.clicks = (Number(l.clicks) || 0) + 1; if (window.GARAK_CLOUD?.bumpMetric) window.GARAK_CLOUD.bumpMetric(l.id, "click"); saveState(); document.getElementById("det-stat-clicks").textContent = l.clicks; };
       call.onclick = () => { l.clicks = (Number(l.clicks) || 0) + 1; if (window.GARAK_CLOUD?.bumpMetric) window.GARAK_CLOUD.bumpMetric(l.id, "click"); saveState(); document.getElementById("det-stat-clicks").textContent = l.clicks; };
 
@@ -1894,7 +2130,7 @@ const IMAGES = {
       if (statsBar) {
         const oldCheck = document.getElementById("live-checkin-wrap");
         if (oldCheck) oldCheck.remove();
-        const isLive = isLiveNow(l);
+        const isLive = isRecentlyActive(l);
         const canCheckIn = !!(window.GARAK_CLOUD?.enabled && (window.GARAK_CLOUD.isAdmin || (window.GARAK_CLOUD.user && l._owner === window.GARAK_CLOUD.user.id)));
         if (canCheckIn || isLive) {
           const wrap = document.createElement("div");
@@ -1987,6 +2223,7 @@ const IMAGES = {
       document.getElementById("edit-biz-phone").value = l.phone || "";
       document.getElementById("edit-biz-hours").value = l.hours || "";
       document.getElementById("edit-biz-address").value = l.address || "";
+      fillHoursEditor("edit-hours-days", "edit-biz-24h", l.hours_json, l.open24h);
 
       document.getElementById("prov-items-list").innerHTML = (l.items || []).map((it, idx) => {
         const pTxt = fmtItemPrice(it.price);
@@ -2615,6 +2852,8 @@ const IMAGES = {
       l.phone = document.getElementById("edit-biz-phone").value.trim();
       l.hours = document.getElementById("edit-biz-hours").value.trim();
       l.address = document.getElementById("edit-biz-address").value.trim();
+      l.hours_json = readHoursEditor("edit-hours-days", "edit-biz-24h");
+      l.open24h = !!(l.hours_json && l.hours_json.is24h === true);
       saveState(); renderProvider(); showToast("تم حفظ تحديثات النشاط ✓");
     });
 
@@ -2664,7 +2903,7 @@ const IMAGES = {
       const item = {
         id: `l-${Date.now()}`, name: document.getElementById("reg-name").value.trim(), category: cat, village: vill,
         address: document.getElementById("reg-address").value.trim(), phone: document.getElementById("reg-phone").value.trim(),
-        hours: document.getElementById("reg-hours").value.trim() || "يومياً", open24h: document.getElementById("reg-24h").checked,
+        hours: document.getElementById("reg-hours").value.trim() || "يومياً", open24h: document.getElementById("reg-24h").checked, hours_json: readRegHoursJson(),
         verified: false, plan: "مجاني", active: true, views: 1, clicks: 0,
         offer: document.getElementById("reg-offer").value.trim(), image: pendingRegPhoto || catImg(cat), items: [], reviews: []
       };
@@ -3172,7 +3411,7 @@ const IMAGES = {
             </div>
             <div class="flex flex-wrap gap-2 pt-2 border-t border-zinc-100">
               ${waHref ? `<a href="${esc(waHref)}" target="_blank" rel="noopener noreferrer" class="flex-1 text-center px-3 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-black transition">رد على واتساب</a>` : ''}
-              ${cleanPh ? `<a href="tel:${esc(cleanPh)}" class="px-3 py-2 rounded-xl bg-[#0F2342] text-[#F6B21B] text-xs font-black">اتصال</a>` : ''}
+              ${cleanPh ? `<a href="tel:${esc(telLink(cleanPh))}" class="px-3 py-2 rounded-xl bg-[#0F2342] text-[#F6B21B] text-xs font-black">اتصال</a>` : ''}
               ${(window.GARAK_CLOUD?.isAdmin || (window.GARAK_CLOUD?.user?.id && r.owner === window.GARAK_CLOUD.user.id)) ? `<button type="button" data-close-req="${esc(r.id)}" class="px-2.5 py-2 rounded-xl border border-zinc-200 hover:bg-zinc-100 text-xs font-bold text-zinc-600">تم ✓</button>` : ''}
             </div>
           </div>
@@ -3329,7 +3568,7 @@ const IMAGES = {
             })()}
             <div class="gk-cour-actions-primary">
               ${wa ? `<a href="${esc(wa)}" target="_blank" rel="noopener noreferrer" class="gk-cbtn gk-cbtn-wa">واتساب</a>` : ''}
-              <a href="tel:${esc(cleanDigits(c.phone))}" class="gk-cbtn gk-cbtn-call">اتصال</a>
+              <a href="tel:${esc(telLink(c.phone))}" class="gk-cbtn gk-cbtn-call">اتصال</a>
             </div>
             <div class="gk-cour-actions-secondary">
               <button type="button" data-pick-courier="${esc(c.id)}" class="gk-cbtn gk-cbtn-sub">اطلب منه</button>
@@ -4287,3 +4526,4 @@ const IMAGES = {
     bindProductStudio();
   }
 })();
+try { initRegHoursEditor(); buildHoursEditor("edit-hours-days", "edit-biz-24h", "btn-edit-copy-hours-all"); } catch (e) {}

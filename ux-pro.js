@@ -195,7 +195,15 @@
       const l = state.listings.find(x => String(x.id) === String(id));
       if (!l) return;
       haptic(18);
-      const tel = String(l.phone || "").replace(/\D/g, "");
+      const tel = typeof telLink === "function"
+        ? telLink(l.phone)
+        : (() => {
+            let c = String(l.phone || "").replace(/\D/g, "");
+            if (c.startsWith("0020")) c = "+20" + c.slice(4);
+            else if (c.startsWith("20") && c.length >= 11) c = "+" + c;
+            else if (c.startsWith("0") && c.length >= 9) c = "+20" + c.slice(1);
+            return c;
+          })();
       const wa = typeof waLink === "function" ? waLink(l.phone, `مرحباً، تواصلت معكم عبر منصة جارك بخصوص «${l.name}»`) : "";
       body.innerHTML = `
         <div class="gk-qsheet-head">
