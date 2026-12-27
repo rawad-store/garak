@@ -187,3 +187,56 @@ body .mob-btn,body .mob-btn span{font-size:11px!important;white-space:nowrap}
 #item-target{margin:0;padding:10px 12px;border-radius:10px;background:var(--brand-soft);color:var(--ink);font-size:13px;font-weight:700}
 .gk-add-look{padding:7px 14px;border-radius:99px;background:var(--brand);color:#0F2342;font-size:12px;font-weight:900}
 #item-lp-img[hidden]{display:none}
+
+
+/* === GARAK v137: Eye-catching "المزيد" action bar & crisp empty product thumb === */
+.gk-more-actions > summary {
+  background: linear-gradient(135deg, #eff6ff 0%, #dbeafe 100%) !important;
+  border: 1.5px solid #93c5fd !important;
+  color: #0b2559 !important;
+  box-shadow: 0 3px 10px rgba(22, 74, 138, 0.12);
+  font-weight: 900 !important;
+  transition: background .18s ease, transform .15s ease, box-shadow .18s ease;
+}
+.gk-more-actions > summary:active {
+  transform: scale(0.99);
+}
+.gk-more-actions[open] > summary {
+  background: linear-gradient(135deg, #dbeafe 0%, #bfdbfe 100%) !important;
+  border-color: #3b82f6 !important;
+}
+.gk-item-media.is-empty {
+  background: linear-gradient(135deg, #f8fafc 0%, #eef2f6 100%);
+  border: 1.5px dashed #cbd5e1;
+  color: #64748b;
+}
+.gk-item-media.is-empty svg {
+  width: 26px;
+  height: 26px;
+}
+html.dark .gk-more-actions > summary,
+body.dark .gk-more-actions > summary {
+  background: linear-gradient(135deg, #172554 0%, #1e3a8a 100%) !important;
+  border-color: #60a5fa !important;
+  color: #eff6ff !important;
+  box-shadow: 0 3px 12px rgba(0, 0, 0, 0.35);
+}
+html.dark .gk-more-actions[open] > summary,
+body.dark .gk-more-actions[open] > summary {
+  background: linear-gradient(135deg, #1e3a8a 0%, #1d4ed8 100%) !important;
+}
+html.dark .gk-item-media.is-empty,
+body.dark .gk-item-media.is-empty {
+  background: #1e293b;
+  border-color: #475569;
+  color: #94a3b8;
+}
+
+/* v139: أهداف لمس أوضح في الطلب، وتمييز العنوان الناقص */
+#det-items .gk-step button, #det-items .gk-add { min-width: 44px; min-height: 44px; }
+#gk-cart summary, #gk-cart-send { min-height: 48px; }
+#gk-cart fieldset label { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding-inline: 10px; }
+#gk-cart input[type="text"] { min-height: 44px; font-size: 16px; }
+#gk-cart input[aria-invalid="true"] { border: 2px solid #dc2626; }
+#gk-cart-clear { min-height: 40px; }
+#gk-cart-send { position: sticky; bottom: 0; z-index: 1; }

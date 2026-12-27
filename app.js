@@ -1715,7 +1715,7 @@ const IMAGES = {
             const pTxt = fmtItemPrice(it.price);
             const media = it.image
               ? `<button type="button" class="gk-item-media" aria-label="تكبير صورة ${esc(it.name)}"><img src="${esc(safeUrl(it.image))}" alt="${esc(it.name)}" loading="lazy" decoding="async" data-zoom-src="${esc(safeUrl(it.image))}" class="gk-item-zoom"></button>`
-              : (asGrid ? `<span class="gk-item-media is-empty" aria-hidden="true"><i data-lucide="${categoryLook(l.category).icon}"></i></span>` : "");
+              : ((asGrid || withPhotos > 0) ? `<span class="gk-item-media is-empty" aria-hidden="true"><i data-lucide="${categoryLook(l.category).icon}"></i></span>` : "");
             return `
           <article class="gk-item" data-i="${all.indexOf(it)}">
             ${media}

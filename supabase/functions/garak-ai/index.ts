@@ -64,9 +64,15 @@ let pricesCache: { lines: string[]; updatedAt: string; ts: number } | null = nul
 
 // Remove links and phone numbers typed inside user content (names, offers, deal titles) and model output
 const URL_RE = /(?:https?:\/\/|www\.)\S+|\b[a-z0-9-]+(?:\.[a-z0-9-]+)*\.(?:com|net|org|ly|me|io|co|xyz|info|app|link|site|top|online|gl|cc)\b(?:\/\S*)?/gi;
+const DATE_RE = /\b(?:\d{4}[-/]\d{1,2}[-/]\d{1,2}|\d{1,2}[-/]\d{1,2}[-/]\d{4})\b/g;
 const PHONE_RE = /\+?[0-9٠-٩](?:[ \t\-().]*[0-9٠-٩]){7,}/g;
 function redact(text: string): string {
-  return text.replace(URL_RE, "[رابط]").replace(PHONE_RE, "[رقم]");
+  const dates: string[] = [];
+  const shielded = text.replace(URL_RE, "[رابط]").replace(DATE_RE, (m) => {
+    dates.push(m);
+    return `\u0000D${dates.length - 1}\u0000`;
+  });
+  return shielded.replace(PHONE_RE, "[رقم]").replace(/\u0000D(\d+)\u0000/g, (_, i) => dates[Number(i)] || "");
 }
 function safeData(val: unknown, maxLen = 100): string {
   return cleanText(redact(String(val ?? "")), maxLen);

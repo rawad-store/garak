@@ -10,7 +10,7 @@
     const s = String(raw ?? "").trim()
       .replace(/[٠-٩]/g, d => "٠١٢٣٤٥٦٧٨٩".indexOf(d))
       .replace(/[,٬](?=\d{3}(\D|$))/g, "").replace("٫", ".");
-    const m = s.match(/^(\d+(?:\.\d+)?)\s*(?:ج\.?\s?م\.?|جنيه)?$/);
+    const m = s.match(/^(\d+(?:\.\d+)?)\s*(?:جنيها?|ج(?:\.?\s?م)?\.?)?$/);
     return m ? Number(m[1]) : null;
   }
   const keyOf = it => `${it.name}|${it.price}`;
@@ -95,9 +95,17 @@
       <a id="gk-cart-send" target="_blank" rel="noopener noreferrer">أرسل الطلب على واتساب</a>
       <button type="button" id="gk-cart-clear">إفراغ الطلب</button></div>`;
     document.querySelector("#modal-detail-card .gk-det-primary-bar").before(panel);
-    panel.addEventListener("input", paintPanel);
-    panel.querySelector("#gk-cart-clear").onclick = () => { delete carts[shop.id]; save(); paintItems(); paintPanel(); renderDetailItems(shop); };
-    panel.querySelector("#gk-cart-send").onclick = () => {
+    panel.addEventListener("input", e => { e.target.removeAttribute("aria-invalid"); paintPanel(); });
+    panel.querySelector("#gk-cart-clear").onclick = () => { delete carts[shop.id]; save(); renderDetailItems(shop); };
+    panel.querySelector("#gk-cart-send").onclick = e => {
+      const address = panel.querySelector("#gk-cart-address");
+      if (!address.hidden && !address.value.trim()) {
+        e.preventDefault();
+        address.setAttribute("aria-invalid", "true");
+        address.focus();
+        showToast("اكتب عنوان التوصيل أولاً");
+        return;
+      }
       shop.clicks = (Number(shop.clicks) || 0) + 1;
       window.GARAK_CLOUD?.bumpMetric?.(shop.id, "click");
       saveState(); renderDetailStats(shop);
