@@ -1378,6 +1378,48 @@ const IMAGES = {
       window.scrollTo({ top: 0, behavior: "smooth" });
     }
 
+    // ===== واجهة المحل: الهوية البصرية لكل قسم =====
+    // صور المخزون الافتراضية ليست صور المحل الحقيقي، فنعرض بدلها «يافطة» بلون القسم وأيقونته.
+    const STOCK_IMAGE_RE = new RegExp("(?:^|/)(?:" + Object.values(IMAGES).map(p => p.split("/").pop().replace(".", "\\.")).join("|") + ")$");
+    const CATEGORY_LOOKS = [
+      [/صيدل|عياد|طب/, "pill", "#0E7C66"],
+      [/مطاعم|مأكول/, "utensils", "#B4432C"],
+      [/سوبر|تموين|بقال/, "shopping-basket", "#1F6FB2"],
+      [/حرف|صيانة/, "wrench", "#4B5E7A"],
+      [/ألبان|زراع/, "sprout", "#4F7A28"],
+      [/مخبوز|حلوي/, "croissant", "#A8641A"],
+      [/ملابس/, "shirt", "#8A3D73"],
+      [/بناء|تشطيب/, "hammer", "#8C5A3C"],
+      [/مكتب|قرطاس|طباعة/, "book-open", "#5A4BA8"],
+      [/حكوم/, "landmark", "#3D4F66"]
+    ];
+    function categoryLook(category) {
+      const hit = CATEGORY_LOOKS.find(([re]) => re.test(category || ""));
+      return hit ? { icon: hit[1], color: hit[2] } : { icon: "store", color: "#164A8A" };
+    }
+    function shopPhoto(l) {
+      const src = safeUrl(l.image, "");
+      return src && !STOCK_IMAGE_RE.test(src) ? src : "";
+    }
+
+    const PAGE_SIZE = 12;
+    let dirLimit = PAGE_SIZE, dirFilterKey = "";
+    // تُخفى البطاقات الزائدة ولا تُحذف، فيبقى عدّاد النتائج والسكربتات الأخرى صحيحة
+    function paginateDirectory(grid) {
+      const cards = [...grid.querySelectorAll(".gk-shop")];
+      cards.forEach((c, i) => c.hidden = i >= dirLimit);
+      let more = document.getElementById("gk-load-more");
+      if (!more) {
+        more = document.createElement("button");
+        more.type = "button"; more.id = "gk-load-more";
+        grid.after(more);
+      }
+      const rest = cards.length - dirLimit;
+      more.hidden = rest <= 0;
+      more.textContent = `عرض المزيد (${rest} متبقٍ)`;
+      more.onclick = () => { const first = dirLimit; dirLimit += PAGE_SIZE; paginateDirectory(grid); cards[first]?.querySelector(".gk-shop-name")?.focus({ preventScroll: true }); };
+    }
+
     function renderDirectory() {
       const isSearchingNow = !!(
         (aiKeyword && aiKeyword.trim()) ||
@@ -1473,9 +1515,17 @@ const IMAGES = {
       const hList = document.getElementById("hero-stat-listings");
       const hViews = document.getElementById("hero-stat-views");
       if (hList) hList.textContent = state.listings.filter(x => x.active).length.toLocaleString("en-US");
-      if (hViews) hViews.textContent = state.listings.reduce((a, x) => a + (Number(x.views) || 0), 0).toLocaleString("en-US");
+      if (hViews) {
+        const total = state.listings.reduce((a, x) => a + (Number(x.views) || 0), 0);
+        hViews.textContent = total.toLocaleString("en-US");
+        hViews.parentElement.style.visibility = total ? "" : "hidden";
+      }
 
       const grid = document.getElementById("listings-grid");
+      const filterKey = [aiKeyword, selVillage, selCategory, sortMode, onlyLiveBtn, only24hBtn, favsOnly, aiOnly24h, aiOnlyOffers].join("|");
+      if (filterKey !== dirFilterKey) { dirFilterKey = filterKey; dirLimit = PAGE_SIZE; }
+      const oldMore = document.getElementById("gk-load-more");
+      if (oldMore) oldMore.hidden = true;
       const empty = document.getElementById("listings-empty");
       if (filtered.length === 0) {
         if (window.__garakCloudLoading && state.listings.length === 0) {
@@ -1547,44 +1597,44 @@ const IMAGES = {
       }
       grid.innerHTML = mainItems.map(l => {
         const isFav = state.favorites.includes(l.id);
-        const avg = avgRating(l) ? avgRating(l).toFixed(1) : "جديد";
-        const isPopular = l.clicks >= 60;
+        const avg = avgRating(l);
         const canCall = hasValidPhone(l.phone);
         const canWa = supportsWhatsApp(l.phone);
         const waHref = canWa ? waLink(l.phone, `مرحباً، وصلت لكم عبر منصة ${state.settings.brandName || "جارك"} بخصوص: ${l.name}`) : "";
+        const photo = shopPhoto(l);
+        const look = categoryLook(l.category);
+        const items = l.items || [];
+        const clicks = Number(l.clicks) || 0;
+        const fav = `<button type="button" class="btn-fav gk-shop-fav" data-id="${esc(l.id)}" aria-label="حفظ في المفضلة" aria-pressed="${isFav}"><i data-lucide="heart" class="${isFav ? 'is-on' : ''}"></i></button>`;
+        const facts = [
+          isLiveNow(l) ? '<span class="gk-chip is-open">متاح الآن</span>' : '',
+          l.open24h ? '<span class="gk-chip is-open">مفتوح 24 ساعة</span>' : '',
+          l.verified ? '<span class="gk-chip is-verified">موثق ✓</span>' : '',
+          avg ? `<span class="gk-chip is-rating">★ ${avg.toFixed(1)}</span>` : '',
+          clicks >= 60 ? '<span class="gk-chip is-hot">الأكثر طلباً</span>' : ''
+        ].join("");
         return `
-          <article class="listing-card bg-white rounded-3xl border ${l.plan !== 'مجاني' ? 'border-amber-300/90 ring-1 ring-amber-200/40' : 'border-zinc-200/90'} overflow-hidden shadow-sm card-lift flex flex-col cursor-pointer" data-id="${esc(l.id)}">
-            <div class="card-media relative bg-slate-900/[0.04] card-img-zoom overflow-hidden flex items-center justify-center">
-              <img src="${esc(safeUrl(l.image))}" alt="${esc(l.name)}" loading="lazy" decoding="async" class="w-full h-full object-contain">
-              <div class="absolute inset-0 bg-gradient-to-t from-black/45 via-transparent to-black/15 pointer-events-none"></div>
-              <div class="absolute top-3 right-3 flex gap-1.5 flex-wrap max-w-[78%]">
-                <span class="bg-white/95 backdrop-blur text-zinc-950 text-xs font-black px-2.5 py-0.5 rounded-full shadow-sm">${esc(l.village)}</span>
-                ${l.verified ? '<span class="bg-blue-600 text-white text-xs font-black px-2 py-0.5 rounded-full shadow-sm">موثق ✓</span>' : ''}
-                ${l.open24h ? '<span class="bg-emerald-600 text-white text-xs font-black px-2 py-0.5 rounded-full shadow-sm">24 ساعة</span>' : ''}
-              </div>
-              <button class="btn-fav absolute top-3 left-3 w-8 h-8 rounded-full bg-white/95 backdrop-blur shadow flex items-center justify-center hover:scale-105 transition" data-id="${esc(l.id)}" aria-label="حفظ في المفضلة">
-                <i data-lucide="heart" class="w-4 h-4 ${isFav ? 'text-rose-500 fill-rose-500' : 'text-zinc-600'}"></i>
-              </button>
-              <div class="absolute bottom-2.5 right-3 flex items-center gap-1.5">
-                ${isPopular ? '<span class="bg-[#FFD100] text-zinc-950 text-xs font-black px-2 py-0.5 rounded-md shadow-sm">الأكثر طلباً 🔥</span>' : ''}
-              </div>
-              <div class="absolute bottom-2.5 left-3 bg-zinc-950/90 backdrop-blur text-[#FFD100] text-xs font-black px-2.5 py-0.5 rounded-lg">★ ${avg}</div>
-            </div>
-            <div class="p-4 flex-1 flex flex-col justify-between gap-3">
-              <div class="space-y-1">
-                <h3 class="font-black text-base text-zinc-950 leading-snug">${esc(l.name)}</h3>
-                <p class="text-xs font-bold text-zinc-500">${esc(l.category)} • ${esc(l.hours)}</p>
-                ${l.offer ? `<p class="text-xs font-bold text-orange-900 bg-orange-50 border border-orange-200/70 rounded-xl px-2.5 py-1.5 mt-2 truncate">🔥 ${esc(l.offer)}</p>` : ''}
-              </div>
-              <div class="space-y-2.5 pt-2 border-t border-zinc-100">
-                <div class="flex items-center justify-between text-xs font-semibold text-slate-500">
-                  ${(Number(l.views) || 0) > 0 ? `<span class="inline-flex items-center gap-1"><i data-lucide="eye" class="w-3.5 h-3.5"></i> ${Number(l.views)} مشاهدة</span>` : ""}
-                  ${(Number(l.clicks) || 0) > 0 ? `<span class="card-clicks-count inline-flex items-center gap-1"><i data-lucide="message-circle" class="w-3.5 h-3.5"></i> ${Number(l.clicks)} تواصل مباشر</span>` : `<span class="card-clicks-count inline-flex items-center gap-1"></span>`}
+          <article class="listing-card gk-shop ${l.plan !== 'مجاني' ? 'is-featured' : ''}" data-id="${esc(l.id)}" style="--cat:${look.color}">
+            ${photo ? `<div class="card-media gk-shop-cover"><img src="${esc(photo)}" alt="${esc(l.name)}" loading="lazy" decoding="async">${fav}</div>` : ''}
+            <div class="gk-shop-body">
+              <div class="gk-shop-head">
+                ${photo ? '' : `<span class="gk-sign" aria-hidden="true"><i data-lucide="${look.icon}"></i></span>`}
+                <div class="gk-shop-title">
+                  <h3><button type="button" class="gk-shop-name">${esc(l.name)}</button></h3>
+                  <p>${esc(l.category)} · ${esc(l.village)}</p>
                 </div>
-                <div class="flex items-center gap-1.5">
-                  ${canWa ? `<a href="${esc(waHref)}" target="_blank" rel="noopener noreferrer" class="card-wa-btn flex-1 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-black py-2 rounded-xl flex items-center justify-center gap-1.5 transition" data-id="${esc(l.id)}"><i data-lucide="message-circle" class="w-3.5 h-3.5"></i> واتساب</a>` : ""}
-                  ${canCall ? `<a href="tel:${esc(cleanDigits(l.phone))}" class="card-call-btn ${canWa ? 'w-10' : 'flex-1 gap-1.5 text-xs font-black'} h-9 rounded-xl bg-zinc-950 hover:bg-zinc-800 text-[#FFD100] flex items-center justify-center transition" data-id="${esc(l.id)}" aria-label="اتصال مباشر"><i data-lucide="phone" class="w-3.5 h-3.5"></i>${canWa ? '' : ` اتصال (${esc(l.phone)})`}</a>` : `<span class="flex-1 h-9 rounded-xl bg-zinc-100 text-zinc-500 text-xs font-bold flex items-center justify-center">الهاتف غير متوفر</span>`}
-                  <button type="button" class="px-3 h-9 rounded-xl border border-zinc-200 bg-zinc-50 hover:bg-zinc-100 text-zinc-800 text-xs font-black transition">التفاصيل</button>
+                ${photo ? '' : fav}
+              </div>
+              ${facts ? `<div class="gk-chips">${facts}</div>` : ''}
+              ${!l.open24h && l.hours ? `<p class="gk-shop-hours"><i data-lucide="clock"></i><span>${esc(l.hours)}</span></p>` : ''}
+              ${l.offer ? `<p class="gk-offer">🔥 ${esc(l.offer)}</p>` : ''}
+              ${items.length ? `<ul class="gk-shop-menu">${items.slice(0, 2).map(it => `<li><span>${esc(it.name)}</span><b>${esc(fmtItemPrice(it.price))}</b></li>`).join("")}${items.length > 2 ? `<li class="is-more">و${items.length - 2} أصناف أخرى</li>` : ''}</ul>` : ''}
+              <div class="gk-shop-foot">
+                <span class="card-clicks-count">${clicks > 0 ? `<i data-lucide="message-circle" class="w-3.5 h-3.5"></i> ${clicks} تواصل مباشر` : ''}</span>
+                <div class="gk-shop-actions">
+                  ${canWa ? `<a href="${esc(waHref)}" target="_blank" rel="noopener noreferrer" class="card-wa-btn" data-id="${esc(l.id)}"><i data-lucide="message-circle"></i> واتساب</a>` : ""}
+                  ${canCall ? `<a href="tel:${esc(cleanDigits(l.phone))}" class="card-call-btn ${canWa ? '' : 'is-wide'}" data-id="${esc(l.id)}" aria-label="اتصال مباشر"><i data-lucide="phone"></i>${canWa ? '' : ' اتصال'}</a>` : `<span class="gk-nophone">الهاتف غير متوفر</span>`}
+                  <button type="button" class="gk-shop-more">التفاصيل</button>
                 </div>
               </div>
             </div>
@@ -1613,6 +1663,7 @@ const IMAGES = {
         }
       }));
       grid.querySelectorAll(".listing-card").forEach(c => c.addEventListener("click", () => openDetail(c.dataset.id)));
+      paginateDirectory(grid);
       lucide.createIcons();
     }
 
@@ -1646,28 +1697,54 @@ const IMAGES = {
 
     function renderDetailItems(l) {
       const q = detItemFilter.trim().toLowerCase();
-      const items = (l.items || []).filter(it => !q || `${it.name} ${it.desc || ""} ${it.price}`.toLowerCase().includes(q));
-      document.getElementById("det-items").innerHTML = items.length
+      const all = l.items || [];
+      const items = all.filter(it => !q || `${it.name} ${it.desc || ""} ${it.price}`.toLowerCase().includes(q));
+      const withPhotos = all.filter(it => it.image).length;
+      const asGrid = withPhotos >= 2 && withPhotos * 2 >= all.length;
+      const box = document.getElementById("det-items");
+      box.className = asGrid ? "gk-menu is-grid" : "gk-menu";
+      box.innerHTML = items.length
         ? items.map(it => {
             const pTxt = fmtItemPrice(it.price);
+            const media = it.image
+              ? `<button type="button" class="gk-item-media" aria-label="تكبير صورة ${esc(it.name)}"><img src="${esc(safeUrl(it.image))}" alt="${esc(it.name)}" loading="lazy" decoding="async" data-zoom-src="${esc(safeUrl(it.image))}" class="gk-item-zoom"></button>`
+              : (asGrid ? `<span class="gk-item-media is-empty" aria-hidden="true"><i data-lucide="${categoryLook(l.category).icon}"></i></span>` : "");
             return `
-          <div class="gk-det-item-card flex items-center gap-3 p-3 rounded-2xl border border-zinc-200 bg-white shadow-sm">
-            ${it.image ? `<img src="${esc(safeUrl(it.image))}" alt="${esc(it.name)}" loading="lazy" decoding="async" data-zoom-src="${esc(safeUrl(it.image))}" title="اضغط لتكبير الصورة" class="gk-item-zoom w-16 h-16 rounded-2xl object-cover shrink-0 border border-zinc-200 cursor-zoom-in">` : `<div class="w-16 h-16 rounded-2xl brand-soft-bg flex items-center justify-center shrink-0 text-amber-700 font-black text-lg">★</div>`}
-            <div class="flex-1 min-w-0 space-y-0.5">
-              <p class="font-black text-xs sm:text-sm text-zinc-950 leading-snug">${esc(it.name)}</p>
-              ${it.desc ? `<p class="text-[11px] text-zinc-500 leading-relaxed line-clamp-2">${esc(it.desc)}</p>` : ''}
-              <span class="gk-prod-price-pill mt-1">${esc(pTxt)}</span>
+          <article class="gk-item" data-i="${all.indexOf(it)}">
+            ${media}
+            <div class="gk-item-text">
+              <h5>${esc(it.name)}</h5>
+              ${it.desc ? `<p>${esc(it.desc)}</p>` : ''}
             </div>
-            ${supportsWhatsApp(l.phone) ? `<a href="${esc(waLink(l.phone, `مرحباً، أستفسر عبر ${state.settings.brandName || "جارك"} عن: ${it.name} (${pTxt}) لدى ${l.name}`))}" target="_blank" rel="noopener noreferrer" class="det-item-wa gk-prod-wa-pill shrink-0">واتساب</a>` : ""}
-          </div>`;
+            <div class="gk-item-buy">
+              <b class="gk-item-price">${esc(pTxt)}</b>
+              ${supportsWhatsApp(l.phone) ? `<a href="${esc(waLink(l.phone, `مرحباً، أستفسر عبر ${state.settings.brandName || "جارك"} عن: ${it.name} (${pTxt}) لدى ${l.name}`))}" target="_blank" rel="noopener noreferrer" class="det-item-wa" aria-label="اسأل عن ${esc(it.name)} على واتساب"><i data-lucide="message-circle"></i> اسأل</a>` : ""}
+            </div>
+          </article>`;
           }).join("")
-        : `<p class="text-xs text-zinc-400">لا توجد منتجات مطابقة — يمكنك التواصل مباشرة للاستفسار.</p>`;
-      document.querySelectorAll(".det-item-wa").forEach(a => a.addEventListener("click", () => { l.clicks += 1; saveState(); renderDirectory(); }));
-      document.querySelectorAll("#det-items .gk-item-zoom").forEach(img => img.addEventListener("click", () => {
-        const zm = document.getElementById("modal-img-zoom");
-        const zi = document.getElementById("img-zoom-target");
-        if (zm && zi) { zi.src = img.dataset.zoomSrc || img.src; zm.classList.remove("hidden"); }
+        : `<p class="gk-muted">${all.length ? "لا توجد أصناف بهذا الاسم. تواصل مع المحل للاستفسار." : "لم يضف صاحب النشاط أصنافه بعد. تواصل معه للاستفسار."}</p>`;
+      box.querySelectorAll(".det-item-wa").forEach(x => x.addEventListener("click", () => {
+        l.clicks = (Number(l.clicks) || 0) + 1;
+        if (window.GARAK_CLOUD?.bumpMetric) window.GARAK_CLOUD.bumpMetric(l.id, "click");
+        saveState();
+        renderDetailStats(l);
+        renderDirectory();
       }));
+      box.querySelectorAll(".gk-item-zoom").forEach(img => img.parentElement.addEventListener("click", () => {
+        const zm = document.getElementById("modal-img-zoom");
+        const zi = document.getElementById("zoom-img-target");
+        if (zm && zi) { zi.src = img.dataset.zoomSrc || img.src; zi.alt = img.alt; zm.classList.remove("hidden"); }
+      }));
+      window.GARAK_ORDER?.render(l);
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function renderDetailStats(l) {
+      const views = Number(l.views) || 0, clicks = Number(l.clicks) || 0;
+      document.getElementById("det-stat-views").textContent = views;
+      document.getElementById("det-stat-clicks").textContent = clicks;
+      document.getElementById("det-stat-views").parentElement.hidden = !views;
+      document.getElementById("det-stat-clicks").parentElement.hidden = !clicks;
     }
 
     const _lastViewBumpAt = {};
@@ -1693,24 +1770,31 @@ const IMAGES = {
       }
 
       const detImgEl = document.getElementById("det-img");
+      const photo = shopPhoto(l);
+      const look = categoryLook(l.category);
+      const hero = document.getElementById("det-hero");
+      hero.classList.toggle("has-photo", !!photo);
+      hero.style.setProperty("--cat", look.color);
+      document.getElementById("det-sign").innerHTML = `<i data-lucide="${look.icon}"></i>`;
       detImgEl.classList.remove("img-failed");
-      detImgEl.onerror = function() {
-        if (!this.src.endsWith("images/a5635623.webp")) {
-          this.onerror = null;
-          this.classList.remove("img-failed");
-          this.src = "images/a5635623.webp";
-        }
-      };
-      detImgEl.src = safeUrl(l.image);
+      detImgEl.onerror = function() { this.onerror = null; hero.classList.remove("has-photo"); };
+      if (photo) { detImgEl.src = photo; detImgEl.alt = l.name; }
+      else { detImgEl.removeAttribute("src"); detImgEl.alt = ""; }
       document.getElementById("det-name").textContent = l.name;
       document.getElementById("det-village").textContent = l.village;
       document.getElementById("det-verified").classList.toggle("hidden", !l.verified);
       document.getElementById("det-24h").classList.toggle("hidden", !l.open24h);
-      document.getElementById("det-meta").textContent = `${l.category} • ${l.address} • ${l.hours}`;
+      document.getElementById("det-meta").textContent = l.category;
+      document.getElementById("det-address").textContent = l.address || l.village;
+      document.getElementById("det-map").href = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent([l.name, l.address || l.village].filter(Boolean).join("، "))}`;
+      document.getElementById("det-hours").textContent = l.hours || "";
+      document.getElementById("det-hours-row").hidden = !l.hours;
 
-      document.getElementById("det-stat-views").textContent = l.views;
-      document.getElementById("det-stat-clicks").textContent = l.clicks;
-      document.getElementById("det-stat-rating").textContent = avgRating(l) ? `★ ${avgRating(l).toFixed(1)}` : "جديد";
+      renderDetailStats(l);
+      const rating = avgRating(l);
+      const ratingEl = document.getElementById("det-stat-rating");
+      ratingEl.textContent = rating ? `★ ${rating.toFixed(1)}` : "";
+      ratingEl.hidden = !rating;
 
       const offerBox = document.getElementById("det-offer-box");
       offerBox.classList.toggle("hidden", !l.offer);
@@ -1785,7 +1869,7 @@ const IMAGES = {
 
       const itemSearch = document.getElementById("det-item-search");
       itemSearch.value = "";
-      itemSearch.classList.toggle("hidden", l.items.length < 3);
+      itemSearch.classList.toggle("hidden", (l.items || []).length < 3);
       renderDetailItems(l);
 
       const shownReviews = l.reviews.filter(r => r.approved !== false);
@@ -1833,6 +1917,8 @@ const IMAGES = {
       }
       document.getElementById("modal-detail").classList.remove("hidden");
       lucide.createIcons();
+      // التمرير يُصفَّر بعد الإظهار، لأن العنصر المخفي يحتفظ بموضعه السابق
+      if (!isRefresh && !_wasSameOpen) document.getElementById("det-scroll").scrollTop = 0;
     }
 
     function renderProvider() {

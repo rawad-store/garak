@@ -46,6 +46,7 @@
 <link rel="stylesheet" href="theme.css">
 <link rel="stylesheet" href="enhance-v106.css">
 <link rel="stylesheet" href="mobile-v112.css">
+<link rel="stylesheet" href="store.css">
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
@@ -757,37 +758,6 @@
     </section>
 
     <section id="view-provider" class="hidden space-y-5 fade-in">
-      <div id="prov-smart-share" class="sx-prov-share">
-        <div class="sx-prov-info">
-          <p class="sx-prov-title">🚀 كبّر مبيعاتك وشارك رابطك مع جيرانك</p>
-          <p class="sx-prov-sub">أرسل رسالة جاهزة على واتساب لعملائك وجروبات منطقتك في ضغطة واحدة.</p>
-        </div>
-        <div class="sx-prov-actions">
-          <a id="sx-prov-wa" href="#" target="_blank" rel="noopener noreferrer" class="sx-btn-wa">مشاركة واتساب</a>
-          <button id="sx-prov-copy" type="button" class="sx-btn-copy">نسخ الرابط</button>
-          <a href="https://www.facebook.com/share/r/1AceusbtUf/" target="_blank" rel="noopener noreferrer" class="gk-vid-pill is-light">▶ شرح التسجيل بالفيديو</a>
-        </div>
-      </div>
-      <div id="gk-flash-form-wrap" class="gk-flash-form-card">
-        <h3>⚡ أنشئ عرض خاطف (لفترة محدودة)</h3>
-        <p class="gk-muted-note">مثالي لعروض آخر اليوم، المطاعم، المخابز، الخضار، أو تحريك البيع في أوقات الهدوء. يظهر فوراً في الرئيسية مع عدّاد تنازلي وزرار مشاركة واتساب.</p>
-        <form id="gk-flash-form" class="gk-flash-form-grid">
-          <select id="gk-flash-listing" class="full" aria-label="اختيار نشاطك للعرض الخاطف"></select>
-          <input id="gk-flash-biz" type="text" placeholder="اسم النشاط *" required aria-label="اسم النشاط صاحب العرض">
-          <input id="gk-flash-village" type="text" placeholder="القرية" aria-label="قرية النشاط صاحب العرض">
-          <input id="gk-flash-title" class="full" type="text" placeholder="نص العرض (مثال: خصم 20% الآن) *" required aria-label="نص العرض الخاطف">
-          <input id="gk-flash-phone" type="tel" placeholder="رقم واتساب" dir="ltr" aria-label="رقم واتساب للعرض الخاطف">
-          <select id="gk-flash-hours" aria-label="مدة صلاحية العرض الخاطف">
-            <option value="1">لمدة ساعة</option>
-            <option value="2" selected>لمدة ساعتين</option>
-            <option value="4">لمدة 4 ساعات</option>
-            <option value="6">لمدة 6 ساعات</option>
-            <option value="24">لمدة 24 ساعة</option>
-          </select>
-          <button type="submit" class="gk-flash-cta full">⚡ نشر العرض الخاطف الآن</button>
-        </form>
-        <div id="gk-flash-my-list" class="gk-flash-my-list"></div>
-      </div>
       <div class="bg-white rounded-3xl p-5 sm:p-6 border border-zinc-200 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
           <h2 class="text-xl sm:text-2xl font-black text-zinc-950">بوابة التجار ومقدمي الخدمات</h2>
@@ -1025,7 +995,38 @@
           </form>
         </div>
       </div>
-    </section>
+    <div id="gk-flash-form-wrap" class="gk-flash-form-card">
+        <h3>⚡ أنشئ عرض خاطف (لفترة محدودة)</h3>
+        <p class="gk-muted-note">مثالي لعروض آخر اليوم، المطاعم، المخابز، الخضار، أو تحريك البيع في أوقات الهدوء. يظهر فوراً في الرئيسية مع عدّاد تنازلي وزرار مشاركة واتساب.</p>
+        <form id="gk-flash-form" class="gk-flash-form-grid">
+          <select id="gk-flash-listing" class="full" aria-label="اختيار نشاطك للعرض الخاطف"></select>
+          <input id="gk-flash-biz" type="text" placeholder="اسم النشاط *" required aria-label="اسم النشاط صاحب العرض">
+          <input id="gk-flash-village" type="text" placeholder="القرية" aria-label="قرية النشاط صاحب العرض">
+          <input id="gk-flash-title" class="full" type="text" placeholder="نص العرض (مثال: خصم 20% الآن) *" required aria-label="نص العرض الخاطف">
+          <input id="gk-flash-phone" type="tel" placeholder="رقم واتساب" dir="ltr" aria-label="رقم واتساب للعرض الخاطف">
+          <select id="gk-flash-hours" aria-label="مدة صلاحية العرض الخاطف">
+            <option value="1">لمدة ساعة</option>
+            <option value="2" selected>لمدة ساعتين</option>
+            <option value="4">لمدة 4 ساعات</option>
+            <option value="6">لمدة 6 ساعات</option>
+            <option value="24">لمدة 24 ساعة</option>
+          </select>
+          <button type="submit" class="gk-flash-cta full">⚡ نشر العرض الخاطف الآن</button>
+        </form>
+        <div id="gk-flash-my-list" class="gk-flash-my-list"></div>
+      </div>
+      <div id="prov-smart-share" class="sx-prov-share">
+        <div class="sx-prov-info">
+          <p class="sx-prov-title">🚀 كبّر مبيعاتك وشارك رابطك مع جيرانك</p>
+          <p class="sx-prov-sub">أرسل رسالة جاهزة على واتساب لعملائك وجروبات منطقتك في ضغطة واحدة.</p>
+        </div>
+        <div class="sx-prov-actions">
+          <a id="sx-prov-wa" href="#" target="_blank" rel="noopener noreferrer" class="sx-btn-wa">مشاركة واتساب</a>
+          <button id="sx-prov-copy" type="button" class="sx-btn-copy">نسخ الرابط</button>
+          <a href="https://www.facebook.com/share/r/1AceusbtUf/" target="_blank" rel="noopener noreferrer" class="gk-vid-pill is-light">▶ شرح التسجيل بالفيديو</a>
+        </div>
+      </div>
+      </section>
 
     <!-- ==================== 3. ADMIN & REVENUE VIEW ==================== -->
     <section id="view-admin" class="hidden space-y-4 fade-in">
@@ -1320,7 +1321,7 @@
     </form>
   </div>
 
-  <div id="modal-detail" class="hidden fixed inset-0 z-50 modal-backdrop flex items-center justify-center p-2 sm:p-4">
+  <div id="modal-detail" role="dialog" aria-modal="true" aria-labelledby="det-name" class="hidden fixed inset-0 z-50 modal-backdrop flex items-center justify-center p-2 sm:p-4">
     <div id="modal-detail-card" class="bg-white rounded-3xl w-full max-w-2xl max-h-[90vh] flex flex-col overflow-hidden shadow-2xl modal-pop">
       <div id="det-topbar" class="shrink-0 flex items-center justify-between gap-2 px-3 py-2.5 bg-[#0F2342] border-b border-white/10 z-30">
         <button id="btn-share-detail" type="button" title="نسخ ومشاركة تفاصيل النشاط" class="px-3.5 h-10 rounded-full bg-white text-zinc-900 text-xs font-black flex items-center gap-1.5 shadow-sm hover:bg-amber-50 active:scale-95 transition">
@@ -1332,43 +1333,42 @@
           <i data-lucide="x" class="w-4 h-4"></i>
         </button>
       </div>
-      <div class="relative h-52 sm:h-68 bg-[#0F2342] shrink-0 flex items-center justify-center overflow-hidden">
-        <img id="det-img" src="images/a5635623.webp" alt="" title="اضغط لتكبير الصورة" class="w-full h-full object-contain cursor-zoom-in">
-        <div class="absolute bottom-0 inset-x-0 bg-gradient-to-t from-black/85 via-black/45 to-transparent p-4 text-white">
-          <div class="flex items-center gap-1.5 flex-wrap mb-1">
-            <span id="det-village" class="text-xs font-black bg-[#FFD100] text-zinc-950 px-2.5 py-0.5 rounded-full"></span>
-            <span id="det-verified" class="hidden text-xs font-bold bg-blue-500 text-white px-2 py-0.5 rounded-full">موثق ✓</span>
-            <span id="det-24h" class="hidden text-xs font-bold bg-emerald-500 text-white px-2 py-0.5 rounded-full">24 ساعة</span>
+      <div id="det-scroll" class="overflow-y-auto gk-det-scroll">
+        <header id="det-hero" class="gk-det-hero">
+          <img id="det-img" alt="" title="اضغط لتكبير الصورة">
+          <div class="gk-det-id">
+            <span id="det-sign" class="gk-sign" aria-hidden="true"></span>
+            <div class="gk-det-title">
+              <h3 id="det-name"></h3>
+              <p id="det-meta"></p>
+            </div>
           </div>
-          <h3 id="det-name" class="text-xl font-black"></h3>
-          <p id="det-meta" class="text-xs text-zinc-200"></p>
-        </div>
-      </div>
+        </header>
 
-      <div class="p-4 sm:p-5 overflow-y-auto flex-1 space-y-4">
-        <!-- Quick Trust Bar -->
-        <div id="det-stats-bar" class="grid grid-cols-3 gap-2 text-center">
-          <div class="bg-zinc-50 border border-zinc-200/70 rounded-xl py-2"><p id="det-stat-views" class="text-sm font-black text-zinc-950">0</p><p class="text-xs text-zinc-500 font-bold">مشاهدة</p></div>
-          <div class="bg-emerald-50/70 border border-emerald-200/70 rounded-xl py-2"><p id="det-stat-clicks" class="text-sm font-black text-emerald-700">0</p><p class="text-xs text-emerald-800 font-bold">تواصل مباشر</p></div>
-          <div class="bg-amber-50/70 border border-amber-200/70 rounded-xl py-2"><p id="det-stat-rating" class="text-sm font-black text-amber-700">جديد</p><p class="text-xs text-amber-800 font-bold">التقييم</p></div>
-        </div>
+        <div class="gk-det-body">
+          <div class="gk-chips">
+            <span id="det-village" class="gk-chip"></span>
+            <span id="det-24h" class="hidden gk-chip is-open">مفتوح 24 ساعة</span>
+            <span id="det-verified" class="hidden gk-chip is-verified">موثق ✓</span>
+            <span id="det-stat-rating" class="gk-chip is-rating" hidden></span>
+          </div>
 
-        <div id="det-offer-box" class="hidden bg-orange-50 border border-orange-200 text-orange-950 rounded-2xl p-3 text-xs font-bold leading-relaxed"></div>
-        <div id="det-claim-bar" class="hidden bg-amber-50/80 border border-amber-200 rounded-2xl p-3 flex flex-wrap items-center justify-between gap-2 text-xs">
-          <span id="det-source-text" class="text-amber-950 font-semibold"></span>
-          <button type="button" id="btn-det-claim-owner" class="px-3 py-1.5 rounded-lg bg-zinc-950 text-[#FFD100] font-black whitespace-nowrap">هل أنت المالك؟ سجّل دخولك ←</button>
-        </div>
+          <div class="gk-det-info">
+            <a id="det-map" href="#" target="_blank" rel="noopener noreferrer"><i data-lucide="map-pin"></i><span id="det-address"></span><em>الخريطة</em></a>
+            <p id="det-hours-row"><i data-lucide="clock"></i><span id="det-hours"></span></p>
+          </div>
 
-        <!-- Direct Contact Buttons (Primary Sticky Bar + Calm More Menu) -->
-        <div class="gk-det-primary-bar">
-          <a id="det-wa-btn" href="#" target="_blank" rel="noopener noreferrer" class="bg-emerald-600 hover:bg-emerald-700 text-white font-black py-2.5 rounded-xl text-xs sm:text-sm flex items-center justify-center gap-1.5 shadow-sm">
-            <i data-lucide="message-circle" class="w-4 h-4"></i> واتساب مباشر
-          </a>
-          <a id="det-call-btn" href="#" class="bg-zinc-950 hover:bg-zinc-800 text-[#FFD100] font-black py-2.5 rounded-xl text-xs sm:text-sm flex items-center justify-center gap-1.5 shadow-sm">
-            <i data-lucide="phone" class="w-4 h-4"></i> اتصال الآن
-          </a>
-        </div>
-        <details class="gk-more-actions">
+          <div id="det-offer-box" class="hidden gk-offer"></div>
+
+          <section class="gk-det-section">
+            <div class="gk-det-section-head">
+              <h4>المنتجات والخدمات</h4>
+              <input id="det-item-search" type="search" placeholder="ابحث في الأصناف" class="hidden brand-focus" aria-label="بحث داخل منتجات النشاط">
+            </div>
+            <div id="det-items" class="gk-menu"></div>
+          </section>
+
+          <details class="gk-more-actions">
           <summary>المزيد (توصيل • مشاركة • QR • لقيناها)</summary>
           <div class="gk-more-actions-body">
             <button id="det-delivery-btn" type="button" class="bg-amber-50 hover:bg-amber-100 border border-amber-300 text-amber-950 font-black py-2.5 rounded-xl text-xs sm:text-sm flex items-center justify-center gap-1.5 transition">
@@ -1383,19 +1383,10 @@
           </div>
         </details>
 
-        <div class="space-y-2.5">
-          <div class="flex items-center justify-between gap-2">
-            <h4 class="font-black text-sm text-zinc-950">المنتجات / الخدمات والأسعار</h4>
-            <input id="det-item-search" type="text" placeholder="ابحث داخل الأصناف..." class="hidden w-40 rounded-lg border border-zinc-300 px-2.5 py-1 text-xs font-bold brand-focus" aria-label="بحث داخل منتجات النشاط">
-          </div>
-          <div id="det-items" class="space-y-2"></div>
-        </div>
-
-        <!-- Reviews -->
-        <div class="border-t border-zinc-200 pt-4 space-y-3">
-          <h4 class="font-black text-sm text-zinc-950">تقييمات أهالي المنطقة</h4>
-          <div id="det-reviews" class="space-y-2"></div>
-          <form id="form-add-review" class="flex flex-col sm:flex-row gap-2 bg-zinc-50 p-3 rounded-2xl border border-zinc-200">
+          <section class="gk-det-section">
+            <h4>تقييمات أهالي المنطقة</h4>
+            <div id="det-reviews" class="space-y-2"></div>
+            <form id="form-add-review" class="flex flex-col sm:flex-row gap-2 bg-zinc-50 p-3 rounded-2xl border border-zinc-200">
             <select id="rev-stars" class="rounded-xl border border-zinc-300 px-2.5 py-2 text-xs font-bold bg-white" aria-label="تقييم النشاط بالنجوم">
               <option value="5">5 ★ ممتاز</option>
               <option value="4">4 ★ جيد جداً</option>
@@ -1405,8 +1396,28 @@
             <input id="rev-comment" type="text" required placeholder="اكتب تجربتك مع هذا المحل أو الخدمة..." class="flex-1 rounded-xl border border-zinc-300 px-3 py-2 text-xs brand-focus" aria-label="كتابة تجربتك مع هذا المحل">
             <button type="submit" class="keeta-yellow font-black px-4 py-2 rounded-xl text-xs shrink-0">إرسال</button>
           </form>
+          </section>
+
+          <div id="det-stats-bar" class="gk-det-stats">
+            <span><b id="det-stat-views">0</b> مشاهدة</span>
+            <span><b id="det-stat-clicks">0</b> تواصل مباشر</span>
+          </div>
+
+          <div id="det-claim-bar" class="hidden gk-claim">
+            <span id="det-source-text"></span>
+            <button type="button" id="btn-det-claim-owner">أنت المالك؟ سجّل دخولك</button>
+          </div>
         </div>
       </div>
+
+      <div class="gk-det-primary-bar">
+          <a id="det-wa-btn" href="#" target="_blank" rel="noopener noreferrer" class="bg-emerald-600 hover:bg-emerald-700 text-white font-black py-2.5 rounded-xl text-xs sm:text-sm flex items-center justify-center gap-1.5 shadow-sm">
+            <i data-lucide="message-circle" class="w-4 h-4"></i> واتساب مباشر
+          </a>
+          <a id="det-call-btn" href="#" class="bg-zinc-950 hover:bg-zinc-800 text-[#FFD100] font-black py-2.5 rounded-xl text-xs sm:text-sm flex items-center justify-center gap-1.5 shadow-sm">
+            <i data-lucide="phone" class="w-4 h-4"></i> اتصال الآن
+          </a>
+        </div>
     </div>
   </div>
 
@@ -2309,6 +2320,7 @@ ${GARAK_URL}`;
 <script src="./enhance-v106.js"></script>
 <script src="./mobile-v112.js"></script>
 <script src="./garak-builder.js"></script>
+<script src="./order.js"></script>
 <script>
   (function(){
     var f=document.getElementById("gk-prices-fold");

@@ -1,4 +1,4 @@
-const CACHE_NAME = "garak-pwa-v131";
+const CACHE_NAME = "garak-pwa-v134";
 const NETWORK_TIMEOUT_MS = 3000;
 const APP_SHELL = [
   "./",
@@ -22,6 +22,8 @@ const APP_SHELL = [
   "./enhance-v106.css",
   "./enhance-v106.js",
   "./mobile-v112.css",
+  "./store.css",
+  "./order.js",
   "./mobile-v112.js",
   "./garak-builder.js",
   "./images/a5635623.webp",
