@@ -43,7 +43,7 @@ const IMAGES = {
     };
     const DEFAULT_SETTINGS = {
       brandName: "جارك",
-      brandSub: "أبوحماد وكل قراها • 34 قرية",
+      brandSub: "جميع قرى مركز أبوحماد • الشرقية",
       heroTitle: "كل محلات وخدمات منطقتك في مكان واحد",
       bannerText: "بيانات حقيقية لمحلات وخدمات مركز أبوحماد وقراه من أدلة عامة رسمية • تواصل واتساب واتصال مباشر بدون عمولة",
       showBanner: true,
@@ -191,6 +191,9 @@ const IMAGES = {
               return true;
             });
             if (!Array.isArray(p.deletedSeedIds)) p.deletedSeedIds = [];
+            if (p.settings && typeof p.settings.brandSub === "string" && p.settings.brandSub.includes("قرى الصوة")) {
+              p.settings.brandSub = DEFAULT_SETTINGS.brandSub;
+            }
             return p;
           }
         }
@@ -900,7 +903,7 @@ const IMAGES = {
       if (aiChatHistory.length === 0) {
         aiChatHistory.push({
           role: "ai",
-          text: `أهلاً بك في مساعد **${state.settings.brandName || "جارك"} الذكي**! اسألني بأي طريقة عن محل، حرفي، صيدلية 24 ساعة، أو عروض اليوم في الصوة وأبوحماد.`,
+          text: `أهلاً بك في مساعد **${state.settings.brandName || "جارك"} الذكي**! اسألني بأي طريقة عن محل، حرفي، صيدلية 24 ساعة، أو عروض اليوم في مركز أبوحماد وجميع قراه.`,
           matches: []
         });
       }
@@ -1389,7 +1392,7 @@ const IMAGES = {
     // صور المخزون الافتراضية ليست صور المحل الحقيقي، فنعرض بدلها «يافطة» بلون القسم وأيقونته.
     const STOCK_IMAGE_RE = new RegExp("(?:^|/)(?:" + Object.values(IMAGES).map(p => p.split("/").pop().replace(".", "\\.")).join("|") + ")$");
     const CATEGORY_LOOKS = [
-      [/مكتب|قرطاس|طباعة/, "book-open", "#5A4BA8"],
+      [/مكتب|قرطاس|طباع|مطبعة/, "book-open", "#5A4BA8"],
       [/صيدل|عياد|طبي|مستشف|دكتور/, "pill", "#0E7C66"],
       [/مطاعم|مأكول/, "utensils", "#B4432C"],
       [/سوبر|تموين|بقال/, "shopping-basket", "#1F6FB2"],
@@ -2335,7 +2338,7 @@ const IMAGES = {
       const shareUrl = window.location.origin + window.location.pathname;
       const brand = state.settings.brandName || "جارك";
       const text = [
-        `✨ *${brand} | Garak* — دليل الصوة وأبوحماد`,
+        `✨ *${brand} | Garak* — دليل جميع قرى مركز أبوحماد • الشرقية`,
         ``,
         `🔎 دوّر على أي محل أو صنايعي`,
         `💬 كلّمه واتساب مباشرة *بدون عمولة*`,

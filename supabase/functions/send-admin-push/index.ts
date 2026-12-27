@@ -1,4 +1,4 @@
-// Supabase Edge Function (FREE Tier): send-admin-push (v131 — Moderated broadcast)
+// Supabase Edge Function (FREE Tier): send-admin-push (v143 — Smart merchant & community push routing)
 // Sends signed high-urgency Web Push notifications to:
 //   - Admins: every new submission that needs attention or review
 //   - Owners: status / approval updates on their own submissions
@@ -79,6 +79,25 @@ Deno.serve(async (req) => {
   async function getAdminIds(): Promise<string[]> {
     const { data } = await supabase.from("admins").select("uid");
     return (data || []).map((a: { uid?: string }) => String(a.uid || "")).filter(Boolean);
+  }
+
+  async function getMerchantOwnerIds(): Promise<string[]> {
+    const ids = new Set<string>();
+    for (let from = 0; ; from += 1000) {
+      const { data, error } = await supabase
+        .from("listings")
+        .select("owner")
+        .eq("approved", true)
+        .not("owner", "is", null)
+        .order("id")
+        .range(from, from + 999);
+      if (error || !data || !data.length) break;
+      for (const row of data as { owner?: string }[]) {
+        if (row.owner) ids.add(String(row.owner));
+      }
+      if (data.length < 1000) break;
+    }
+    return [...ids];
   }
 
   const jobs: PushJob[] = [];
@@ -163,10 +182,54 @@ Deno.serve(async (req) => {
           detail: join(rec.item, rec.shop, rec.village)
         }
       }[table as "requests" | "flash_deals" | "found_sightings"];
-      if (byAdmin) {
+      let canBroadcast = byAdmin;
+      let isApprovedMerchant = false;
+      if (!canBroadcast && table === "flash_deals" && publisher && rec.listing_id) {
+        const { data: shop } = await supabase
+          .from("listings")
+          .select("owner,approved")
+          .eq("id", String(rec.listing_id))
+          .maybeSingle();
+        if (shop && shop.approved === true && String(shop.owner || "") === publisher) {
+          canBroadcast = true;
+          isApprovedMerchant = true;
+        }
+      } else if (!canBroadcast && table === "found_sightings" && publisher) {
+        const { data: anyShop } = await supabase
+          .from("listings")
+          .select("id")
+          .eq("owner", publisher)
+          .eq("approved", true)
+          .limit(1);
+        if (anyShop && anyShop.length > 0) {
+          canBroadcast = true;
+          isApprovedMerchant = true;
+        }
+      }
+      if (canBroadcast) {
         jobs.push({ ownerIds: [], broadcast: true, exclude: publisher, title: view.pub, body: view.body, tag: `garak-bc-${table}-${recId}` });
+        if (isApprovedMerchant && adminIds.length) {
+          const admTitle = table === "flash_deals"
+            ? "⚡ تم بث عرض خاطف من نشاط معتمد"
+            : "📍 تم بث «لقيناها» من نشاط معتمد";
+          jobs.push({ ownerIds: adminIds, title: admTitle, body: view.detail, tag: `garak-adm-${table}-${recId}` });
+        }
       } else {
         jobs.push({ ownerIds: adminIds, title: view.review, body: view.detail, tag: `garak-adm-${table}-${recId}` });
+        if (table === "requests") {
+          // Notify verified local merchants directly (no customer phone in push payload).
+          const merchants = (await getMerchantOwnerIds()).filter(
+            (id) => id !== publisher && !adminIds.includes(id)
+          );
+          if (merchants.length) {
+            jobs.push({
+              ownerIds: merchants,
+              title: "📣 طلب «مين عنده؟» من جارك!",
+              body: view.body,
+              tag: `garak-merch-req-${recId}`
+            });
+          }
+        }
       }
     } else if (table === "daily_prices") {
       // Only admins can write this table (RLS), so it is safe to broadcast.
@@ -230,12 +293,22 @@ Deno.serve(async (req) => {
     } else if (table === "listings") {
       const owner = rec.owner ? String(rec.owner) : "";
       const ldata = (rec.data || {}) as Record<string, unknown>;
-      if (owner && oldRec.approved !== true && rec.approved === true) {
+      if (oldRec.approved !== true && rec.approved === true) {
+        if (owner) {
+          jobs.push({
+            ownerIds: [owner],
+            title: "🎉 تم اعتماد ونشر نشاطك على جارك",
+            body: `${ldata.name || "نشاطك"} ظاهر الآن لجميع أهل البلد.`,
+            tag: `garak-list-ok-${recId}`
+          });
+        }
         jobs.push({
-          ownerIds: [owner],
-          title: "🎉 تم اعتماد ونشر نشاطك على جارك",
-          body: `${ldata.name || "نشاطك"} ظاهر الآن لجميع أهل البلد.`,
-          tag: `garak-list-ok-${recId}`
+          ownerIds: [],
+          broadcast: true,
+          exclude: owner || undefined,
+          title: "🏪 نشاط جديد انضم إلى جارك!",
+          body: join(ldata.name || "نشاط جديد", ldata.category, ldata.village),
+          tag: `garak-bc-listing-${recId}`
         });
       }
     } else if (table === "requests") {
