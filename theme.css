@@ -2262,7 +2262,7 @@ html[data-theme="dark"] .gk-vid-card {
 .gk-qr-biz-name { margin: 0; font-size: 17px; font-weight: 900; color: #0f2342; }
 .gk-qr-biz-meta { margin: 3px 0 0; font-size: 12px; font-weight: 700; color: #475569; }
 .gk-qr-biz-phone { margin: 4px 0 0; font-size: 13px; font-weight: 900; color: #059669; }
-.gk-qr-url { margin-top: 8px; font-size: 10px; color: #64748b; word-break: break-all; }
+.gk-qr-url { margin-top: 10px; font-size: 13px; font-weight: 800; color: #0f2342; word-break: break-all; line-height: 1.45; }
 .gk-qr-actions { display: flex; gap: 8px; margin-top: 10px; }
 
 /* Dark mode overrides */
@@ -2530,7 +2530,7 @@ html[data-theme="dark"] .gk-qr-btn {
   border: 1px solid transparent;
   min-height: 42px;
 }
-.gk-fn-btn.is-ok { background: #10b981; color: #ffffff; }
+.gk-fn-btn.is-ok { background: #047857; color: #ffffff; }
 .gk-fn-btn.is-out { background: #fef2f2; color: #b91c1c; border-color: #fecaca; }
 .gk-fn-btn.is-ask { background: #f59e0b; color: #0f2342; }
 .gk-fn-btn.is-wa { background: #0f2342; color: #fde68a; }

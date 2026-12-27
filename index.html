@@ -1956,7 +1956,12 @@
       // Show automatically once on first visit
       let seen = false;
       try { seen = !!localStorage.getItem(KEY); } catch (e) {}
-      if (!seen) setTimeout(() => openGuide(0), 500);
+      let hasDeepLink = false;
+      try {
+        const sp = new URLSearchParams(window.location.search);
+        hasDeepLink = sp.has("id") || sp.has("f");
+      } catch (e) {}
+      if (!seen && !hasDeepLink) setTimeout(() => openGuide(0), 500);
     })();
   </script>
 
@@ -2334,18 +2339,31 @@ ${GARAK_URL}`;
         const params = new URLSearchParams(window.location.search);
         const targetId = params.get("id");
         if (!targetId) return;
+        let opened = false;
+        const tryOpen = () => {
+          if (opened) return true;
+          const hit = typeof state !== "undefined" && Array.isArray(state.listings)
+            ? state.listings.find(x => String(x.id).toLowerCase() === targetId.toLowerCase())
+            : null;
+          if (hit && typeof openDetail === "function") {
+            opened = true;
+            clearInterval(timer);
+            window.removeEventListener("garak:listings-ready", tryOpen);
+            openDetail(hit.id);
+            return true;
+          }
+          return false;
+        };
         let tries = 0;
         const timer = setInterval(() => {
           tries++;
-          const exists = typeof state !== "undefined" && Array.isArray(state.listings)
-            && state.listings.some(x => String(x.id) === targetId);
-          if (exists && typeof openDetail === "function") {
+          if (tryOpen() || tries >= 60) {
             clearInterval(timer);
-            openDetail(targetId);
-          } else if (tries >= 24) {
-            clearInterval(timer);
+            if (!opened) window.removeEventListener("garak:listings-ready", tryOpen);
           }
         }, 350);
+        window.addEventListener("garak:listings-ready", tryOpen);
+        tryOpen();
       } catch (e) {}
     })();
   </script>

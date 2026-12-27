@@ -504,6 +504,7 @@
   if (typeof updateNotifBadges === "function") updateNotifBadges();
   refreshGlobalCounters();
   renderDirectory(); populateDropdowns();
+  try { window.dispatchEvent(new Event("garak:listings-ready")); } catch (e) {}
   if (typeof renderLiveTicker === "function") renderLiveTicker();
   lucide.createIcons();
   queue = queue.then(push);
