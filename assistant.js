@@ -43,7 +43,8 @@
   function answer(query, data, memory = {}) {
     const q = norm(query), t = tokens(query);
     const listings = (data.listings || []).filter(l => l && l.active !== false);
-    const isOpen = data.isOpen || (l => !!l.open24h);
+    const _baseOpen = data.isOpen || (l => !!l.open24h);
+    const isOpen = l => !!l.open24h || /(24|٢٤)\s*ساع/.test(String(l && l.hours || "")) || _baseOpen(l);
     const rx = r => r.test(q);
 
     if (rx(/تسريب (ال)?غاز|ريحه (ال)?غاز/)) return out("**اخرج من المكان فوراً.** متشغلش ولا تطفي أي مفتاح كهربا ومتولعش نار. لو المحبس في طريقك اقفله وافتح الشبابيك.\nطوارئ الغاز **129** — المطافي **180**");

@@ -146,3 +146,77 @@ html[data-theme="dark"] main button.bg-\[\#0F2342\]{background:var(--brand)!impo
   line-height: 1.25 !important;
   text-align: center !important;
 }
+
+/* v148: لمبات تنبيه مضيئة على شريط التنقل (مين عنده؟ / التوصيل / الإدارة / نبض البلد) */
+.mode-btn[data-live],
+.pb-nav-btn[data-live] { position: relative !important; overflow: visible !important; }
+.mode-btn .gk-nav-dot,
+.pb-nav-btn .gk-nav-dot {
+  position: absolute;
+  top: 5px;
+  inset-inline-end: 8px;
+  width: 9px;
+  height: 9px;
+  border-radius: 999px;
+  border: 1.5px solid #fff;
+  pointer-events: none;
+  z-index: 5;
+}
+.gk-nav-dot.is-amber { background: #f59e0b; box-shadow: 0 0 0 0 rgba(245,158,11,.7); animation: gkDotPulseAmber 1.6s infinite; }
+.gk-nav-dot.is-green { background: #10b981; box-shadow: 0 0 0 0 rgba(16,185,129,.7); animation: gkDotPulseGreen 1.8s infinite; }
+.gk-nav-dot.is-red   { background: #ef4444; box-shadow: 0 0 0 0 rgba(239,68,68,.75); animation: gkDotPulseRed 1.3s infinite; }
+.gk-nav-dot.is-gold  { background: #eab308; box-shadow: 0 0 0 0 rgba(234,179,8,.7); animation: gkDotPulseAmber 2s infinite; }
+@keyframes gkDotPulseAmber { 0%{box-shadow:0 0 0 0 rgba(245,158,11,.65)} 70%{box-shadow:0 0 0 7px rgba(245,158,11,0)} 100%{box-shadow:0 0 0 0 rgba(245,158,11,0)} }
+@keyframes gkDotPulseGreen { 0%{box-shadow:0 0 0 0 rgba(16,185,129,.65)} 70%{box-shadow:0 0 0 7px rgba(16,185,129,0)} 100%{box-shadow:0 0 0 0 rgba(16,185,129,0)} }
+@keyframes gkDotPulseRed   { 0%{box-shadow:0 0 0 0 rgba(239,68,68,.75)}  70%{box-shadow:0 0 0 7px rgba(239,68,68,0)}  100%{box-shadow:0 0 0 0 rgba(239,68,68,0)} }
+@media (prefers-reduced-motion: reduce) { .gk-nav-dot { animation: none !important; } }
+
+/* v149: توحيد بطاقة بوابة التجار ومقدمي الخدمات بهوية اللافتة الكحلية («مين عنده؟») */
+.gk-prov-hero {
+  position: relative;
+  border-radius: 22px;
+  padding: 22px 18px;
+  background: linear-gradient(165deg, #1d5aa0, var(--sign, #0f3d7a) 48%, var(--sign-deep, #0b2447));
+  box-shadow: inset 0 0 0 3px var(--sign-deep, #0b2447), inset 0 0 0 5px #f4f7fb, 0 12px 24px -16px rgba(8, 30, 60, 0.75);
+  overflow: hidden;
+}
+.gk-prov-hero::before {
+  content: "";
+  position: absolute;
+  inset: 9px;
+  pointer-events: none;
+  --s: radial-gradient(circle, #fff 0 1px, #9fb0c6 1.5px 3px, transparent 3.5px);
+  background: var(--s) top left, var(--s) top right, var(--s) bottom left, var(--s) bottom right;
+  background-size: 8px 8px;
+  background-repeat: no-repeat;
+}
+.gk-prov-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 5px 12px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.14);
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  color: #f8fafc;
+  font-size: 12px;
+  font-weight: 800;
+}
+.gk-prov-hero .gk-vid-pill.is-glass {
+  background: rgba(255, 255, 255, 0.12);
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  color: #fff;
+  font-size: 12px;
+  font-weight: 800;
+  padding: 8px 14px;
+  border-radius: 999px;
+  min-height: 38px;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+.gk-prov-hero .gk-vid-pill.is-glass:hover { background: rgba(255, 255, 255, 0.22); }
+@media (max-width: 420px) {
+  .gk-prov-hero { padding: 18px 14px; }
+  .gk-prov-hero .gk-vid-pill.is-glass { width: 100%; justify-content: center; }
+}

@@ -516,7 +516,8 @@ const IMAGES = {
             <strong class="text-amber-950">⚡ تنبيهات الإدارة الحية (${pend.total})</strong>
             ${canNotif && perm !== "granted" ? `<button type="button" id="btn-enable-sys-notif" class="px-2.5 py-1 rounded-lg bg-[#0F2342] text-[#F6B21B] font-black">🔔 تفعيل تنبيهات الهاتف</button>` : (perm === "granted" ? `<button type="button" id="btn-sync-webpush" class="text-emerald-700 font-black underline">✓ مفعّلة (تحديث الاشتراك)</button>` : "")}
           </div>
-          <div class="grid grid-cols-3 gap-1.5 text-center font-black">
+          <div class="grid grid-cols-4 gap-1.5 text-center font-black">
+            <button type="button" data-notif-jump="listings" class="rounded-xl bg-white border border-amber-200 py-2 px-1 text-zinc-900">أنشطة<br><span class="text-sm text-emerald-700">${pend.pendList || 0}</span></button>
             <button type="button" data-notif-jump="orders" class="rounded-xl bg-white border border-amber-200 py-2 px-1 text-zinc-900">طلبات<br><span class="text-sm text-[#164A8A]">${pend.openOrd}</span></button>
             <button type="button" data-notif-jump="couriers" class="rounded-xl bg-white border border-amber-200 py-2 px-1 text-zinc-900">مندوبون<br><span class="text-sm text-amber-700">${pend.pendCour}</span></button>
             <button type="button" data-notif-jump="reviews" class="rounded-xl bg-white border border-amber-200 py-2 px-1 text-zinc-900">تقييمات<br><span class="text-sm text-red-600">${pend.pendRev}</span></button>
@@ -2541,15 +2542,15 @@ const IMAGES = {
     });
 
     document.getElementById("prov-tab-manage").addEventListener("click", () => {
-      document.getElementById("prov-tab-manage").className = "px-3 py-2 rounded-xl text-xs sm:text-sm font-bold bg-zinc-950 text-[#FFD100] whitespace-nowrap";
-      document.getElementById("prov-tab-register").className = "px-3 py-2 rounded-xl text-xs sm:text-sm font-bold text-zinc-700 whitespace-nowrap";
+      document.getElementById("prov-tab-manage").className = "px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-black bg-[#FFD100] text-[#0F2342] whitespace-nowrap transition";
+      document.getElementById("prov-tab-register").className = "px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-black text-white hover:bg-white/10 whitespace-nowrap transition";
       document.getElementById("prov-panel-manage").classList.remove("hidden");
       document.getElementById("prov-panel-register").classList.add("hidden");
       renderProvider();
     });
     document.getElementById("prov-tab-register").addEventListener("click", () => {
-      document.getElementById("prov-tab-register").className = "px-3 py-2 rounded-xl text-xs sm:text-sm font-bold bg-zinc-950 text-[#FFD100] whitespace-nowrap";
-      document.getElementById("prov-tab-manage").className = "px-3 py-2 rounded-xl text-xs sm:text-sm font-bold text-zinc-700 whitespace-nowrap";
+      document.getElementById("prov-tab-register").className = "px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-black bg-[#FFD100] text-[#0F2342] whitespace-nowrap transition";
+      document.getElementById("prov-tab-manage").className = "px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-black text-white hover:bg-white/10 whitespace-nowrap transition";
       document.getElementById("prov-panel-register").classList.remove("hidden");
       document.getElementById("prov-panel-manage").classList.add("hidden");
     });

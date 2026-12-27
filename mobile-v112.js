@@ -239,3 +239,54 @@
   syncLamps();
   setInterval(syncLamps, 2000);
 })();
+
+/* v148: تحديث لمبات التنبيه المضيئة على أزرار التنقل (موبايل + ديسكتوب) */
+(function initNavLiveDots() {
+  function setDot(mode, color, show) {
+    document.querySelectorAll(`button[data-mode="${mode}"]`).forEach(btn => {
+      let dot = btn.querySelector(".gk-nav-dot");
+      if (show) {
+        btn.setAttribute("data-live", color);
+        if (!dot) {
+          dot = document.createElement("span");
+          dot.className = `gk-nav-dot is-${color}`;
+          dot.setAttribute("aria-hidden", "true");
+          btn.appendChild(dot);
+        } else {
+          dot.className = `gk-nav-dot is-${color}`;
+        }
+      } else {
+        btn.removeAttribute("data-live");
+        if (dot) dot.remove();
+      }
+    });
+  }
+  function refreshNavDots() {
+    try {
+      const openReqs = (typeof state !== "undefined" && Array.isArray(state.requests))
+        ? state.requests.filter(r => r && r.status !== "closed").length
+        : 0;
+      const onlineCours = (typeof couriersData !== "undefined" && Array.isArray(couriersData))
+        ? couriersData.filter(c => c && c.approved && c.available).length
+        : 0;
+      const isAdm = !!(window.GARAK_CLOUD?.isAdmin || (typeof isAdmin === "function" && isAdmin()));
+      const pendTotal = (isAdm && typeof getLiveAdminPending === "function")
+        ? (getLiveAdminPending().total || 0)
+        : 0;
+      let activeFlash = 0;
+      try {
+        const raw = JSON.parse(localStorage.getItem("garak_flash_deals_v1") || "[]");
+        if (Array.isArray(raw)) activeFlash = raw.filter(d => d && Number(d.expiresAt) > Date.now()).length;
+      } catch (_) {}
+
+      setDot("requests", "amber", openReqs > 0);
+      setDot("delivery", "green", onlineCours > 0);
+      setDot("admin", "red", pendTotal > 0);
+      setDot("directory", "gold", activeFlash > 0);
+    } catch (_) {}
+  }
+  refreshNavDots();
+  setInterval(refreshNavDots, 3000);
+  document.addEventListener("visibilitychange", () => { if (!document.hidden) refreshNavDots(); });
+  document.addEventListener("click", () => setTimeout(refreshNavDots, 150), { passive: true });
+})();
