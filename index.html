@@ -325,7 +325,7 @@
         <div class="space-y-1">
           <div class="inline-flex items-center gap-1.5 text-xs font-black bg-white/15 px-2.5 py-0.5 rounded-full">
             <span class="w-2 h-2 rounded-full bg-emerald-400 pulse-dot"></span>
-            <span>نداء البلد الحيّ • بديل منظم لجروبات فيسبوك</span>
+            <span>مين عنده؟ • اسأل أهل بلدك مباشرةً</span>
           </div>
           <h3 class="font-black text-base sm:text-lg leading-snug">محتاج سباك طوارئ؟ دوا مش لاقيه؟ عربية نقل؟</h3>
           <p class="text-xs text-blue-100 leading-relaxed">اكتب طلبك في ثانية — كل التجار والحرفيين في بلدك يشوفوه ويردوا عليك على واتساب فوراً.</p>
@@ -333,7 +333,7 @@
         <div class="flex flex-wrap gap-2 shrink-0">
           <button id="btn-cta-post-request" type="button" class="px-4 py-2.5 rounded-xl bg-[#F6B21B] hover:bg-amber-400 text-[#0F2342] text-xs font-black flex items-center gap-1.5 shadow transition whitespace-nowrap">
             <i data-lucide="megaphone" class="w-4 h-4"></i>
-            <span>اطلب خدمة / اسأل البلد</span>
+            <span>اطلب خدمة / مين عنده؟</span>
           </button>
           <button id="btn-cta-view-requests" type="button" class="px-3.5 py-2.5 rounded-xl bg-white/15 hover:bg-white/25 text-white text-xs font-bold flex items-center gap-1.5 transition whitespace-nowrap">
             <span id="open-requests-badge" class="hidden min-w-[18px] h-[18px] px-1 rounded-full bg-emerald-400 text-[#0F2342] text-xs font-black inline-flex items-center justify-center">0</span>
@@ -2161,7 +2161,7 @@
             <strong>${count > 0 ? `🎯 وجدنا ${count} نتيجة لـ «${escFn(q)}»` : `ما لقيناش نتيجة مطابقة لـ «${escFn(q)}»`}</strong>
             <span>${count > 0 ? "تحب توجّه طلبك مباشرة لأقرب المطابقين عبر واتساب؟" : "انشرها في «مين عنده؟» ليرد عليك أهل منطقتك والتجار فوراً."}</span>
           </div>
-          <button type="button" class="sx-cta-btn" data-sx-to-req>📣 اسأل البلد ووجّه عبر واتساب</button>`;
+          <button type="button" class="sx-cta-btn" data-sx-to-req>📣 انشر في «مين عنده؟» عبر واتساب</button>`;
         box.querySelector("[data-sx-to-req]")?.addEventListener("click", () => {
           if (typeof switchMode === "function") switchMode("requests");
           setTimeout(() => {

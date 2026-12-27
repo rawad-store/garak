@@ -1389,7 +1389,8 @@ const IMAGES = {
     // صور المخزون الافتراضية ليست صور المحل الحقيقي، فنعرض بدلها «يافطة» بلون القسم وأيقونته.
     const STOCK_IMAGE_RE = new RegExp("(?:^|/)(?:" + Object.values(IMAGES).map(p => p.split("/").pop().replace(".", "\\.")).join("|") + ")$");
     const CATEGORY_LOOKS = [
-      [/صيدل|عياد|طب/, "pill", "#0E7C66"],
+      [/مكتب|قرطاس|طباعة/, "book-open", "#5A4BA8"],
+      [/صيدل|عياد|طبي|مستشف|دكتور/, "pill", "#0E7C66"],
       [/مطاعم|مأكول/, "utensils", "#B4432C"],
       [/سوبر|تموين|بقال/, "shopping-basket", "#1F6FB2"],
       [/حرف|صيانة/, "wrench", "#4B5E7A"],
@@ -1397,7 +1398,6 @@ const IMAGES = {
       [/مخبوز|حلوي/, "croissant", "#A8641A"],
       [/ملابس/, "shirt", "#8A3D73"],
       [/بناء|تشطيب/, "hammer", "#8C5A3C"],
-      [/مكتب|قرطاس|طباعة/, "book-open", "#5A4BA8"],
       [/حكوم/, "landmark", "#3D4F66"]
     ];
     function categoryLook(category) {
@@ -1561,7 +1561,7 @@ const IMAGES = {
         if (relaxed.length) {
           grid.innerHTML = `<div class="col-span-full rounded-2xl border border-amber-200 bg-amber-50 p-3.5 text-xs font-bold text-amber-950 flex flex-wrap items-center justify-between gap-2">
             <span>لم نجد تطابقاً حرفياً بكل الفلاتر، هذه أقرب النتائج الذكية لبحثك «${esc(rawQ)}»:</span>
-            <button type="button" id="btn-ask-balad-from-search" class="px-3 py-1.5 rounded-xl bg-[#0F2342] text-[#F6B21B] font-black">اسأل البلد في «مين عنده؟»</button>
+            <button type="button" id="btn-ask-balad-from-search" class="px-3 py-1.5 rounded-xl bg-[#0F2342] text-[#F6B21B] font-black">انشر طلبك في «مين عنده؟»</button>
           </div>` + relaxed.map(({ l }) => `
             <div class="listing-card bg-white rounded-2xl border border-zinc-200 p-3.5 flex items-center justify-between gap-2 cursor-pointer" data-rel-id="${esc(l.id)}">
               <div class="min-w-0"><p class="font-black text-sm text-zinc-950 truncate">${esc(l.name)}</p><p class="text-xs text-zinc-500 font-bold truncate">${esc(l.category)} • ${esc(l.village)}</p></div>

@@ -136,3 +136,13 @@ html[data-theme="dark"] main button.bg-\[\#0F2342\]{background:var(--brand)!impo
 @keyframes gkLampGreen{0%,100%{box-shadow:0 0 0 0 rgb(16 185 129/.6)}60%{box-shadow:0 0 0 6px rgb(16 185 129/0)}}
 @keyframes gkLampBlue{0%,100%{box-shadow:0 0 0 0 rgb(56 189 248/.55)}60%{box-shadow:0 0 0 6px rgb(56 189 248/0)}}
 @media (prefers-reduced-motion:reduce){#gk-tiles .gk-tile-lamp{animation:none!important}}
+
+
+/* === GARAK v140: Comfortable breathing room inside #gk-tiles === */
+#gk-tiles button,
+#gk-tiles a {
+  padding-inline: 3px !important;
+  font-size: 11px !important;
+  line-height: 1.25 !important;
+  text-align: center !important;
+}

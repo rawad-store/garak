@@ -43,7 +43,7 @@
   if (!matchMedia("(max-width:767px)").matches) return;
   const $ = id => document.getElementById(id);
   const hero = document.querySelector("#view-directory .hero-surface");
-  const items = [["gk-prices-fold", "📈", "أسعار اليوم"], ["requests-preview-bar", "📣", "نداء البلد"],
+  const items = [["gk-prices-fold", "📈", "أسعار اليوم"], ["requests-preview-bar", "📣", "مين عنده؟"],
     ["gk-flash-section", "⚡", "عروض خاطفة"], ["gk-found-home-strip", "📍", "لقيناها"]].filter(i => $(i[0]));
   if (!hero || !items.length) return;
   const nav = document.createElement("div");
