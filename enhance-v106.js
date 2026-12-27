@@ -152,6 +152,7 @@
     document.addEventListener("pointerdown", (e) => {
       const btn = e.target.closest("button, .gka-chip, .gka-wa-btn");
       if (!btn || btn.disabled) return;
+      if (btn.id === "btn-open-notifs" || btn.id === "btn-header-reels" || btn.closest("#gk-tiles") || btn.querySelector("[id*=\"badge\"], [class*=\"badge\"]")) return;
       const rect = btn.getBoundingClientRect();
       if (rect.width < 28 || rect.height < 20) return;
       btn.classList.add("gk-ripple-host");

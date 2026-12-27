@@ -83,6 +83,11 @@ header.gk-scrolled {
   position: relative;
   overflow: hidden;
 }
+#btn-open-notifs,
+#btn-header-reels,
+#gk-tiles button {
+  overflow: visible !important;
+}
 .gk-ripple-dot {
   position: absolute;
   border-radius: 999px;
