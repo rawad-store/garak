@@ -286,7 +286,7 @@
     const { _cloud, _owner, _approved, ownerPinHash, ownerSalt, views, clicks, reviews, ...d } = l;
     return d;
   };
-  const sig = l => JSON.stringify(clean(l));
+  const sig = l => JSON.stringify(admin ? { d: clean(l), _approved: l._approved !== false } : clean(l));
   const seen = new Map();
 
   // Always mount the login/account bar immediately so it never disappears if a DB query fails

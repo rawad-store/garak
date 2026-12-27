@@ -2149,7 +2149,7 @@ const IMAGES = {
       }));
       document.querySelectorAll(".btn-approve").forEach(b => b.addEventListener("click", () => {
         const l = state.listings.find(x => x.id === b.dataset.id);
-        if (l) { l._approved = true; l.active = true; saveState(); renderAdmin(); showToast(`تمت الموافقة على نشر ${l.name} ✓`); }
+        if (l) { l._approved = true; l.active = true; saveState(); renderAdmin(); if (typeof updateNotifBadges === "function") updateNotifBadges(); showToast(`تمت الموافقة على نشر ${l.name} ✓`); }
       }));
       document.querySelectorAll(".btn-active").forEach(b => b.addEventListener("click", () => {
         const l = state.listings.find(x => x.id === b.dataset.id); if (l) { l.active = !l.active; saveState(); renderAdmin(); }
