@@ -1,0 +1,495 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>مكتبة ريلز جارك | 15 شرحاً تفاعلياً</title>
+  <meta name="description" content="مكتبة ريلز جارك | Garak الكاملة (15 ريل) مرتبة بالموضوعات: تعريف عام، لأهل البلد، لأصحاب المحلات والحرفيين، وللمندوبين." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@600;700;800;900&family=Tajawal:wght@400;500;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --navy: #0F2342;
+      --blue: #164A8A;
+      --gold: #F6B21B;
+      --emerald: #047857;
+      --bg: #F3F6FA;
+      --surface: #FFFFFF;
+      --surface-2: #EEF2F7;
+      --text: #0F2342;
+      --muted: #475569;
+      --border: #DCE3EC;
+      --shadow: 0 12px 30px -16px rgba(15, 35, 66, 0.25);
+      --tag-intro: #164A8A;
+      --tag-people: #047857;
+      --tag-shop: #B45309;
+      --tag-rider: #6D28D9;
+    }
+    html[data-theme="dark"] {
+      --bg: #081221;
+      --surface: #112038;
+      --surface-2: #172A46;
+      --text: #F1F5F9;
+      --muted: #94A3B8;
+      --border: #23385A;
+      --shadow: 0 14px 36px -16px rgba(0, 0, 0, 0.65);
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: "Tajawal", "Cairo", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.55;
+      transition: background 0.25s ease, color 0.25s ease;
+    }
+    h1, h2, h3, .font-head { font-family: "Cairo", "Tajawal", sans-serif; }
+    .container { max-width: 1100px; margin: 0 auto; padding: 0 16px; }
+
+    /* Hero */
+    .hero {
+      position: relative;
+      overflow: hidden;
+      background: linear-gradient(145deg, #0B1B36 0%, #164A8A 62%, #0F2342 100%);
+      color: #FFFFFF;
+      padding: 28px 0 40px;
+      border-bottom: 4px solid var(--gold);
+    }
+    .hero::before, .hero::after {
+      content: "";
+      position: absolute;
+      border-radius: 999px;
+      pointer-events: none;
+    }
+    .hero::before {
+      width: 340px; height: 340px;
+      top: -120px; left: -90px;
+      background: radial-gradient(circle, rgba(246,178,27,0.28), transparent 68%);
+    }
+    .hero::after {
+      width: 280px; height: 280px;
+      bottom: -110px; right: -70px;
+      background: radial-gradient(circle, rgba(4,120,87,0.34), transparent 68%);
+    }
+    .hero-top {
+      display: flex; align-items: center; justify-content: space-between; gap: 12px;
+      position: relative; z-index: 2; margin-bottom: 20px;
+    }
+    .brand {
+      display: inline-flex; align-items: center; gap: 10px;
+      font-family: "Cairo", sans-serif; font-weight: 900; font-size: 19px;
+      white-space: nowrap; flex-shrink: 0;
+    }
+    .brand-icon {
+      width: 44px; height: 44px; border-radius: 14px;
+      background: var(--gold); color: var(--navy);
+      display: grid; place-items: center; font-size: 22px;
+      box-shadow: 0 8px 20px rgba(246,178,27,0.35);
+    }
+    .top-actions { display: flex; gap: 8px; flex-shrink: 0; }
+    .icon-btn { white-space: nowrap; }
+    .icon-btn {
+      min-width: 44px; min-height: 44px; padding: 0 12px;
+      border-radius: 12px; border: 1px solid rgba(255,255,255,0.25);
+      background: rgba(255,255,255,0.12); color: #fff;
+      font-family: "Cairo", sans-serif; font-weight: 700; font-size: 13px;
+      cursor: pointer; backdrop-filter: blur(8px);
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+      transition: transform 0.15s ease, background 0.2s ease;
+    }
+    .icon-btn:hover { background: rgba(255,255,255,0.22); transform: translateY(-1px); }
+
+    .hero-content { position: relative; z-index: 2; text-align: center; max-width: 720px; margin: 0 auto; }
+    .live-pill {
+      display: inline-flex; align-items: center; gap: 8px;
+      padding: 6px 14px; border-radius: 999px;
+      background: rgba(246,178,27,0.16); border: 1px solid rgba(246,178,27,0.5);
+      color: #FFE394; font-family: "Cairo", sans-serif; font-weight: 800; font-size: 13px;
+      margin-bottom: 12px;
+    }
+    .dot-pulse {
+      width: 8px; height: 8px; border-radius: 50%; background: #34D399;
+      box-shadow: 0 0 0 0 rgba(52,211,153,0.7);
+      animation: pulse 1.8s infinite;
+    }
+    @keyframes pulse {
+      0% { box-shadow: 0 0 0 0 rgba(52,211,153,0.7); }
+      70% { box-shadow: 0 0 0 8px rgba(52,211,153,0); }
+      100% { box-shadow: 0 0 0 0 rgba(52,211,153,0); }
+    }
+    .hero h1 { margin: 0 0 8px; font-size: clamp(26px, 5vw, 40px); font-weight: 900; line-height: 1.25; }
+    .hero h1 span { color: var(--gold); }
+    .hero p { margin: 0 0 20px; color: #DBEAFE; font-size: 15px; }
+    .hero-cta-row { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; }
+    .btn-gold, .btn-ghost-light {
+      min-height: 46px; padding: 10px 20px; border-radius: 14px;
+      font-family: "Cairo", sans-serif; font-weight: 800; font-size: 14px;
+      text-decoration: none; cursor: pointer; border: none;
+      display: inline-flex; align-items: center; gap: 8px;
+      transition: transform 0.15s ease, box-shadow 0.2s ease;
+    }
+    .btn-gold {
+      background: var(--gold); color: var(--navy);
+      box-shadow: 0 10px 24px -10px rgba(246,178,27,0.8);
+    }
+    .btn-gold:hover { transform: translateY(-2px); }
+    .btn-ghost-light {
+      background: rgba(255,255,255,0.12); color: #fff;
+      border: 1px solid rgba(255,255,255,0.3);
+    }
+    .btn-ghost-light:hover { background: rgba(255,255,255,0.2); }
+
+    /* Controls Panel */
+    .controls {
+      margin: -22px auto 22px; position: relative; z-index: 3;
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 20px; padding: 16px; box-shadow: var(--shadow);
+    }
+    .progress-row {
+      display: flex; align-items: center; justify-content: space-between; gap: 12px;
+      margin-bottom: 12px; font-family: "Cairo", sans-serif; font-size: 13px; font-weight: 700;
+    }
+    .progress-track {
+      height: 8px; border-radius: 999px; background: var(--surface-2); overflow: hidden; margin-bottom: 14px;
+    }
+    .progress-fill {
+      height: 100%; width: 0%; background: linear-gradient(90deg, var(--emerald), #10B981);
+      border-radius: 999px; transition: width 0.35s ease;
+    }
+    .search-box {
+      position: relative; margin-bottom: 12px;
+    }
+    .search-box input {
+      width: 100%; min-height: 46px; padding: 10px 44px 10px 14px;
+      border-radius: 14px; border: 1px solid var(--border);
+      background: var(--surface-2); color: var(--text);
+      font-family: "Tajawal", sans-serif; font-size: 15px; outline: none;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+    .search-box input:focus {
+      border-color: var(--blue); box-shadow: 0 0 0 3px rgba(22,74,138,0.18);
+    }
+    .search-ico {
+      position: absolute; right: 14px; top: 50%; transform: translateY(-50%);
+      pointer-events: none; font-size: 18px;
+    }
+    .filters {
+      display: flex; flex-wrap: wrap; gap: 8px;
+    }
+    .chip {
+      min-height: 42px; padding: 6px 14px; border-radius: 999px;
+      border: 1px solid var(--border); background: var(--surface-2); color: var(--text);
+      font-family: "Cairo", sans-serif; font-weight: 700; font-size: 13px;
+      cursor: pointer; transition: all 0.18s ease;
+    }
+    .chip.is-active {
+      background: var(--navy); color: var(--gold); border-color: var(--navy);
+    }
+    html[data-theme="dark"] .chip.is-active {
+      background: var(--gold); color: var(--navy); border-color: var(--gold);
+    }
+
+    /* Grid */
+    .grid {
+      display: grid; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+      gap: 16px; padding-bottom: 36px;
+    }
+    .card {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 20px; padding: 18px; box-shadow: var(--shadow);
+      display: flex; flex-direction: column; gap: 10px;
+      position: relative; transition: transform 0.2s ease, border-color 0.2s ease;
+    }
+    .card:hover { transform: translateY(-3px); border-color: var(--blue); }
+    .card.is-watched { border-color: var(--emerald); }
+    .card-head {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    }
+    .badge {
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 4px 10px; border-radius: 999px; color: #fff;
+      font-family: "Cairo", sans-serif; font-weight: 700; font-size: 12px;
+    }
+    .b-intro { background: var(--tag-intro); }
+    .b-people { background: var(--tag-people); }
+    .b-shop { background: var(--tag-shop); }
+    .b-rider { background: var(--tag-rider); }
+    .card-num {
+      font-family: "Cairo", sans-serif; font-weight: 900; font-size: 13px;
+      color: var(--muted); background: var(--surface-2);
+      padding: 3px 10px; border-radius: 999px;
+    }
+    .campaign-tag {
+      display: inline-block; padding: 2px 8px; border-radius: 8px;
+      background: rgba(246,178,27,0.2); color: #92400E;
+      font-family: "Cairo", sans-serif; font-size: 11px; font-weight: 800;
+      margin-right: 4px;
+    }
+    html[data-theme="dark"] .campaign-tag { color: #FDE68A; }
+    .card h3 { margin: 0; font-size: 17px; font-weight: 800; line-height: 1.35; }
+    .card p { margin: 0; font-size: 14px; color: var(--muted); flex: 1; }
+    .card-actions {
+      display: flex; gap: 8px; margin-top: 6px; align-items: center;
+    }
+    .btn-watch {
+      flex: 1; min-height: 44px; border-radius: 12px;
+      background: var(--emerald); color: #FFFFFF; text-decoration: none;
+      font-family: "Cairo", sans-serif; font-weight: 800; font-size: 14px;
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+      transition: background 0.18s ease, transform 0.15s ease;
+    }
+    .btn-watch:hover { background: #065F46; transform: translateY(-1px); }
+    .btn-sm {
+      min-width: 44px; min-height: 44px; border-radius: 12px;
+      border: 1px solid var(--border); background: var(--surface-2); color: var(--text);
+      font-size: 16px; cursor: pointer; display: grid; place-items: center;
+      transition: all 0.15s ease;
+    }
+    .btn-sm:hover { border-color: var(--blue); }
+    .btn-sm.is-done { background: var(--emerald); color: #fff; border-color: var(--emerald); }
+
+    .empty {
+      grid-column: 1 / -1; text-align: center; padding: 36px 16px;
+      color: var(--muted); font-family: "Cairo", sans-serif; font-weight: 700;
+    }
+
+    /* Footer */
+    footer {
+      text-align: center; padding: 26px 16px 40px;
+      border-top: 1px solid var(--border); color: var(--muted); font-size: 14px;
+    }
+    footer strong { color: var(--text); font-family: "Cairo", sans-serif; }
+    footer a { color: var(--blue); font-weight: 700; text-decoration: none; }
+    html[data-theme="dark"] footer a { color: var(--gold); }
+
+    /* Toast */
+    .toast {
+      position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%) translateY(90px);
+      background: var(--navy); color: #FFFFFF; padding: 12px 20px; border-radius: 14px;
+      border: 1px solid var(--gold); font-family: "Cairo", sans-serif; font-weight: 700; font-size: 14px;
+      box-shadow: 0 14px 30px rgba(0,0,0,0.4); opacity: 0; pointer-events: none;
+      transition: all 0.25s ease; z-index: 99;
+    }
+    .toast.show { transform: translateX(-50%) translateY(0); opacity: 1; }
+  </style>
+</head>
+<body>
+  <header class="hero">
+    <div class="container">
+      <div class="hero-top">
+        <div class="brand">
+          <div class="brand-icon">📍</div>
+          <div>جارك | <span style="color:var(--gold)">Garak</span></div>
+        </div>
+        <div class="top-actions">
+          <button type="button" class="icon-btn" id="btn-copy-post" title="نسخ بوست فيسبوك جاهز">📋 البوست</button>
+          <button type="button" class="icon-btn" id="btn-theme" aria-label="تبديل الوضع الليلي">🌙</button>
+        </div>
+      </div>
+
+      <div class="hero-content">
+        <div class="live-pill"><span class="dot-pulse"></span> 15 شرحاً قصيراً • دليل جارك بالفيديو</div>
+        <h1>تعرّف على <span>جارك</span> في دقيقة</h1>
+        <p>فيديوهات عملية سريعة تشرحلك كل مميزات المنصة — سواء كنت من أهل البلد، أو صاحب محل وحِرفة، أو مندوب توصيل.</p>
+        <div class="hero-cta-row">
+          <a href="https://rawad-store.github.io/garak/" target="_blank" rel="noopener noreferrer" class="btn-gold">🚀 افتح منصة جارك مجاناً</a>
+          <button type="button" class="btn-ghost-light" id="btn-share-page">🔗 مشاركة هذه القائمة</button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="controls" aria-label="فلترة الريلز">
+      <div class="progress-row">
+        <span id="progress-label">تقدّم المشاهدة: 0 من 15</span>
+        <button type="button" id="btn-reset" style="background:none;border:none;color:var(--muted);cursor:pointer;font-family:Cairo,sans-serif;font-weight:700;font-size:12px;">إعادة ضبط</button>
+      </div>
+      <div class="progress-track"><div class="progress-fill" id="progress-fill"></div></div>
+
+      <div class="search-box">
+        <span class="search-ico">🔎</span>
+        <input type="text" id="search-input" placeholder="ابحث: مين عنده، عروض، مندوب..." aria-label="بحث في الريلز" />
+      </div>
+      <div class="filters" id="filters"></div>
+    </section>
+
+    <section class="grid" id="reels-grid" aria-live="polite"></section>
+  </main>
+
+  <footer>
+    <strong>جارك… الناس تدور، وإنت تكون موجود!</strong><br />
+    دليل محلات وخدمات مركز أبوحماد وقراه — <a href="https://rawad-store.github.io/garak/" target="_blank" rel="noopener noreferrer">rawad-store.github.io/garak</a>
+  </footer>
+
+  <div class="toast" id="toast" role="status"></div>
+
+  <script>
+    const CATS = [
+      { id: "all", label: "الكل" },
+      { id: "intro", label: "📍 تعريف عام", cls: "b-intro" },
+      { id: "people", label: "🧑‍🤝‍🧑 لأهل البلد", cls: "b-people" },
+      { id: "shop", label: "🏪 لأصحاب المحلات", cls: "b-shop" },
+      { id: "rider", label: "🛵 للمندوبين", cls: "b-rider" }
+    ];
+
+    const REELS = [
+      { id: 1, cat: "intro", title: "إيه هو جارك؟", desc: "النظرة العامة: دليل المحلات والحرفيين وخدمات التوصيل.", url: "https://www.facebook.com/share/r/1AKJEMXG2a/" },
+      { id: 2, cat: "intro", campaign: true, title: "تعرّف على جارك — الدليل الرسمي", desc: "التقديم الرسمي للتطبيق وكل مميزاته في فيديو واحد.", url: "https://www.facebook.com/share/r/18qG1JProi/" },
+      { id: 3, cat: "people", title: "مين عنده؟", desc: "بتدور على حاجة أو محتاج خدمة؟ شوف إزاي تكتب طلبك.", url: "https://www.facebook.com/share/r/1FpM29MpnQ/" },
+      { id: 4, cat: "people", campaign: true, title: "لأهل البلد: اسأل واتواصل واتساب", desc: "اسأل أهل قريتك والرد المباشر على واتساب.", url: "https://www.facebook.com/share/r/1L8CoDuauP/" },
+      { id: 5, cat: "people", title: "الحبر خلص؟", desc: "دور على مكتبة مفتوحة واتصل قبل ما تنزل (مفتوح الآن).", url: "https://www.facebook.com/share/r/1LKQdA8EyP/" },
+      { id: 6, cat: "people", title: "لقيناها", desc: "شارك المكان اللي لقيت فيه الحاجة مع جيرانك.", url: "https://www.facebook.com/share/r/1CxarFehKq/" },
+      { id: 7, cat: "people", title: "المساعد الذكي", desc: "إزاي يساعدك في التسجيل وإضافة منتجاتك خطوة بخطوة.", url: "https://www.facebook.com/share/r/1AMKXqMtWX/" },
+      { id: 8, cat: "shop", title: "اشتغل بوقتك", desc: "سجّل نشاطك أو قدّم للتوصيل وحدّد مواعيدك.", url: "https://www.facebook.com/share/r/1ETZ7WNebg/" },
+      { id: 9, cat: "shop", title: "عندك محل أو حِرفة؟", desc: "إزاي تضيف نشاطك لدليل جارك خطوة بخطوة.", url: "https://www.facebook.com/share/r/1AceusbtUf/" },
+      { id: 10, cat: "shop", campaign: true, title: "وصّل نشاطك لكل أهل المركز", desc: "وصّل نشاطك لكل أهل مركز أبوحماد مجاناً.", url: "https://www.facebook.com/share/r/1K2N5kcftV/" },
+      { id: 11, cat: "shop", title: "العروض الخاطفة للمخابز", desc: "إزاي تنشر عرض آخر اليوم وتحدّد مدته.", url: "https://www.facebook.com/share/r/1MuZ3yLQs2/" },
+      { id: 12, cat: "shop", title: "العروض الخاطفة للسوبر ماركت", desc: "مثال عملي لعرض على باقة سلع يومية.", url: "https://www.facebook.com/share/r/19n94v64Cw/" },
+      { id: 13, cat: "shop", title: "العروض الخاطفة للخضار والفاكهة", desc: "مثال عملي لعرض على فاكهة الموسم.", url: "https://www.facebook.com/share/r/1EUAoWC54W/" },
+      { id: 14, cat: "rider", title: "سجّل كمندوب", desc: "خطوات تقديم طلب التسجيل كمندوب توصيل.", url: "https://www.facebook.com/share/r/18z7VgqCN2/" },
+      { id: 15, cat: "rider", title: "وصّل في وقت فراغك", desc: "اختار وسيلتك وحدّد بنفسك إمتى تكون متاح.", url: "https://www.facebook.com/share/r/1ELdtLvi82/" }
+    ];
+
+    const STORE_KEY = "garak_reels_watched_v1";
+    const THEME_KEY = "garak_reels_theme_v1";
+    let activeCat = "all";
+    let watched = new Set(JSON.parse(localStorage.getItem(STORE_KEY) || "[]"));
+
+    const $ = id => document.getElementById(id);
+    const toast = msg => {
+      const t = $("toast");
+      t.textContent = msg;
+      t.classList.add("show");
+      clearTimeout(toast._tm);
+      toast._tm = setTimeout(() => t.classList.remove("show"), 2300);
+    };
+
+    const setTheme = th => {
+      document.documentElement.setAttribute("data-theme", th);
+      $("btn-theme").textContent = th === "dark" ? "☀️" : "🌙";
+      localStorage.setItem(THEME_KEY, th);
+    };
+    setTheme(localStorage.getItem(THEME_KEY) || "light");
+    $("btn-theme").onclick = () => {
+      const cur = document.documentElement.getAttribute("data-theme");
+      setTheme(cur === "dark" ? "light" : "dark");
+    };
+
+    function buildPostText() {
+      const lines = [
+        "🎬 مكتبة ريلز جارك الكاملة (15 فيديو مرتّب بالموضوعات) — كل اللي محتاج تعرفه عن دليل أبوحماد الذكي:",
+        ""
+      ];
+      CATS.filter(c => c.id !== "all").forEach(cat => {
+        lines.push(`${cat.label}:`);
+        REELS.filter(r => r.cat === cat.id).forEach(r => {
+          lines.push(`${r.id}. ${r.title} — ${r.desc}\n${r.url}`);
+        });
+        lines.push("");
+      });
+      lines.push("🚀 افتح جارك وجرّب بنفسك (مجاني 100%):\nhttps://rawad-store.github.io/garak/\nجارك… الناس تدور، وإنت تكون موجود! ❤️\n#جارك #Garak #أبوحماد #الصوة #الشرقية");
+      return lines.join("\n");
+    }
+
+    function copyText(text, okMsg) {
+      if (navigator.clipboard?.writeText) {
+        navigator.clipboard.writeText(text).then(() => toast(okMsg)).catch(() => fallbackCopy(text, okMsg));
+      } else fallbackCopy(text, okMsg);
+    }
+    function fallbackCopy(text, okMsg) {
+      const ta = document.createElement("textarea");
+      ta.value = text; document.body.appendChild(ta); ta.select();
+      try { document.execCommand("copy"); toast(okMsg); } catch {}
+      ta.remove();
+    }
+
+    $("btn-copy-post").onclick = () => copyText(buildPostText(), "تم نسخ بوست فيسبوك الكامل بالـ 15 رابط ✓");
+    $("btn-share-page").onclick = () => {
+      if (navigator.share) {
+        navigator.share({ title: "مكتبة ريلز جارك", text: "15 ريلز تشرح كل مميزات منصة جارك!", url: "https://rawad-store.github.io/garak/" }).catch(() => {});
+      } else {
+        copyText(buildPostText(), "تم نسخ القائمة للمشاركة ✓");
+      }
+    };
+    $("btn-reset").onclick = () => {
+      watched.clear();
+      localStorage.setItem(STORE_KEY, "[]");
+      render();
+      toast("تمت إعادة ضبط عدّاد المشاهدة");
+    };
+
+    function renderFilters() {
+      $("filters").innerHTML = CATS.map(c => {
+        const count = c.id === "all" ? REELS.length : REELS.filter(r => r.cat === c.id).length;
+        return `<button type="button" class="chip ${activeCat === c.id ? "is-active" : ""}" data-cat="${c.id}">${c.label} (${count})</button>`;
+      }).join("");
+      $("filters").querySelectorAll(".chip").forEach(btn => {
+        btn.onclick = () => { activeCat = btn.dataset.cat; render(); };
+      });
+    }
+
+    function render() {
+      renderFilters();
+      const q = $("search-input").value.trim().toLowerCase();
+      const list = REELS.filter(r => {
+        const matchCat = activeCat === "all" || r.cat === activeCat;
+        const matchQ = !q || (r.title + " " + r.desc).toLowerCase().includes(q);
+        return matchCat && matchQ;
+      });
+
+      const pct = Math.round((watched.size / REELS.length) * 100);
+      $("progress-label").textContent = `تقدّم المشاهدة: ${watched.size} من ${REELS.length} (${pct}%)`;
+      $("progress-fill").style.width = pct + "%";
+
+      if (!list.length) {
+        $("reels-grid").innerHTML = `<div class="empty">لا يوجد ريل مطابق لبحثك — جرّب كلمة أخرى.</div>`;
+        return;
+      }
+
+      $("reels-grid").innerHTML = list.map(r => {
+        const cat = CATS.find(c => c.id === r.cat);
+        const done = watched.has(r.id);
+        return `
+          <article class="card ${done ? "is-watched" : ""}">
+            <div class="card-head">
+              <span class="badge ${cat.cls}">${cat.label}</span>
+              <span class="card-num">#${r.id}</span>
+            </div>
+            <h3>${r.title}${r.campaign ? '<span class="campaign-tag">جديد</span>' : ""}</h3>
+            <p>${r.desc}</p>
+            <div class="card-actions">
+              <a class="btn-watch" href="${r.url}" target="_blank" rel="noopener noreferrer" data-watch="${r.id}">▶ شاهد الريل</a>
+              <button type="button" class="btn-sm" data-copy="${r.url}" title="نسخ رابط الريل" aria-label="نسخ رابط ${r.title}">📋</button>
+              <button type="button" class="btn-sm ${done ? "is-done" : ""}" data-toggle="${r.id}" title="${done ? "إلغاء التحديد كمُشاهد" : "تحديد كمُشاهد"}" aria-label="تحديد ${r.title} كمُشاهد">${done ? "✓" : "○"}</button>
+            </div>
+          </article>`;
+      }).join("");
+
+      $("reels-grid").querySelectorAll("[data-copy]").forEach(btn => {
+        btn.onclick = () => copyText(btn.dataset.copy, "تم نسخ رابط الريل ✓");
+      });
+      $("reels-grid").querySelectorAll("[data-toggle]").forEach(btn => {
+        btn.onclick = () => {
+          const id = Number(btn.dataset.toggle);
+          if (watched.has(id)) watched.delete(id); else watched.add(id);
+          localStorage.setItem(STORE_KEY, JSON.stringify([...watched]));
+          render();
+        };
+      });
+      $("reels-grid").querySelectorAll("[data-watch]").forEach(a => {
+        a.onclick = () => {
+          const id = Number(a.dataset.watch);
+          watched.add(id);
+          localStorage.setItem(STORE_KEY, JSON.stringify([...watched]));
+          setTimeout(render, 200);
+        };
+      });
+    }
+
+    $("search-input").addEventListener("input", render);
+    render();
+  </script>
+</body>
+</html>
