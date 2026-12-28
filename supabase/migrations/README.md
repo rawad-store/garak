@@ -25,3 +25,5 @@ On an already-live database that is patched up to `012`, run `013`, `014`, `015`
 20. `020_courier_edit_guard.sql` — block courier name/phone edits during active deliveries (`accepted`/`on_the_way`)
 
 21. `021_v106_security_and_integrity.sql` — freezes delivery order details after acceptance, blocks extending flash deal expiry, tightens rate_guard upsert ownership check, and clears dangling found_sightings listing_id refs.
+
+22. `024_abuse_fixes.sql` — flash deal ownership, lighter re-approval, rate limits, metric throttling, reviewer privacy. Publish the v168 web files first, then run it. Test: `bash supabase/tests/run.sh`.

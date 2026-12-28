@@ -5,7 +5,7 @@ window.createGarakSeedListings = function(IMAGES) {
           {
             id: "ab1", name: "صيدلية د. عماد", category: "صيدليات وعيادات", village: "مركز أبوحماد",
             address: "شارع التحرير، مركز أبوحماد، الشرقية", phone: "0553405880", hours: "مفتوح 24 ساعة يومياً",
-            open24h: true, verified: false, plan: "موثق", active: true, views: 0, clicks: 0,
+            open24h: true, verified: false, plan: "مجاني", active: true, views: 0, clicks: 0,
             source: "خرائط Google / يلوبيدجز", ownerClaimed: false, ownerPinHash: null, ownerSalt: null,
             offer: "", image: IMAGES.pharmacy,
             items: [{ name: "صرف روشتات وأدوية", price: "متاح 24 ساعة", desc: "خدمة ليلية ومناوبة يومية" }],
@@ -14,10 +14,10 @@ window.createGarakSeedListings = function(IMAGES) {
           {
             id: "ab2", name: "صيدلية د. أميرة الأعصر", category: "صيدليات وعيادات", village: "مركز أبوحماد",
             address: "شارع المركز، بجوار المزلقان الجديد، مركز أبوحماد", phone: "01028383549", hours: "9 ص - 12 م (الجمعة 12:30 م - 12 م)",
-            open24h: false, verified: false, plan: "مميز", active: true, views: 0, clicks: 0,
+            open24h: false, verified: false, plan: "مجاني", active: true, views: 0, clicks: 0,
             source: "خرائط Google", ownerClaimed: false, ownerPinHash: null, ownerSalt: null,
             offer: "", image: IMAGES.pharmacy,
-            items: [{ name: "أدوية ومستحضرات تجميل وعناية", price: "حسب الصنف", desc: "تقييم 4.3/5 من 14 مراجعة" }],
+            items: [{ name: "أدوية ومستحضرات تجميل وعناية", price: "حسب الصنف", desc: "" }],
             reviews: []
           },
           {
@@ -32,7 +32,7 @@ window.createGarakSeedListings = function(IMAGES) {
           {
             id: "ab4", name: "صيدلية د. سالي", category: "صيدليات وعيادات", village: "كفر عياد",
             address: "بجوار مدرسة عبد الجواد موسى للتعليم الأساسي، كفر عياد، أبوحماد", phone: "01271713399", hours: "مفتوح 24 ساعة يومياً",
-            open24h: true, verified: false, plan: "مميز", active: true, views: 0, clicks: 0,
+            open24h: true, verified: false, plan: "مجاني", active: true, views: 0, clicks: 0,
             source: "سمارت ميديكال / Google", ownerClaimed: false, ownerPinHash: null, ownerSalt: null,
             offer: "", image: IMAGES.pharmacy,
             items: [{ name: "صرف أدوية وخدمة مناوبة", price: "متاح 24 ساعة", desc: "ضمن شبكة سمارت للخدمات الطبية" }],
@@ -77,7 +77,7 @@ window.createGarakSeedListings = function(IMAGES) {
           {
             id: "ab9", name: "مستشفى منارة الطب التخصصي (المنارة)", category: "صيدليات وعيادات", village: "القطاوية",
             address: "طريق خلف ميس الضباط، القطاوية، مركز أبوحماد", phone: "01067142105", hours: "مفتوح 24 ساعة يومياً",
-            open24h: true, verified: false, plan: "موثق", active: true, views: 0, clicks: 0,
+            open24h: true, verified: false, plan: "مجاني", active: true, views: 0, clicks: 0,
             source: "خرائط Google", ownerClaimed: false, ownerPinHash: null, ownerSalt: null,
             offer: "", image: IMAGES.pharmacy,
             items: [{ name: "طوارئ ورعاية طبية تخصصية", price: "متاح 24 ساعة", desc: "استقبال وعيادات خارجية" }],
@@ -86,16 +86,16 @@ window.createGarakSeedListings = function(IMAGES) {
           {
             id: "ab10", name: "كشري الطيب", category: "مطاعم ومأكولات", village: "القطاوية",
             address: "شارع الجيش، القطاوية، مركز أبوحماد", phone: "01202777815", hours: "يومياً",
-            open24h: false, verified: false, plan: "مميز", active: true, views: 0, clicks: 0,
+            open24h: false, verified: false, plan: "مجاني", active: true, views: 0, clicks: 0,
             source: "خرائط Google / يلوبيدجز", ownerClaimed: false, ownerPinHash: null, ownerSalt: null,
             offer: "", image: IMAGES.restaurant,
-            items: [{ name: "أطباق كشري ومأكولات شعبية", price: "حسب الحجم", desc: "تقييم 4.1/5 من 88 مراجعة على Google" }],
+            items: [{ name: "أطباق كشري ومأكولات شعبية", price: "حسب الحجم", desc: "" }],
             reviews: []
           },
           {
             id: "ab11", name: "مشويات أولاد أبو عوف", category: "مطاعم ومأكولات", village: "مركز أبوحماد",
             address: "شارع الجيش، أبوحماد، الشرقية", phone: "01228881496", hours: "يومياً",
-            open24h: false, verified: false, plan: "مميز", active: true, views: 0, clicks: 0,
+            open24h: false, verified: false, plan: "مجاني", active: true, views: 0, clicks: 0,
             source: "دليل إداريا", ownerClaimed: false, ownerPinHash: null, ownerSalt: null,
             offer: "", image: IMAGES.restaurant,
             items: [{ name: "مشويات على الفحم وطلبات عائلية", price: "حسب الطلب" }],

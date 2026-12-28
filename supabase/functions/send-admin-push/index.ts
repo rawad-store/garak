@@ -341,7 +341,8 @@ Deno.serve(async (req) => {
             tag: `garak-list-ok-${recId}`
           });
         }
-        jobs.push({
+        // مرة واحدة فقط: لا يتكرر بعد إعادة اعتماد تعديل
+        if (!oldRec.first_approved_at) jobs.push({
           ownerIds: [],
           broadcast: true,
           exclude: owner || undefined,

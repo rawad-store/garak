@@ -353,7 +353,7 @@
 
     if (sel) {
       const list = getListings().filter(l => l && l.name);
-      sel.innerHTML = `<option value="">— اختر نشاطك من الدليل (اختياري) —</option>` +
+      sel.innerHTML = `<option value="">— اختر نشاطك (مطلوب للنشر للجميع) —</option>` +
         list.slice(0, 120).map(l => `<option value="${esc(l.id)}">${esc(l.name)}${l.village ? " — " + esc(l.village) : ""}</option>`).join("");
       sel.onchange = () => {
         const l = getListings().find(x => x.id === sel.value);
@@ -382,6 +382,10 @@
       }
 
       const curUser = window.GARAK_CLOUD?.user;
+      if (curUser && !window.GARAK_CLOUD.isAdmin && !getListings().some(l => l.id === listingId && l._owner === curUser.id && l._approved)) {
+        notify("اختر نشاطاً معتمداً تملكه لنشر العرض");
+        return;
+      }
       const deal = {
         id: editingFlashId || ("fd_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6)),
         owner: curUser ? curUser.id : "",

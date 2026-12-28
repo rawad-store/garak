@@ -1,4 +1,4 @@
-/* === GARAK v147 — شروحات جارك بالفيديو (12 ريلز) ===
+/* === GARAK v167 — شروحات جارك بالفيديو (15 ريلز) ===
    Self-contained, zero-bloat, fast interactive showcase module.
    No external thumbnails (0ms load), strict XSS escaping, native RTL.
 */
@@ -21,6 +21,18 @@
       num: "02",
       cat: "start",
       catLabel: "ابدأ هنا",
+      icon: "🎬",
+      isNew: true,
+      grad: "linear-gradient(145deg,#0b1d36 0%,#133d73 52%,#047857 100%)",
+      accent: "#ffd100",
+      title: "تعرّف على جارك — الدليل الرسمي",
+      desc: "أول فيديو تشوفه: جولة كاملة وسريعة في جارك لأهل مركز أبوحماد.",
+      url: "https://www.facebook.com/share/r/18qG1JProi/"
+    },
+    {
+      num: "03",
+      cat: "start",
+      catLabel: "ابدأ هنا",
       icon: "⏰",
       grad: "linear-gradient(145deg,#18181b 0%,#27272a 55%,#164a8a 100%)",
       accent: "#ffd100",
@@ -29,7 +41,7 @@
       url: "https://www.facebook.com/share/r/1ETZ7WNebg/"
     },
     {
-      num: "03",
+      num: "04",
       cat: "neighbors",
       catLabel: "الجيران والطلبات",
       icon: "📣",
@@ -40,7 +52,19 @@
       url: "https://www.facebook.com/share/r/1FpM29MpnQ/"
     },
     {
-      num: "04",
+      num: "05",
+      cat: "neighbors",
+      catLabel: "الجيران والطلبات",
+      icon: "💬",
+      isNew: true,
+      grad: "linear-gradient(145deg,#054032 0%,#059669 55%,#10b981 100%)",
+      accent: "#fef08a",
+      title: "لأهل البلد: اسأل واتواصل واتساب",
+      desc: "اطلب أي حاجة وتواصل مباشرة مع المحلات والحرفيين بدون عمولة.",
+      url: "https://www.facebook.com/share/r/1L8CoDuauP/"
+    },
+    {
+      num: "06",
       cat: "merchants",
       catLabel: "أصحاب المحلات",
       icon: "🏪",
@@ -51,7 +75,19 @@
       url: "https://www.facebook.com/share/r/1AceusbtUf/"
     },
     {
-      num: "05",
+      num: "07",
+      cat: "merchants",
+      catLabel: "أصحاب المحلات",
+      icon: "🚀",
+      isNew: true,
+      grad: "linear-gradient(145deg,#6b2c0c 0%,#d97706 55%,#f59e0b 100%)",
+      accent: "#fef9c3",
+      title: "وصّل نشاطك لكل أهل المركز",
+      desc: "خلّي محلك أو حرفتك يظهر لكل أهالي مركز أبوحماد ويزوّد طلباتك.",
+      url: "https://www.facebook.com/share/r/1K2N5kcftV/"
+    },
+    {
+      num: "08",
       cat: "couriers",
       catLabel: "المندوبين",
       icon: "🛵",
@@ -62,7 +98,7 @@
       url: "https://www.facebook.com/share/r/18z7VgqCN2/"
     },
     {
-      num: "06",
+      num: "09",
       cat: "start",
       catLabel: "ابدأ هنا",
       icon: "🖨️",
@@ -73,7 +109,7 @@
       url: "https://www.facebook.com/share/r/1LKQdA8EyP/"
     },
     {
-      num: "07",
+      num: "10",
       cat: "neighbors",
       catLabel: "الجيران والطلبات",
       icon: "✅",
@@ -84,7 +120,7 @@
       url: "https://www.facebook.com/share/r/1CxarFehKq/"
     },
     {
-      num: "08",
+      num: "11",
       cat: "merchants",
       catLabel: "أصحاب المحلات",
       icon: "🥖",
@@ -95,7 +131,7 @@
       url: "https://www.facebook.com/share/r/1MuZ3yLQs2/"
     },
     {
-      num: "09",
+      num: "12",
       cat: "merchants",
       catLabel: "أصحاب المحلات",
       icon: "🛒",
@@ -106,7 +142,7 @@
       url: "https://www.facebook.com/share/r/19n94v64Cw/"
     },
     {
-      num: "10",
+      num: "13",
       cat: "merchants",
       catLabel: "أصحاب المحلات",
       icon: "🍎",
@@ -117,7 +153,7 @@
       url: "https://www.facebook.com/share/r/1EUAoWC54W/"
     },
     {
-      num: "11",
+      num: "14",
       cat: "couriers",
       catLabel: "المندوبين",
       icon: "⚡",
@@ -128,7 +164,7 @@
       url: "https://www.facebook.com/share/r/1ELdtLvi82/"
     },
     {
-      num: "12",
+      num: "15",
       cat: "merchants",
       catLabel: "أصحاب المحلات",
       icon: "🤖",
@@ -144,6 +180,7 @@
     { key: "all", label: "الكل", count: REELS.length },
     { key: "start", label: "ابدأ هنا", count: REELS.filter(r => r.cat === "start").length },
     { key: "merchants", label: "أصحاب المحلات", count: REELS.filter(r => r.cat === "merchants").length },
+    { key: "flash", label: "عروض خاطفة", count: REELS.filter(r => r.title.includes("العروض الخاطفة")).length },
     { key: "neighbors", label: "الجيران والطلبات", count: REELS.filter(r => r.cat === "neighbors").length },
     { key: "couriers", label: "المندوبين", count: REELS.filter(r => r.cat === "couriers").length }
   ];
@@ -160,6 +197,12 @@
       .replace(/'/g, "&#39;");
   }
 
+  function matchCat(r, cat) {
+    if (cat === "all") return true;
+    if (cat === "flash") return r.title.includes("العروض الخاطفة");
+    return r.cat === cat;
+  }
+
   function toast(msg) {
     try {
       if (typeof showToast === "function") return showToast(msg);
@@ -174,17 +217,20 @@
     st.textContent = `
       .gk-reels-sec{margin:28px 0 8px;padding:18px 16px;background:linear-gradient(180deg,#ffffff 0%,#f8fafc 100%);border:1px solid #e2e8f0;border-radius:24px;box-shadow:0 8px 28px rgba(15,41,66,.06);content-visibility:auto;contain-intrinsic-size:0 380px}
       html[data-theme="dark"] .gk-reels-sec{background:linear-gradient(180deg,#101e31 0%,#0b1626 100%);border-color:#253b57;box-shadow:0 12px 32px rgba(0,0,0,.35)}
-      html[data-theme="dark"] .gk-reels-title{color:#f8fafc}
-      html[data-theme="dark"] .gk-reels-sub{color:#b4c4d8}
+      html[data-theme="dark"] .gk-reels-title,html[data-theme="dark"] .gk-reels-head h3{color:#f8fafc}
+      html[data-theme="dark"] .gk-reels-sub,html[data-theme="dark"] .gk-reels-head p{color:#b4c4d8}
       html[data-theme="dark"] .gk-reels-view-btn{background:#172a42;color:#ffd100;border-color:#334e70}
       html[data-theme="dark"] .gk-reels-view-btn:hover{background:#ffd100;color:#0f2942;border-color:#ffd100}
       html[data-theme="dark"] .gk-reels-tab{background:#172a42;color:#e2e8f0;border-color:#2b4363}
       html[data-theme="dark"] .gk-reels-tab.is-active{background:#ffd100;color:#0f2942;border-color:#ffd100}
       .gk-reels-head{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px}
+      .gk-reels-head-actions{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
       .gk-reels-title-wrap{display:flex;align-items:center;gap:10px}
       .gk-reels-icon{width:40px;height:40px;border-radius:14px;background:#0f2942;color:#ffd100;display:flex;align-items:center;justify-content:center;font-size:19px;box-shadow:0 4px 12px rgba(15,41,66,.18);flex-shrink:0}
       .gk-reels-head h3{margin:0;font-size:16px;font-weight:900;color:#0f2942;line-height:1.25}
       .gk-reels-head p{margin:2px 0 0;font-size:12px;font-weight:700;color:#64748b}
+      .gk-reels-hub-btn{display:inline-flex;align-items:center;gap:6px;text-decoration:none;border:1px solid rgba(255,209,0,.65);background:linear-gradient(135deg,#0f2342 0%,#164a8a 100%);color:#ffd100;border-radius:999px;padding:6px 13px;font-size:12px;font-weight:900;box-shadow:0 4px 14px rgba(22,74,138,.28);transition:.18s ease}
+      .gk-reels-hub-btn:hover{transform:translateY(-1px);box-shadow:0 6px 18px rgba(255,209,0,.35)}
       .gk-reels-view-btn{border:1px solid #cbd5e1;background:#fff;color:#0f2942;border-radius:999px;padding:6px 12px;font-size:12px;font-weight:800;cursor:pointer;transition:.18s ease}
       .gk-reels-view-btn:hover{background:#0f2942;color:#ffd100;border-color:#0f2942}
       .gk-reels-tabs{display:flex;gap:7px;overflow-x:auto;padding-bottom:6px;margin-bottom:12px;scrollbar-width:none}
@@ -194,11 +240,13 @@
       .gk-reels-track{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;padding:2px 2px 10px;scrollbar-width:thin}
       .gk-reels-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(215px,1fr));gap:12px}
       .gk-reel-card{scroll-snap-align:start;min-width:215px;max-width:240px;flex:0 0 215px;border-radius:20px;color:#fff;padding:14px;display:flex;flex-direction:column;justify-content:space-between;min-height:255px;position:relative;overflow:hidden;box-shadow:0 10px 24px rgba(15,41,66,.16);transition:transform .2s ease,box-shadow .2s ease}
+      .gk-reel-card.is-new{box-shadow:0 12px 28px rgba(15,41,66,.26),0 0 0 1.5px rgba(255,209,0,.7)}
       .gk-reels-grid .gk-reel-card{max-width:none;min-width:0;flex:initial;min-height:235px}
       .gk-reel-card::before{content:"";position:absolute;inset:-40% -20% auto auto;width:140px;height:140px;border-radius:50%;background:rgba(255,255,255,.09);pointer-events:none}
       .gk-reel-card:hover{transform:translateY(-3px);box-shadow:0 14px 30px rgba(15,41,66,.24)}
-      .gk-reel-top{display:flex;align-items:center;justify-content:space-between;gap:8px;position:relative;z-index:1}
+      .gk-reel-top{display:flex;align-items:center;justify-content:space-between;gap:6px;position:relative;z-index:1;flex-wrap:wrap}
       .gk-reel-num{background:rgba(0,0,0,.32);backdrop-filter:blur(4px);color:#ffd100;font-weight:900;font-size:11px;padding:3px 9px;border-radius:999px;letter-spacing:.5px}
+      .gk-reel-new{background:#ffd100;color:#0f2342;font-weight:900;font-size:10px;padding:2px 7px;border-radius:999px;box-shadow:0 0 10px rgba(255,209,0,.6)}
       .gk-reel-cat{font-size:10.5px;font-weight:800;color:rgba(255,255,255,.92);background:rgba(255,255,255,.16);padding:3px 8px;border-radius:999px}
       .gk-reel-mid{margin:14px 0;position:relative;z-index:1}
       .gk-reel-emoji{width:46px;height:46px;border-radius:15px;background:rgba(255,255,255,.16);backdrop-filter:blur(4px);display:flex;align-items:center;justify-content:center;font-size:24px;margin-bottom:10px;border:1px solid rgba(255,255,255,.2)}
@@ -209,6 +257,9 @@
       .gk-reel-play:hover{filter:brightness(1.06)}
       .gk-reel-share{border:1px solid rgba(255,255,255,.35);background:rgba(255,255,255,.14);color:#fff;font-size:11.5px;font-weight:800;padding:8px 10px;border-radius:12px;cursor:pointer;transition:.16s ease}
       .gk-reel-share:hover{background:rgba(255,255,255,.26)}
+      .gg-rcard-new{background:#ffd100;color:#0f2342;font-size:9.5px;font-weight:900;padding:1px 6px;border-radius:999px;margin-inline-start:4px}
+      .gg-reels-hub-link{color:#164a8a;font-size:11px;font-weight:900;text-decoration:none;background:#eff6ff;border:1px solid #bfdbfe;border-radius:999px;padding:3px 9px;white-space:nowrap}
+      html[data-theme="dark"] .gg-reels-hub-link{background:#172a42;border-color:#334e70;color:#ffd100}
     `;
     document.head.appendChild(st);
   }
@@ -227,15 +278,18 @@
       dir.appendChild(sec);
     }
 
-    const items = activeCat === "all" ? REELS : REELS.filter(r => r.cat === activeCat);
+    const items = REELS.filter(r => matchCat(r, activeCat));
     const tabsHtml = TABS.map(t =>
       `<button type="button" class="gk-reels-tab${activeCat === t.key ? " is-active" : ""}" data-reel-cat="${esc(t.key)}">${esc(t.label)} (${t.count})</button>`
     ).join("");
 
     const cardsHtml = items.map(r => `
-      <article class="gk-reel-card" style="background:${esc(r.grad)}">
+      <article class="gk-reel-card${r.isNew ? " is-new" : ""}" style="background:${esc(r.grad)}">
         <div class="gk-reel-top">
-          <span class="gk-reel-num">ريل ${esc(r.num)}</span>
+          <div style="display:flex;align-items:center;gap:5px">
+            <span class="gk-reel-num">ريل ${esc(r.num)}</span>
+            ${r.isNew ? '<span class="gk-reel-new">جديد</span>' : ""}
+          </div>
           <span class="gk-reel-cat">${esc(r.catLabel)}</span>
         </div>
         <div class="gk-reel-mid">
@@ -259,9 +313,12 @@
             <p>فيديوهات قصيرة وسريعة تشرح كل ميزة في أقل من دقيقة</p>
           </div>
         </div>
-        <button type="button" id="gk-reels-toggle-view" class="gk-reels-view-btn">
-          ${viewMode === "track" ? "عرض الكل كشبكة" : "عرض كشريط ريلز"}
-        </button>
+        <div class="gk-reels-head-actions">
+          <a class="gk-reels-hub-btn" href="./reels.html">✨ الدليل التفاعلي</a>
+          <button type="button" id="gk-reels-toggle-view" class="gk-reels-view-btn">
+            ${viewMode === "track" ? "عرض الكل كشبكة" : "عرض كشريط ريلز"}
+          </button>
+        </div>
       </div>
       <div class="gk-reels-tabs">${tabsHtml}</div>
       <div class="${viewMode === "track" ? "gk-reels-track" : "gk-reels-grid"}">${cardsHtml}</div>
@@ -306,24 +363,17 @@
     });
   }
 
-  window.GARAK_REELS = { refresh: renderSection, items: REELS };
+  window.GARAK_REELS = REELS;
   if (document.readyState === "loading") {
     document.addEventListener("DOMContentLoaded", renderSection);
   } else {
     renderSection();
   }
 
-  // Export single source of truth for onboarding & quick-jump
-  window.GARAK_REELS = REELS;
-
   function renderOnboardingReels() {
     const host = document.getElementById("gg-reels-showcase");
     if (!host || host.dataset.ready === "1") return;
     host.dataset.ready = "1";
-
-    const esc = s => String(s == null ? "" : s)
-      .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
-      .replace(/"/g, "&quot;").replace(/'/g, "&#39;");
 
     const cats = [
       { id: "all", label: `الكل (${REELS.length})` },
@@ -337,7 +387,7 @@
     host.innerHTML = `
       <div class="gg-reels-head">
         <span class="gg-reels-title">🎬 شروحات جارك بالفيديو (${REELS.length} ريل)</span>
-        <span class="gg-reels-hint">اسحب للمزيد ←</span>
+        <a href="./reels.html" class="gg-reels-hub-link">✨ الدليل الكامل ←</a>
       </div>
       <div class="gg-reels-tabs" role="tablist" aria-label="تصنيف الريلز">
         ${cats.map((c, i) => `<button type="button" class="gg-rtab${i === 0 ? " is-active" : ""}" data-rcat="${esc(c.id)}">${esc(c.label)}</button>`).join("")}
@@ -347,11 +397,11 @@
 
     const track = host.querySelector("#gg-reels-track");
     const draw = (cat) => {
-      const list = cat === "all" ? REELS : REELS.filter(r => r.cat === cat);
+      const list = REELS.filter(r => matchCat(r, cat));
       track.innerHTML = list.map(r => `
         <a href="${esc(r.url)}" target="_blank" rel="noopener noreferrer" class="gg-rcard" style="background:${esc(r.grad)}">
           <div class="gg-rcard-top">
-            <span class="gg-rcard-num">ريل ${esc(r.num)}</span>
+            <span class="gg-rcard-num">ريل ${esc(r.num)}${r.isNew ? '<span class="gg-rcard-new">جديد</span>' : ""}</span>
             <span class="gg-rcard-ico">${esc(r.icon)}</span>
           </div>
           <strong class="gg-rcard-title">${esc(r.title)}</strong>
@@ -380,11 +430,17 @@
 
   function wireHeaderReelsBtn() {
     const btn = document.getElementById("btn-header-reels");
-    if (!btn || btn.dataset.wired === "1") return;
+    if (!btn) return;
+    const label = `شروحات جارك بالفيديو (${REELS.length} ريل)`;
+    btn.setAttribute("title", label);
+    btn.setAttribute("aria-label", label);
+    const badge = btn.querySelector(".gk-hdr-reels-badge");
+    if (badge) badge.textContent = String(REELS.length);
+    if (btn.dataset.wired === "1") return;
     btn.dataset.wired = "1";
     btn.addEventListener("click", () => {
       const go = () => {
-        const el = document.getElementById("garak-reels-section") || document.querySelector(".gk-reels-sec");
+        const el = document.getElementById("gk-reels-section") || document.querySelector(".gk-reels-sec");
         if (el) {
           el.scrollIntoView({ behavior: "smooth", block: "start" });
           el.classList.add("gk-qj-pulse");

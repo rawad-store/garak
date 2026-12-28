@@ -42,9 +42,10 @@
       try {
         const l = state.listings.find(x => x.id === listingId);
         if (!l) return { ok: false, error: "النشاط غير موجود" };
-        const { _cloud, _owner, _approved, ownerPinHash, ownerSalt, views, clicks, reviews, ...d } = l;
-        d.lastActiveAt = iso;
-        const { data: hit, error } = await db.from("listings").update({ data: d, updated_at: iso }).eq("id", listingId).select("id");
+        const { data: cur, error: curErr } = await db.from("listings").select("data").eq("id", listingId).maybeSingle();
+        if (curErr) throw curErr;
+        if (!cur) throw new Error("النشاط غير موجود");
+        const { data: hit, error } = await db.from("listings").update({ data: { ...cur.data, lastActiveAt: iso } }).eq("id", listingId).select("id");
         if (!error && !hit?.length) throw new Error("لا تملك صلاحية هذا النشاط");
         if (error) throw error;
         return { ok: true };
@@ -248,7 +249,7 @@
       db.from("daily_prices").select("*"),
       db.from("requests").select("*").eq("status", "open").order("created_at", { ascending: false }).limit(50),
       db.from("couriers").select("*").order("created_at", { ascending: false }),
-      db.from("courier_reviews").select("*").order("created_at", { ascending: false }).limit(100),
+      db.from("courier_reviews").select("id,courier_id,order_id,author,stars,text,created_at,approved").order("created_at", { ascending: false }).limit(100),
       user ? db.from("delivery_orders").select("*").order("created_at", { ascending: false }).limit(60) : Promise.resolve({ data: null })
     ]);
     if (Array.isArray(prRes.data) && prRes.data.length) {
@@ -283,10 +284,31 @@
   }
 
   const clean = l => {
-    const { _cloud, _owner, _approved, ownerPinHash, ownerSalt, views, clicks, reviews, ...d } = l;
+    const { _cloud, _owner, _approved, ownerPinHash, ownerSalt, views, clicks, reviews, _updatedAt, _pending, ...d } = l;
     return d;
   };
   const sig = l => JSON.stringify(admin ? { d: clean(l), _approved: l._approved !== false } : clean(l));
+  // مقارنة لا تتأثر بترتيب المفاتيح (jsonb يعيد ترتيبها)
+  const stable = v => JSON.stringify(v, (k, x) => x && typeof x === "object" && !Array.isArray(x) ? Object.fromEntries(Object.entries(x).sort()) : x);
+  // دمج ثلاثي: ما غيّرته أنا يبقى، وما غيّره غيري يُؤخذ من الخادم
+  function mergeServer(l, cur) {
+    const raw = seen.has(l.id) ? JSON.parse(seen.get(l.id)) : {};
+    const base = (admin ? raw.d : raw) || {};
+    const mine = clean(l), theirs = clean(cur.data || {});
+    let conflict = false;
+    for (const k of new Set([...Object.keys(mine), ...Object.keys(theirs)])) {
+      if (k === "id") continue;
+      const a = stable(mine[k]), b = stable(theirs[k]), o = stable(base[k]);
+      if (a === b || (a !== o && b === o)) continue;
+      if (a !== o) conflict = true;
+      if (k in theirs) l[k] = theirs[k]; else delete l[k];
+    }
+    if (!admin || (l._approved !== false) === raw._approved) l._approved = !!cur.approved;
+    l._owner = cur.owner;
+    l._updatedAt = cur.updated_at;
+    seen.set(l.id, sig({ ...theirs, id: l.id, _approved: !!cur.approved }));
+    return conflict;
+  }
   const seen = new Map();
 
   // Always mount the login/account bar immediately so it never disappears if a DB query fails
@@ -357,7 +379,7 @@
     return { data: all, error: null };
   }
 
-  const { data: rows, error } = await fetchAllRows("listings", "id,owner,data,approved,views,clicks");
+  const { data: rows, error } = await fetchAllRows("listings", "id,owner,data,approved,views,clicks,updated_at");
   window.__garakCloudLoading = false;
   if (error) {
     if ((!state.listings || state.listings.length === 0) && typeof window.ensureGarakOfflineSeed === "function") {
@@ -379,8 +401,12 @@
   } catch (e) {}
 
   const ids = new Set(rows.map(r => r.id));
+  // تعديل لم يُرفع (انقطاع الشبكة) يبقى ما دامت نسخة الخادم لم تتغير
+  const pending = new Map(state.listings.filter(l => l._pending && l._cloud).map(l => [l.id, l]));
+  const serverSigs = new Map();
   state.listings = [
-    ...rows.map(r => ({
+    ...rows.map(r => {
+      const server = {
       ...r.data,
       views: Number(r.views) || 0,
       clicks: Number(r.clicks) || 0,
@@ -388,15 +414,26 @@
       reviews: reviewsByListing[r.id] || [],
       _cloud: true,
       _owner: r.owner,
-      _approved: !!r.approved
-    })),
+      _approved: !!r.approved,
+      _updatedAt: r.updated_at
+      };
+      const local = pending.get(r.id);
+      if (local && (admin || r.owner === user?.id)) {
+        if (Date.parse(local._updatedAt) === Date.parse(r.updated_at)) {
+          serverSigs.set(r.id, sig(server));
+          return { ...local, views: server.views, clicks: server.clicks, reviews: server.reviews, _owner: r.owner, _approved: admin ? local._approved : server._approved };
+        }
+        showToast("تعديل سابق لم يُرفع وتغيّر النشاط بعده؛ راجع بياناته وأعد التعديل");
+      }
+      return server;
+    }),
     ...state.listings.filter(l => !ids.has(l.id) && !l._cloud)
   ];
 
   // Snapshot ALL existing items so seed listings (ab1..ab18) are NEVER accidentally uploaded by a regular merchant
   state.listings.forEach(l => {
     if (l._cloud || !String(l.id).startsWith("l-")) {
-      seen.set(l.id, sig(l));
+      seen.set(l.id, serverSigs.get(l.id) || sig(l));
     }
   });
 
@@ -440,6 +477,15 @@
       if (seen.get(l.id) === curSig) continue;
       if (failedSigs.get(l.id) === curSig) continue;
       try {
+        if (!isNewLocal && l._updatedAt) {
+          const { data: cur, error: curErr } = await db.from("listings").select("owner,data,approved,updated_at").eq("id", l.id).maybeSingle();
+          if (curErr) throw curErr;
+          if (cur && Date.parse(cur.updated_at) !== Date.parse(l._updatedAt)) {
+            if (mergeServer(l, cur)) showToast("عُدّل هذا النشاط من جهاز آخر في نفس الحقل؛ أبقينا النسخة الأحدث، أعد تعديلك");
+            renderDirectory();
+            if (sig(l) === seen.get(l.id)) { l._pending = false; localSave(); continue; }
+          }
+        }
         l.image = await upload(l.image);
         for (const it of (l.items || [])) {
           if (it.image) it.image = await upload(it.image);
@@ -450,8 +496,10 @@
         const op = isNewLocal && !ids.has(l.id)
           ? db.from("listings").insert(payload)
           : db.from("listings").upsert(payload);
-        const { error } = await op;
+        const { data: saved, error } = await op.select("updated_at");
         if (error) throw error;
+        if (saved?.[0]) l._updatedAt = saved[0].updated_at;
+        l._pending = false;
         failedSigs.delete(l.id);
         l._cloud = true;
         l._owner = owner;
@@ -459,13 +507,14 @@
         else if (isNewLocal) l._approved = false;
         ids.add(l.id);
         seen.set(l.id, sig(l));
+        localSave();
         if (!admin && isNewLocal) showToast("تم الإرسال بنجاح. يظهر المحل الجديد للجميع بعد موافقة الإدارة");
       } catch (e) {
         failedSigs.set(l.id, curSig);
         console.error("push listing failed:", l.id, e);
         const msg = String((e && (e.message || e.error_description)) || "").toLowerCase();
         if (msg.includes("413") || msg.includes("maximum allowed size") || msg.includes("exceeded")) {
-          showToast("الصورة أكبر من الحجم المسموح (2 ميجا)، اختر صورة أصغر");
+          showToast("الصورة أكبر من الحجم المسموح (500 كيلوبايت)، اختر صورة أصغر");
         } else if (msg.includes("row-level security") || msg.includes("permission") || msg.includes("42501")) {
           showToast("تعذّر حفظ هذا النشاط لعدم توفر صلاحية تعديله");
         } else if (msg.includes("duplicate") || msg.includes("23505")) {
@@ -491,7 +540,10 @@
       if (mode === "provider") renderProvider();
     }
     const localSave = saveState;
-  saveState = () => { localSave(); queue = queue.then(push); };
+  saveState = () => {
+    state.listings.forEach(l => { if (l._cloud && user && (admin || l._owner === user.id) && seen.has(l.id) && seen.get(l.id) !== sig(l)) l._pending = true; });
+    localSave(); queue = queue.then(push);
+  };
 
   // Refresh delivery UI & local cache using parallel-loaded data
   cacheDeliveryLocal();
@@ -673,9 +725,16 @@
           Object.assign(item, {
             _cloud: true,
             _owner: payload.new.owner,
-            _approved: !!payload.new.approved
+            _approved: !!payload.new.approved,
+            _updatedAt: payload.new.updated_at
           });
           const idx = state.listings.findIndex(x => x.id === item.id);
+          const held = state.listings[idx];
+          if (held?._pending && Date.parse(held._updatedAt) === Date.parse(payload.new.updated_at)) {
+            held.views = item.views; held.clicks = item.clicks;
+            return;
+          }
+          item._pending = false;
           if (idx >= 0) {
             const oldRevs = state.listings[idx].reviews || [];
             state.listings[idx] = { ...state.listings[idx], ...item, reviews: item.reviews || oldRevs };
@@ -726,7 +785,7 @@
       try {
         const [cRes, crRes, oRes, reqRes] = await Promise.all([
           db.from("couriers").select("*").order("created_at", { ascending: false }),
-          db.from("courier_reviews").select("*").order("created_at", { ascending: false }).limit(100),
+          db.from("courier_reviews").select("id,courier_id,order_id,author,stars,text,created_at,approved").order("created_at", { ascending: false }).limit(100),
           user ? db.from("delivery_orders").select("*").order("created_at", { ascending: false }).limit(60) : Promise.resolve({ data: null }),
           db.from("requests").select("*").eq("status", "open").order("created_at", { ascending: false }).limit(50)
         ]);
