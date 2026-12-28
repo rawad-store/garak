@@ -4,7 +4,13 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>مكتبة ريلز جارك | 15 شرحاً تفاعلياً</title>
-  <meta name="description" content="مكتبة ريلز جارك | Garak الكاملة (15 ريل) مرتبة بالموضوعات: تعريف عام، لأهل البلد، لأصحاب المحلات والحرفيين، وللمندوبين." />
+  <meta name="description" content="15 شرحاً قصيراً مرتّبة بالموضوعات: تعريف عام بجارك، لأهل البلد، لأصحاب المحلات والحرفيين، ولمناديب التوصيل." />
+  <meta name="theme-color" content="#0F2342" />
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="مكتبة ريلز جارك | 15 شرحاً قصيراً بالفيديو" />
+  <meta property="og:description" content="تعرّف على كل مميزات منصة جارك في دقيقة — لأهل البلد، لأصحاب المحلات والحرفيين، ولمناديب التوصيل." />
+  <meta property="og:url" content="https://rawad-store.github.io/garak/reels.html" />
+  <link rel="canonical" href="https://rawad-store.github.io/garak/reels.html" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@600;700;800;900&family=Tajawal:wght@400;500;700&display=swap" rel="stylesheet" />
@@ -175,7 +181,7 @@
       pointer-events: none; font-size: 18px;
     }
     .filters {
-      display: flex; flex-wrap: wrap; gap: 8px;
+      display: flex; flex-wrap: wrap; gap: 8px; justify-content: center;
     }
     .chip {
       min-height: 42px; padding: 6px 14px; border-radius: 999px;
@@ -203,6 +209,11 @@
     }
     .card:hover { transform: translateY(-3px); border-color: var(--blue); }
     .card.is-watched { border-color: var(--emerald); }
+    .card.cat-intro { border-top: 3px solid var(--tag-intro); }
+    .card.cat-people { border-top: 3px solid var(--tag-people); }
+    .card.cat-shop { border-top: 3px solid var(--tag-shop); }
+    .card.cat-rider { border-top: 3px solid var(--tag-rider); }
+    .card-meta-left { display: inline-flex; align-items: center; gap: 6px; }
     .card-head {
       display: flex; align-items: center; justify-content: space-between; gap: 8px;
     }
@@ -221,10 +232,9 @@
       padding: 3px 10px; border-radius: 999px;
     }
     .campaign-tag {
-      display: inline-block; padding: 2px 8px; border-radius: 8px;
-      background: rgba(246,178,27,0.2); color: #92400E;
-      font-family: "Cairo", sans-serif; font-size: 11px; font-weight: 800;
-      margin-right: 4px;
+      display: inline-flex; align-items: center; padding: 2px 8px; border-radius: 999px;
+      background: rgba(246,178,27,0.24); color: #78350F; border: 1px solid rgba(245,158,11,0.45);
+      font-family: "Cairo", sans-serif; font-size: 11px; font-weight: 800; white-space: nowrap;
     }
     html[data-theme="dark"] .campaign-tag { color: #FDE68A; }
     .card h3 { margin: 0; font-size: 17px; font-weight: 800; line-height: 1.35; }
@@ -320,7 +330,7 @@
 
   <footer>
     <strong>جارك… الناس تدور، وإنت تكون موجود!</strong><br />
-    دليل محلات وخدمات مركز أبوحماد وقراه — <a href="https://rawad-store.github.io/garak/" target="_blank" rel="noopener noreferrer">rawad-store.github.io/garak</a>
+    دليل محلات وخدمات مركز أبوحماد وقراه — <a href="https://rawad-store.github.io/garak/" target="_blank" rel="noopener noreferrer" dir="ltr" style="display:inline-block;white-space:nowrap;">rawad-store.github.io/garak</a>
   </footer>
 
   <div class="toast" id="toast" role="status"></div>
@@ -389,7 +399,7 @@
         });
         lines.push("");
       });
-      lines.push("🚀 افتح جارك وجرّب بنفسك (مجاني 100%):\nhttps://rawad-store.github.io/garak/\nجارك… الناس تدور، وإنت تكون موجود! ❤️\n#جارك #Garak #أبوحماد #الصوة #الشرقية");
+      lines.push("📚 أو تصفّح كل الريلز من صفحة واحدة مرتّبة:\nhttps://rawad-store.github.io/garak/reels.html\n\n🚀 وافتح منصة جارك مجاناً:\nhttps://rawad-store.github.io/garak/\n\nجارك… الناس تدور، وإنت تكون موجود! ❤️\n#جارك #Garak #أبوحماد #الصوة #الشرقية");
       return lines.join("\n");
     }
 
@@ -406,11 +416,13 @@
     }
 
     $("btn-copy-post").onclick = () => copyText(buildPostText(), "تم نسخ بوست فيسبوك الكامل بالـ 15 رابط ✓");
+    const HUB_URL = "https://rawad-store.github.io/garak/reels.html";
     $("btn-share-page").onclick = () => {
+      const shareText = "مكتبة ريلز جارك الكاملة — 15 شرحاً قصيراً مرتّباً بالموضوعات:";
       if (navigator.share) {
-        navigator.share({ title: "مكتبة ريلز جارك", text: "15 ريلز تشرح كل مميزات منصة جارك!", url: "https://rawad-store.github.io/garak/" }).catch(() => {});
+        navigator.share({ title: "مكتبة ريلز جارك | 15 شرحاً قصيراً", text: shareText, url: HUB_URL }).catch(() => {});
       } else {
-        copyText(buildPostText(), "تم نسخ القائمة للمشاركة ✓");
+        copyText(`${shareText}\n${HUB_URL}`, "تم نسخ رابط مكتبة الريلز ✓");
       }
     };
     $("btn-reset").onclick = () => {
@@ -423,7 +435,7 @@
     function renderFilters() {
       $("filters").innerHTML = CATS.map(c => {
         const count = c.id === "all" ? REELS.length : REELS.filter(r => r.cat === c.id).length;
-        return `<button type="button" class="chip ${activeCat === c.id ? "is-active" : ""}" data-cat="${c.id}">${c.label} (${count})</button>`;
+        return `<button type="button" class="chip ${activeCat === c.id ? "is-active" : ""}" data-cat="${c.id}" aria-pressed="${activeCat === c.id}">${c.label} (${count})</button>`;
       }).join("");
       $("filters").querySelectorAll(".chip").forEach(btn => {
         btn.onclick = () => { activeCat = btn.dataset.cat; render(); };
@@ -452,12 +464,12 @@
         const cat = CATS.find(c => c.id === r.cat);
         const done = watched.has(r.id);
         return `
-          <article class="card ${done ? "is-watched" : ""}">
+          <article class="card cat-${r.cat} ${done ? "is-watched" : ""}">
             <div class="card-head">
               <span class="badge ${cat.cls}">${cat.label}</span>
-              <span class="card-num">#${r.id}</span>
+              <span class="card-meta-left">${r.campaign ? '<span class="campaign-tag">جديد</span>' : ""}<span class="card-num">#${r.id}</span></span>
             </div>
-            <h3>${r.title}${r.campaign ? '<span class="campaign-tag">جديد</span>' : ""}</h3>
+            <h3>${r.title}</h3>
             <p>${r.desc}</p>
             <div class="card-actions">
               <a class="btn-watch" href="${r.url}" target="_blank" rel="noopener noreferrer" data-watch="${r.id}">▶ شاهد الريل</a>
