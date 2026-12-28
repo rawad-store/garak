@@ -66,7 +66,7 @@ html[data-theme="dark"] :is(.text-rose-700,.text-rose-800,.text-rose-900,.text-r
 /* إصلاحات التباين بعد الفحص في المتصفح */
 html[data-theme="dark"] body .mob-btn.border-b-2{background:#33290F!important;color:#FFD780!important}
 html[data-theme="dark"] body .hero-surface .lg\:col-span-4 .grid *{color:#fff!important}
-html[data-theme="dark"] #garak-auth-bar :is(a,button:not([class*="bg-"])){color:#A9CDFF!important}
+html[data-theme="dark"] #garak-auth-bar :is(a,button:not([class*="bg-"]):not(#cl-login):not(#cl-google)){color:#A9CDFF!important}
 html[data-theme="dark"] body .hero-surface .ai-chip:not([data-prompt="عروض اليوم"]){background:transparent!important;color:#fff!important}
 html[data-theme="dark"] body [class*="bg-[#FFD100]"]:not([class*="bg-[#FFD100]/"]),html[data-theme="dark"] body [class*="bg-[#FFD100]"]:not([class*="bg-[#FFD100]/"]) *{color:#0F2342!important}
 html:not([data-theme="dark"]) footer .text-zinc-400{color:var(--muted)}
