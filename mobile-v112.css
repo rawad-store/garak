@@ -395,3 +395,10 @@ html[data-theme="dark"] .gk-vil-head span,
 html[data-theme="dark"] .gk-vil-hint {
   color: #94A3B8 !important;
 }
+
+/* v165: Reclaim header padding on mobile so brand title + AI pill never collide with 44x44 buttons */
+@media (max-width:767px){
+  body > header > div { padding-left: 10px !important; padding-right: 10px !important; gap: 6px !important; }
+  #brand-home-btn { min-width: 0; gap: 8px; }
+  #brand-home-btn > .leading-tight { min-width: 0; }
+}
