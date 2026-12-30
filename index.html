@@ -1677,13 +1677,53 @@
             setTimeout(() => { const x = document.getElementById("gk-update-pill"); if (x) x.remove(); }, 220);
           });
         };
-        if (reg.waiting && navigator.serviceWorker.controller) showUpdateBar(reg.waiting);
+        // ==== تحديث تلقائي: النسخة الجديدة توصل لكل الناس من غير ما حد يعمل حاجة ====
+        const isBusy = () => {
+          try {
+            const a = document.activeElement;
+            if (a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)) return true;
+            // أي نافذة/شيت مفتوح = المستخدم بيعمل حاجة، منقطعش عليه
+            if (document.getElementById("garak-pw-modal")) return true;
+            if (document.getElementById("garak-notif-ask")) return true;
+            const open = document.querySelector('#modal-detail:not(.hidden), #modal-auth:not(.hidden), #modal-notifications:not(.hidden), #modal-profile:not(.hidden)');
+            return !!open;
+          } catch (e) { return false; }
+        };
+        let pendingWorker = null;
+        const applyNow = () => {
+          const w = pendingWorker;
+          if (!w) return;
+          pendingWorker = null;
+          try { w.postMessage({ type: "SKIP_WAITING" }); } catch (e) {}
+          // لو الـcontrollerchange ما جاش، منعلّقش
+          setTimeout(() => { if (!refreshing) { refreshing = true; location.reload(); } }, 2500);
+        };
+        const scheduleApply = (worker) => {
+          pendingWorker = worker;
+          const tick = () => {
+            if (!pendingWorker) return;
+            if (document.visibilityState === "hidden") { applyNow(); return; }
+            if (isBusy()) { setTimeout(tick, 15000); return; }
+            applyNow();
+          };
+          setTimeout(tick, 3000);
+        };
+        const onNewWorker = (worker) => {
+          showUpdateBar(worker);
+          scheduleApply(worker);
+        };
+        if (reg.waiting && navigator.serviceWorker.controller) onNewWorker(reg.waiting);
         reg.addEventListener("updatefound", () => {
           const nw = reg.installing;
           if (!nw) return;
           nw.addEventListener("statechange", () => {
-            if (nw.state === "installed" && navigator.serviceWorker.controller) showUpdateBar(nw);
+            if (nw.state === "installed" && navigator.serviceWorker.controller) onNewWorker(nw);
           });
+        });
+        // فحص دوري: جلسة مفتوحة ساعات لازم تلحق النسخة الجديدة
+        setInterval(() => { reg.update().catch(() => {}); }, 15 * 60 * 1000);
+        document.addEventListener("visibilitychange", () => {
+          if (document.visibilityState === "hidden" && pendingWorker) applyNow();
         });
       }).catch(() => {});
     });

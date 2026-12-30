@@ -1,4 +1,4 @@
-const CACHE_NAME = "garak-pwa-v201";
+const CACHE_NAME = "garak-pwa-v202";
 const NETWORK_TIMEOUT_MS = 3000;
 const APP_SHELL = [
   "./",
@@ -51,7 +51,8 @@ const APP_SHELL = [
 self.addEventListener("install", event => {
   event.waitUntil(
     caches.open(CACHE_NAME).then(cache =>
-      Promise.allSettled(APP_SHELL.map(url => cache.add(url)))
+      // cache: "reload" — نتجاهل كاش HTTP (GitHub Pages بيحط max-age=600) وقت تعبئة الكاش
+      Promise.allSettled(APP_SHELL.map(url => cache.add(new Request(url, { cache: "reload" }))))
     )
   );
   self.skipWaiting();
@@ -68,10 +69,14 @@ self.addEventListener("activate", event => {
 });
 
 function fetchWithTimeout(req, ms) {
-  if (typeof AbortController === "undefined") return fetch(req);
+  // cache: "no-cache" = راجع السيرفر قبل ما تستخدم نسخة كاش HTTP.
+  // من غيره GitHub Pages (max-age=600) بيخلي الصفحة والملفات تفضل قديمة ١٠ دقايق
+  // حتى بعد رفع نسخة جديدة، فاللي بيشوفه المستخدم يبقى الشكل القديم.
+  const opts = { cache: "no-cache" };
+  if (typeof AbortController === "undefined") return fetch(req, opts);
   const ctrl = new AbortController();
   const tid = setTimeout(() => ctrl.abort(), ms);
-  return fetch(req, { signal: ctrl.signal }).finally(() => clearTimeout(tid));
+  return fetch(req, { ...opts, signal: ctrl.signal }).finally(() => clearTimeout(tid));
 }
 
 self.addEventListener("fetch", event => {
