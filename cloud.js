@@ -154,6 +154,31 @@
         return { ok: false, error: e?.message || 'تعذّر رفض الطلب' };
       }
     },
+    async unlinkOwner(listingId) {
+      try {
+        if (!user || !admin) return { ok: false, error: "متاح للمشرف فقط" };
+        const { data, error } = await db.rpc("admin_unlink_listing_owner", { p_listing_id: listingId });
+        if (error) {
+          if (String(error.code) === "42883" || String(error.code) === "PGRST202")
+            return { ok: false, error: "فك الربط محتاج خطوة في Supabase: نفّذ admin-unlink-owner-setup.sql" };
+          throw error;
+        }
+        if (data !== "OK") return { ok: false, error: String(data || "تعذّر فك الربط") };
+        return { ok: true };
+      } catch (e) {
+        return { ok: false, error: e?.message || "تعذّر فك الربط" };
+      }
+    },
+    async listingOwner(listingId) {
+      try {
+        if (!user || !admin) return { ok: false, error: "متاح للمشرف فقط" };
+        const { data, error } = await db.rpc("admin_listing_owner", { p_listing_id: listingId });
+        if (error) throw error;
+        return { ok: true, owner: String(data || "") };
+      } catch (e) {
+        return { ok: false, error: e?.message || "تعذّر قراءة المالك" };
+      }
+    },
     async assignOwner(listingId, email) {
       try {
         if (!user || !admin) return { ok: false, error: "متاح للمشرف فقط" };
@@ -768,10 +793,13 @@
         for (const it of (l.items || [])) {
           if (it.image) it.image = await upload(it.image);
         }
-        const owner = l._owner || user.id;
-        const payload = { id: l.id, owner, data: clean(l) };
+        // الملكية بتتغيّر بس من دوال المشرف (ربط/فك/اعتماد طلب) — مش من الحفظ العادي.
+        // قبل كده كان كل حفظ يبعت المالك القديم ويكسر الربط اللي لسه اتعمل.
+        const isInsert = isNewLocal && !ids.has(l.id);
+        const payload = { id: l.id, data: clean(l) };
+        if (isInsert) payload.owner = l._owner || user.id;
         if (admin) payload.approved = l._approved !== false;
-        const op = isNewLocal && !ids.has(l.id)
+        const op = isInsert
           ? db.from("listings").insert(payload)
           : db.from("listings").upsert(payload);
         const { data: saved, error } = await op.select("updated_at");
@@ -780,7 +808,7 @@
         l._pending = false;
         failedSigs.delete(l.id);
         l._cloud = true;
-        l._owner = owner;
+        if (isInsert) l._owner = payload.owner;
         if (admin) l._approved = payload.approved;
         else if (isNewLocal) l._approved = false;
         ids.add(l.id);

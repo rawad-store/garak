@@ -314,7 +314,7 @@ const IMAGES = {
       if (!isAdm) return { openOrd: 0, pendCour: 0, pendRev: 0, pendList: 0, pendClaims: 0, total: 0 };
       const pendList = (state.listings || []).filter(l => l._cloud && l._approved === false).length;
       const openOrd = (typeof deliveryOrdersData !== "undefined" ? deliveryOrdersData : []).filter(o => o.status === "new" || o.status === "accepted" || o.status === "on_the_way").length;
-      const pendCour = (typeof couriersData !== "undefined" ? couriersData : []).filter(c => !c.approved).length;
+      const pendCour = (typeof couriersData !== "undefined" ? couriersData : []).filter(c => !c.approved && !c.suspended).length;
       const pendRev = (state.listings || []).reduce((n, l) => n + (l.reviews || []).filter(r => r.approved === false).length, 0)
         + (typeof courierReviewsData !== "undefined" ? courierReviewsData : []).filter(r => !r.approved).length;
       const pendClaims = _pendingClaimsCount;
@@ -2671,7 +2671,7 @@ const IMAGES = {
         el.classList.toggle("hidden", n <= 0);
       };
       const openOrd = (typeof deliveryOrdersData !== "undefined" ? deliveryOrdersData : []).filter(o => o.status === "new" || o.status === "accepted" || o.status === "on_the_way").length;
-      const pendCour = (typeof couriersData !== "undefined" ? couriersData : []).filter(c => !c.approved).length;
+      const pendCour = (typeof couriersData !== "undefined" ? couriersData : []).filter(c => !c.approved && !c.suspended).length;
       const pendRev = (state.listings || []).reduce((n, l) => n + (l.reviews || []).filter(r => r.approved === false).length, 0)
         + (typeof courierReviewsData !== "undefined" ? courierReviewsData : []).filter(r => !r.approved).length;
       setB("adm-orders-count", openOrd);
@@ -2700,11 +2700,11 @@ const IMAGES = {
     }
     function admAccState() { try { return JSON.parse(localStorage.getItem(ADM_ACC_KEY) || "{}") || {}; } catch { return {}; } }
     function admAccSave(key, open) { const s = admAccState(); s[key] = !!open; try { localStorage.setItem(ADM_ACC_KEY, JSON.stringify(s)); } catch {} }
-    function admAccIsOpen(key, count) { const s = admAccState(); return typeof s[key] === "boolean" ? s[key] : Number(count) > 0; }
+    function admAccIsOpen(key, count, defOpen) { const s = admAccState(); if (typeof s[key] === "boolean") return s[key]; return typeof defOpen === "boolean" ? defOpen : Number(count) > 0; }
     function admAccHtml(o) {
       const key = String(o.key || "");
       const n = Number(o.count) || 0;
-      const open = admAccIsOpen(key, n);
+      const open = admAccIsOpen(key, n, o.open);
       const tone = n > 0 ? (o.tone || "amber") : "muted";
       return `<section class="adm-acc ${open ? "is-open" : ""}" data-acc="${esc(key)}">
         <button type="button" class="adm-acc-head" aria-expanded="${open ? "true" : "false"}" aria-controls="acc-body-${esc(key)}">
@@ -2861,9 +2861,32 @@ const IMAGES = {
         renderAdminContent();
         showToast(`تم ربط «${b.dataset.name}» بحساب ${cleanEmail} بنجاح ✓`);
       }));
-      document.querySelectorAll(".btn-reset-claim").forEach(b => b.addEventListener("click", () => {
+      document.querySelectorAll(".btn-reset-claim").forEach(b => b.addEventListener("click", async () => {
         const l = state.listings.find(x => x.id === b.dataset.id);
-        if (l) { l.ownerClaimed = false; l.ownerPinHash = null; l.ownerSalt = null; saveState(); renderAdminContent(); showToast(`تم فك قفل ملكية ${l.name} — يمكن للمالك التوثيق من جديد`); }
+        if (!l) return;
+        const cloud = window.GARAK_CLOUD;
+        if (!cloud?.enabled || !cloud?.unlinkOwner) {
+          showToast("فك الربط محتاج اتصال بالسحابة — ما اتعملش أي تغيير");
+          return;
+        }
+        let who = "";
+        try {
+          const st = await cloud.listingOwner?.(l.id);
+          if (st?.ok && st.owner) who = `\nالمالك الحالي: ${st.owner}`;
+        } catch (e) {}
+        if (!confirm(`فك ربط «${l.name}» عن مالكه؟${who}\n\nهيتشال الربط من السيرفر، وأي طلب ربط معتمد لنفس النشاط بيترجّع، ويقدر المالك الجديد يربطه من جديد.`)) return;
+        b.disabled = true;
+        const res = await cloud.unlinkOwner(l.id);
+        b.disabled = false;
+        if (!res?.ok) return showToast("تعذّر فك الربط: " + (res?.error || "حاول تاني"));
+        l.ownerClaimed = false;
+        l.ownerPinHash = null;
+        l.ownerSalt = null;
+        l._owner = null;
+        saveState();
+        renderAdminContent();
+        if (typeof renderAdminClaims === "function") renderAdminClaims();
+        showToast(`تم فك ربط «${l.name}» من السيرفر ✓ — يمكن ربطه بمالك جديد`);
       }));
       document.querySelectorAll(".btn-adm-edit-biz").forEach(b => b.addEventListener("click", () => {
         ownerSession = { phoneNorm: "admin", phoneRaw: "الإدارة", listingIds: [], isAdmin: true };
@@ -4192,53 +4215,80 @@ const IMAGES = {
         box.innerHTML = `<p class="text-xs text-zinc-400 text-center py-6">لا يوجد مندوبون مسجلون بعد.</p>`;
         return;
       }
-      const pendingCrevs = (courierReviewsData || []).filter(r => !r.approved);
-      const crevsHtml = pendingCrevs.length ? `
-        <button type="button" id="btn-jump-pending-crevs" class="w-full mt-2 p-3 rounded-xl border border-amber-300 bg-amber-50 text-amber-950 text-xs font-black flex items-center justify-between gap-2">
-          <span class="inline-flex items-center gap-1">${admIco("star", 13)}يوجد (${pendingCrevs.length}) تقييم مندوب بانتظار المراجعة</span>
-          <span class="underline">فتح التقييمات ←</span>
-        </button>` : "";
+      // المندوب الموقوف له عمود suspended؛ لو العمود لسه مش موجود في القاعدة نرجع للسلوك القديم
+      const HAS_SUSP = couriersData.some(c => Object.prototype.hasOwnProperty.call(c, "suspended"));
+      const isSusp = (c) => HAS_SUSP && c.suspended === true;
+      const pendList = couriersData.filter(c => !c.approved && !isSusp(c));
+      const apprList = couriersData.filter(c => c.approved && !isSusp(c));
+      const suspList = couriersData.filter(c => isSusp(c));
+      const availNow = apprList.filter(c => c.is_available).length;
 
-      box.innerHTML = couriersData.map(c => `
-        <div class="adm-cour-card ${c.approved ? '' : 'is-pending'} text-xs">
+      const courCard = (c, state) => {
+        const badge = state === "pending"
+          ? '<span class="px-2 py-0.5 rounded-full text-xs font-black" style="background:#fde68a;color:#451a03">بانتظار الموافقة</span>'
+          : state === "approved"
+            ? '<span class="px-2 py-0.5 rounded-full text-xs font-black" style="background:#d1fae5;color:#065f46">معتمد</span>'
+            : '<span class="px-2 py-0.5 rounded-full text-xs font-black" style="background:#fee2e2;color:#991b1b">موقوف مؤقتاً</span>';
+        const mainBtn = state === "approved"
+          ? `<button type="button" data-adm-cour-suspend="${esc(c.id)}" class="adm-cour-btn adm-cour-btn-suspend">إيقاف مؤقت</button>`
+          : `<button type="button" data-adm-cour-approve="${esc(c.id)}" class="adm-cour-btn adm-cour-btn-approve">✓ ${state === "suspended" ? "إعادة الاعتماد" : "اعتماد"}</button>`;
+        return `
+        <div class="adm-cour-card ${state === "pending" ? "is-pending" : ""} text-xs">
           <div class="flex flex-col gap-1">
             <div class="flex items-center gap-1.5 flex-wrap">
               <strong class="text-zinc-950 text-sm">${esc(c.name)}</strong>
               <span class="text-zinc-500 font-bold">(${esc(c.vehicle)} • ${esc(c.village)})</span>
-              <span class="px-2 py-0.5 rounded-full text-xs font-black ${c.approved ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-200 text-amber-950'}">${c.approved ? 'معتمد' : 'بانتظار الموافقة'}</span>
-              ${c.id_verified ? '<span class="px-2 py-0.5 rounded-full bg-blue-100 text-blue-900 font-black">✓ موثّق</span>' : ''}
-              ${c.plan === 'مميز' ? '<span class="px-2 py-0.5 rounded-full bg-amber-100 text-amber-900 font-black inline-flex items-center gap-1">${admIco("star", 11)} مميز</span>' : ''}
+              ${badge}
+              ${c.is_available && state !== "suspended" ? '<span class="px-2 py-0.5 rounded-full font-black" style="background:#d1fae5;color:#065f46">متاح الآن</span>' : ''}
+              ${c.id_verified ? '<span class="px-2 py-0.5 rounded-full font-black" style="background:#dbeafe;color:#1e3a8a">✓ موثّق</span>' : ''}
+              ${c.plan === 'مميز' ? `<span class="px-2 py-0.5 rounded-full font-black inline-flex items-center gap-1" style="background:#fef3c7;color:#78350f">${admIco("star", 11)} مميز</span>` : ''}
               ${Number(c.rating_count) > 0 ? `<span class="font-black text-amber-600">★ ${Number(c.rating_avg).toFixed(1)} (${c.rating_count})</span>` : ''}
             </div>
             <p class="text-zinc-600 font-bold" dir="ltr" style="text-align:right">${esc(c.phone)} ${c.service_area ? '• ' + esc(c.service_area) : ''}</p>
           </div>
           <div class="adm-cour-actions">
-            ${!c.approved
-              ? `<button type="button" data-adm-cour-approve="${esc(c.id)}" class="adm-cour-btn adm-cour-btn-approve">✓ اعتماد</button>`
-              : `<button type="button" data-adm-cour-suspend="${esc(c.id)}" class="adm-cour-btn adm-cour-btn-suspend">إيقاف مؤقت</button>`}
+            ${mainBtn}
             <button type="button" data-adm-cour-verify="${esc(c.id)}" data-cur="${c.id_verified ? '1' : '0'}" class="adm-cour-btn adm-cour-btn-verify ${c.id_verified ? 'is-on' : ''}">${c.id_verified ? 'إلغاء التوثيق' : 'توثيق بالمعاينة ✓'}</button>
             <button type="button" data-adm-cour-plan="${esc(c.id)}" data-cur="${esc(c.plan)}" class="adm-cour-btn adm-cour-btn-plan">${c.plan === 'مميز' ? 'تحويل لمجاني' : `ترقية لمميز ${admIco("star", 11)}`}</button>
             <button type="button" data-adm-cour-del="${esc(c.id)}" class="adm-cour-btn adm-cour-btn-del">${admIco("trash", 13)} حذف</button>
           </div>
-        </div>
-      `).join("") + crevsHtml;
+        </div>`;
+      };
+      const bodyOf = (list, state, emptyTxt) => list.length
+        ? `<div class="space-y-2">${list.map(c => courCard(c, state)).join("")}</div>`
+        : `<p class="text-xs text-zinc-400 text-center py-3">${emptyTxt}</p>`;
+
+      const pendingCrevs = (courierReviewsData || []).filter(r => !r.approved);
+      const crevsHtml = pendingCrevs.length ? `
+        <button type="button" id="btn-jump-pending-crevs" class="w-full mb-2.5 p-3 rounded-xl border border-amber-300 bg-amber-50 text-amber-950 text-xs font-black flex items-center justify-between gap-2">
+          <span class="inline-flex items-center gap-1">${admIco("star", 13)}يوجد (${pendingCrevs.length}) تقييم مندوب بانتظار المراجعة</span>
+          <span class="underline">فتح التقييمات ←</span>
+        </button>` : "";
+
+      box.innerHTML = crevsHtml
+        + admAccHtml({ key: "cour-pending", icon: "courier", title: "بانتظار الموافقة", count: pendList.length, tone: "amber", open: true, body: bodyOf(pendList, "pending", "لا يوجد مندوبون بانتظار الموافقة.") })
+        + admAccHtml({ key: "cour-approved", icon: "courier", title: "مندوبون معتمدون", count: apprList.length, tone: "muted", open: false, hint: `متاح الآن ${availNow}`, body: bodyOf(apprList, "approved", "لا يوجد مندوبون معتمدون بعد.") })
+        + admAccHtml({ key: "cour-suspended", icon: "courier", title: "موقوفون مؤقتاً", count: suspList.length, tone: "red", open: false, body: bodyOf(suspList, "suspended", "لا يوجد مندوبون موقوفون.") });
+      bindAdmAcc(box);
 
       document.getElementById("btn-jump-pending-crevs")?.addEventListener("click", () => {
         document.querySelector('.adm-tab-btn[data-atab="reviews"]')?.click();
       });
 
       box.querySelectorAll("[data-adm-cour-approve]").forEach(b => b.onclick = async () => {
-        const res = await window.GARAK_CLOUD?.updateCourier?.(b.dataset.admCourApprove, { approved: true });
+        const patch = HAS_SUSP ? { approved: true, suspended: false } : { approved: true };
+        const res = await window.GARAK_CLOUD?.updateCourier?.(b.dataset.admCourApprove, patch);
         if (!res?.ok) return showToast("تعذّر الاعتماد: " + (res?.error || ""));
         const c = couriersData.find(x => x.id === b.dataset.admCourApprove);
-        if (c) c.approved = true;
+        if (c) { c.approved = true; if (HAS_SUSP) c.suspended = false; }
         renderAdminCouriers(); renderDeliveryView(); showToast("تم اعتماد المندوب بنجاح ✓");
       });
       box.querySelectorAll("[data-adm-cour-suspend]").forEach(b => b.onclick = async () => {
-        const res = await window.GARAK_CLOUD?.updateCourier?.(b.dataset.admCourSuspend, { approved: false, is_available: false });
+        const patch = HAS_SUSP ? { approved: false, suspended: true, is_available: false } : { approved: false, is_available: false };
+        const res = await window.GARAK_CLOUD?.updateCourier?.(b.dataset.admCourSuspend, patch);
         if (!res?.ok) return showToast("تعذّر الإيقاف: " + (res?.error || ""));
         const c = couriersData.find(x => x.id === b.dataset.admCourSuspend);
-        if (c) { c.approved = false; c.is_available = false; }
+        if (c) { c.approved = false; c.is_available = false; if (HAS_SUSP) c.suspended = true; }
         renderAdminCouriers(); renderDeliveryView(); showToast("تم إيقاف المندوب مؤقتاً وحجب بيانات العملاء عنه ✓");
       });
       box.querySelectorAll("[data-adm-cour-verify]").forEach(b => b.onclick = async () => {
@@ -4248,19 +4298,6 @@ const IMAGES = {
         const c = couriersData.find(x => x.id === b.dataset.admCourVerify);
         if (c) c.id_verified = nextVal;
         renderAdminCouriers(); renderDeliveryView(); showToast(nextVal ? "تم توثيق المندوب بالمعاينة ✓" : "تم إلغاء شارة التوثيق");
-      });
-      box.querySelectorAll("[data-crev-ok]").forEach(b => b.onclick = async () => {
-        const res = await window.GARAK_CLOUD?.approveCourierReview?.(b.dataset.crevOk);
-        if (!res?.ok) return showToast("تعذّر الاعتماد: " + (res?.error || ""));
-        const r = courierReviewsData.find(x => x.id === b.dataset.crevOk);
-        if (r) r.approved = true;
-        renderAdminCouriers(); renderDeliveryView(); showToast("تم اعتماد تقييم المندوب ✓");
-      });
-      box.querySelectorAll("[data-crev-del]").forEach(b => b.onclick = async () => {
-        const res = await window.GARAK_CLOUD?.deleteCourierReview?.(b.dataset.crevDel);
-        if (!res?.ok) return showToast("تعذّر الحذف: " + (res?.error || ""));
-        courierReviewsData = courierReviewsData.filter(x => x.id !== b.dataset.crevDel);
-        renderAdminCouriers(); renderDeliveryView(); showToast("تم حذف التقييم");
       });
       box.querySelectorAll("[data-adm-cour-plan]").forEach(b => b.onclick = async () => {
         const nextPlan = b.dataset.cur === "مميز" ? "مجاني" : "مميز";
@@ -4280,7 +4317,6 @@ const IMAGES = {
       });
     }
 
-    let adminOrderFilter = "all";
     function renderAdminOrders() {
       const box = document.getElementById("panel-orders");
       if (!box) return;
@@ -4289,35 +4325,11 @@ const IMAGES = {
         box.innerHTML = `<p class="text-xs text-zinc-400 text-center py-6">لا توجد طلبات توصيل بعد.</p>`;
         return;
       }
-      const counts = {
-        all: deliveryOrdersData.length,
-        new: deliveryOrdersData.filter(o => o.status === "new").length,
-        active: deliveryOrdersData.filter(o => o.status === "accepted" || o.status === "on_the_way").length,
-        delivered: deliveryOrdersData.filter(o => o.status === "delivered").length,
-        cancelled: deliveryOrdersData.filter(o => o.status === "cancelled").length
-      };
-      const filtered = deliveryOrdersData.filter(o => {
-        if (adminOrderFilter === "all") return true;
-        if (adminOrderFilter === "active") return o.status === "accepted" || o.status === "on_the_way";
-        return o.status === adminOrderFilter;
-      });
-      const pills = [
-        ["all", `الكل (${counts.all})`],
-        ["new", `جديد (${counts.new})`],
-        ["active", `جاري (${counts.active})`],
-        ["delivered", `مُسلّم (${counts.delivered})`],
-        ["cancelled", `ملغي (${counts.cancelled})`]
-      ];
-      const toolbarHtml = `
-        <div class="flex flex-wrap items-center justify-between gap-2 pb-2 mb-2 border-b border-zinc-200">
-          <div class="flex flex-wrap gap-1.5">
-            ${pills.map(([k, lbl]) => `<button type="button" data-ord-filter="${k}" class="px-2.5 py-1 rounded-full text-[11px] font-black border transition ${adminOrderFilter === k ? 'bg-[#0F2342] text-[#F6B21B] border-[#0F2342]' : 'bg-white text-zinc-700 border-zinc-200'}">${lbl}</button>`).join("")}
-          </div>
-          ${counts.cancelled > 0 ? `<button type="button" id="btn-del-cancelled-orders" class="px-3 py-1 rounded-xl bg-red-50 hover:bg-red-100 border border-red-200 text-red-700 text-[11px] font-black inline-flex items-center gap-1">${admIco("trash", 12)} حذف كل الملغي (${counts.cancelled})</button>` : ''}
-        </div>`;
-
+      const byStatus = (...st) => deliveryOrdersData.filter(o => st.includes(o.status));
+      const cancelledCount = byStatus("cancelled").length;
       const approvedCouriers = (couriersData || []).filter(c => c.approved);
-      const cardsHtml = filtered.length ? filtered.map(o => {
+
+      const orderCard = (o) => {
         const st = ORDER_STATUS_AR[o.status] || ORDER_STATUS_AR.new;
         const assigned = (couriersData || []).find(c => c.id === o.courier_id);
         return `<div class="p-3.5 rounded-2xl border border-zinc-200 bg-white text-xs space-y-2.5 shadow-sm">
@@ -4349,22 +4361,27 @@ const IMAGES = {
             <button type="button" data-ord-del="${esc(o.id)}" class="px-2.5 py-1.5 rounded-xl bg-red-50 hover:bg-red-100 border border-red-200 text-red-700 font-black whitespace-nowrap inline-flex items-center gap-1">${admIco("trash", 12)} حذف</button>
           </div>
         </div>`;
-      }).join("") : `<p class="text-xs text-zinc-400 text-center py-6">لا توجد طلبات مطابقة لهذا التصنيف.</p>`;
+      };
+      const bodyOf = (list, emptyTxt) => list.length
+        ? `<div class="space-y-2.5">${list.map(orderCard).join("")}</div>`
+        : `<p class="text-xs text-zinc-400 text-center py-3">${emptyTxt}</p>`;
 
-      box.innerHTML = toolbarHtml + `<div class="space-y-2.5">${cardsHtml}</div>`;
+      const cancelTools = cancelledCount ? `<button type="button" id="btn-del-cancelled-orders" class="w-full mb-2 px-3 py-2 rounded-xl bg-red-50 hover:bg-red-100 border border-red-200 text-red-700 text-[11px] font-black inline-flex items-center justify-center gap-1">${admIco("trash", 12)} حذف كل الملغي (${cancelledCount})</button>` : "";
 
-      box.querySelectorAll("[data-ord-filter]").forEach(btn => btn.onclick = () => {
-        adminOrderFilter = btn.dataset.ordFilter;
-        renderAdminOrders();
-      });
+      box.innerHTML = admAccHtml({ key: "ord-new", icon: "zap", title: "طلبات جديدة", count: byStatus("new").length, tone: "amber", open: true, body: bodyOf(byStatus("new"), "لا توجد طلبات جديدة.") })
+        + admAccHtml({ key: "ord-accepted", icon: "courier", title: "تم القبول — بانتظار مندوب", count: byStatus("accepted").length, tone: "amber", open: false, body: bodyOf(byStatus("accepted"), "لا توجد طلبات مقبولة.") })
+        + admAccHtml({ key: "ord-way", icon: "courier", title: "في الطريق", count: byStatus("on_the_way").length, tone: "amber", open: false, body: bodyOf(byStatus("on_the_way"), "لا توجد طلبات في الطريق.") })
+        + admAccHtml({ key: "ord-done", icon: "star", title: "تم التسليم", count: byStatus("delivered").length, tone: "muted", open: false, body: bodyOf(byStatus("delivered"), "لا توجد طلبات مسلّمة.") })
+        + admAccHtml({ key: "ord-cancel", icon: "trash", title: "ملغي", count: cancelledCount, tone: "red", open: false, body: cancelTools + bodyOf(byStatus("cancelled"), "لا توجد طلبات ملغاة.") });
+      bindAdmAcc(box);
+
       document.getElementById("btn-del-cancelled-orders")?.addEventListener("click", async () => {
-        if (!window.confirm(`هل تريد حذف جميع الطلبات الملغاة (${counts.cancelled}) نهائياً؟`)) return;
+        if (!window.confirm(`هل تريد حذف جميع الطلبات الملغاة (${cancelledCount}) نهائياً؟`)) return;
         const res = await window.GARAK_CLOUD?.deleteCancelledOrders?.();
         if (!res?.ok) return showToast("تعذّر الحذف: " + (res?.error || ""));
         deliveryOrdersData = deliveryOrdersData.filter(o => o.status !== "cancelled");
-        if (adminOrderFilter === "cancelled") adminOrderFilter = "all";
         renderAdminOrders(); renderDeliveryView(); if (typeof updateNotifBadges === "function") updateNotifBadges();
-        showToast(`تم حذف ${counts.cancelled} طلب ملغي بنجاح ✓`);
+        showToast(`تم حذف ${cancelledCount} طلب ملغي بنجاح ✓`);
       });
       box.querySelectorAll("[data-ord-del]").forEach(btn => btn.onclick = async () => {
         const oid = btn.dataset.ordDel;
