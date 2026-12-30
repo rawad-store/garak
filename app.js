@@ -328,7 +328,7 @@ const IMAGES = {
         const body = `لديك ${pend.pendList || 0} نشاط جديد، ${pend.openOrd} طلب توصيل، ${pend.pendCour} مندوب، ${pend.pendRev} تقييم، ${pend.pendClaims || 0} طلب ربط نشاط بانتظار المراجعة.`;
         if ("serviceWorker" in navigator) {
           navigator.serviceWorker.ready.then(reg => reg.showNotification("جارك — تنبيه إدارة جديد", {
-            body, icon: "./icon-192.png", badge: "./icon-192.png", dir: "rtl", lang: "ar", tag: "garak-pending"
+            body, icon: "./icon-192.png", badge: "./badge-96.png", dir: "rtl", lang: "ar", tag: "garak-pending"
           })).catch(() => {});
         } else {
           try { new Notification("جارك — تنبيه إدارة جديد", { body, icon: "./icon-192.png", dir: "rtl" }); } catch (e) {}

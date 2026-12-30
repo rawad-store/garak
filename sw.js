@@ -1,4 +1,4 @@
-const CACHE_NAME = "garak-pwa-v199";
+const CACHE_NAME = "garak-pwa-v200";
 const NETWORK_TIMEOUT_MS = 3000;
 const APP_SHELL = [
   "./",
@@ -44,7 +44,8 @@ const APP_SHELL = [
   "./vendor/chart.js",
   "./manifest.json",
   "./icon-192.png",
-  "./icon-512.png"
+  "./icon-512.png",
+  "./badge-96.png"
 ];
 
 self.addEventListener("install", event => {
@@ -150,7 +151,7 @@ self.addEventListener("push", event => {
     self.registration.showNotification(payload.title, {
       body: payload.body,
       icon: "./icon-192.png",
-      badge: "./icon-192.png",
+      badge: "./badge-96.png",
       dir: "rtl",
       lang: "ar",
       vibrate: [200, 100, 200, 100, 200],

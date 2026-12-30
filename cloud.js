@@ -351,11 +351,19 @@
   // ==== ملكية اشتراك التنبيهات على الجهاز ====
   // الجهاز الواحد بيبقى له اشتراك واحد. لو دخل عليه حساب تاني، لازم الصف
   // يتنقل للحساب الحالي، وإلا تنبيهات الإدارة تفضل تيجي على جهاز مستخدم عادي.
+  function _withTimeout(promise, ms) {
+    return Promise.race([
+      promise,
+      new Promise(resolve => setTimeout(() => resolve(null), ms))
+    ]);
+  }
   async function _currentPushSub() {
     try {
       if (!("serviceWorker" in navigator) || !("PushManager" in window)) return null;
-      const reg = await navigator.serviceWorker.ready;
-      const sub = await reg.pushManager.getSubscription();
+      // serviceWorker.ready ممكن يفضل معلّق لو التسجيل في حالة غريبة — فبحد أقصى ٣ ثواني
+      const reg = await _withTimeout(navigator.serviceWorker.ready, 3000);
+      if (!reg || !reg.pushManager) return null;
+      const sub = await _withTimeout(reg.pushManager.getSubscription(), 3000);
       return sub ? sub.toJSON() : null;
     } catch (e) { return null; }
   }
@@ -386,8 +394,13 @@
       if (!user) return false;
       const json = await _currentPushSub();
       if (!json || !json.endpoint) return false;
-      const { error } = await db.rpc("release_push_subscription", { p_endpoint: json.endpoint });
-      if (error) await db.from("push_subscriptions").delete().eq("endpoint", json.endpoint);
+      const rpc = db.rpc("release_push_subscription", { p_endpoint: json.endpoint });
+      const res = await _withTimeout(rpc, 2500);
+      if (!res) return false; // الشبكة بطيئة: مش هنستنى أكتر من كده
+      if (res.error) {
+        const del = db.from("push_subscriptions").delete().eq("endpoint", json.endpoint);
+        await _withTimeout(del, 2500);
+      }
       return true;
     } catch (e) { return false; }
   }
@@ -395,6 +408,36 @@
     window.GARAK_CLOUD.claimPushDevice = claimPushDevice;
     window.GARAK_CLOUD.releasePushDevice = releasePushDevice;
   }
+  // الخروج لازم يخلص دايمًا — أي عمل على الشبكة أو الـservice worker بيتقص بـمهلة،
+  // ولو signOut نفسه فشل بنمسح الجلسة محليًا عشان ما يعلّقش أبدًا.
+  let _signingOut = false;
+  async function doCloudSignOut() {
+    if (_signingOut) return;
+    _signingOut = true;
+    try {
+      const btn = document.getElementById("cl-out");
+      if (btn) { btn.disabled = true; btn.textContent = "جارٍ الخروج…"; }
+    } catch (e) {}
+    try {
+      await _withTimeout(releasePushDevice(), 900);
+    } catch (e) {}
+    let ok = false;
+    try {
+      const r = await _withTimeout(db.auth.signOut(), 3000);
+      ok = !!(r && !r.error);
+    } catch (e) { ok = false; }
+    if (!ok) {
+      // فشل الخروج من السيرفر (شبكة/مهلة): نمسح جلسة Supabase من الجهاز يدويًا
+      try {
+        Object.keys(localStorage)
+          .filter(k => k.startsWith("sb-") && k.includes("auth-token"))
+          .forEach(k => localStorage.removeItem(k));
+      } catch (e) {}
+    }
+    try { localStorage.removeItem("garak_notif_ask_pending_v1"); } catch (e) {}
+    location.reload();
+  }
+  if (window.GARAK_CLOUD) window.GARAK_CLOUD.signOut = doCloudSignOut;
   // أول ما الصفحة تفتح بحساب داخل: نتأكد إن اشتراك الجهاز (لو موجود) باسمه
   setTimeout(() => { claimPushDevice(); }, 2500);
 
@@ -458,11 +501,7 @@
   const $ = id => box.querySelector("#" + id);
   if (user) {
     $("cl-user-email").textContent = user.email;
-    $("cl-out").onclick = async () => {
-      try { if (window.GARAK_CLOUD?.releasePushDevice) await window.GARAK_CLOUD.releasePushDevice(); } catch (e) {}
-      await db.auth.signOut();
-      location.reload();
-    };
+    $("cl-out").onclick = () => { doCloudSignOut(); };
   } else {
     $("cl-in").onclick = () => { $("cl-form").hidden = !$("cl-form").hidden; };
     $("cl-login").onclick = async () => {
