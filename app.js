@@ -333,16 +333,38 @@ const IMAGES = {
     }
 
     let _garakLastPendingTotal = null;
+
+    // v3.5.20: نص تنبيه الإدارة بيقول اللي مستني فعلاً بس — من غير أصفار
+    function arPendingText(n, forms) {
+      if (n === 1) return forms[0];
+      if (n === 2) return forms[1];
+      if (n <= 10) return `${n} ${forms[2]}`;
+      return `${n} ${forms[3]}`;
+    }
+    function buildPendingBody(pend) {
+      const p = pend || {};
+      const parts = [];
+      if (Number(p.pendList) > 0) parts.push(arPendingText(Number(p.pendList), ["نشاط جديد بانتظار الاعتماد", "نشاطان جديدان بانتظار الاعتماد", "أنشطة جديدة بانتظار الاعتماد", "نشاطاً جديداً بانتظار الاعتماد"]));
+      if (Number(p.openOrd) > 0) parts.push(arPendingText(Number(p.openOrd), ["طلب توصيل شغال", "طلبان للتوصيل", "طلبات توصيل شغالة", "طلب توصيل شغال"]));
+      if (Number(p.pendCour) > 0) parts.push(arPendingText(Number(p.pendCour), ["مندوب بانتظار الاعتماد", "مندوبان بانتظار الاعتماد", "مندوبون بانتظار الاعتماد", "مندوباً بانتظار الاعتماد"]));
+      if (Number(p.pendRev) > 0) parts.push(arPendingText(Number(p.pendRev), ["تقييم بانتظار المراجعة", "تقييمان بانتظار المراجعة", "تقييمات بانتظار المراجعة", "تقييماً بانتظار المراجعة"]));
+      if (Number(p.pendClaims) > 0) parts.push(arPendingText(Number(p.pendClaims), ["طلب ربط نشاط بانتظار المراجعة", "طلبان لربط نشاط بانتظار المراجعة", "طلبات ربط نشاط بانتظار المراجعة", "طلب ربط نشاط بانتظار المراجعة"]));
+      if (!parts.length) return "مفيش حاجة مستنية مراجعتك دلوقتي.";
+      if (parts.length === 1) return `لديك ${parts[0]}.`;
+      return `لديك ${parts.slice(0, -1).join("، ")} و${parts[parts.length - 1]}.`;
+    }
+    try { window.GARAK_PENDING_TEXT = buildPendingBody; } catch (e) {}
+
     function maybeShowSystemAdminNotif(pend) {
       if (_garakLastPendingTotal === null) { _garakLastPendingTotal = pend.total; return; }
       if (pend.total > _garakLastPendingTotal && "Notification" in window && Notification.permission === "granted") {
-        const body = `لديك ${pend.pendList || 0} نشاط جديد، ${pend.openOrd} طلب توصيل، ${pend.pendCour} مندوب، ${pend.pendRev} تقييم، ${pend.pendClaims || 0} طلب ربط نشاط بانتظار المراجعة.`;
+        const body = buildPendingBody(pend);
         if ("serviceWorker" in navigator) {
-          navigator.serviceWorker.ready.then(reg => reg.showNotification("جارك — تنبيه إدارة جديد", {
+          navigator.serviceWorker.ready.then(reg => reg.showNotification("جارك — مستني مراجعتك", {
             body, icon: "./icon-192.png", badge: "./badge-96.png", dir: "rtl", lang: "ar", tag: "garak-pending"
           })).catch(() => {});
         } else {
-          try { new Notification("جارك — تنبيه إدارة جديد", { body, icon: "./icon-192.png", dir: "rtl" }); } catch (e) {}
+          try { new Notification("جارك — مستني مراجعتك", { body, icon: "./icon-192.png", dir: "rtl" }); } catch (e) {}
         }
       }
       _garakLastPendingTotal = pend.total;
