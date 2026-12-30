@@ -2020,14 +2020,16 @@ const IMAGES = {
     }
 
     function buildShareMessage(l) {
-      const itemsText = (l.items || []).slice(0, 3).map(it => `• ${it.name} (${it.price})`).join("\n");
       const baseUrl = (window.location.origin && window.location.origin !== "null")
         ? window.location.origin + window.location.pathname
         : "https://rawad-store.github.io/garak/";
       const pageUrl = `${baseUrl}?id=${encodeURIComponent(l.id || "")}`;
+      const brand = state.settings.brandName || "جارك";
+      if (window.GKShare && window.GKShare.listing) return window.GKShare.listing(l, { url: pageUrl, brand });
+      const itemsText = (l.items || []).slice(0, 3).map(it => `• ${it.name} (${it.price})`).join("\n");
       const locLine = [l.village, l.address].filter(Boolean).join(" — ");
       const lines = [
-        `✨ شوف النشاط ده على منصة *${state.settings.brandName || "جارك"}*`,
+        `✨ شوف النشاط ده على منصة *${brand}*`,
         `🏪 *${l.name}*`
       ];
       if (locLine) lines.push(`📍 ${locLine}`);
@@ -2204,7 +2206,9 @@ const IMAGES = {
           noPh.classList.add("hidden");
         }
       } catch (e) {}
-      wa.href = canWaDet ? waLink(l.phone, `مرحباً، وصلت لكم عبر منصة ${state.settings.brandName || "جارك"} بخصوص: ${l.name}`) : "#";
+      wa.href = canWaDet ? waLink(l.phone, (window.GKShare && window.GKShare.contact)
+        ? window.GKShare.contact({ about: l.name, brand: state.settings.brandName || "جارك" })
+        : `مرحباً، وصلت لكم عبر منصة ${state.settings.brandName || "جارك"} بخصوص: ${l.name}`) : "#";
       call.href = canCallDet ? `tel:${telLink(l.phone)}` : "#";
       wa.onclick = () => { l.clicks = (Number(l.clicks) || 0) + 1; if (window.GARAK_CLOUD?.bumpMetric) window.GARAK_CLOUD.bumpMetric(l.id, "click"); saveState(); document.getElementById("det-stat-clicks").textContent = l.clicks; };
       call.onclick = () => { l.clicks = (Number(l.clicks) || 0) + 1; if (window.GARAK_CLOUD?.bumpMetric) window.GARAK_CLOUD.bumpMetric(l.id, "click"); saveState(); document.getElementById("det-stat-clicks").textContent = l.clicks; };
@@ -2708,18 +2712,20 @@ const IMAGES = {
     document.getElementById("btn-share-platform").addEventListener("click", async () => {
       const shareUrl = window.location.origin + window.location.pathname;
       const brand = state.settings.brandName || "جارك";
-      const text = [
-        `✨ *${brand} | Garak* — دليل جميع قرى مركز أبوحماد • الشرقية`,
-        ``,
-        `🔎 دوّر على أي محل أو صنايعي`,
-        `💬 كلّمه واتساب مباشرة *بدون عمولة*`,
-        `🛵 واطلب التوصيل لحد بابك`,
-        ``,
-        `🏪 عندك محل أو صنعة؟ ضيفه *مجاناً*`,
-        ``,
-        `👇 افتح من هنا:`,
-        shareUrl
-      ].join("\n");
+      const text = (window.GKShare && window.GKShare.app)
+        ? window.GKShare.app({ url: shareUrl, brand })
+        : [
+            `✨ *${brand} | Garak* — دليل جميع قرى مركز أبوحماد • الشرقية`,
+            ``,
+            `🔎 دوّر على أي محل أو صنايعي`,
+            `💬 كلّمهم واتساب مباشرة *بدون عمولة*`,
+            `🛵 واطلب التوصيل لحد بابك`,
+            ``,
+            `🏪 عندك محل أو صنعة؟ ضيفه *مجاناً*`,
+            ``,
+            `👇 افتح من هنا:`,
+            shareUrl
+          ].join("\n");
       if (navigator.share) {
         try {
           await navigator.share({ title: `${brand} | Garak — كل خدمات منطقتك`, text });
@@ -4304,13 +4310,13 @@ const IMAGES = {
         for (const p of tickerPrices) {
           items.push({
             action: "prices",
-            html: `📈 ${esc(p.label)}: <span class="garak-ticker-val">${esc(String(p.price))} ج/${esc(p.unit)}</span>`
+            html: `<svg class="gk-tick-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 17l6-6 4 4 8-8"/><path d="M17 7h4v4"/></svg> ${esc(p.label)}: <span class="garak-ticker-val">${esc(String(p.price))} ج/${esc(p.unit)}</span>`
           });
         }
       } else {
         items.push({
           action: "prices",
-          html: `📈 <span class="garak-ticker-val">أسعار اليوم</span> في أبوحماد وكل قراها — اضغط هنا لإضافة أول سعر من السوق`
+          html: `<svg class="gk-tick-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 17l6-6 4 4 8-8"/><path d="M17 7h4v4"/></svg> <span class="garak-ticker-val">أسعار اليوم</span> في أبوحماد وكل قراها — اضغط هنا لإضافة أول سعر من السوق`
         });
       }
 

@@ -205,3 +205,76 @@ html[data-theme="dark"] #gk-update-pill{background:#172A42;border-color:#253B57}
 @media (min-width:768px){
   #gk-update-pill{inset-inline:auto;inset-inline-end:18px;bottom:18px;max-width:380px}
 }
+
+/* v3.4: رموز الاختصارات كأيقونات SVG + إظهار الريلز */
+.gk-vid-pill{gap:6px}
+.gk-vid-pill .gk-pill-ic{width:14px;height:14px;flex:0 0 auto}
+body .gk-vid-pill.is-hero{padding-inline:10px!important}
+body .hero-surface .gk-vid-pill.is-hero:nth-of-type(n+3){display:inline-flex!important}
+@media (max-width:479px){
+  body>header #btn-header-reels{display:inline-flex!important;width:36px!important;height:36px!important}
+  body>header #btn-install-app{display:none!important}
+  body>header :is(#btn-open-guide,#btn-toggle-theme,#btn-open-notifs){width:36px!important;height:36px!important}
+  .gk-vid-pill.is-hero .gk-pill-ic{width:13px;height:13px}
+  body .gk-vid-pill.is-hero{font-size:10.5px!important;padding:5px 9px!important}
+}
+@media (max-width:360px){
+  body .hero-surface .gk-vid-pill.is-hero:nth-of-type(3){display:none!important}
+}
+/* v3.4: أيقونات شرائح الاختصارات (SVG بدل الإيموجي) */
+.ai-chip .gk-chip-ic{width:14px;height:14px;flex:0 0 auto}
+.gk-chip-reels{background:rgba(255,255,255,.95)!important;font-weight:800!important}
+html[data-theme="dark"] .gk-chip-reels{background:#172A42!important;color:#EAF1FA!important;border-color:#253B57!important}
+.gk-tick-ic{width:12px;height:12px;display:inline-block;vertical-align:-2px;margin-inline-end:2px;color:var(--brand,#F6B21B)}
+
+/* v3.4.1: تباين بانر «مين عنده؟» — الخلفية فاتحة فالنص يبقى غامق */
+body #requests-preview-bar h3{color:var(--ink)!important}
+body #requests-preview-bar p{color:var(--muted)!important}
+body #requests-preview-bar .inline-flex{
+  background:color-mix(in srgb,var(--sign) 12%,transparent)!important;
+  color:var(--sign)!important;font-weight:800!important
+}
+body #requests-preview-bar .inline-flex span{color:inherit!important}
+html[data-theme="dark"] body #requests-preview-bar .inline-flex{
+  background:rgba(255,255,255,.10)!important;color:#D8E6FA!important
+}
+body #requests-preview-bar #btn-cta-view-requests{
+  background:color-mix(in srgb,var(--sign) 10%,transparent)!important;
+  color:var(--sign)!important;border:1px solid color-mix(in srgb,var(--sign) 26%,transparent)!important
+}
+body #requests-preview-bar #btn-cta-view-requests:hover{background:color-mix(in srgb,var(--sign) 18%,transparent)!important}
+html[data-theme="dark"] body #requests-preview-bar #btn-cta-view-requests{
+  background:rgba(255,255,255,.10)!important;color:#D8E6FA!important;border-color:rgba(255,255,255,.18)!important
+}
+/* v3.4.2: تباين زر «اختار قريتك» — نص كحلي على ذهبي */
+#gk-village-nudge .gk-vn-pick{background:#F6B21B!important;color:#0F2342!important;font-weight:900!important}
+#gk-update-pill .gk-up-go{background:#F6B21B!important;color:#0F2342!important}
+
+/* v3.4.3: إرجاع تصميم بانر «مين عنده؟» الأصلي (كحلي متدرّج + نص أبيض)
+   سبب الخلل: قاعدة v3.1 في styles-v3.css حوّلت خلفيته لسطح فاتح والنص فضل أبيض */
+body #requests-preview-bar{
+  background:linear-gradient(135deg,#0F2342 0%,#164A8A 100%)!important;
+  border:1px solid rgba(255,255,255,.14)!important;
+  box-shadow:0 14px 30px -22px rgba(8,30,60,.85)!important;
+  color:#fff!important
+}
+body #requests-preview-bar h3{color:#fff!important}
+body #requests-preview-bar p{color:#D3E2F7!important}
+body #requests-preview-bar .inline-flex{background:rgba(255,255,255,.16)!important;color:#fff!important;font-weight:800!important}
+body #requests-preview-bar .inline-flex span{color:#fff!important}
+body #requests-preview-bar #btn-cta-view-requests{
+  background:rgba(255,255,255,.14)!important;color:#fff!important;border:1px solid rgba(255,255,255,.28)!important
+}
+body #requests-preview-bar #btn-cta-view-requests:hover{background:rgba(255,255,255,.22)!important}
+html[data-theme="dark"] body #requests-preview-bar{background:linear-gradient(135deg,#091326 0%,#133666 100%)!important;border-color:rgba(255,255,255,.12)!important}
+
+/* v3.4.4: إرجاع شكل كارت «أسعار اليوم» (كان اتسطّح في v3.1 بحدود ومسطرة بس) */
+body #prices-section{
+  background:var(--surface)!important;
+  border:1px solid var(--hair)!important;
+  border-radius:var(--r-lg)!important;
+  box-shadow:var(--sh-1)!important;
+  padding:12px!important;
+  margin-top:6px
+}
+body #gk-prices-fold>summary{border-radius:var(--r-md)}

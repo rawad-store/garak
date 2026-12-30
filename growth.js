@@ -202,6 +202,7 @@
     const link = d.listingId
       ? `${BASE_URL}?id=${encodeURIComponent(d.listingId)}`
       : BASE_URL;
+    if (window.GKShare && window.GKShare.deal) return window.GKShare.deal(d, { url: link });
     return [
       "⚡ عرض خاطف الآن على منصة جارك!",
       `🏪 ${d.bizName}${d.village ? " — " + d.village : ""}`,
@@ -470,6 +471,16 @@
       });
     }
     const activeCount = getListings().length;
+    if (window.GKShare && window.GKShare.digest) {
+      return window.GKShare.digest({
+        date: today,
+        pharmacy: note.pharmacy || "",
+        notice: note.notice || "",
+        prices: top.map(it => `${it.label}: ${Number(it.price).toFixed(2).replace(/\.00$/, "")} ج.م${it.unit ? " / " + it.unit : ""}`),
+        count: activeCount,
+        url: BASE_URL
+      });
+    }
     if (activeCount > 0) lines.push(`🏪 الأنشطة المتاحة الآن: ${activeCount} نشاط`);
     lines.push(`🔗 تصفح الدليل والخدمات مباشرة:\n${BASE_URL}`);
     return lines.join("\n");

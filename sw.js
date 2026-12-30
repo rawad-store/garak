@@ -1,9 +1,10 @@
-const CACHE_NAME = "garak-pwa-v183";
+const CACHE_NAME = "garak-pwa-v188";
 const NETWORK_TIMEOUT_MS = 3000;
 const APP_SHELL = [
   "./",
   "./index.html",
   "./app.css",
+  "./share-format.js",
   "./assistant.js",
   "./app.js",
   "./cloud.js",

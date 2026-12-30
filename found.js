@@ -133,6 +133,13 @@
   function buildShareMessage(s) {
     const meta = getStatusMeta(s);
     const url = buildShareUrl(s);
+    if (window.GKShare && window.GKShare.found) {
+      return window.GKShare.found(s, {
+        url,
+        statusText: meta.badge,
+        note: s.status !== "out" && meta.needsAskAgain ? "التأكيد قديم — افتح الكارت لتأكيد التوفر أو اسأل تاني" : ""
+      });
+    }
     const lines = [
       s.status === "out" ? `تنبيه من «لقيناها» على جارك: ${s.item}` : `✅ لقيناها! «${s.item}»`,
       `🏪 المكان: ${s.shop}${s.village ? " — " + s.village : ""}`,

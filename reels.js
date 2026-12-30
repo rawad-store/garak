@@ -344,7 +344,9 @@
         const num = btn.getAttribute("data-reel-share");
         const r = REELS.find(x => x.num === num);
         if (!r) return;
-        const shareText = `🎬 *${r.title}* — شرح سريع من منصة *جارك | Garak*\n${r.desc}\n\n🔗 ${r.url}`;
+        const shareText = (window.GKShare && window.GKShare.reel)
+          ? window.GKShare.reel(r, { url: r.url })
+          : `🎬 *${r.title}* — شرح سريع من منصة *جارك | Garak*\n${r.desc}\n\n🔗 ${r.url}`;
         if (navigator.share) {
           try {
             await navigator.share({ title: `${r.title} | جارك | Garak`, text: shareText });
