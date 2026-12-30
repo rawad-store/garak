@@ -348,6 +348,56 @@
     if (typeof renderLiveTicker === "function") renderLiveTicker();
   } catch (e) {}
 
+  // ==== ملكية اشتراك التنبيهات على الجهاز ====
+  // الجهاز الواحد بيبقى له اشتراك واحد. لو دخل عليه حساب تاني، لازم الصف
+  // يتنقل للحساب الحالي، وإلا تنبيهات الإدارة تفضل تيجي على جهاز مستخدم عادي.
+  async function _currentPushSub() {
+    try {
+      if (!("serviceWorker" in navigator) || !("PushManager" in window)) return null;
+      const reg = await navigator.serviceWorker.ready;
+      const sub = await reg.pushManager.getSubscription();
+      return sub ? sub.toJSON() : null;
+    } catch (e) { return null; }
+  }
+  async function claimPushDevice() {
+    try {
+      if (!user) return false;
+      if (!("Notification" in window) || Notification.permission !== "granted") return false;
+      const json = await _currentPushSub();
+      if (!json || !json.endpoint) return false;
+      const { error } = await db.rpc("claim_push_subscription", {
+        p_endpoint: json.endpoint,
+        p_p256dh: (json.keys && json.keys.p256dh) || "",
+        p_auth: (json.keys && json.keys.auth) || ""
+      });
+      if (!error) return true;
+      // لو الدالة لسه مش متعملة: نحاول الطريقة القديمة (بتشتغل لو الجهاز مش مربوط بحساب تاني)
+      await db.from("push_subscriptions").upsert({
+        endpoint: json.endpoint,
+        p256dh: (json.keys && json.keys.p256dh) || "",
+        auth: (json.keys && json.keys.auth) || "",
+        owner: user.id
+      }, { onConflict: "endpoint" });
+      return false;
+    } catch (e) { return false; }
+  }
+  async function releasePushDevice() {
+    try {
+      if (!user) return false;
+      const json = await _currentPushSub();
+      if (!json || !json.endpoint) return false;
+      const { error } = await db.rpc("release_push_subscription", { p_endpoint: json.endpoint });
+      if (error) await db.from("push_subscriptions").delete().eq("endpoint", json.endpoint);
+      return true;
+    } catch (e) { return false; }
+  }
+  if (window.GARAK_CLOUD) {
+    window.GARAK_CLOUD.claimPushDevice = claimPushDevice;
+    window.GARAK_CLOUD.releasePushDevice = releasePushDevice;
+  }
+  // أول ما الصفحة تفتح بحساب داخل: نتأكد إن اشتراك الجهاز (لو موجود) باسمه
+  setTimeout(() => { claimPushDevice(); }, 2500);
+
   // Hide Admin navigation tabs for non-admins in cloud mode
   if (!admin) {
     document.querySelectorAll('[data-mode="admin"]').forEach(el => el.classList.add("hidden"));
@@ -408,7 +458,11 @@
   const $ = id => box.querySelector("#" + id);
   if (user) {
     $("cl-user-email").textContent = user.email;
-    $("cl-out").onclick = async () => { await db.auth.signOut(); location.reload(); };
+    $("cl-out").onclick = async () => {
+      try { if (window.GARAK_CLOUD?.releasePushDevice) await window.GARAK_CLOUD.releasePushDevice(); } catch (e) {}
+      await db.auth.signOut();
+      location.reload();
+    };
   } else {
     $("cl-in").onclick = () => { $("cl-form").hidden = !$("cl-form").hidden; };
     $("cl-login").onclick = async () => {

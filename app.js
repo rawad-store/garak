@@ -363,6 +363,14 @@ const IMAGES = {
           });
         }
         const json = sub.toJSON();
+        // بنستخدم الدالة اللي بتنقل ملكية اشتراك الجهاز للحساب الحالي،
+        // وإلا جهاز كان مفتوح بحساب المشرف يفضل يستقبل تنبيهات الإدارة.
+        const claim = await db.rpc("claim_push_subscription", {
+          p_endpoint: json.endpoint,
+          p_p256dh: json.keys?.p256dh || "",
+          p_auth: json.keys?.auth || ""
+        });
+        if (!claim.error) return { ok: true };
         const { error } = await db.from("push_subscriptions").upsert({
           endpoint: json.endpoint,
           p256dh: json.keys?.p256dh || "",
@@ -2359,7 +2367,6 @@ const IMAGES = {
             }
             claimBtn.textContent = "طلبك قيد المراجعة";
             claimBtn.classList.add("is-pending");
-            pushNotification("activity", `طلب ربط نشاط: ${l.name}`, `من ${cloudUser.email} — بانتظار مراجعة الإدارة`, { listingId: l.id });
             showToast("تم إرسال طلبك — بانتظار مراجعة الإدارة ✓");
           };
           window.GARAK_CLOUD.myClaimState(l.id).then((st) => {
