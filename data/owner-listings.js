@@ -25,7 +25,8 @@ window.GARAK_OWNER_LISTINGS = [
     "offer": "عروض خميس وجمعة وسبت",
     "source": "صفحة النشاط (مرآة فيسبوك): https://www.findglocal.com/EG/Zagazig/1621541114782182/",
     "open24h": false,
-    "active": true
+    "active": true,
+    "whatsapp": "01280655784"
   },
   {
     "id": "ab43",
@@ -411,360 +412,362 @@ window.GARAK_OWNER_LISTINGS = [
     "open24h": false,
     "active": true
   },
-{
-  "id": "ab63",
-  "name": "سوبر ماركت خالد بن الوليد",
-  "category": "سوبر ماركت وتموين",
-  "village": "الحلمية",
-  "address": "الحلمية — شارع أبو حفني، أمام صيدلية د. نجوى",
-  "hours": "يومياً",
-  "phone": "01013306143",
-  "items": [
-    {
-      "name": "بقالة وتموين",
-      "price": ""
-    },
-    {
-      "name": "منظفات وورقيات",
-      "price": ""
-    },
-    {
-      "name": "توصيل",
-      "price": ""
-    }
-  ],
-  "offer": "عروض أسبوعية",
-  "source": "صفحة النشاط (مرآة فيسبوك): https://www.zupermar.com/EG/Zagazig/1058396364016391/ — أرقام إضافية: 01122260456 / 01284684788",
-  "open24h": false,
-  "active": true
-},
-{
-  "id": "ab64",
-  "name": "كافيه البدوي",
-  "category": "مطاعم ومأكولات",
-  "village": "صفط الحنة",
-  "address": "طريق صفط الحنة، مركز أبوحماد",
-  "hours": "يومياً",
-  "phone": "01080421121",
-  "items": [
-    {
-      "name": "مشروبات ساخنة وباردة",
-      "price": ""
-    },
-    {
-      "name": "آيس كريم",
-      "price": ""
-    }
-  ],
-  "offer": "",
-  "source": "https://www.findglocal.com/EG/Zagazig/100571265942242/",
-  "open24h": false,
-  "active": true
-},
-{
-  "id": "ab65",
-  "name": "كريب يونس",
-  "category": "مطاعم ومأكولات",
-  "village": "صفط الحنة",
-  "address": "طريق صفط الحنة، مركز أبوحماد",
-  "hours": "10 ص — 4 ص",
-  "phone": "01223081815",
-  "items": [
-    {
-      "name": "كريب",
-      "price": ""
-    },
-    {
-      "name": "كافيه سخن وبارد",
-      "price": ""
-    },
-    {
-      "name": "تيك أواي",
-      "price": ""
-    }
-  ],
-  "offer": "",
-  "source": "https://www.findglocal.com/EG/Zagazig/106370781254330/ — رقم إضافي: 01097040972",
-  "open24h": false,
-  "active": true
-},
-{
-  "id": "ab66",
-  "name": "عيادة د. محمد فؤاد الظواهري",
-  "category": "صيدليات وعيادات",
-  "village": "الشيخ جبيل",
-  "address": "الشيخ جبيل — شارع نقطة الشرطة، خلف مكتب البريد الجديد",
-  "hours": "",
-  "phone": "01033986136",
-  "items": [
-    {
-      "name": "طب وتجميل الأسنان",
-      "price": ""
-    }
-  ],
-  "offer": "",
-  "source": "https://www.salons10.org/EG/Al-Qattawiya/694088507130508/",
-  "open24h": false,
-  "active": true
-},
-{
-  "id": "ab67",
-  "name": "الشلح للمبيدات الزراعية",
-  "category": "ألبان ومستلزمات زراعية",
-  "village": "النصر بوادي الملاك",
-  "address": "وادي الملاك، مركز أبوحماد",
-  "hours": "",
-  "phone": "",
-  "items": [
-    {
-      "name": "أسمدة ومخصبات",
-      "price": ""
-    },
-    {
-      "name": "بذور",
-      "price": ""
-    },
-    {
-      "name": "مبيدات",
-      "price": ""
-    }
-  ],
-  "offer": "",
-  "source": "https://www.findglocal.com/EG/Zagazig/1606495322806428/ (بدون رقم معلن)",
-  "open24h": false,
-  "active": true
-},
-{
-  "id": "ab68",
-  "name": "موبيليات أولاد أبو يحيى",
-  "category": "حرفيون وصيانة",
-  "village": "تل مفتاح",
-  "address": "تل مفتاح، مركز أبوحماد",
-  "hours": "",
-  "phone": "01118985096",
-  "items": [
-    {
-      "name": "أثاث منزلي",
-      "price": ""
-    },
-    {
-      "name": "نجارة وتفصيل",
-      "price": ""
-    }
-  ],
-  "offer": "",
-  "source": "https://www.findglocal.com/EG/Zagazig/108793925597903/",
-  "open24h": false,
-  "active": true
-},
-{
-  "id": "ab69",
-  "name": "صيدلية د/ سحر كشيك",
-  "category": "صيدليات وعيادات",
-  "village": "كشيك",
-  "address": "قرية كشيك، مركز أبوحماد",
-  "hours": "",
-  "phone": "",
-  "items": [
-    {
-      "name": "صرف روشتات",
-      "price": ""
-    }
-  ],
-  "offer": "",
-  "source": "https://www.salons10.org/EG/Al-Qattawiya/112014235104746/ (بدون رقم معلن)",
-  "open24h": false,
-  "active": true
-},
-{
-  "id": "ab70",
-  "name": "د. أسامه سليم",
-  "category": "صيدليات وعيادات",
-  "village": "عرب الفدان",
-  "address": "عرب الفدان، مركز أبوحماد",
-  "hours": "",
-  "phone": "",
-  "items": [
-    {
-      "name": "صرف روشتات",
-      "price": ""
-    }
-  ],
-  "offer": "",
-  "source": "https://www.dawaagate.com/pharmacy/pharmacy-g46578/branches/abu-hammad-46594 (مفتوح 24 ساعة، بدون رقم معلن)",
-  "open24h": true,
-  "active": true
-},
-{
-  "id": "ab71",
-  "name": "مكتب تموين العباسة",
-  "category": "خدمات حكومية ورسمية",
-  "village": "العباسة",
-  "address": "العباسة — داخل الوحدة المحلية",
-  "hours": "",
-  "phone": "0553418337",
-  "items": [
-    {
-      "name": "خدمات تموينية",
-      "price": ""
-    }
-  ],
-  "offer": "",
-  "source": "https://addarea.com/addarea/page/195397/",
-  "open24h": false,
-  "active": true
-},
-{
-  "id": "ab72",
-  "name": "مكتب بريد العباسة",
-  "category": "خدمات حكومية ورسمية",
-  "village": "العباسة",
-  "address": "العباسة — بجوار المسجد الكبير",
-  "hours": "",
-  "phone": "0553402031",
-  "items": [
-    {
-      "name": "خدمات بريدية",
-      "price": ""
-    },
-    {
-      "name": "خط ساخن 16789",
-      "price": ""
-    }
-  ],
-  "offer": "",
-  "source": "https://addarea.com/addarea/page/128382/",
-  "open24h": false,
-  "active": true
-},
-{
-  "id": "ab73",
-  "name": "مكتب تموين الحلمية",
-  "category": "خدمات حكومية ورسمية",
-  "village": "الحلمية",
-  "address": "الحلمية — داخل الوحدة المحلية",
-  "hours": "",
-  "phone": "0553418336",
-  "items": [
-    {
-      "name": "خدمات تموينية",
-      "price": ""
-    },
-    {
-      "name": "واتساب 01007335633",
-      "price": ""
-    }
-  ],
-  "offer": "",
-  "source": "https://addarea.com/addarea/page/195232/",
-  "open24h": false,
-  "active": true
-},
-{
-  "id": "ab74",
-  "name": "مكتب بريد الحلمية الشرقية",
-  "category": "خدمات حكومية ورسمية",
-  "village": "الحلمية",
-  "address": "الحلمية الجديدة",
-  "hours": "",
-  "phone": "0553403879",
-  "items": [
-    {
-      "name": "خدمات بريدية",
-      "price": ""
-    },
-    {
-      "name": "خط ساخن 16789",
-      "price": ""
-    }
-  ],
-  "offer": "",
-  "source": "https://addarea.com/addarea/page/128014/",
-  "open24h": false,
-  "active": true
-},
-{
-  "id": "ab75",
-  "name": "مكتب تموين طويحر",
-  "category": "خدمات حكومية ورسمية",
-  "village": "طويحر",
-  "address": "طويحر — داخل الوحدة المحلية",
-  "hours": "",
-  "phone": "0553454062",
-  "items": [
-    {
-      "name": "خدمات تموينية",
-      "price": ""
-    },
-    {
-      "name": "موبايل 01147095011",
-      "price": ""
-    }
-  ],
-  "offer": "",
-  "source": "https://addarea.com/addarea/page/195995/",
-  "open24h": false,
-  "active": true
-},
-{
-  "id": "ab76",
-  "name": "صيدلية كريم",
-  "category": "صيدليات وعيادات",
-  "village": "القطاوية",
-  "address": "القطاوية، مركز أبوحماد",
-  "hours": "",
-  "phone": "",
-  "items": [
-    {
-      "name": "صرف روشتات",
-      "price": ""
-    }
-  ],
-  "offer": "",
-  "source": "مساهمة صاحب التطبيق (طارق) — الموقع: https://maps.app.goo.gl/CbS8DrRfYdYZjFmB6",
-  "open24h": false,
-  "active": true
-},
-{
-  "id": "ab77",
-  "name": "مصنع الإيمان للأعلاف",
-  "category": "ألبان ومستلزمات زراعية",
-  "village": "العباسة",
-  "address": "العباسة الكبرى، مركز أبوحماد",
-  "hours": "",
-  "phone": "",
-  "items": [
-    {
-      "name": "أعلاف مواشي ودواجن",
-      "price": ""
-    }
-  ],
-  "offer": "",
-  "source": "مساهمة صاحب التطبيق (طارق) — الموقع: https://maps.app.goo.gl/umNWW37q4S7UoX588",
-  "open24h": false,
-  "active": true
-},
-{
-  "id": "ab78",
-  "name": "دواجن وأعلاف الأبرار",
-  "category": "ألبان ومستلزمات زراعية",
-  "village": "الخيس",
-  "address": "الخيس، مركز أبوحماد",
-  "hours": "",
-  "phone": "",
-  "items": [
-    {
-      "name": "دواجن",
-      "price": ""
-    },
-    {
-      "name": "أعلاف",
-      "price": ""
-    }
-  ],
-  "offer": "",
-  "source": "مساهمة صاحب التطبيق (طارق) — الموقع: https://maps.app.goo.gl/Nmx1S1WZvWA6bGCc9",
-  "open24h": false,
-  "active": true
-}
+  {
+    "id": "ab63",
+    "name": "سوبر ماركت خالد بن الوليد",
+    "category": "سوبر ماركت وتموين",
+    "village": "الحلمية",
+    "address": "الحلمية — شارع أبو حفني، أمام صيدلية د. نجوى",
+    "hours": "يومياً",
+    "phone": "01013306143",
+    "items": [
+      {
+        "name": "بقالة وتموين",
+        "price": ""
+      },
+      {
+        "name": "منظفات وورقيات",
+        "price": ""
+      },
+      {
+        "name": "توصيل",
+        "price": ""
+      }
+    ],
+    "offer": "عروض أسبوعية",
+    "source": "صفحة النشاط (مرآة فيسبوك): https://www.zupermar.com/EG/Zagazig/1058396364016391/ — أرقام إضافية: 01122260456 / 01284684788",
+    "open24h": false,
+    "active": true
+  },
+  {
+    "id": "ab64",
+    "name": "كافيه البدوي",
+    "category": "مطاعم ومأكولات",
+    "village": "صفط الحنة",
+    "address": "طريق صفط الحنة، مركز أبوحماد",
+    "hours": "يومياً",
+    "phone": "01080421121",
+    "items": [
+      {
+        "name": "مشروبات ساخنة وباردة",
+        "price": ""
+      },
+      {
+        "name": "آيس كريم",
+        "price": ""
+      }
+    ],
+    "offer": "",
+    "source": "https://www.findglocal.com/EG/Zagazig/100571265942242/",
+    "open24h": false,
+    "active": true
+  },
+  {
+    "id": "ab65",
+    "name": "كريب يونس",
+    "category": "مطاعم ومأكولات",
+    "village": "صفط الحنة",
+    "address": "طريق صفط الحنة، مركز أبوحماد",
+    "hours": "10 ص — 4 ص",
+    "phone": "01223081815",
+    "items": [
+      {
+        "name": "كريب",
+        "price": ""
+      },
+      {
+        "name": "كافيه سخن وبارد",
+        "price": ""
+      },
+      {
+        "name": "تيك أواي",
+        "price": ""
+      }
+    ],
+    "offer": "",
+    "source": "https://www.findglocal.com/EG/Zagazig/106370781254330/ — رقم إضافي: 01097040972",
+    "open24h": false,
+    "active": true
+  },
+  {
+    "id": "ab66",
+    "name": "عيادة د. محمد فؤاد الظواهري",
+    "category": "صيدليات وعيادات",
+    "village": "الشيخ جبيل",
+    "address": "الشيخ جبيل — شارع نقطة الشرطة، خلف مكتب البريد الجديد",
+    "hours": "",
+    "phone": "01033986136",
+    "items": [
+      {
+        "name": "طب وتجميل الأسنان",
+        "price": ""
+      }
+    ],
+    "offer": "",
+    "source": "https://www.salons10.org/EG/Al-Qattawiya/694088507130508/",
+    "open24h": false,
+    "active": true
+  },
+  {
+    "id": "ab67",
+    "name": "الشلح للمبيدات الزراعية",
+    "category": "ألبان ومستلزمات زراعية",
+    "village": "النصر بوادي الملاك",
+    "address": "وادي الملاك، مركز أبوحماد",
+    "hours": "",
+    "phone": "",
+    "items": [
+      {
+        "name": "أسمدة ومخصبات",
+        "price": ""
+      },
+      {
+        "name": "بذور",
+        "price": ""
+      },
+      {
+        "name": "مبيدات",
+        "price": ""
+      }
+    ],
+    "offer": "",
+    "source": "https://www.findglocal.com/EG/Zagazig/1606495322806428/ (بدون رقم معلن)",
+    "open24h": false,
+    "active": true
+  },
+  {
+    "id": "ab68",
+    "name": "موبيليات أولاد أبو يحيى",
+    "category": "حرفيون وصيانة",
+    "village": "تل مفتاح",
+    "address": "تل مفتاح، مركز أبوحماد",
+    "hours": "",
+    "phone": "01118985096",
+    "items": [
+      {
+        "name": "أثاث منزلي",
+        "price": ""
+      },
+      {
+        "name": "نجارة وتفصيل",
+        "price": ""
+      }
+    ],
+    "offer": "",
+    "source": "https://www.findglocal.com/EG/Zagazig/108793925597903/",
+    "open24h": false,
+    "active": true
+  },
+  {
+    "id": "ab69",
+    "name": "صيدلية د/ سحر كشيك",
+    "category": "صيدليات وعيادات",
+    "village": "كشيك",
+    "address": "قرية كشيك، مركز أبوحماد",
+    "hours": "",
+    "phone": "",
+    "items": [
+      {
+        "name": "صرف روشتات",
+        "price": ""
+      }
+    ],
+    "offer": "",
+    "source": "https://www.salons10.org/EG/Al-Qattawiya/112014235104746/ (بدون رقم معلن)",
+    "open24h": false,
+    "active": true
+  },
+  {
+    "id": "ab70",
+    "name": "د. أسامه سليم",
+    "category": "صيدليات وعيادات",
+    "village": "عرب الفدان",
+    "address": "عرب الفدان، مركز أبوحماد",
+    "hours": "",
+    "phone": "",
+    "items": [
+      {
+        "name": "صرف روشتات",
+        "price": ""
+      }
+    ],
+    "offer": "",
+    "source": "https://www.dawaagate.com/pharmacy/pharmacy-g46578/branches/abu-hammad-46594 (مفتوح 24 ساعة، بدون رقم معلن)",
+    "open24h": true,
+    "active": true
+  },
+  {
+    "id": "ab71",
+    "name": "مكتب تموين العباسة",
+    "category": "خدمات حكومية ورسمية",
+    "village": "العباسة",
+    "address": "العباسة — داخل الوحدة المحلية",
+    "hours": "",
+    "phone": "0553418337",
+    "items": [
+      {
+        "name": "خدمات تموينية",
+        "price": ""
+      }
+    ],
+    "offer": "",
+    "source": "https://addarea.com/addarea/page/195397/",
+    "open24h": false,
+    "active": true
+  },
+  {
+    "id": "ab72",
+    "name": "مكتب بريد العباسة",
+    "category": "خدمات حكومية ورسمية",
+    "village": "العباسة",
+    "address": "العباسة — بجوار المسجد الكبير",
+    "hours": "",
+    "phone": "0553402031",
+    "items": [
+      {
+        "name": "خدمات بريدية",
+        "price": ""
+      },
+      {
+        "name": "خط ساخن 16789",
+        "price": ""
+      }
+    ],
+    "offer": "",
+    "source": "https://addarea.com/addarea/page/128382/",
+    "open24h": false,
+    "active": true
+  },
+  {
+    "id": "ab73",
+    "name": "مكتب تموين الحلمية",
+    "category": "خدمات حكومية ورسمية",
+    "village": "الحلمية",
+    "address": "الحلمية — داخل الوحدة المحلية",
+    "hours": "",
+    "phone": "0553418336",
+    "items": [
+      {
+        "name": "خدمات تموينية",
+        "price": ""
+      },
+      {
+        "name": "واتساب 01007335633",
+        "price": ""
+      }
+    ],
+    "offer": "",
+    "source": "https://addarea.com/addarea/page/195232/",
+    "open24h": false,
+    "active": true
+  },
+  {
+    "id": "ab74",
+    "name": "مكتب بريد الحلمية الشرقية",
+    "category": "خدمات حكومية ورسمية",
+    "village": "الحلمية",
+    "address": "الحلمية الجديدة",
+    "hours": "",
+    "phone": "0553403879",
+    "items": [
+      {
+        "name": "خدمات بريدية",
+        "price": ""
+      },
+      {
+        "name": "خط ساخن 16789",
+        "price": ""
+      }
+    ],
+    "offer": "",
+    "source": "https://addarea.com/addarea/page/128014/",
+    "open24h": false,
+    "active": true
+  },
+  {
+    "id": "ab75",
+    "name": "مكتب تموين طويحر",
+    "category": "خدمات حكومية ورسمية",
+    "village": "طويحر",
+    "address": "طويحر — داخل الوحدة المحلية",
+    "hours": "",
+    "phone": "0553454062",
+    "items": [
+      {
+        "name": "خدمات تموينية",
+        "price": ""
+      },
+      {
+        "name": "موبايل 01147095011",
+        "price": ""
+      }
+    ],
+    "offer": "",
+    "source": "https://addarea.com/addarea/page/195995/",
+    "open24h": false,
+    "active": true
+  },
+  {
+    "id": "ab76",
+    "name": "صيدلية كريم",
+    "category": "صيدليات وعيادات",
+    "village": "القطاوية",
+    "address": "القطاوية، مركز أبوحماد",
+    "hours": "",
+    "phone": "",
+    "items": [
+      {
+        "name": "صرف روشتات",
+        "price": ""
+      }
+    ],
+    "offer": "",
+    "source": "مساهمة صاحب التطبيق (طارق) — الموقع: https://maps.app.goo.gl/CbS8DrRfYdYZjFmB6",
+    "open24h": false,
+    "active": true,
+    "whatsapp": "01220991200"
+  },
+  {
+    "id": "ab77",
+    "name": "مصنع الإيمان للأعلاف",
+    "category": "ألبان ومستلزمات زراعية",
+    "village": "العباسة",
+    "address": "العباسة الكبرى، مركز أبوحماد",
+    "hours": "",
+    "phone": "",
+    "items": [
+      {
+        "name": "أعلاف مواشي ودواجن",
+        "price": ""
+      }
+    ],
+    "offer": "",
+    "source": "مساهمة صاحب التطبيق (طارق) — الموقع: https://maps.app.goo.gl/umNWW37q4S7UoX588",
+    "open24h": false,
+    "active": true,
+    "whatsapp": "01110767100"
+  },
+  {
+    "id": "ab78",
+    "name": "دواجن وأعلاف الأبرار",
+    "category": "ألبان ومستلزمات زراعية",
+    "village": "الخيس",
+    "address": "الخيس، مركز أبوحماد",
+    "hours": "",
+    "phone": "",
+    "items": [
+      {
+        "name": "دواجن",
+        "price": ""
+      },
+      {
+        "name": "أعلاف",
+        "price": ""
+      }
+    ],
+    "offer": "",
+    "source": "مساهمة صاحب التطبيق (طارق) — الموقع: https://maps.app.goo.gl/Nmx1S1WZvWA6bGCc9",
+    "open24h": false,
+    "active": true
+  }
 ];
