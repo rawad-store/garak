@@ -415,6 +415,8 @@
       const cred = { email: $("cl-mail").value.trim(), password: $("cl-pass").value };
       const r = await db.auth.signInWithPassword(cred);
       if (r.error || !r.data.session) return showToast("تعذّر الدخول: تحقق من البريد وكلمة المرور");
+      // نسأله على التنبيهات بعد ما الصفحة تحمّل — مرة واحدة في نفس لحظة الدخول
+      try { localStorage.setItem("garak_notif_ask_pending_v1", "login"); } catch (e) {}
       location.reload();
     };
     $("cl-signup").onclick = async () => {
@@ -424,6 +426,7 @@
       const r = await db.auth.signUp({ ...cred, options: { emailRedirectTo: redirectUrl } });
       if (r.error) return showToast("تعذّر إنشاء الحساب: قد يكون البريد مسجلاً مسبقاً");
       if (!r.data.session) return showToast("تم إنشاء الحساب! افحص بريدك الإلكتروني لتأكيد التسجيل ثم سجّل الدخول");
+      try { localStorage.setItem("garak_notif_ask_pending_v1", "signup"); } catch (e) {}
       location.reload();
     };
     const _gBtn = $("cl-google");
@@ -782,6 +785,20 @@
         refreshAdminNow();
       })
       .subscribe();
+
+    // طلبات ربط الأنشطة: بث لحظي للمشرف — عشان الطلب يظهر له بدل ما يقعد مستني
+    // ما يفتح لوحة الإدارة. (محتاج claim_requests تكون في نشرة supabase_realtime.)
+    try {
+      if (admin) {
+        db.channel("garak-live-claims")
+          .on("postgres_changes", { event: "*", schema: "public", table: "claim_requests" }, payload => {
+            try {
+              window.dispatchEvent(new CustomEvent("garak:claims-changed", { detail: { eventType: payload?.eventType || payload?.event || "" } }));
+            } catch (e) {}
+          })
+          .subscribe();
+      }
+    } catch (e) {}
 
     db.channel("garak-live-listings")
       .on("postgres_changes", { event: "*", schema: "public", table: "listings" }, payload => {

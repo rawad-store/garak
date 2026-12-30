@@ -308,22 +308,24 @@ const IMAGES = {
       } catch (e) {}
     }
 
+    let _pendingClaimsCount = 0;
     function getLiveAdminPending() {
       const isAdm = !!(typeof isAdmin === "function" ? isAdmin() : window.GARAK_CLOUD?.isAdmin);
-      if (!isAdm) return { openOrd: 0, pendCour: 0, pendRev: 0, pendList: 0, total: 0 };
+      if (!isAdm) return { openOrd: 0, pendCour: 0, pendRev: 0, pendList: 0, pendClaims: 0, total: 0 };
       const pendList = (state.listings || []).filter(l => l._cloud && l._approved === false).length;
       const openOrd = (typeof deliveryOrdersData !== "undefined" ? deliveryOrdersData : []).filter(o => o.status === "new" || o.status === "accepted" || o.status === "on_the_way").length;
       const pendCour = (typeof couriersData !== "undefined" ? couriersData : []).filter(c => !c.approved).length;
       const pendRev = (state.listings || []).reduce((n, l) => n + (l.reviews || []).filter(r => r.approved === false).length, 0)
         + (typeof courierReviewsData !== "undefined" ? courierReviewsData : []).filter(r => !r.approved).length;
-      return { openOrd, pendCour, pendRev, pendList, total: openOrd + pendCour + pendRev + pendList };
+      const pendClaims = _pendingClaimsCount;
+      return { openOrd, pendCour, pendRev, pendList, pendClaims, total: openOrd + pendCour + pendRev + pendList + pendClaims };
     }
 
     let _garakLastPendingTotal = null;
     function maybeShowSystemAdminNotif(pend) {
       if (_garakLastPendingTotal === null) { _garakLastPendingTotal = pend.total; return; }
       if (pend.total > _garakLastPendingTotal && "Notification" in window && Notification.permission === "granted") {
-        const body = `لديك ${pend.pendList || 0} نشاط جديد، ${pend.openOrd} طلب توصيل، ${pend.pendCour} مندوب، ${pend.pendRev} تقييم بانتظار المراجعة.`;
+        const body = `لديك ${pend.pendList || 0} نشاط جديد، ${pend.openOrd} طلب توصيل، ${pend.pendCour} مندوب، ${pend.pendRev} تقييم، ${pend.pendClaims || 0} طلب ربط نشاط بانتظار المراجعة.`;
         if ("serviceWorker" in navigator) {
           navigator.serviceWorker.ready.then(reg => reg.showNotification("جارك — تنبيه إدارة جديد", {
             body, icon: "./icon-192.png", badge: "./icon-192.png", dir: "rtl", lang: "ar", tag: "garak-pending"
@@ -374,6 +376,140 @@ const IMAGES = {
       }
     }
     const subscribeAdminWebPush = subscribeUserWebPush;
+
+    // ==== طلب تفعيل التنبيهات وقت التسجيل (v3.5.5) ====
+    // الفكرة: الناس مش هتفتكر تدخل تفعّل التنبيهات، فبنطلبها في نفس لحظة التسجيل
+    // (لمسة واحدة على «فعّل» وخلاص)، وبنحترم قراره لو قال «مش دلوقتي».
+    const NOTIF_ASK_KEY = "garak_notif_ask_snooze_v1";
+    const NOTIF_PENDING_KEY = "garak_notif_ask_pending_v1";
+    function _notifIsIOS() {
+      const ua = navigator.userAgent || "";
+      return /iPad|iPhone|iPod/.test(ua) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+    }
+    function _notifIsStandalone() {
+      try { return window.matchMedia("(display-mode: standalone)").matches || navigator.standalone === true; }
+      catch (e) { return false; }
+    }
+    function _notifSnoozed() {
+      try { return Number(localStorage.getItem(NOTIF_ASK_KEY) || 0) > Date.now(); } catch (e) { return false; }
+    }
+    function _snoozeNotifAsk(days) {
+      try { localStorage.setItem(NOTIF_ASK_KEY, String(Date.now() + days * 86400000)); } catch (e) {}
+    }
+    function closeNotifAsk() {
+      const el = document.getElementById("garak-notif-ask");
+      if (el) el.remove();
+    }
+    function askEnableNotifications(reason) {
+      try {
+        if (document.getElementById("garak-notif-ask")) return false;
+        if (_notifSnoozed()) return false;
+        const iosTab = _notifIsIOS() && !_notifIsStandalone();
+        // على الآيفون في تاب سفاري: نعرض الإرشاد حتى لو المتصفح رافض، لأن الحل هو تثبيت التطبيق
+        if (!iosTab) {
+          if (!("Notification" in window)) return false;
+          const perm = Notification.permission;
+          if (perm === "granted") { subscribeUserWebPush(); return false; }
+          if (perm === "denied") return false;
+        }
+        const title = reason === "signup" ? "حسابك جاهز — خطوة أخيرة" : "خلّي جارك يوصّلك";
+        const body = iosTab
+          ? "على الآيفون التنبيهات بتشتغل بعد ما تضيف جارك للشاشة الرئيسية: زرار المشاركة في سفاري ← «إضافة إلى الشاشة الرئيسية»، وبعدها افتحه من الأيقونة وفعّل التنبيهات."
+          : "هنبعتلك تنبيه على موبايلك لما يحصل حاجة تخصك: موافقة على نشاطك، طلب جديد، أو رد على طلبك. المتصفح هيسألك مرة واحدة بس.";
+        const wrap = document.createElement("div");
+        wrap.id = "garak-notif-ask";
+        wrap.setAttribute("role", "dialog");
+        wrap.setAttribute("aria-modal", "true");
+        wrap.setAttribute("aria-labelledby", "garak-notif-ask-title");
+        wrap.style.cssText = "position:fixed;inset:0;z-index:9999;display:flex;align-items:flex-end;justify-content:center;background:rgba(8,15,28,.55);backdrop-filter:blur(2px);padding:0";
+        wrap.innerHTML = `
+          <div style="width:100%;max-width:520px;background:#fff;border-radius:22px 22px 0 0;padding:20px 18px calc(18px + env(safe-area-inset-bottom));box-shadow:0 -8px 30px rgba(0,0,0,.25);direction:rtl;font-family:inherit">
+            <div style="display:flex;align-items:center;gap:10px;margin-bottom:8px">
+              <span style="display:inline-flex;width:42px;height:42px;border-radius:14px;background:#FFF7DB;align-items:center;justify-content:center;flex-shrink:0">
+                <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M12 22a2.5 2.5 0 0 0 2.45-2h-4.9A2.5 2.5 0 0 0 12 22zm7-6V11a7 7 0 1 0-14 0v5l-1.6 1.6a1 1 0 0 0 .7 1.4h15.8a1 1 0 0 0 .7-1.4L19 16z" fill="#0F2342"/></svg>
+              </span>
+              <div style="min-width:0">
+                <h3 id="garak-notif-ask-title" style="margin:0;font-size:17px;font-weight:900;color:#0F2342">${esc(title)}</h3>
+                <p style="margin:2px 0 0;font-size:12px;color:#64748b;font-weight:700">تنبيهات جارك على موبايلك</p>
+              </div>
+            </div>
+            <p style="margin:8px 0 14px;font-size:13.5px;line-height:1.7;color:#334155">${esc(body)}</p>
+            <button type="button" id="garak-notif-ask-yes" style="width:100%;min-height:48px;border:none;border-radius:14px;background:#F6B21B;color:#0F2342;font-size:15px;font-weight:900;cursor:pointer">${iosTab ? "تمام، هعمل كده" : "فعّل التنبيهات"}</button>
+            <button type="button" id="garak-notif-ask-later" style="width:100%;min-height:44px;margin-top:8px;border:none;background:transparent;color:#64748b;font-size:13px;font-weight:800;cursor:pointer">مش دلوقتي</button>
+            <p style="margin:6px 0 0;text-align:center;font-size:11px;color:#94a3b8">تقدر تفعّلها في أي وقت من جرس الإشعارات</p>
+          </div>`;
+        document.body.appendChild(wrap);
+        const yes = wrap.querySelector("#garak-notif-ask-yes");
+        const later = wrap.querySelector("#garak-notif-ask-later");
+        later.onclick = () => { _snoozeNotifAsk(7); closeNotifAsk(); };
+        wrap.addEventListener("click", (ev) => { if (ev.target === wrap) { _snoozeNotifAsk(7); closeNotifAsk(); } });
+        yes.onclick = async () => {
+          if (iosTab) { _snoozeNotifAsk(3); closeNotifAsk(); return; }
+          yes.disabled = true;
+          yes.textContent = "جارٍ التفعيل…";
+          try {
+            const res = await Notification.requestPermission();
+            if (res === "granted") {
+              const wp = await subscribeUserWebPush();
+              closeNotifAsk();
+              if (wp && wp.ok) showToast("تم ✓ هنبعتلك تنبيه على الموبايل حتى لو التطبيق مقفول");
+              else showToast("تم تفعيل التنبيهات على الجهاز ✓");
+            } else {
+              _snoozeNotifAsk(30);
+              closeNotifAsk();
+              showToast("مفيش تنبيهات دلوقتي — تقدر تفعّلها من جرس الإشعارات في أي وقت");
+            }
+          } catch (e) {
+            closeNotifAsk();
+            showToast("تعذّر تفعيل التنبيهات — جرّب من جرس الإشعارات");
+          }
+        };
+        return true;
+      } catch (e) { return false; }
+    }
+    window.garakAskNotifications = askEnableNotifications;
+    window.garakCloseNotifAsk = closeNotifAsk;
+    // لو المستخدم لسه مسجّل دخوله/أنشأ حسابه من شاشة الدخول، بنسأله بعد ما الصفحة تحمّل
+    (function () {
+      function firePending() {
+        try {
+          const pend = localStorage.getItem(NOTIF_PENDING_KEY);
+          if (!pend) return;
+          localStorage.removeItem(NOTIF_PENDING_KEY);
+          setTimeout(() => { if (window.garakAskNotifications) window.garakAskNotifications(pend === "login" ? "login" : "signup"); }, 1600);
+        } catch (e) {}
+      }
+      if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", firePending);
+      else firePending();
+    })();
+
+
+    // طلبات ربط الأنشطة: كانت مش داخلة في عدّاد الإدارة ولا في التنبيهات، فطلب الربط
+    // كان بيوصل من غير ما حد يعرف. بقت بتتحسب وتتحدّث لايف.
+    async function refreshPendingClaims() {
+      try {
+        const cloud = window.GARAK_CLOUD;
+        if (!cloud?.enabled || !cloud?.isAdmin || !cloud?.listClaims) return;
+        const res = await cloud.listClaims();
+        const n = (res?.ok && Array.isArray(res.rows)) ? res.rows.length : 0;
+        const grew = n > _pendingClaimsCount;
+        _pendingClaimsCount = n;
+        updateNotifBadges();
+        if (typeof renderAdminClaims === "function") renderAdminClaims();
+        if (grew && typeof showToast === "function") showToast(`طلب ربط نشاط جديد (${n}) — راجعه في لوحة الإدارة`);
+      } catch (e) {}
+    }
+    window.garakRefreshPendingClaims = refreshPendingClaims;
+    try {
+      window.addEventListener("garak:claims-changed", (ev) => {
+        const t = ev?.detail?.eventType || ev?.detail?.type || "";
+        if (t === "INSERT" && typeof showToast === "function") showToast("وصل طلب ربط نشاط جديد 🔗");
+        refreshPendingClaims();
+      });
+      window.addEventListener("garak:listings-ready", () => { setTimeout(refreshPendingClaims, 1200); });
+      document.addEventListener("visibilitychange", () => { if (!document.hidden) refreshPendingClaims(); });
+      setTimeout(refreshPendingClaims, 4000);
+    } catch (e) {}
 
     function updateNotifBadges() {
       const unread = (state.notifications || []).filter(n => !n.read).length;
@@ -3243,6 +3379,7 @@ const IMAGES = {
       saveState(); e.target.reset();
       document.getElementById("reg-cat-custom").classList.add("hidden"); document.getElementById("reg-village-custom").classList.add("hidden");
       pushNotification("signup", `تسجيل نشاط جديد: ${item.name}`, `المجال: ${item.category} • القرية: ${item.village} • الهاتف: ${item.phone}`, { listingId: item.id });
+      if (typeof askEnableNotifications === "function") setTimeout(() => askEnableNotifications("listing"), 600);
       populateDropdowns(); document.getElementById("prov-tab-manage").click();
       showToast(window.GARAK_CLOUD?.enabled && !window.GARAK_CLOUD.isAdmin
         ? `تم حفظ "${item.name}" — سجّل الدخول لرفعه وانتظر موافقة الإدارة`
@@ -3317,6 +3454,7 @@ const IMAGES = {
       state.profile = { name: document.getElementById("prof-name").value.trim(), phone: document.getElementById("prof-phone").value.trim(), village: v };
       document.getElementById("profile-label-desk").textContent = `أهلاً، ${state.profile.name.split(" ")[0]}`;
       pushNotification("signup", `تسجيل مستخدم جديد: ${state.profile.name}`, `الهاتف: ${state.profile.phone} • القرية: ${state.profile.village}`);
+      if (typeof askEnableNotifications === "function") setTimeout(() => askEnableNotifications("signup"), 500);
       saveState(); populateDropdowns(); document.getElementById("modal-profile").classList.add("hidden"); showToast("تم حفظ بياناتك وإبلاغ الإدارة ✓");
     });
 
