@@ -4261,10 +4261,10 @@ const IMAGES = {
                   ${o.status === "new" ? `<button type="button" data-cour-step="${esc(o.id)}" data-cour-next="accepted" class="px-3 py-1.5 rounded-xl bg-[#0F2342] text-[#F6B21B] font-black">✓ قبول الطلب</button>` : ''}
                   ${o.status === "accepted" ? `<button type="button" data-cour-step="${esc(o.id)}" data-cour-next="on_the_way" class="px-3 py-1.5 rounded-xl bg-amber-500 text-[#0F2342] font-black">🛵 في الطريق الآن</button>` : ''}
                 </div>
-                <div style="display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding-top:10px;border-top:1px solid rgba(16,185,129,0.28);width:100%;box-sizing:border-box;">
+                ${(o.status === "accepted" || o.status === "on_the_way") ? `<div style="display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding-top:10px;border-top:1px solid rgba(16,185,129,0.28);width:100%;box-sizing:border-box;">
                   <input type="text" inputmode="numeric" maxlength="4" placeholder="0000" data-pin-input="${esc(o.id)}" aria-label="كود الاستلام السري من العميل" dir="ltr" style="flex:0 0 108px;width:108px;max-width:100%;height:42px;box-sizing:border-box;border-radius:12px;border:1.5px solid #6ee7b7;background:#ffffff;color:#0f2342;padding:0 10px;text-align:center;font-weight:900;font-size:16px;letter-spacing:0.22em;">
                   <button type="button" data-pin-confirm="${esc(o.id)}" style="flex:1 1 150px;min-width:0;height:42px;border-radius:12px;border:0;background:#047857;color:#ffffff;font-weight:900;font-size:12.5px;padding:0 12px;cursor:pointer;white-space:nowrap;box-shadow:0 2px 6px rgba(4,120,87,.22);">✓ تأكيد التسليم بالكود</button>
-                </div>
+                </div>` : `<p class="text-[11px] font-bold text-emerald-800/80">اقبل الطلب الأول، وبعدها يظهر كود التسليم.</p>`}
               </div>` : '';
 
             return `<div class="bg-white rounded-2xl border ${isAssignedCourier ? 'border-emerald-300' : 'border-zinc-200'} p-3.5 text-xs space-y-2">
@@ -4492,8 +4492,18 @@ const IMAGES = {
 
       const cancelTools = cancelledCount ? `<button type="button" id="btn-del-cancelled-orders" class="w-full mb-2 px-3 py-2 rounded-xl bg-red-50 hover:bg-red-100 border border-red-200 text-red-700 text-[11px] font-black inline-flex items-center justify-center gap-1">${admIco("trash", 12)} حذف كل الملغي (${cancelledCount})</button>` : "";
 
+      // v3.5.21: العنوان لازم يوصف الحقيقة — مش «بانتظار مندوب» ومندوب مسند بالفعل
+      const acceptedList = byStatus("accepted");
+      const acceptedNoCourier = acceptedList.filter(o => !o.courier_id).length;
+      const acceptedTitle = !acceptedList.length
+        ? "تم القبول"
+        : acceptedNoCourier === 0
+          ? "تم القبول — مندوب مسند"
+          : acceptedNoCourier === acceptedList.length
+            ? "تم القبول — بانتظار مندوب"
+            : `تم القبول — ${acceptedNoCourier} بانتظار مندوب`;
       box.innerHTML = admAccHtml({ key: "ord-new", icon: "zap", title: "طلبات جديدة", count: byStatus("new").length, tone: "amber", open: true, body: bodyOf(byStatus("new"), "لا توجد طلبات جديدة.") })
-        + admAccHtml({ key: "ord-accepted", icon: "courier", title: "تم القبول — بانتظار مندوب", count: byStatus("accepted").length, tone: "amber", open: false, body: bodyOf(byStatus("accepted"), "لا توجد طلبات مقبولة.") })
+        + admAccHtml({ key: "ord-accepted", icon: "courier", title: acceptedTitle, count: acceptedList.length, tone: "amber", open: false, body: bodyOf(acceptedList, "لا توجد طلبات مقبولة.") })
         + admAccHtml({ key: "ord-way", icon: "courier", title: "في الطريق", count: byStatus("on_the_way").length, tone: "amber", open: false, body: bodyOf(byStatus("on_the_way"), "لا توجد طلبات في الطريق.") })
         + admAccHtml({ key: "ord-done", icon: "star", title: "تم التسليم", count: byStatus("delivered").length, tone: "muted", open: false, body: bodyOf(byStatus("delivered"), "لا توجد طلبات مسلّمة.") })
         + admAccHtml({ key: "ord-cancel", icon: "trash", title: "ملغي", count: cancelledCount, tone: "red", open: false, body: cancelTools + bodyOf(byStatus("cancelled"), "لا توجد طلبات ملغاة.") });
