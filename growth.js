@@ -43,6 +43,8 @@
     try {
       if (typeof state !== "undefined" && Array.isArray(state.listings)) return state.listings;
       if (window.state && Array.isArray(window.state.listings)) return window.state.listings;
+      const raw = JSON.parse(localStorage.getItem("garak_state_v3") || "null");
+      if (raw && Array.isArray(raw.listings)) return raw.listings;
     } catch (_) {}
     return [];
   }
@@ -240,7 +242,9 @@
       'html[data-theme="dark"] .gk-flash-live-go{background:#FBBF24;color:#0F2342}',
       '#gk-tiles button{position:relative}',
       '.gk-flash-local{display:inline-block;margin:5px 0 0;padding:3px 8px;border-radius:8px;background:rgba(0,0,0,.3);border:1px solid rgba(253,230,138,.4);color:#FDE68A;font-size:10.5px;font-weight:800}',
-      '.gk-flash-tile-dot{position:absolute;top:4px;inset-inline-end:6px;min-width:18px;height:18px;padding:0 4px;border-radius:999px;background:#DC2626;color:#FFF;font-size:10px;font-weight:900;display:inline-flex;align-items:center;justify-content:center;line-height:1}'
+      '.gk-tile-dot{position:absolute;top:-5px;left:-4px;min-width:19px;height:19px;padding:0 5px;border-radius:999px;background:#DC2626;color:#FFF;font-size:10px;font-weight:900;display:inline-flex;align-items:center;justify-content:center;line-height:1;border:2px solid var(--surface,#fff);box-shadow:0 2px 8px rgba(0,0,0,.22);font-variant-numeric:tabular-nums;z-index:2;pointer-events:none}',
+      '.gk-tile-dot.is-new{animation:gkTileDotPulse 1.6s ease-out 3}',
+      '@keyframes gkTileDotPulse{0%{box-shadow:0 0 0 0 rgba(220,38,38,.55)}70%{box-shadow:0 0 0 7px rgba(220,38,38,0)}100%{box-shadow:0 0 0 0 rgba(220,38,38,0)}}'
     ].join("");
     document.head.appendChild(st);
     liveCssDone = true;
@@ -301,19 +305,89 @@
     } else {
       strip.hidden = true;
     }
-    const tile = document.querySelector('#gk-tiles button[aria-controls="gk-flash-section"]');
-    if (tile) {
-      let dot = tile.querySelector(".gk-flash-tile-dot");
-      if (n > 0) {
-        if (!dot) { dot = document.createElement("span"); dot.className = "gk-flash-tile-dot"; tile.appendChild(dot); }
-        dot.textContent = String(n);
-        tile.setAttribute("data-flash-live", String(n));
-      } else if (dot) {
-        dot.remove();
-        tile.removeAttribute("data-flash-live");
-      }
-    }
     return n;
+  }
+
+  // ==== v3.5.19: شارات على كل اختصارات الرئيسية ====
+  // نفس فكرة شريط العروض الخاطفة، بس على «لقيناها» و«مين عنده؟» و«أسعار اليوم».
+  // الاختصارات على الهاتف بتخفي الأقسام لحد ما تتفتح، فالشارة بتقول للمستخدم إن فيه حاجة جوه.
+  const BADGE_SEEN_KEY = "garak_badge_seen_v1";
+  const FOUND_STORE_KEY = "garak_found_sightings_v1";
+
+  function readBadgeSeen() {
+    try { return JSON.parse(localStorage.getItem(BADGE_SEEN_KEY) || "{}") || {}; } catch (e) { return {}; }
+  }
+  function writeBadgeSeen(obj) {
+    try { localStorage.setItem(BADGE_SEEN_KEY, JSON.stringify(obj)); } catch (e) {}
+  }
+
+  function setTileBadge(tileId, n, color, title) {
+    const tile = document.querySelector('#gk-tiles button[aria-controls="' + tileId + '"]');
+    if (!tile) return;
+    const clsMap = {
+      "gk-flash-section": "has-live-flash",
+      "requests-preview-bar": "has-live-req",
+      "gk-found-home-strip": "has-live-found",
+      "gk-prices-fold": "has-live-prices"
+    };
+    const cls = clsMap[tileId];
+    if (cls) tile.classList.toggle(cls, n > 0);
+    let dot = tile.querySelector(".gk-tile-dot");
+    if (n > 0) {
+      if (!dot) { dot = document.createElement("span"); dot.className = "gk-tile-dot"; tile.appendChild(dot); }
+      dot.textContent = String(n);
+      if (color) dot.style.background = color;
+      if (title) { dot.title = title; dot.setAttribute("aria-label", title); }
+      tile.setAttribute("data-live-count", String(n));
+    } else if (dot) {
+      dot.remove();
+      tile.removeAttribute("data-live-count");
+    }
+  }
+
+  function countFoundSightings() {
+    try {
+      const arr = JSON.parse(localStorage.getItem(FOUND_STORE_KEY) || "[]");
+      if (!Array.isArray(arr)) return 0;
+      return arr.filter(x => x && x.status !== "out").length;
+    } catch (e) { return 0; }
+  }
+
+  function countOpenRequests() {
+    const b = document.getElementById("open-requests-badge");
+    if (!b || b.classList.contains("hidden")) return 0;
+    const n = Number(String(b.textContent || "").trim());
+    return isNaN(n) ? 0 : n;
+  }
+
+  function countManualPrices() {
+    try {
+      const raw = JSON.parse(localStorage.getItem("garak_state_v3") || "null");
+      const arr = raw && Array.isArray(raw.dailyPrices) ? raw.dailyPrices : [];
+      return arr.filter(p => p && p.price !== null && p.price !== undefined && p.price !== "" && Number(p.price) > 0).length;
+    } catch (e) { return 0; }
+  }
+
+  function updateHomeBadges() {
+    injectLiveCss();
+    const seen = readBadgeSeen();
+    const counts = {};
+    const specs = [
+      ["gk-flash-section", getActiveFlashDeals().length, "#DC2626", "عروض خاطفة شغالة"],
+      ["gk-found-home-strip", countFoundSightings(), "#047857", "كروت «لقيناها»"],
+      ["requests-preview-bar", countOpenRequests(), "#1D4ED8", "طلبات مفتوحة"],
+      ["gk-prices-fold", countManualPrices(), "#B45309", "أسعار مكتوبة يدوياً"]
+    ];
+    specs.forEach(([id, n, color, label]) => {
+      counts[id] = n;
+      setTileBadge(id, n, color, n > 0 ? label + ": " + n : "");
+      const dot = document.querySelector('#gk-tiles button[aria-controls="' + id + '"] .gk-tile-dot');
+      if (dot) dot.classList.toggle("is-new", n > (Number(seen[id]) || 0));
+    });
+    clearTimeout(updateHomeBadges._t);
+    updateHomeBadges._t = setTimeout(() => {
+      writeBadgeSeen(Object.assign({}, readBadgeSeen(), counts));
+    }, 6000);
   }
 
   function renderFlashSection() {
@@ -837,6 +911,11 @@
     renderVillagesBoard();
     initProviderFlashForm();
     startFlashTick();
+    updateHomeBadges();
+    setInterval(updateHomeBadges, 3000);
+    document.addEventListener("visibilitychange", () => {
+      if (document.visibilityState === "visible") updateHomeBadges();
+    });
 
     // Refresh leaderboard & listing dropdown once cloud sync finishes
     setTimeout(() => {
@@ -845,11 +924,13 @@
       renderDigestCard();
       initProviderFlashForm();
       updateFlashLiveIndicators();
+      updateHomeBadges();
     }, 1800);
     setTimeout(() => {
       renderVillagesBoard();
       renderDigestCard();
       updateFlashLiveIndicators();
+      updateHomeBadges();
     }, 4500);
   }
 

@@ -1089,6 +1089,27 @@ const IMAGES = {
       toastTimer = setTimeout(() => el.classList.add("hidden"), 2800);
     }
 
+    // v3.5.19: زر «أنت المالك؟» لازم يشتغل دايمًا.
+    // أحيانًا المودال بيتعاد بناؤه فيضيع onclick، والزر يبقى ميت للزائر.
+    // المستمع ده على مستند الصفحة (capture) فبيشتغل مهما حصل إعادة رسم.
+    document.addEventListener("click", (ev) => {
+      const btn = ev.target && ev.target.closest ? ev.target.closest("#btn-det-claim-owner") : null;
+      if (!btn || btn.disabled) return;
+      if (btn.dataset.claimWired || typeof btn.onclick === "function") return;
+      ev.preventDefault();
+      const clIn = document.getElementById("cl-in");
+      const clForm = document.getElementById("cl-form");
+      if (clForm) {
+        clForm.hidden = false;
+        clForm.scrollIntoView({ behavior: "smooth", block: "center" });
+        showToast("سجّل دخولك بحسابك، وبعدها اضغط «اطلب ربط النشاط» على صفحة النشاط والمشرف يراجعه");
+      } else if (clIn) {
+        clIn.click();
+      } else {
+        showToast("سجّل دخولك من «حسابي»، وبعدها اضغط «اطلب ربط النشاط» على صفحة النشاط");
+      }
+    }, true);
+
     function getAllCategories() {
       return [...new Set([...DEFAULT_CATEGORIES, ...(state.customCategories || []), ...state.listings.map(l => l.category)])].filter(Boolean);
     }
@@ -2454,11 +2475,11 @@ const IMAGES = {
           if (clForm) {
             clForm.hidden = false;
             clForm.scrollIntoView({ behavior: "smooth", block: "center" });
-            showToast("سجّل دخولك بحسابك ثم تواصل مع الإدارة لربط الصفحة بك");
+            showToast("سجّل دخولك بحسابك، وبعدها اضغط «اطلب ربط النشاط» على صفحة النشاط والمشرف يراجعه");
           } else if (clIn) {
             clIn.click();
           } else {
-            showToast("تواصل مع الإدارة عبر واتساب لربط هذه الصفحة بحسابك");
+            showToast("سجّل دخولك من «حسابي»، وبعدها اضغط «اطلب ربط النشاط» على صفحة النشاط");
           }
         };
       }
