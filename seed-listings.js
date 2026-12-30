@@ -40,7 +40,7 @@ window.createGarakSeedListings = function(IMAGES) {
           },
           {
             id: "ab5", name: "صيدلية د. أشرف محمد عبد القادر", category: "صيدليات وعيادات", village: "مركز أبوحماد",
-            address: "شارع الجلاء، أمام موقف الزقازيق، مركز أبوحماد", phone: "01092288288", whatsapp: "01211911061", hours: "يومياً",
+            address: "شارع الجلاء، أمام موقف الزقازيق، مركز أبوحماد", phone: "01092288288", hours: "يومياً",
             open24h: false, verified: false, plan: "مجاني", active: true, views: 0, clicks: 0,
             source: "سمارت للخدمات الطبية", ownerClaimed: false, ownerPinHash: null, ownerSalt: null,
             offer: "", image: IMAGES.pharmacy,

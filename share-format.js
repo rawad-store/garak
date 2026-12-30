@@ -19,28 +19,39 @@
   function listing(l, opts) {
     opts = opts || {};
     var l2 = l || {};
+    var name = clean(l2.name) || "نشاط";
     var out = [];
-    out.push("✨ *" + brandName(opts.brand) + "* — دليل أبوحماد وقراها");
+    // 1) افتتاحية لفت الانتباه: النشاط بقى على جارك
+    out.push("🎉 *" + name + "* بقى على *" + brandName(opts.brand) + "*");
+    out.push("دليل أبوحماد وقراها — الأنشطة والتليفونات والعروض في مكان واحد");
     out.push(DIV);
-    out.push("🏪 *" + (clean(l2.name) || "نشاط") + "*");
-    push(out, line("🗂️", "التصنيف", l2.category));
-    var loc = [clean(l2.village), clean(l2.address)].filter(Boolean).join(" — ");
+    // 2) بيانات النشاط منظّمة
+    var titleLine = "🏪 *" + name + "*";
+    var cat = clean(l2.category);
+    if (cat) titleLine += " — " + cat;
+    out.push(titleLine);
+    var vill = clean(l2.village);
+    var addr = clean(l2.address);
+    if (vill && addr && addr.indexOf(vill) !== -1) vill = "";
+    var loc = [vill, addr].filter(Boolean).join(" — ");
     push(out, loc ? "📍 " + loc : "");
-    push(out, line("⏰", "المواعيد", l2.hours));
-    push(out, l2.offer ? "🔥 *عرض حالي:* " + clean(l2.offer) : "");
+    push(out, clean(l2.hours) ? "⏰ المواعيد: " + clean(l2.hours) : "");
+    push(out, clean(l2.offer) ? "🔥 *عرض حالي:* " + clean(l2.offer) : "");
     var items = (l2.items || []).filter(function (it) { return it && clean(it.name); }).slice(0, 4);
     if (items.length) {
-      out.push("");
-      out.push("🛍️ *أبرز ما يقدّمه:*");
+      out.push("\u200B");
+      out.push("أبرز اللي تقدّمه:");
       items.forEach(function (it) {
         var price = clean(it.price);
         out.push("• " + clean(it.name) + (price ? " — " + price : ""));
       });
     }
     out.push(DIV);
-    push(out, l2.phone ? "📞 " + clean(l2.phone) : "");
-    out.push("💬 كلّمهم واتساب *بدون عمولة*");
-    if (opts.url) { out.push("🔗 " + opts.url); }
+    // 3) التواصل + الدعوة للتواصل بدون عمولة
+    push(out, clean(l2.phone) ? "📞 " + clean(l2.phone) : "");
+    out.push(clean(l2.phone) ? "💬 كلّمهم واتساب — *بدون عمولة*" : "💬 شوف التفاصيل وكلّمهم من *" + brandName(opts.brand) + "*");
+    // 4) اللينك
+    if (opts.url) out.push("🔗 " + opts.url);
     return out.filter(Boolean).join("\n");
   }
 
