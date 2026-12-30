@@ -32,6 +32,7 @@
     if (!row || typeof row !== "object" || typeof state === "undefined") return false;
     let changed = false;
     if (row.settings && typeof row.settings === "object") {
+      // السيرفر هو المصدر: اللي بيتحفظ هناك بيوصل لكل الأجهزة زي ما هو
       state.settings = Object.assign({}, state.settings || {}, row.settings);
       changed = true;
     }
@@ -47,10 +48,10 @@
     return true;
   }
 
-  async function saveSharedSettings() {
+  async function saveSharedSettings(dataOverride) {
     try {
       if (!user || !admin) return { ok: false, error: "متاح للمشرف فقط" };
-      const { error } = await db.from("app_settings").upsert({ id: 1, data: collectSharedSettings(), updated_at: new Date().toISOString() });
+      const { error } = await db.from("app_settings").upsert({ id: 1, data: dataOverride || collectSharedSettings(), updated_at: new Date().toISOString() });
       if (error) {
         const code = String(error.code || "");
         if (code === "42P01" || code === "PGRST205" || code === "PGRST204")
@@ -75,6 +76,27 @@
         // أول مرة: نرفع اللي على جهاز المشرف قبل أي حاجة عشان شغله ما يضيعش
         if (admin) await saveSharedSettings();
         return;
+      }
+      // سعر الباقات 100/150 كان افتراضي في الكود من غير ما المشرف يختاره.
+      // المشرف قال إن السعر «يُحدَّد لاحقاً»، فبنصفّره مرة واحدة من جهاز المشرف
+      // (ومش بنمنع أي سعر يجي بعده — أي رقم يحفظه بيوصل لكل الأجهزة).
+      if (admin) {
+        const ZERO_KEY = "garak:price-zeroed:v318";
+        let done = false;
+        try { done = localStorage.getItem(ZERO_KEY) === "1"; } catch (e) {}
+        const legacy = Number(row.settings && row.settings.priceFeatured) === 100 &&
+                       Number(row.settings && row.settings.priceVerified) === 150;
+        if (legacy && !done) {
+          // نكتب صف السيرفر كما هو بس بالأسعار صفر — عشان ما نكتبش إعدادات الجهاز فوق إعدادات السيرفر
+          const zeroed = Object.assign({}, row, {
+            settings: Object.assign({}, row.settings || {}, { priceFeatured: 0, priceVerified: 0 }),
+            updatedAt: new Date().toISOString()
+          });
+          const res = await saveSharedSettings(zeroed);
+          if (res && res.ok) { try { localStorage.setItem(ZERO_KEY, "1"); } catch (e) {} }
+          applySharedSettings(zeroed);
+          return;
+        }
       }
       applySharedSettings(row);
     } catch (e) { /* تجاهل — الجدول غير متاح */ }

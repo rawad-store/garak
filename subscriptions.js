@@ -21,7 +21,11 @@
   const ar = d => new Date(d + "T12:00:00").toLocaleDateString("ar-EG", { day: "numeric", month: "long", year: "numeric" });
   const free = new Date(cfg.free_until + "T23:59:59") >= new Date();
   const note = el('<p class="rounded-2xl border border-amber-200 bg-amber-50 text-amber-900 p-3 text-xs font-bold"></p>');
-  const pf = Number(cfg.price_featured) || 0;
+  // سعر «مميز» كان متخزّن في مكانين (platform_settings وsettings) وبينهم فرق.
+  // بقى المصدر واحد: settings.priceFeatured (المشترك لكل الأجهزة)، وplatform_settings احتياطي.
+  const sharedPf = (typeof state !== "undefined" && state && state.settings && state.settings.priceFeatured != null)
+    ? Number(state.settings.priceFeatured) : NaN;
+  const pf = !isNaN(sharedPf) ? sharedPf : (Number(cfg.price_featured) || 0);
   const pfLabel = pf > 0 ? `${pf} ج شهرياً` : "تُحدّد لاحقاً من الإدارة";
   note.textContent = free
     ? `كل المزايا مجانية حتى ${ar(cfg.free_until)}. بعدها تبقى إضافة نشاطك مجانية، وباقة «مميز» ${pfLabel}.`
@@ -85,7 +89,7 @@
       document.getElementById("view-admin")?.appendChild(panel);
     }
     const $ = id => panel.querySelector("#sb-" + id);
-    $("free").value = cfg.free_until; $("price").value = $("amount").value = cfg.price_featured;
+    $("free").value = cfg.free_until; $("price").value = $("amount").value = pf;
     const [l, c, s] = await Promise.all([db.from("listings").select("id,data"), db.from("couriers").select("id,name,phone"), db.from("subscriptions").select("*").order("ends")]);
     const who = {};
     (l.data || []).forEach(x => who["listing:" + x.id] = { name: x.data.name || x.id, phone: x.data.whatsapp || x.data.phone });
@@ -106,9 +110,10 @@
       p = /^01[0125]\d{8}$/.test(p) ? "2" + p : "";
       if (days <= 14 && p) {
         const a = el('<a target="_blank" rel="noopener noreferrer" style="text-decoration:underline;font-weight:800;color:#047857;white-space:nowrap">تذكير واتساب</a>');
+        const _priceTxt = pf > 0 ? `${pf} ج.م/شهر` : "يُحدَّد لاحقاً";
         const _ren = (window.GKShare && window.GKShare.renewal)
-          ? window.GKShare.renewal({ name: w.name, ends: ar(x.ends), price: `${cfg.price_featured} ج.م/شهر` })
-          : `أهلاً، اشتراك «مميز» في جارك لنشاط ${w.name} ينتهي ${ar(x.ends)}. للتجديد ${cfg.price_featured} ج شهرياً.`;
+          ? window.GKShare.renewal({ name: w.name, ends: ar(x.ends), price: _priceTxt })
+          : `أهلاً، اشتراك «مميز» في جارك لنشاط ${w.name} ينتهي ${ar(x.ends)}. للتجديد ${pf > 0 ? pf + " ج شهرياً" : "يُحدَّد لاحقاً"}.`;
         a.href = `https://wa.me/${p}?text=` + encodeURIComponent(_ren);
         li.append(a);
       }
@@ -124,7 +129,20 @@
       const freeUntil = $("free").value;
       const priceVal = Number($("price").value);
       if (!freeUntil || isNaN(priceVal) || priceVal < 0) return typeof showToast === "function" && showToast("تحقق من تاريخ النهاية والسعر");
-      run(e.target, () => db.from("platform_settings").update({ free_until: freeUntil, price_featured: priceVal }).eq("id", true));
+      run(e.target, async () => {
+        const r = await db.from("platform_settings").update({ free_until: freeUntil, price_featured: priceVal }).eq("id", true);
+        if (r.error) return r;
+        // نحدّث السعر المشترك كمان عشان كل الأجهزة تشوف نفس الرقم
+        try {
+          if (typeof state !== "undefined" && state) {
+            state.settings = { ...(state.settings || {}), priceFeatured: priceVal };
+            if (typeof saveState === "function") saveState();
+            if (typeof applySiteSettings === "function") applySiteSettings();
+            if (window.GARAK_CLOUD?.saveSettings) await window.GARAK_CLOUD.saveSettings();
+          }
+        } catch (err) {}
+        return { error: null };
+      });
     };
     $("add").onclick = e => {
       const raw = $("target").value || "";

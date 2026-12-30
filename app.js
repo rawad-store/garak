@@ -49,14 +49,16 @@ const IMAGES = {
       bannerText: "بيانات حقيقية لمحلات وخدمات مركز أبوحماد وقراه من أدلة عامة رسمية • تواصل واتساب واتصال مباشر بدون عمولة",
       showBanner: true,
       theme: "yellow",
-      priceFeatured: 100,
-      priceVerified: 150,
+      priceFeatured: 0,
+      priceVerified: 0,
       ownerWhatsApp: "201126630356",
       ownerEmail: "tarek500500@gmail.com",
       notifSound: true,
       darkMode: false
     };
-    let PLAN_PRICES = { "مجاني": 0, "مميز": 100, "موثق": 150 };
+    let PLAN_PRICES = { "مجاني": 0, "مميز": 0, "موثق": 0 };
+    // سعر الباقة لسه ما اتحددش؟ بنكتب «تُحدّد لاحقاً» بدل ما نعرض صفر
+    function planPriceText(v) { const n = Number(v) || 0; return n > 0 ? `${n} ج.م` : "تُحدّد لاحقاً"; }
     const CUSTOM_VAL = "__custom__";
     const STORAGE_KEY = "garak_state_v3";
     try {
@@ -770,7 +772,7 @@ const IMAGES = {
       document.getElementById("site-banner-text").textContent = s.bannerText;
       document.getElementById("site-banner-wrap").classList.toggle("hidden", !s.showBanner);
       if (typeof renderLiveTicker === "function") renderLiveTicker();
-      document.getElementById("adm-plan-prices-hint").textContent = `مميز: ${PLAN_PRICES["مميز"]} ج.م • موثق: ${PLAN_PRICES["موثق"]} ج.م`;
+      document.getElementById("adm-plan-prices-hint").textContent = `مميز: ${planPriceText(PLAN_PRICES["مميز"])} • موثق: ${planPriceText(PLAN_PRICES["موثق"])}`;
       document.documentElement.setAttribute("data-theme", s.darkMode ? "dark" : "light");
       const _metaTc = document.querySelector('meta[name="theme-color"]');
       if (_metaTc) _metaTc.setAttribute("content", s.darkMode ? "#0B1220" : "#164A8A");
@@ -2879,7 +2881,7 @@ const IMAGES = {
           <td class="px-4 py-3 font-black text-emerald-700">${esc(Number(l.clicks) || 0)}</td>
           <td class="px-4 py-3">
             <select class="sel-plan rounded-lg border border-zinc-300 px-2 py-1 font-bold bg-white" data-id="${l.id}">
-              ${Object.keys(PLAN_PRICES).map(p => `<option value="${p}" ${l.plan === p ? "selected" : ""}>${p} (${PLAN_PRICES[p]} ج.م)</option>`).join("")}
+              ${Object.keys(PLAN_PRICES).map(p => `<option value="${p}" ${l.plan === p ? "selected" : ""}>${p}${p === "مجاني" ? "" : ` (${planPriceText(PLAN_PRICES[p])})`}</option>`).join("")}
             </select>
           </td>
           <td class="px-4 py-3"><button class="btn-verify px-2.5 py-1 rounded-lg border text-xs font-bold ${l.verified ? 'bg-blue-50 border-blue-200 text-blue-700' : 'border-zinc-300 text-zinc-500'}" data-id="${l.id}">${l.verified ? "موثق ✓" : "توثيق"}</button></td>
@@ -2898,7 +2900,7 @@ const IMAGES = {
         </tr>
       `).join("");
 
-      document.getElementById("tfoot-listings").innerHTML = `<tr><td colspan="3" class="px-4 py-3">الإجمالي (${list.length} نشاط)</td><td class="px-4 py-3">${list.reduce((a, l) => a + (Number(l.views) || 0), 0)}</td><td class="px-4 py-3 text-emerald-800">${list.reduce((a, l) => a + (Number(l.clicks) || 0), 0)}</td><td colspan="5" class="px-4 py-3 text-amber-800">MRR: ${list.reduce((a, l) => a + (PLAN_PRICES[l.plan] || 0), 0)} ج.م/شهر</td></tr>`;
+      document.getElementById("tfoot-listings").innerHTML = `<tr><td colspan="3" class="px-4 py-3">الإجمالي (${list.length} نشاط)</td><td class="px-4 py-3">${list.reduce((a, l) => a + (Number(l.views) || 0), 0)}</td><td class="px-4 py-3 text-emerald-800">${list.reduce((a, l) => a + (Number(l.clicks) || 0), 0)}</td><td colspan="5" class="px-4 py-3 text-amber-800">MRR: ${(() => { const m = list.reduce((a, l) => a + (PLAN_PRICES[l.plan] || 0), 0); return m > 0 ? `${m} ج.م/شهر` : "تُحدّد لاحقاً"; })()}</td></tr>`;
 
       document.querySelectorAll(".sel-plan").forEach(s => s.addEventListener("change", () => {
         const l = state.listings.find(x => x.id === s.dataset.id); if (l) { l.plan = s.value; saveState(); renderAdmin(); showToast(`تم تحديث باقة ${l.name}`); }
@@ -3072,8 +3074,8 @@ const IMAGES = {
       document.getElementById("set-hero-title").value = s.heroTitle;
       document.getElementById("set-banner-text").value = s.bannerText;
       document.getElementById("set-banner-show").checked = Boolean(s.showBanner);
-      document.getElementById("set-price-featured").value = s.priceFeatured;
-      document.getElementById("set-price-verified").value = s.priceVerified;
+      document.getElementById("set-price-featured").value = Number(s.priceFeatured) > 0 ? s.priceFeatured : "";
+      document.getElementById("set-price-verified").value = Number(s.priceVerified) > 0 ? s.priceVerified : "";
       document.getElementById("set-owner-wa").value = s.ownerWhatsApp || "201126630356";
       document.getElementById("set-owner-email").value = s.ownerEmail || "tarek500500@gmail.com";
       document.getElementById("set-notif-sound").checked = s.notifSound !== false;

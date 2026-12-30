@@ -212,6 +212,110 @@
     ].filter(Boolean).join("\n");
   }
 
+  // ==== v3.5.18: مؤشر «فيه عروض خاطفة شغالة» على الرئيسية ====
+  // المشكلة: على الهاتف قسم العروض الخاطفة مخفي لحد ما المستخدم يدوس على اختصار «عروض خاطفة»،
+  // فالعرض الخاطف الشغال مكانش يبان منه أي أثر. الحل: شريط واضح فوق الفلاتر + شارة عدد على الاختصار.
+  let liveCssDone = false;
+  function injectLiveCss() {
+    if (liveCssDone || document.getElementById("gk-flash-live-css")) { liveCssDone = true; return; }
+    const st = document.createElement("style");
+    st.id = "gk-flash-live-css";
+    st.textContent = [
+      '.gk-flash-live{display:flex;align-items:center;gap:10px;width:100%;max-width:100%;box-sizing:border-box;text-align:right;padding:10px 12px;border-radius:16px;',
+      'background:linear-gradient(135deg,#FFF7E0 0%,#FDE68A 100%);border:1px solid #F59E0B;color:#451A03;cursor:pointer;',
+      'box-shadow:0 8px 18px -14px rgba(180,83,9,.85);margin:2px 0 6px;font-family:inherit}',
+      '.gk-flash-live[hidden]{display:none!important}',
+      '.gk-flash-live-ic{flex:0 0 auto;width:34px;height:34px;border-radius:12px;background:#0F2342;color:#FDE68A;display:inline-flex;align-items:center;justify-content:center;position:relative}',
+      '.gk-flash-live-ic::after{content:"";position:absolute;inset:-3px;border-radius:15px;border:2px solid rgba(245,158,11,.6);animation:gkFlashPulse 1.8s ease-out infinite}',
+      '@keyframes gkFlashPulse{0%{opacity:.85;transform:scale(.92)}70%{opacity:0;transform:scale(1.22)}100%{opacity:0}}',
+      '.gk-flash-live-body{display:flex;flex-direction:column;gap:2px;flex:1 1 auto;min-width:0}',
+      '.gk-flash-live-body strong{font-size:13px;font-weight:900;color:#78350F;line-height:1.25}',
+      '.gk-flash-live-sub{font-size:11px;font-weight:700;color:#92400E}',
+      '.gk-flash-live-sub b{font-variant-numeric:tabular-nums;font-weight:900;color:#7C2D12}',
+      '.gk-flash-live-go{flex:0 0 auto;padding:7px 12px;border-radius:999px;background:#0F2342;color:#FDE68A;font-size:11px;font-weight:900;white-space:nowrap}',
+      'html[data-theme="dark"] .gk-flash-live{background:linear-gradient(135deg,#2B2410 0%,#3B2F0F 100%);border-color:rgba(251,191,36,.5)}',
+      'html[data-theme="dark"] .gk-flash-live-body strong{color:#FDE68A}',
+      'html[data-theme="dark"] .gk-flash-live-sub{color:#FCD34D}',
+      'html[data-theme="dark"] .gk-flash-live-sub b{color:#FEF3C7}',
+      'html[data-theme="dark"] .gk-flash-live-go{background:#FBBF24;color:#0F2342}',
+      '#gk-tiles button{position:relative}',
+      '.gk-flash-local{display:inline-block;margin:5px 0 0;padding:3px 8px;border-radius:8px;background:rgba(0,0,0,.3);border:1px solid rgba(253,230,138,.4);color:#FDE68A;font-size:10.5px;font-weight:800}',
+      '.gk-flash-tile-dot{position:absolute;top:4px;inset-inline-end:6px;min-width:18px;height:18px;padding:0 4px;border-radius:999px;background:#DC2626;color:#FFF;font-size:10px;font-weight:900;display:inline-flex;align-items:center;justify-content:center;line-height:1}'
+    ].join("");
+    document.head.appendChild(st);
+    liveCssDone = true;
+  }
+
+  function openFlashFromStrip() {
+    const tile = document.querySelector('#gk-tiles button[aria-controls="gk-flash-section"]');
+    if (tile) tile.click();
+    setTimeout(() => {
+      const sec = document.getElementById("gk-flash-section");
+      if (sec) sec.scrollIntoView({ behavior: "smooth", block: "start" });
+    }, 240);
+  }
+
+  function ensureLiveStrip() {
+    let el = document.getElementById("gk-flash-live-strip");
+    if (el) {
+      // لو الاختصارات ظهرت بعد إنشاء الشريط، ننقله تحتها
+      const tilesNow = document.getElementById("gk-tiles");
+      if (tilesNow && el.previousElementSibling !== tilesNow) tilesNow.after(el);
+      return el;
+    }
+    // المكان: تحت اختصارات الهاتف مباشرة، أو تحت الهيرو على الشاشات الكبيرة — أول حاجة بعد أول شاشة
+    const tiles = document.getElementById("gk-tiles");
+    const hero = document.querySelector("#view-directory .hero-surface");
+    const fallback = document.getElementById("dir-filter-card") ||
+                     document.getElementById("deals-section") ||
+                     document.getElementById("gk-flash-section");
+    el = document.createElement("button");
+    el.type = "button";
+    el.id = "gk-flash-live-strip";
+    el.className = "gk-flash-live";
+    el.hidden = true;
+    el.innerHTML = '<span class="gk-flash-live-ic" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 14a1 1 0 0 1-.78-1.63l9.9-10.2a.5.5 0 0 1 .86.46l-1.92 6.02A1 1 0 0 0 13 10h7a1 1 0 0 1 .78 1.63l-9.9 10.2a.5.5 0 0 1-.86-.46l1.92-6.02A1 1 0 0 0 11 14z"/></svg></span>' +
+      '<span class="gk-flash-live-body"><strong id="gk-flash-live-title">عرض خاطف شغال الآن</strong>' +
+      '<span class="gk-flash-live-sub">أقرب عرض يخلص بعد <b id="gk-flash-live-cd">--:--:--</b></span></span>' +
+      '<span class="gk-flash-live-go">شوف العروض</span>';
+    el.onclick = openFlashFromStrip;
+    if (tiles && tiles.parentElement) tiles.after(el);
+    else if (hero && hero.parentElement) hero.after(el);
+    else if (fallback && fallback.parentElement) fallback.parentElement.insertBefore(el, fallback);
+    else (document.getElementById("view-directory") || document.body).prepend(el);
+    return el;
+  }
+
+  function updateFlashLiveIndicators() {
+    const deals = getActiveFlashDeals();
+    const n = deals.length;
+    injectLiveCss();
+    const strip = ensureLiveStrip();
+    if (n > 0) {
+      strip.hidden = false;
+      const title = document.getElementById("gk-flash-live-title");
+      if (title) title.textContent = n === 1 ? "عرض خاطف شغال الآن" : `${n} عروض خاطفة شغالة الآن`;
+      const cd = document.getElementById("gk-flash-live-cd");
+      if (cd) cd.textContent = formatCountdown(deals[0].expiresAt - Date.now());
+      strip.setAttribute("aria-label", (n === 1 ? "عرض خاطف شغال الآن" : `${n} عروض خاطفة شغالة الآن`) + " — اضغط لعرضها");
+    } else {
+      strip.hidden = true;
+    }
+    const tile = document.querySelector('#gk-tiles button[aria-controls="gk-flash-section"]');
+    if (tile) {
+      let dot = tile.querySelector(".gk-flash-tile-dot");
+      if (n > 0) {
+        if (!dot) { dot = document.createElement("span"); dot.className = "gk-flash-tile-dot"; tile.appendChild(dot); }
+        dot.textContent = String(n);
+        tile.setAttribute("data-flash-live", String(n));
+      } else if (dot) {
+        dot.remove();
+        tile.removeAttribute("data-flash-live");
+      }
+    }
+    return n;
+  }
+
   function renderFlashSection() {
     const mount = document.getElementById("gk-flash-section");
     if (!mount) return;
@@ -227,6 +331,7 @@
         </div>`;
       const goBtn = document.getElementById("gk-btn-go-flash");
       if (goBtn) goBtn.onclick = jumpToProviderFlash;
+      updateFlashLiveIndicators();
       return;
     }
 
@@ -250,6 +355,7 @@
               </div>
               <h4 class="gk-flash-title">${esc(d.title)}</h4>
               <p class="gk-flash-meta">${esc(d.bizName)}${d.village ? " • " + esc(d.village) : ""}</p>
+              ${d.shared ? "" : `<p class="gk-flash-local">على جهازك فقط — الزوار مش شايفينه</p>`}
               <div class="gk-flash-actions">
                 ${d.phone ? `<a href="${esc(waUrl(d.phone, claimMsg))}" target="_blank" rel="noopener noreferrer" class="gk-flash-claim">احجز واتساب</a>` : ""}
                 <a href="${esc(shareHref)}" target="_blank" rel="noopener noreferrer" class="gk-flash-share">مشاركة</a>
@@ -259,13 +365,16 @@
       </div>`;
     const goBtn = document.getElementById("gk-btn-go-flash");
     if (goBtn) goBtn.onclick = jumpToProviderFlash;
+    updateFlashLiveIndicators();
   }
 
   function startFlashTick() {
     if (flashTimer) clearInterval(flashTimer);
     flashTimer = setInterval(() => {
       const timers = document.querySelectorAll(".gk-flash-timer[data-exp]");
-      if (!timers.length) return;
+      const strip = document.getElementById("gk-flash-live-strip");
+      const stripLive = !!(strip && !strip.hidden);
+      if (!timers.length && !stripLive) return;
       let expiredAny = false;
       const now = Date.now();
       timers.forEach(el => {
@@ -276,6 +385,9 @@
       if (expiredAny) {
         renderFlashSection();
         renderProviderFlashList();
+      } else if (stripLive) {
+        // تحديث العدّاد على الشريط كل ثانية، وإخفاؤه لو آخر عرض خلص
+        updateFlashLiveIndicators();
       }
     }, 1000);
   }
@@ -431,7 +543,7 @@
             notify("⚡ تم نشر العرض الخاطف لجميع الجيران! شاركه الآن على واتساب");
             syncFlashFromCloud();
           } else {
-            notify("⚠ لم يُنشر العرض للجميع: " + ((res && res.error) || "تحقق من اتصالك وصلاحية النشاط"));
+            notify("⚠ العرض اتسجل على جهازك بس — الزوار مش هيشوفوه. " + ((res && res.error) || ""));
           }
         });
       }
@@ -732,10 +844,12 @@
       renderVillagesBoard();
       renderDigestCard();
       initProviderFlashForm();
+      updateFlashLiveIndicators();
     }, 1800);
     setTimeout(() => {
       renderVillagesBoard();
       renderDigestCard();
+      updateFlashLiveIndicators();
     }, 4500);
   }
 
