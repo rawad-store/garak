@@ -2424,6 +2424,65 @@ ${GARAK_URL}`;
       } catch (e) {}
     })();
   </script>
+  <!-- فتح المكان اللي الإشعار بيتكلم عنه (من الضغط على إشعار الموبايل) -->
+  <script>
+    (function () {
+      try {
+        const p = new URLSearchParams(window.location.search);
+        const go = String(p.get("go") || "").toLowerCase();
+        if (!go) return;
+        const tabs = { claims: "claims", orders: "orders", listings: "listings", reviews: "reviews", couriers: "couriers", notifs: "notifs", subs: "subs", units: "units" };
+        let done = false;
+        const startedAt = Date.now();
+        const run = () => {
+          if (done) return true;
+          if (typeof switchMode !== "function") return false;
+          const cloud = window.GARAK_CLOUD;
+          // نستنى حالة الدخول تتحدد قبل ما نحكم إنه مش مشرف (أول ثانية الحالة بتكون غير معروفة)
+          if (!cloud && Date.now() - startedAt < 8000) return false;
+          if (go === "delivery") { done = true; switchMode("delivery"); return true; }
+          if (go === "requests") { done = true; switchMode("requests"); return true; }
+          if (go === "provider") { done = true; switchMode("provider"); return true; }
+          const tab = tabs[go];
+          if (!tab) { done = true; return true; }
+          if (cloud && cloud.enabled && !cloud.isAdmin) {
+            done = true;
+            if (typeof showToast === "function") showToast("الإشعار ده خاص بلوحة الإدارة");
+            return true;
+          }
+          done = true;
+          switchMode("admin");
+          setTimeout(() => {
+            if (go === "claims") {
+              const box = document.getElementById("adm-claims");
+              if (box) {
+                box.classList.remove("hidden");
+                box.scrollIntoView({ behavior: "smooth", block: "start" });
+                return;
+              }
+            }
+            const btn = document.querySelector('[data-atab="' + tab + '"]');
+            if (btn) btn.click();
+            const panel = document.getElementById("panel-" + tab);
+            if (panel) panel.scrollIntoView({ behavior: "smooth", block: "start" });
+          }, 320);
+          return true;
+        };
+        if (!run()) {
+          let tries = 0;
+          const timer = setInterval(() => {
+            tries++;
+            if (run() || tries > 60) clearInterval(timer);
+          }, 350);
+          window.addEventListener("garak:listings-ready", () => { if (run()) clearInterval(timer); });
+        }
+        // نشيل الباراميتر من الرابط بعد ما عرفنا وجهتنا
+        p.delete("go");
+        const qs = p.toString();
+        try { window.history.replaceState(null, "", window.location.pathname + (qs ? "?" + qs : "") + window.location.hash); } catch (e) {}
+      } catch (e) {}
+    })();
+  </script>
   <script src="./growth.js"></script>
   <script src="./found.js"></script>
   <script src="./reels.js"></script>
