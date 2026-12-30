@@ -1331,6 +1331,41 @@ html[data-theme="dark"] .sx-btn-copy {
 .adm-charts-details[open] .adm-charts-chevron { transform: rotate(180deg); }
 .adm-charts-chevron { transition: transform .2s ease; }
 
+/* ===== لوحة الإدارة: قوائم منسدلة احترافية (v3.4.8) ===== */
+.adm-acc{background:#fff;border:1px solid #e2e8f0;border-radius:16px;box-shadow:0 1px 2px rgba(15,35,66,.05);overflow:hidden;transition:border-color .2s ease,box-shadow .2s ease}
+.adm-acc+.adm-acc{margin-top:10px}
+.adm-acc.is-open{border-color:#cbd5e1;box-shadow:0 8px 22px rgba(15,35,66,.08)}
+.adm-acc-head{display:flex;align-items:center;gap:8px;width:100%;padding:12px 14px;background:transparent;border:0;cursor:pointer;text-align:right;font-family:inherit;-webkit-tap-highlight-color:transparent}
+.adm-acc-head:focus-visible{outline:2px solid var(--brand,#2F6FBD);outline-offset:-2px}
+.adm-acc-ico{display:inline-flex;align-items:center;justify-content:center;width:28px;height:28px;border-radius:10px;background:#f1f5f9;color:#0f2342;flex:0 0 auto;transition:background .2s ease,color .2s ease}
+.adm-acc-ico svg{width:16px;height:16px}
+.adm-acc.is-open .adm-acc-ico{background:#0f2342;color:#F6B21B}
+.adm-acc-title{font-size:13px;font-weight:900;color:#0f2342;flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.adm-acc-badge{display:inline-flex;align-items:center;justify-content:center;min-width:22px;height:20px;padding:0 7px;border-radius:999px;font-size:11px;font-weight:900;flex:0 0 auto}
+.adm-acc-badge-amber{background:#f59e0b;color:#0f2342}
+.adm-acc-badge-red{background:#dc2626;color:#fff}
+.adm-acc-badge-muted{background:#e2e8f0;color:#64748b}
+.adm-acc-hint{font-size:10.5px;font-weight:700;color:#64748b;max-width:44%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.adm-acc-chev{display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;border-radius:8px;color:#64748b;flex:0 0 auto;transition:transform .28s cubic-bezier(.4,0,.2,1),background .2s ease,color .2s ease}
+.adm-acc-chev svg{width:16px;height:16px}
+.adm-acc-head:hover .adm-acc-chev{background:#f1f5f9;color:#0f2342}
+.adm-acc.is-open .adm-acc-chev{transform:rotate(180deg);background:#0f2342;color:#F6B21B}
+.adm-acc-body{display:grid;grid-template-rows:0fr;opacity:0;transition:grid-template-rows .28s cubic-bezier(.4,0,.2,1),opacity .22s ease}
+.adm-acc.is-open .adm-acc-body{grid-template-rows:1fr;opacity:1}
+.adm-acc-inner{overflow:hidden;min-height:0;padding:0 12px}
+.adm-acc.is-open .adm-acc-inner{padding-bottom:12px}
+@media (max-width:420px){.adm-acc-hint{display:none}.adm-acc-head{padding:11px 12px}}
+@media (prefers-reduced-motion:reduce){.adm-acc-body,.adm-acc-chev,.adm-acc-ico{transition:none}}
+html[data-theme="dark"] .adm-acc{background:#131b2b;border-color:rgba(255,255,255,.12);box-shadow:none}
+html[data-theme="dark"] .adm-acc.is-open{border-color:rgba(255,255,255,.2)}
+html[data-theme="dark"] .adm-acc-title{color:#e8eef8}
+html[data-theme="dark"] .adm-acc-ico{background:rgba(255,255,255,.08);color:#9ec5f5}
+html[data-theme="dark"] .adm-acc.is-open .adm-acc-ico{background:#F6B21B;color:#0f2342}
+html[data-theme="dark"] .adm-acc-badge-muted{background:rgba(255,255,255,.14);color:#c7d2e0}
+html[data-theme="dark"] .adm-acc-chev{color:#9aa8bb}
+html[data-theme="dark"] .adm-acc-head:hover .adm-acc-chev{background:rgba(255,255,255,.1);color:#fff}
+html[data-theme="dark"] .adm-acc.is-open .adm-acc-chev{background:#F6B21B;color:#0f2342}
+
 html[data-theme="dark"] .adm-tab-btn {
   background: rgba(255, 255, 255, 0.06);
   border-color: rgba(255, 255, 255, 0.14);

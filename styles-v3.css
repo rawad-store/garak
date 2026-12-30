@@ -572,3 +572,7 @@ html[data-theme="dark"] body .gk-shop-cover .gk-shop-fav{background:rgba(255,255
 #gk-my-village .gk-mv-x{background:transparent;color:var(--muted);font-size:18px;padding:0 6px;min-width:30px}
 #gk-my-village button:disabled{opacity:.7}
 html[data-theme="dark"] #gk-my-village{background:linear-gradient(180deg,#2A2415,#1B2233)}
+
+/* v3.4.7 — زر طلب ربط النشاط */
+#btn-det-claim-owner.is-pending{ background:#FEF3C7; border-color:#FCD34D; color:#92400E; cursor:default; }
+#btn-det-claim-owner[disabled]:not(.is-pending){ opacity:.7; }

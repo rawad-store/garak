@@ -43,7 +43,7 @@
     panel = el(`<div id="garak-subs-card" class="bg-white rounded-3xl border border-zinc-200 shadow-sm text-xs" style="padding:16px;display:flex;flex-direction:column;gap:14px">
       <div style="display:flex;align-items:center;justify-content:space-between;gap:8px">
         <div style="display:flex;align-items:center;gap:8px">
-          <span style="width:30px;height:30px;border-radius:10px;background:#FFF3D6;color:#92400E;display:inline-flex;align-items:center;justify-content:center;font-size:15px">👑</span>
+          <span style="width:30px;height:30px;border-radius:10px;background:#FFF3D6;color:#92400E;display:inline-flex;align-items:center;justify-content:center"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8l4 4 5-7 5 7 4-4-2 11H5L3 8z"/></svg></span>
           <div>
             <h3 style="font-size:14px;font-weight:900;color:#0F2342;margin:0;line-height:1.3">الاشتراكات والفترة المجانية</h3>
             <p style="font-size:11px;font-weight:600;color:#64748B;margin:0">تحكم كامل في السعر والمدة والمنح</p>
