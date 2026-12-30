@@ -2,32 +2,9 @@
 """مولّد صفحات SEO للأنشطة (نسخة v2) — يقرأ الأنشطة من Supabase ويولّد places/*.html وsitemap.xml.
 التشغيل من جذر المستودع: python scripts/build_seo_pages.py
 """
-import json, os, re, html, datetime, urllib.request
+import json, os, re, sys, html, datetime, urllib.request
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-
-def load_listings():
-    cfg = open(os.path.join(ROOT, 'config.js'), encoding='utf-8').read()
-    url = re.search(r'url:\s*"([^"]+)"', cfg).group(1)
-    key = re.search(r'key:\s*"([^"]+)"', cfg).group(1)
-    req = urllib.request.Request(
-        url.rstrip('/') + '/rest/v1/listings?select=id,data,approved&approved=eq.true&limit=1000',
-        headers={'apikey': key, 'Authorization': 'Bearer ' + key})
-    with urllib.request.urlopen(req, timeout=30) as r:
-        return json.load(r)
-
-def merge_owner(listings):
-    """يدمج أنشطة ملف data/owner-listings.json (مصادر موثقة أو مساهمات صاحب التطبيق)."""
-    path = os.path.join(ROOT, 'data', 'owner-listings.json')
-    if not os.path.exists(path):
-        return listings
-    owner = json.load(open(path, encoding='utf-8'))
-    have = {str(r.get('id')) for r in listings}
-    for o in owner:
-        if str(o.get('id')) in have:
-            continue
-        listings.append({'id': o.get('id'), 'approved': True, 'data': o})
-    return listings
 
 def load_place_coords():
     path = os.path.join(ROOT, 'data', 'place-coords.js')
@@ -38,7 +15,15 @@ def load_place_coords():
             for m in re.finditer(r'"(\w[\w-]*)":\s*\[(-?[\d.]+),\s*(-?[\d.]+)\]', txt)}
 
 PLACE_COORDS = load_place_coords()
-listings = merge_owner(load_listings())
+import garak_data
+listings, LIVE_DATA = garak_data.load_listings()
+print("data source:", "live Supabase" if LIVE_DATA else "repo files")
+
+# حماية: لو البيانات الحيّة مش متاحة وقت البناء على GitHub، منسيبش الموقع يتنشر ناقص.
+# (محليًا بنكمّل عادي بملفات المستودع.)
+if not LIVE_DATA and os.environ.get("GITHUB_ACTIONS"):
+    print("FAIL: Supabase مش متاح وقت البناء — البناء اتوقف عشان الصفحات والكروت ما تتكتبش ناقصة.", file=sys.stderr)
+    raise SystemExit(1)
 BASE = 'https://rawad-store.github.io/garak'
 
 def esc(x):
@@ -138,12 +123,25 @@ PAGE = """<!DOCTYPE html>
     .nophone{{background:#fff7e6;color:#7a5b00;border:1px dashed #f6b21b}}
     .map{{background:#f1f5f9;color:#0f2342;border:1px solid #cbd5e1}}
     footer{{text-align:center;color:#6b7280;font-size:13px;margin-top:18px}}
+    @media (prefers-color-scheme: dark){{
+      body{{background:#0b1220;color:#e5e7eb}}
+      .card{{background:#111a2b;box-shadow:0 6px 24px rgba(0,0,0,.5)}}
+      h1,h2{{color:#ffd100}}
+      .badge{{background:#2a2410;color:#ffd100}}
+      .meta{{color:#cbd5e1}}
+      ul.items li{{background:#0f1a2c;border-color:#1f2b40;color:#e5e7eb}}
+      ul.items b{{color:#ffd100}}
+      .map{{background:#16233a;color:#cbd5e1;border-color:#243349}}
+      .nophone{{background:#2a2410;color:#ffd100;border-color:#7a5b00}}
+      footer{{color:#94a3b8}}
+      footer a{{color:#ffd100}}
+    }}
   </style>
 </head>
 <body>
   <div class="wrap">
     <div class="card">
-      <img class="hero" src="{image}" alt="{name} — {village}">
+      <img class="hero" src="{hero_src}" alt="{name} — {village}" loading="eager" decoding="async">
       <div class="body">
         <span class="badge">{category} • {village}</span>
         <h1>{name}</h1>
@@ -168,7 +166,7 @@ today = datetime.date.today().isoformat()
 count = 0
 missing_phone = []
 for row in listings:
-    l = row.get('data') or {}
+    l = row.get('data') if isinstance(row.get('data'), dict) else row
     lid = row.get('id') or l.get('id')
     if not lid:
         continue
@@ -183,11 +181,22 @@ for row in listings:
     hours = hours_text(l)
     phone = (l.get('phone') or '').strip()
     items = items_of(l)
-    image = (l.get('image') or '').strip() or (BASE + '/og-garak.jpg')
+    try:
+        import garak_media as _gm
+        image = _gm.pick_image(l)
+    except Exception:
+        image = (l.get('image') or '').strip() or 'og-garak.jpg'
+    image = image or 'og-garak.jpg'
     if image.startswith('images/'):
         image = BASE + '/' + image
     if image.startswith('./'):
         image = BASE + '/' + image[2:]
+    # visible hero: relative when the file ships with the site, so the page also
+    # renders on a local preview or a future custom domain; og:image stays absolute.
+    if image.startswith(BASE + '/'):
+        hero_src = '../' + image[len(BASE) + 1:]
+    else:
+        hero_src = image
     url = f'{BASE}/places/{fname}.html'
 
     bits = [f'{name} في {village}' if village else name]
@@ -283,6 +292,7 @@ for row in listings:
         desc=esc(desc),
         url=url,
         image=esc(image),
+        hero_src=esc(hero_src),
         jsonld=json.dumps(ld, ensure_ascii=False),
         crumbs=json.dumps(crumbs, ensure_ascii=False),
         name=esc(name),
@@ -290,9 +300,9 @@ for row in listings:
         category=esc(cat),
         lid=esc(lid),
         base=BASE,
-        address_line=f'<p class="meta">📍 {esc(addr)}</p>' if addr else '',
+        address_line=f'<p class="meta"><svg class="ico" viewBox="0 0 24 24" width="15" height="15" aria-hidden="true"><path d="M12 2a7 7 0 0 0-7 7c0 5 7 13 7 13s7-8 7-13a7 7 0 0 0-7-7zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5z" fill="currentColor"/></svg> {esc(addr)}</p>' if addr else '',
         hours_line=f'<p class="meta"><strong>مواعيد العمل:</strong> {esc(hours)}</p>' if hours else '',
-        offer_line=f'<p class="meta">🔥 <strong>عرض حالي:</strong> {esc(l.get("offer"))}</p>' if l.get('offer') else '',
+        offer_line=f'<p class="meta"><strong>عرض حالي:</strong> {esc(l.get("offer"))}</p>' if l.get('offer') else '',
         items_block=items_block,
         contact_buttons=contact_buttons,
         related_block=related_block,
@@ -314,3 +324,10 @@ print('pages written:', count)
 print('no-phone listings:', len(missing_phone))
 for m in missing_phone:
     print(' -', m)
+
+# share cards (og:image per listing) — run after pages so og tags point at the fresh card
+try:
+    import subprocess, sys as _sys
+    subprocess.run([_sys.executable, os.path.join(ROOT, "scripts", "build_share_cards.py")], check=True)
+except Exception as _e:
+    print("share cards skipped:", _e)
