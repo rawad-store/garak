@@ -1,6 +1,8 @@
 (async () => {
   const { url: URL_, key: KEY } = window.GARAK_CONFIG || {};
   if (!URL_ || !KEY || !window.supabase) return;
+  // نلتقط الـhash قبل ما supabase-js يستهلكه — عشان نعرف إن الرابط رابط استعادة كلمة مرور
+  const _startHash = String(window.location.hash || "");
   const db = window.garakDb = supabase.createClient(URL_, KEY);
   let user = (await db.auth.getSession()).data.session?.user || null;
   let admin = false;
@@ -408,6 +410,103 @@
     window.GARAK_CLOUD.claimPushDevice = claimPushDevice;
     window.GARAK_CLOUD.releasePushDevice = releasePushDevice;
   }
+  // ==== كلمة المرور: نسيت / تغيير / رابط الاستعادة (v3.5.10) ====
+  function _pwClose() {
+    const el = document.getElementById("garak-pw-modal");
+    if (el) el.remove();
+  }
+  function _pwOverlay(innerHTML) {
+    _pwClose();
+    const wrap = document.createElement("div");
+    wrap.id = "garak-pw-modal";
+    wrap.setAttribute("role", "dialog");
+    wrap.setAttribute("aria-modal", "true");
+    wrap.style.cssText = "position:fixed;inset:0;z-index:10000;display:flex;align-items:center;justify-content:center;background:rgba(8,15,28,.6);padding:16px;direction:rtl";
+    wrap.innerHTML = `<div style="width:100%;max-width:420px;background:#fff;border-radius:20px;padding:18px;box-shadow:0 12px 40px rgba(0,0,0,.3);font-family:inherit">${innerHTML}</div>`;
+    wrap.addEventListener("click", (ev) => { if (ev.target === wrap) _pwClose(); });
+    document.body.appendChild(wrap);
+    return wrap;
+  }
+  const _pwInputStyle = "width:100%;box-sizing:border-box;padding:11px 12px;border:1px solid #cbd5e1;border-radius:12px;font-size:15px;margin-bottom:8px";
+  const _pwBtnStyle = "width:100%;min-height:46px;border:none;border-radius:12px;background:#F6B21B;color:#0F2342;font-size:15px;font-weight:900;cursor:pointer";
+
+  function showForgotPassword(prefill) {
+    const wrap = _pwOverlay(`
+      <h3 style="margin:0 0 6px;font-size:17px;font-weight:900;color:#0F2342">نسيت كلمة المرور؟</h3>
+      <p style="margin:0 0 12px;font-size:13px;color:#475569;line-height:1.6">اكتب بريدك الإلكتروني، وهنبعتلك رابط تختار منه كلمة مرور جديدة.</p>
+      <input id="pw-mail" type="email" inputmode="email" placeholder="البريد الإلكتروني" style="${_pwInputStyle}" value="${prefill ? String(prefill).replace(/"/g, "&quot;") : ""}">
+      <button id="pw-send" type="button" style="${_pwBtnStyle}">ابعت رابط الاستعادة</button>
+      <button id="pw-cancel" type="button" style="width:100%;min-height:42px;margin-top:8px;border:none;background:transparent;color:#64748b;font-size:13px;font-weight:800;cursor:pointer">إلغاء</button>
+      <p id="pw-msg" style="margin:8px 0 0;font-size:12px;color:#b91c1c;min-height:16px"></p>`);
+    const msg = wrap.querySelector("#pw-msg");
+    const mail = wrap.querySelector("#pw-mail");
+    const btn = wrap.querySelector("#pw-send");
+    wrap.querySelector("#pw-cancel").onclick = _pwClose;
+    btn.onclick = async () => {
+      const email = String(mail.value || "").trim().toLowerCase();
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { msg.textContent = "اكتب بريداً صحيحاً"; return; }
+      btn.disabled = true; btn.textContent = "جارٍ الإرسال…"; msg.textContent = "";
+      try {
+        const redirectTo = window.location.origin + window.location.pathname;
+        const r = await db.auth.resetPasswordForEmail(email, { redirectTo });
+        if (r && r.error) {
+          msg.textContent = "تعذّر الإرسال: " + (r.error.message || "جرّب بعد شوية");
+          btn.disabled = false; btn.textContent = "ابعت رابط الاستعادة";
+          return;
+        }
+        _pwClose();
+        showToast("لو البريد ده مسجّل عندنا، هيوصلك رابط لاختيار كلمة مرور جديدة خلال دقايق ✓");
+      } catch (e) {
+        msg.textContent = "تعذّر الإرسال — جرّب تاني";
+        btn.disabled = false; btn.textContent = "ابعت رابط الاستعادة";
+      }
+    };
+    setTimeout(() => { try { mail.focus(); } catch (e) {} }, 150);
+  }
+
+  function showSetPassword(mode) {
+    const isRecovery = mode === "recovery";
+    const wrap = _pwOverlay(`
+      <h3 style="margin:0 0 6px;font-size:17px;font-weight:900;color:#0F2342">${isRecovery ? "اختر كلمة مرور جديدة" : "تغيير كلمة المرور"}</h3>
+      <p style="margin:0 0 12px;font-size:13px;color:#475569;line-height:1.6">${isRecovery ? "خلاص، حسابك مفتوح. اكتب كلمة المرور الجديدة مرتين." : "اكتب كلمة المرور الجديدة مرتين."}</p>
+      <input id="pw-new" type="password" autocomplete="new-password" placeholder="كلمة المرور الجديدة (٦ أحرف على الأقل)" style="${_pwInputStyle}">
+      <input id="pw-new2" type="password" autocomplete="new-password" placeholder="كرّر كلمة المرور" style="${_pwInputStyle}">
+      <button id="pw-save" type="button" style="${_pwBtnStyle}">حفظ كلمة المرور</button>
+      ${isRecovery ? "" : `<button id="pw-cancel" type="button" style="width:100%;min-height:42px;margin-top:8px;border:none;background:transparent;color:#64748b;font-size:13px;font-weight:800;cursor:pointer">إلغاء</button>`}
+      <p id="pw-msg" style="margin:8px 0 0;font-size:12px;color:#b91c1c;min-height:16px"></p>`);
+    const msg = wrap.querySelector("#pw-msg");
+    const p1 = wrap.querySelector("#pw-new");
+    const p2 = wrap.querySelector("#pw-new2");
+    const btn = wrap.querySelector("#pw-save");
+    const cancel = wrap.querySelector("#pw-cancel");
+    if (cancel) cancel.onclick = _pwClose;
+    btn.onclick = async () => {
+      const a = String(p1.value || "");
+      const b = String(p2.value || "");
+      if (a.length < 6) { msg.textContent = "كلمة المرور لازم ٦ أحرف على الأقل"; return; }
+      if (a !== b) { msg.textContent = "الكلمتين مش متطابقتين"; return; }
+      btn.disabled = true; btn.textContent = "جارٍ الحفظ…"; msg.textContent = "";
+      try {
+        const r = await db.auth.updateUser({ password: a });
+        if (r && r.error) {
+          msg.textContent = "تعذّر الحفظ: " + (r.error.message || "جرّب كلمة أقوى");
+          btn.disabled = false; btn.textContent = "حفظ كلمة المرور";
+          return;
+        }
+        _pwClose();
+        try { history.replaceState(null, "", window.location.pathname + window.location.search); } catch (e) {}
+        showToast("تم حفظ كلمة المرور ✓ سجّل دخولك بيها من الآن");
+        if (isRecovery) setTimeout(() => location.reload(), 1200);
+      } catch (e) {
+        msg.textContent = "تعذّر الحفظ — جرّب تاني";
+        btn.disabled = false; btn.textContent = "حفظ كلمة المرور";
+      }
+    };
+    setTimeout(() => { try { p1.focus(); } catch (e) {} }, 150);
+  }
+  window.garakShowForgotPassword = showForgotPassword;
+  window.garakShowSetPassword = showSetPassword;
+
   // الخروج لازم يخلص دايمًا — أي عمل على الشبكة أو الـservice worker بيتقص بـمهلة،
   // ولو signOut نفسه فشل بنمسح الجلسة محليًا عشان ما يعلّقش أبدًا.
   let _signingOut = false;
@@ -481,18 +580,25 @@
   box.id = "garak-auth-bar";
   box.style.cssText = "position:relative;z-index:20";
   box.innerHTML = user
-    ? `<div id="garak-auth-bar-inner"><span style="display:inline-flex;align-items:center;gap:6px;min-width:0"><span style="width:7px;height:7px;border-radius:999px;background:#10B981;flex-shrink:0"></span><b id="cl-user-email" style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap"></b>${admin ? '<span style="background:#0F2342;color:#F6B21B;padding:2px 8px;border-radius:999px;font-size:12px;font-weight:700;flex-shrink:0">مشرف</span>' : ""}</span><button id="cl-out" type="button" style="color:#0F2342;border:1px solid #CBD5E1;background:#fff;padding:3px 10px;border-radius:8px;font-size:12px;font-weight:700;flex-shrink:0">خروج</button></div>`
+    ? `<div id="garak-auth-bar-inner"><span style="display:inline-flex;align-items:center;gap:6px;min-width:0"><span style="width:7px;height:7px;border-radius:999px;background:#10B981;flex-shrink:0"></span><b id="cl-user-email" style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap"></b>${admin ? '<span style="background:#0F2342;color:#F6B21B;padding:2px 8px;border-radius:999px;font-size:12px;font-weight:700;flex-shrink:0">مشرف</span>' : ""}</span><span style="display:inline-flex;gap:6px;flex-shrink:0"><button id="cl-pass-change" type="button" style="color:#164A8A;border:1px solid #CBD5E1;background:#fff;padding:3px 10px;border-radius:8px;font-size:12px;font-weight:700">كلمة المرور</button><button id="cl-out" type="button" style="color:#0F2342;border:1px solid #CBD5E1;background:#fff;padding:3px 10px;border-radius:8px;font-size:12px;font-weight:700">خروج</button></span></div>`
     : `<div id="garak-auth-bar-inner" style="justify-content:center"><button id="cl-in" type="button" style="color:#164A8A;font-weight:700;padding:2px 8px;text-decoration:underline">تسجيل الدخول</button></div>
        <div id="cl-form" hidden style="margin-top:8px;display:flex;flex-wrap:wrap;gap:6px;justify-content:center;align-items:center">
          <input id="cl-mail" type="email" placeholder="البريد الإلكتروني" style="padding:7px 10px;border:1px solid #ccc;border-radius:8px;max-width:100%">
          <input id="cl-pass" type="password" placeholder="كلمة المرور (6 أحرف على الأقل)" style="padding:7px 10px;border:1px solid #ccc;border-radius:8px;max-width:100%">
          <button id="cl-login" type="button" style="padding:7px 14px;min-height:44px;background:#F6B21B;color:#0F2342;border-radius:8px;font-weight:700">دخول</button>
          <button id="cl-signup" type="button" style="padding:7px 14px;border:1px solid #0F2342;border-radius:8px;font-weight:700">إنشاء حساب جديد</button>
+         <button id="cl-forgot" type="button" style="padding:6px 10px;min-height:36px;border:none;background:transparent;color:#164A8A;font-size:12px;font-weight:800;text-decoration:underline">نسيت كلمة المرور؟</button>
          ${googleEnabled ? `<button id="cl-google" type="button" style="padding:7px 14px;background:#fff;color:#0F2342;border:1px solid #CBD5E1;border-radius:8px;font-weight:700;display:inline-flex;align-items:center;gap:6px">
            <span style="display:inline-flex;width:16px;height:16px;border-radius:999px;background:#4285F4;color:#fff;font-size:11px;font-weight:900;align-items:center;justify-content:center">G</span>
            الدخول بحساب Google
          </button>` : ""}
        </div>`;
+  if (_startHash.includes("type=recovery")) {
+    // رابط استعادة كلمة المرور: نطلب كلمة جديدة على طول
+    setTimeout(() => showSetPassword("recovery"), 400);
+  } else if (_startHash.includes("error_description") && _startHash.includes("otp_expired")) {
+    setTimeout(() => showToast("رابط الاستعادة انتهت صلاحيته — اطلب رابط جديد من «نسيت كلمة المرور؟»"), 600);
+  }
   if (location.hash.includes("type=signup") || location.hash.includes("access_token=")) {
     setTimeout(() => showToast("تم تأكيد بريدك الإلكتروني بنجاح! أهلاً بك في جارك 🎉"), 400);
   }
@@ -502,8 +608,12 @@
   if (user) {
     $("cl-user-email").textContent = user.email;
     $("cl-out").onclick = () => { doCloudSignOut(); };
+    const _pwBtn = $("cl-pass-change");
+    if (_pwBtn) _pwBtn.onclick = () => showSetPassword("change");
   } else {
     $("cl-in").onclick = () => { $("cl-form").hidden = !$("cl-form").hidden; };
+    const _forgotBtn = $("cl-forgot");
+    if (_forgotBtn) _forgotBtn.onclick = () => showForgotPassword($("cl-mail").value.trim());
     $("cl-login").onclick = async () => {
       const cred = { email: $("cl-mail").value.trim(), password: $("cl-pass").value };
       const r = await db.auth.signInWithPassword(cred);
