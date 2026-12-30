@@ -14,13 +14,24 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.11'
-      - run: python scripts/build_seo_pages.py
+      - name: Install card dependencies (Pillow + Arabic fonts)
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install --upgrade pillow
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends libraqm0 fonts-noto-core fonts-noto-extra fonts-dejavu-core
+      - name: Verify card toolchain (fails loudly if fonts/Pillow missing)
+        run: python scripts/check_card_env.py
+      - name: Category tiles
+        run: python scripts/build_category_tiles.py
+      - name: SEO pages + share cards (from live Supabase data)
+        run: python scripts/build_seo_pages.py
       - name: Commit SEO pages if changed
         run: |
           git config user.name "Garak SEO Bot"
           git config user.email "bot@garak.local"
-          git add sitemap.xml places/ 2>/dev/null || true
+          git add sitemap.xml places/ images/share/ images/cat/ data/share-pages.js 2>/dev/null || true
           git diff --staged --quiet && exit 0
-          git commit -m "chore: update listing SEO pages and sitemap"
+          git commit -m "chore: update listing SEO pages, share cards and sitemap"
           git pull --rebase
           git push
