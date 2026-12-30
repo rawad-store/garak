@@ -204,7 +204,9 @@
             else if (c.startsWith("0") && c.length >= 9) c = "+20" + c.slice(1);
             return c;
           })();
-      const wa = typeof waLink === "function" ? waLink(l.phone, `مرحباً، تواصلت معكم عبر منصة جارك بخصوص «${l.name}»`) : "";
+      const wa = typeof waLink === "function" ? waLink(l.phone, (window.GKShare && window.GKShare.contact)
+        ? window.GKShare.contact({ about: `«${l.name}»`, brand: (window.state && state.settings && state.settings.brandName) || "جارك" })
+        : `مرحباً، تواصلت معكم عبر منصة جارك بخصوص «${l.name}»`) : "";
       body.innerHTML = `
         <div class="gk-qsheet-head">
           <div>

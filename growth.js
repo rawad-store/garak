@@ -238,7 +238,9 @@
       <div class="gk-flash-track">
         ${deals.map(d => {
           const left = formatCountdown(d.expiresAt - Date.now());
-          const claimMsg = `مرحباً، شاهدت العرض الخاطف على جارك: "${d.title}" لدى ${d.bizName}`;
+          const claimMsg = (window.GKShare && window.GKShare.flashClaim)
+            ? window.GKShare.flashClaim(d, { brand: (window.state && state.settings && state.settings.brandName) || "جارك", url: d.listingId ? `${BASE_URL}?id=${encodeURIComponent(d.listingId)}` : BASE_URL })
+            : `مرحباً، شاهدت العرض الخاطف على جارك: "${d.title}" لدى ${d.bizName}`;
           const shareHref = `https://wa.me/?text=${encodeURIComponent(buildDealShareText(d))}`;
           return `
             <article class="gk-flash-card">

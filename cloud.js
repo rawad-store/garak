@@ -10,12 +10,84 @@
     try { admin = !!(await db.rpc("is_admin")).data; } catch (e) { admin = false; }
   }
 
+  // ==== إعدادات الموقع المشتركة (app_settings) — v3.5.14 ====
+  // اللي بيتشترك بين كل الأجهزة: الهوية والأسعار وبيانات المالك + المجالات والقرى.
+  // اللي بيفضل على الجهاز: الوضع الليلي وصوت الإشعارات.
+  const SHARED_SETTING_KEYS = ["brandName", "brandSub", "heroTitle", "bannerText", "showBanner", "priceFeatured", "priceVerified", "ownerWhatsApp", "ownerEmail", "theme"];
+
+  function collectSharedSettings() {
+    const st = (typeof state !== "undefined" && state) || {};
+    const cur = st.settings || {};
+    const out = {};
+    SHARED_SETTING_KEYS.forEach(k => { if (cur[k] !== undefined) out[k] = cur[k]; });
+    return {
+      settings: out,
+      customCategories: Array.isArray(st.customCategories) ? st.customCategories.slice() : [],
+      customVillages: Array.isArray(st.customVillages) ? st.customVillages.slice() : [],
+      updatedAt: new Date().toISOString()
+    };
+  }
+
+  function applySharedSettings(row) {
+    if (!row || typeof row !== "object" || typeof state === "undefined") return false;
+    let changed = false;
+    if (row.settings && typeof row.settings === "object") {
+      state.settings = Object.assign({}, state.settings || {}, row.settings);
+      changed = true;
+    }
+    if (Array.isArray(row.customCategories)) { state.customCategories = row.customCategories.slice(); changed = true; }
+    if (Array.isArray(row.customVillages)) { state.customVillages = row.customVillages.slice(); changed = true; }
+    if (!changed) return false;
+    try { if (typeof applySiteSettings === "function") applySiteSettings(); } catch (e) {}
+    try { if (typeof populateDropdowns === "function") populateDropdowns(); } catch (e) {}
+    try { if (typeof renderDirectory === "function") renderDirectory(); } catch (e) {}
+    try {
+      if (typeof mode !== "undefined" && mode === "admin" && typeof renderAdminContent === "function") renderAdminContent();
+    } catch (e) {}
+    return true;
+  }
+
+  async function saveSharedSettings() {
+    try {
+      if (!user || !admin) return { ok: false, error: "متاح للمشرف فقط" };
+      const { error } = await db.from("app_settings").upsert({ id: 1, data: collectSharedSettings(), updated_at: new Date().toISOString() });
+      if (error) {
+        const code = String(error.code || "");
+        if (code === "42P01" || code === "PGRST205" || code === "PGRST204")
+          return { ok: false, error: "محتاج خطوة في Supabase: نفّذ site-settings-setup.sql" };
+        throw error;
+      }
+      return { ok: true };
+    } catch (e) {
+      return { ok: false, error: e?.message || "تعذّر حفظ الإعدادات" };
+    }
+  }
+
+  async function loadSharedSettings() {
+    try {
+      const { data, error } = await db.from("app_settings").select("data").eq("id", 1).maybeSingle();
+      if (error) return; // الجدول لسه مش موجود — التطبيق يكمل محلي زي الأول
+      const row = (data && data.data) || {};
+      const hasServer = (row.settings && Object.keys(row.settings).length) ||
+        (Array.isArray(row.customCategories) && row.customCategories.length) ||
+        (Array.isArray(row.customVillages) && row.customVillages.length);
+      if (!hasServer) {
+        // أول مرة: نرفع اللي على جهاز المشرف قبل أي حاجة عشان شغله ما يضيعش
+        if (admin) await saveSharedSettings();
+        return;
+      }
+      applySharedSettings(row);
+    } catch (e) { /* تجاهل — الجدول غير متاح */ }
+  }
+
   // Expose cloud helpers to main app
   window.GARAK_CLOUD = {
     enabled: true,
     db,
     isAdmin: admin,
     get user() { return user; },
+    saveSettings: () => saveSharedSettings(),
+    reloadSettings: () => loadSharedSettings(),
     async bumpMetric(id, kind) {
       try { await db.rpc("increment_metric", { p_id: id, p_kind: kind }); } catch (e) {}
     },
@@ -866,6 +938,16 @@
   if (typeof renderLiveTicker === "function") renderLiveTicker();
   lucide.createIcons();
   queue = queue.then(push);
+
+  // إعدادات الموقع المشتركة: تحميل أول مرة + متابعة أي تعديل من المشرف
+  loadSharedSettings();
+  try {
+    db.channel("garak-live-settings")
+      .on("postgres_changes", { event: "*", schema: "public", table: "app_settings" }, payload => {
+        if (payload && payload.new && payload.new.data) applySharedSettings(payload.new.data);
+      })
+      .subscribe();
+  } catch (e) {}
 
   // Realtime live updates for ALL tables (reviews, courier_reviews, couriers, delivery_orders, listings)
   try {

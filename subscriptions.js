@@ -106,7 +106,10 @@
       p = /^01[0125]\d{8}$/.test(p) ? "2" + p : "";
       if (days <= 14 && p) {
         const a = el('<a target="_blank" rel="noopener noreferrer" style="text-decoration:underline;font-weight:800;color:#047857;white-space:nowrap">تذكير واتساب</a>');
-        a.href = `https://wa.me/${p}?text=` + encodeURIComponent(`أهلاً، اشتراك «مميز» في جارك لنشاط ${w.name} ينتهي ${ar(x.ends)}. للتجديد ${cfg.price_featured} ج شهرياً.`);
+        const _ren = (window.GKShare && window.GKShare.renewal)
+          ? window.GKShare.renewal({ name: w.name, ends: ar(x.ends), price: `${cfg.price_featured} ج.م/شهر` })
+          : `أهلاً، اشتراك «مميز» في جارك لنشاط ${w.name} ينتهي ${ar(x.ends)}. للتجديد ${cfg.price_featured} ج شهرياً.`;
+        a.href = `https://wa.me/${p}?text=` + encodeURIComponent(_ren);
         li.append(a);
       }
       $("list").append(li);

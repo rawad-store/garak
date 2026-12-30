@@ -385,7 +385,9 @@
         const shareBtn = panel.querySelector('[data-act="share-wa"]');
         if (shareBtn && basketCount > 0) {
           shareBtn.addEventListener("click", () => {
-            const msg = `🛒 قائمة مشتريات من مؤشر أسعار جارك:\n${basketLines.join("\n")}\n\nالإجمالي التقديري: ${basketTotal.toFixed(2)} ج.م\nhttps://rawad-store.github.io/garak/`;
+            const msg = (window.GKShare && window.GKShare.basket)
+              ? window.GKShare.basket(basketLines, { total: `${basketTotal.toFixed(2)} ج.م`, url: "https://rawad-store.github.io/garak/" })
+              : `🛒 قائمة مشتريات من مؤشر أسعار جارك:\n${basketLines.join("\n")}\n\nالإجمالي التقديري: ${basketTotal.toFixed(2)} ج.م\nhttps://rawad-store.github.io/garak/`;
             window.open(`https://wa.me/?text=${encodeURIComponent(msg)}`, "_blank", "noopener,noreferrer");
           });
         }

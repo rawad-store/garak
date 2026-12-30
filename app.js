@@ -251,6 +251,15 @@ const IMAGES = {
       catch (e) { showToast("تنبيه: مساحة المتصفح ممتلئة — يُنصح بحذف بعض الصور الكبيرة أو عمل نسخة JSON."); }
     }
 
+    // الإعدادات المشتركة: بنبعتها للسيرفر بعد أي تعديل من المشرف (اسم/أسعار/شريط/هوية/مجالات/قرى)
+    function pushSharedSettings(silent) {
+      const cloud = window.GARAK_CLOUD;
+      if (!cloud?.enabled || !cloud?.isAdmin || typeof cloud.saveSettings !== "function") return;
+      Promise.resolve(cloud.saveSettings()).then(r => {
+        if (!r?.ok && !silent) showToast("الإعدادات اتحفظت على جهازك بس: " + (r?.error || ""));
+      }).catch(() => {});
+    }
+
     function compressImageFile(file, maxWidth, quality, cb) {
       if (!file) return;
       const reader = new FileReader();
@@ -648,7 +657,9 @@ const IMAGES = {
       const waTarget = String(s.ownerWhatsApp || "201126630356").replace(/\D/g, "");
       const emailTarget = s.ownerEmail || "tarek500500@gmail.com";
       const timeStr = new Date(n.ts).toLocaleString("ar-EG", { dateStyle: "short", timeStyle: "short" });
-      const msg = `🔔 إشعار من موقع ${s.brandName || "جارك"}\n📌 ${n.title}\n📝 ${n.detail}\n🕒 ${timeStr}`;
+      const msg = (window.GKShare && window.GKShare.notif)
+        ? window.GKShare.notif({ title: n.title, detail: n.detail, time: timeStr }, { brand: s.brandName })
+        : `🔔 إشعار من موقع ${s.brandName || "جارك"}\n📌 ${n.title}\n📝 ${n.detail}\n🕒 ${timeStr}`;
       const typeColors = {
         signup: "bg-blue-50 text-blue-800 border-blue-200",
         activity: "bg-amber-50 text-amber-900 border-amber-200",
@@ -1345,7 +1356,9 @@ const IMAGES = {
           return `<div class="ai-chat-bubble flex justify-start"><div class="bg-zinc-950 text-[#FFD100] px-3.5 py-2.5 rounded-2xl rounded-tr-sm text-xs font-bold max-w-[85%] shadow-sm">${esc(msg.text)}</div></div>`;
         }
         const cards = (msg.matches || []).map(l => {
-          const wa = waLink(listingWaPhone(l), `مرحباً، وصلت لكم عبر مساعد جارك الذكي بخصوص: ${l.name}`);
+          const wa = waLink(listingWaPhone(l), (window.GKShare && window.GKShare.contact)
+            ? window.GKShare.contact({ about: l.name, brand: state.settings.brandName })
+            : `مرحباً، وصلت لكم عبر مساعد جارك الذكي بخصوص: ${l.name}`);
           return `
           <div class="ai-match-card bg-white border border-zinc-200 rounded-xl p-2.5 flex items-center gap-2.5 cursor-pointer hover:border-amber-400 transition shadow-sm" data-id="${esc(l.id)}">
             <img src="${esc(listingPhoto(l))}" alt="${esc(l.name)}" loading="lazy" decoding="async" class="w-12 h-12 rounded-lg object-cover shrink-0">
@@ -2115,7 +2128,9 @@ const IMAGES = {
         const avg = avgRating(l);
         const canCall = hasValidPhone(l.phone);
         const canWa = supportsWhatsApp(listingWaPhone(l));
-        const waHref = canWa ? waLink(listingWaPhone(l), `مرحباً، وصلت لكم عبر منصة ${state.settings.brandName || "جارك"} بخصوص: ${l.name}`) : "";
+        const waHref = canWa ? waLink(listingWaPhone(l), (window.GKShare && window.GKShare.contact)
+          ? window.GKShare.contact({ about: l.name, brand: state.settings.brandName })
+          : `مرحباً، وصلت لكم عبر منصة ${state.settings.brandName || "جارك"} بخصوص: ${l.name}`) : "";
         const photo = shopPhoto(l);
         const look = categoryLook(l.category);
         const items = l.items || [];
@@ -2188,6 +2203,51 @@ const IMAGES = {
       if (window.lucide) lucide.createIcons();
     }
 
+    // ===== مشاركة النشاط بصورة (v3.5.15) =====
+    // واتساب على موبايل مستخدم عادي مبنيبنيش كارت معاينة للينك المشاركة المباشر،
+    // فبنبعت صورة النشاط كملف مع نفس النص عبر Web Share (المشاركة الأصلية للنظام).
+    // الصورة بتتحضّر وقت فتح النشاط عشان الضغط على الزرار يفضل «لمسة مستخدم» حقيقية.
+    const _shareFileCache = new Map();
+    function listingShareImageCandidates(l) {
+      const id = String(l?.id || "");
+      const out = [];
+      if (id && Array.isArray(window.GARAK_SHARE_PAGES) && window.GARAK_SHARE_PAGES.indexOf(id) !== -1) {
+        out.push(`images/share/${encodeURIComponent(id)}.jpg`);
+      }
+      if (l?.image) out.push(l.image);
+      return out;
+    }
+    async function prefetchShareFile(l) {
+      const id = String(l?.id || "");
+      if (!id) return null;
+      if (_shareFileCache.has(id)) return _shareFileCache.get(id);
+      for (const url of listingShareImageCandidates(l)) {
+        try {
+          const res = await fetch(url, { cache: "force-cache" });
+          if (!res || !res.ok) continue;
+          const blob = await res.blob();
+          if (!blob || !blob.size) continue;
+          if (blob.size > 25 * 1024 * 1024) continue;
+          // بعض السيرفرات بترجّع webp/png بنوع application/octet-stream، فبنستنتج النوع من امتداد الرابط
+          let type = /^image\//.test(blob.type || "") ? blob.type : "";
+          if (!type) {
+            const m = /\.(jpe?g|png|webp|gif)(\?|#|$)/i.exec(String(url));
+            if (m) type = "image/" + (m[1].toLowerCase() === "jpg" ? "jpeg" : m[1].toLowerCase());
+          }
+          if (!type) continue;
+          const ext = type.split("/")[1].replace("jpeg", "jpg");
+          const file = new File([blob], `garak-${id}.${ext}`, { type });
+          _shareFileCache.set(id, file);
+          return file;
+        } catch (e) { /* جرّب اللي بعده */ }
+      }
+      _shareFileCache.set(id, null);
+      return null;
+    }
+    function canShareFiles(files) {
+      try { return !!(files && files.length && navigator.canShare && navigator.canShare({ files })); } catch (e) { return false; }
+    }
+
     function buildShareMessage(l) {
       const rawBase = (window.location.origin && window.location.origin !== "null")
         ? window.location.origin + window.location.pathname
@@ -2255,7 +2315,7 @@ const IMAGES = {
             </div>
             <div class="gk-item-buy">
               <b class="gk-item-price">${esc(pTxt)}</b>
-              ${supportsWhatsApp(listingWaPhone(l)) ? `<a href="${esc(waLink(listingWaPhone(l), `مرحباً، أستفسر عبر ${state.settings.brandName || "جارك"} عن: ${it.name} (${pTxt}) لدى ${l.name}`))}" target="_blank" rel="noopener noreferrer" class="det-item-wa" aria-label="اسأل عن ${esc(it.name)} على واتساب"><i data-lucide="message-circle"></i> اسأل</a>` : ""}
+              ${supportsWhatsApp(listingWaPhone(l)) ? `<a href="${esc(waLink(listingWaPhone(l), (window.GKShare && window.GKShare.itemAsk) ? window.GKShare.itemAsk(l, { name: it.name, price: pTxt }, { brand: state.settings.brandName }) : `مرحباً، أستفسر عبر ${state.settings.brandName || "جارك"} عن: ${it.name} (${pTxt}) لدى ${l.name}`))}" target="_blank" rel="noopener noreferrer" class="det-item-wa" aria-label="اسأل عن ${esc(it.name)} على واتساب"><i data-lucide="message-circle"></i> اسأل</a>` : ""}
             </div>
           </article>`;
           }).join("")
@@ -2431,14 +2491,25 @@ const IMAGES = {
       call.onclick = () => { l.clicks = (Number(l.clicks) || 0) + 1; if (window.GARAK_CLOUD?.bumpMetric) window.GARAK_CLOUD.bumpMetric(l.id, "click"); saveState(); document.getElementById("det-stat-clicks").textContent = l.clicks; };
 
       const shareMsg = buildShareMessage(l);
+      // بنجهّز صورة المشاركة بدري (وقت فتح النشاط) عشان زرار المشاركة يفتح شيت النظام فورًا
+      prefetchShareFile(l);
       document.getElementById("det-wa-share-btn").href = `https://wa.me/?text=${encodeURIComponent(shareMsg)}`;
       document.getElementById("btn-share-detail").onclick = async () => {
+        const file = _shareFileCache.get(String(l.id)) || null;
+        const files = file ? [file] : null;
+        const withFile = canShareFiles(files);
         if (navigator.share) {
           try {
-            await navigator.share({ title: l.name || "جارك", text: shareMsg });
+            if (withFile) await navigator.share({ files, text: shareMsg, title: l.name || "جارك" });
+            else await navigator.share({ title: l.name || "جارك", text: shareMsg });
             return;
           } catch (err) {
             if (err && err.name === "AbortError") return;
+            // لو المشاركة بالصورة اترفضت لأي سبب، نرجع للنص بدل ما نقفل
+            if (withFile) {
+              try { await navigator.share({ title: l.name || "جارك", text: shareMsg }); return; }
+              catch (e2) { if (e2 && e2.name === "AbortError") return; }
+            }
           } finally {
             const tb = document.getElementById("det-topbar");
             if (tb) tb.style.display = "flex";
@@ -3010,12 +3081,12 @@ const IMAGES = {
       document.getElementById("cms-custom-cats").innerHTML = (state.customCategories || []).length
         ? state.customCategories.map((c, i) => `<span class="inline-flex items-center gap-1 bg-amber-50 border border-amber-200 px-2 py-0.5 rounded-full font-bold">${esc(c)} <button class="btn-rm-cat text-red-600" data-i="${i}">×</button></span>`).join("")
         : `<span class="text-zinc-400">لا توجد مجالات مخصصة بعد.</span>`;
-      document.querySelectorAll(".btn-rm-cat").forEach(b => b.addEventListener("click", () => { state.customCategories.splice(Number(b.dataset.i), 1); saveState(); populateDropdowns(); renderAdminContent(); }));
+      document.querySelectorAll(".btn-rm-cat").forEach(b => b.addEventListener("click", () => { state.customCategories.splice(Number(b.dataset.i), 1); saveState(); populateDropdowns(); renderAdminContent(); pushSharedSettings(); }));
 
       document.getElementById("cms-custom-vills").innerHTML = (state.customVillages || []).length
         ? state.customVillages.map((v, i) => `<span class="inline-flex items-center gap-1 bg-zinc-100 border border-zinc-200 px-2 py-0.5 rounded-full font-bold">${esc(v)} <button class="btn-rm-vill text-red-600" data-i="${i}">×</button></span>`).join("")
         : `<span class="text-zinc-400">لا توجد قرى مخصصة بعد.</span>`;
-      document.querySelectorAll(".btn-rm-vill").forEach(b => b.addEventListener("click", () => { state.customVillages.splice(Number(b.dataset.i), 1); saveState(); populateDropdowns(); renderAdminContent(); }));
+      document.querySelectorAll(".btn-rm-vill").forEach(b => b.addEventListener("click", () => { state.customVillages.splice(Number(b.dataset.i), 1); saveState(); populateDropdowns(); renderAdminContent(); pushSharedSettings(); }));
 
       if (typeof updateAdmBadges === "function") updateAdmBadges();
 
@@ -3387,9 +3458,9 @@ const IMAGES = {
     document.getElementById("form-reg-listing").addEventListener("submit", e => {
       e.preventDefault();
       let cat = document.getElementById("reg-cat").value;
-      if (cat === CUSTOM_VAL) { cat = document.getElementById("reg-cat-custom").value.trim() || "خدمات متنوعة"; if (!state.customCategories.includes(cat)) state.customCategories.push(cat); }
+      if (cat === CUSTOM_VAL) { cat = document.getElementById("reg-cat-custom").value.trim() || "خدمات متنوعة"; if (!state.customCategories.includes(cat)) { state.customCategories.push(cat); pushSharedSettings(true); } }
       let vill = document.getElementById("reg-village").value;
-      if (vill === CUSTOM_VAL) { vill = document.getElementById("reg-village-custom").value.trim() || "الصوة"; if (!state.customVillages.includes(vill)) state.customVillages.push(vill); }
+      if (vill === CUSTOM_VAL) { vill = document.getElementById("reg-village-custom").value.trim() || "الصوة"; if (!state.customVillages.includes(vill)) { state.customVillages.push(vill); pushSharedSettings(true); } }
       const item = {
         id: `l-${Date.now()}`, name: document.getElementById("reg-name").value.trim(), category: cat, village: vill,
         address: document.getElementById("reg-address").value.trim(), phone: document.getElementById("reg-phone").value.trim(),
@@ -3480,7 +3551,7 @@ const IMAGES = {
     document.getElementById("form-profile").addEventListener("submit", e => {
       e.preventDefault();
       let v = document.getElementById("prof-village").value;
-      if (v === CUSTOM_VAL) { v = document.getElementById("prof-village-custom").value.trim() || "الصوة"; if (!state.customVillages.includes(v)) state.customVillages.push(v); }
+      if (v === CUSTOM_VAL) { v = document.getElementById("prof-village-custom").value.trim() || "الصوة"; if (!state.customVillages.includes(v)) { state.customVillages.push(v); pushSharedSettings(true); } }
       state.profile = { name: document.getElementById("prof-name").value.trim(), phone: document.getElementById("prof-phone").value.trim(), village: v };
       document.getElementById("profile-label-desk").textContent = `أهلاً، ${state.profile.name.split(" ")[0]}`;
       pushNotification("signup", `تسجيل مستخدم جديد: ${state.profile.name}`, `الهاتف: ${state.profile.phone} • القرية: ${state.profile.village}`);
@@ -3491,7 +3562,7 @@ const IMAGES = {
     // Master CMS Events
     document.querySelectorAll(".theme-btn").forEach(b => b.addEventListener("click", () => {
       state.settings.theme = b.dataset.theme;
-      saveState(); applySiteSettings();
+      saveState(); applySiteSettings(); pushSharedSettings();
       showToast("تم تغيير لون هوية الموقع فوراً ✓");
     }));
 
@@ -3510,7 +3581,7 @@ const IMAGES = {
         ownerEmail: document.getElementById("set-owner-email").value.trim() || "tarek500500@gmail.com",
         notifSound: document.getElementById("set-notif-sound").checked
       };
-      saveState(); applySiteSettings(); renderAdmin();
+      saveState(); applySiteSettings(); renderAdmin(); pushSharedSettings();
       showToast("تم حفظ وتطبيق إعدادات الموقع بنجاح ✓");
     });
 
@@ -4023,9 +4094,13 @@ const IMAGES = {
       } else {
         grid.innerHTML = visibleCouriers.map(c => {
           const canToggle = isAdm || (myUid && c.owner === myUid);
-          const wa = waLink(c.phone, `مرحباً ${c.name}، أريد طلب توصيل عبر منصة جارك`);
+          const wa = waLink(c.phone, (window.GKShare && window.GKShare.courierRequest)
+            ? window.GKShare.courierRequest(c, { brand: state.settings.brandName })
+            : `مرحباً ${c.name}، أريد طلب توصيل عبر منصة جارك`);
           const adminWa = state.settings?.ownerWhatsApp || "201126630356";
-          const reportWa = waLink(adminWa, `⚠️ بلاغ/ملاحظة عن مندوب توصيل في جارك:\nالاسم: ${c.name}\nالمعرّف: ${c.id}\nالسبب: `);
+          const reportWa = waLink(adminWa, (window.GKShare && window.GKShare.courierReport)
+            ? window.GKShare.courierReport(c)
+            : `⚠️ بلاغ/ملاحظة عن مندوب توصيل في جارك:\nالاسم: ${c.name}\nالمعرّف: ${c.id}\nالسبب: `);
           const done = Number(c.completed_orders) || 0;
           const rAvg = Number(c.rating_avg) || 0;
           const rCnt = Number(c.rating_count) || 0;
@@ -4123,8 +4198,12 @@ const IMAGES = {
             const isClosed = ["delivered", "cancelled"].includes(o.status);
             const pinActive = isOrderOwner && o.delivery_pin && !isClosed;
             const adminWa = state.settings?.ownerWhatsApp || "201126630356";
-            const repOrd = waLink(adminWa, `⚠️ بلاغ عن طلب توصيل:\nمن: ${o.pickup_place} إلى: ${o.dropoff_area}\nرقم الطلب: ${o.id}\nالمشكلة: `);
-            const custWa = o.customer_phone ? waLink(o.customer_phone, `أهلاً ${o.customer_name || ""}، أنا مندوب جارك بخصوص طلب التوصيل من ${o.pickup_place} إلى ${o.dropoff_area}`) : "";
+            const repOrd = waLink(adminWa, (window.GKShare && window.GKShare.orderReport)
+              ? window.GKShare.orderReport(o)
+              : `⚠️ بلاغ عن طلب توصيل:\nمن: ${o.pickup_place} إلى: ${o.dropoff_area}\nرقم الطلب: ${o.id}\nالمشكلة: `);
+            const custWa = o.customer_phone ? waLink(o.customer_phone, (window.GKShare && window.GKShare.orderGreeting)
+              ? window.GKShare.orderGreeting(o, { brand: state.settings.brandName })
+              : `أهلاً ${o.customer_name || ""}، أنا مندوب جارك بخصوص طلب التوصيل من ${o.pickup_place} إلى ${o.dropoff_area}`) : "";
 
             const courierPanelHtml = (isAssignedCourier && !isClosed) ? `
               <div class="rounded-2xl bg-emerald-50/80 border border-emerald-200 p-3 space-y-2.5">
@@ -4352,8 +4431,8 @@ const IMAGES = {
             </select>
           </div>
           <div class="flex items-center gap-1.5 flex-wrap">
-            <a href="${esc(waLink(o.customer_phone, 'مرحباً بخصوص طلب التوصيل الخاص بك من جارك'))}" target="_blank" rel="noopener noreferrer" class="flex-1 text-center px-2.5 py-1.5 rounded-xl bg-emerald-600 text-white font-black whitespace-nowrap">واتساب العميل</a>
-            ${assigned ? `<a href="${esc(waLink(assigned.phone, `🛵 طلب توصيل جديد:
+            <a href="${esc(waLink(o.customer_phone, (window.GKShare && window.GKShare.orderCustomer) ? window.GKShare.orderCustomer(o, { brand: state.settings.brandName, courierName: assigned ? assigned.name : "" }) : 'مرحباً بخصوص طلب التوصيل الخاص بك من جارك'))}" target="_blank" rel="noopener noreferrer" class="flex-1 text-center px-2.5 py-1.5 rounded-xl bg-emerald-600 text-white font-black whitespace-nowrap">واتساب العميل</a>
+            ${assigned ? `<a href="${esc(waLink(assigned.phone, (window.GKShare && window.GKShare.orderCourier) ? window.GKShare.orderCourier(o, { brand: state.settings.brandName }) : `🛵 طلب توصيل جديد:
 من: ${o.pickup_place}
 إلى: ${o.dropoff_area}
 الطلب: ${o.items_text}
@@ -4476,6 +4555,12 @@ const IMAGES = {
         status: "new",
         created_at: new Date().toISOString()
       };
+      if (!isEgyptianMobile(rec.customer_phone)) {
+        showToast("رقم تليفون العميل مش صح — اكتب موبايل مصري ١١ رقم يبدأ بـ 010 أو 011 أو 012 أو 015");
+        const ph = document.getElementById("deliv-cust-phone");
+        if (ph) { ph.focus(); ph.classList.add("ring-2", "ring-red-400"); setTimeout(() => ph.classList.remove("ring-2", "ring-red-400"), 2500); }
+        return;
+      }
       if (window.GARAK_CLOUD?.addDeliveryOrder) {
         const res = await window.GARAK_CLOUD.addDeliveryOrder(rec);
         if (!res?.ok) { showToast("تعذّر حفظ الطلب: " + (res?.error || "يرجى المحاولة لاحقاً")); return; }
@@ -4484,7 +4569,9 @@ const IMAGES = {
       deliveryOrdersData.unshift(rec);
       const chosen = couriersData.find(c => c.id === courierId);
       const targetWa = chosen ? chosen.phone : (state.settings?.ownerWhatsApp || "201126630356");
-      const msg = `🛵 طلب توصيل جديد عبر جارك\n📍 من: ${rec.pickup_place}\n🏠 إلى: ${rec.dropoff_area}\n📦 الطلب: ${rec.items_text}\n👤 العميل: ${rec.customer_name} (${rec.customer_phone})\n💵 الدفع عند الاستلام`;
+      const msg = (window.GKShare && window.GKShare.orderCourier)
+        ? window.GKShare.orderCourier(rec, { brand: state.settings?.brandName })
+        : `🛵 طلب توصيل جديد عبر جارك\n📍 من: ${rec.pickup_place}\n🏠 إلى: ${rec.dropoff_area}\n📦 الطلب: ${rec.items_text}\n👤 العميل: ${rec.customer_name} (${rec.customer_phone})\n💵 الدفع عند الاستلام`;
       e.target.reset();
       document.getElementById("deliv-listing-id").value = "";
       renderDeliveryView();
@@ -4525,6 +4612,12 @@ const IMAGES = {
         plan: "مجاني",
         created_at: new Date().toISOString()
       };
+      if (!isEgyptianMobile(rec.phone)) {
+        showToast("رقم تليفون المندوب مش صح — اكتب موبايل مصري ١١ رقم يبدأ بـ 010 أو 011 أو 012 أو 015");
+        const ph = document.getElementById("cour-phone");
+        if (ph) { ph.focus(); ph.classList.add("ring-2", "ring-red-400"); setTimeout(() => ph.classList.remove("ring-2", "ring-red-400"), 2500); }
+        return;
+      }
       if (window.GARAK_CLOUD?.registerCourier) {
         const res = await window.GARAK_CLOUD.registerCourier(rec);
         if (!res?.ok) { showToast("تعذّر تسجيل المندوب: " + (res?.error || "يرجى المحاولة لاحقاً")); return; }

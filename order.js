@@ -60,6 +60,16 @@
     const delivery = panel.querySelector('[name="gk-way"]:checked').value === "توصيل";
     const address = panel.querySelector("#gk-cart-address").value.trim();
     const note = panel.querySelector("#gk-cart-note").value.trim();
+    if (window.GKShare && window.GKShare.cart) {
+      return window.GKShare.cart(shop, {
+        brand: state.settings.brandName,
+        rows: rows.map(x => `${x.qty} × ${x.it.name} = ${money(x.qty * x.price)}`),
+        total: money(total),
+        method: delivery ? "توصيل" : "من المحل",
+        address: delivery ? address : "",
+        note
+      });
+    }
     return [
       `مرحباً، أريد أن أطلب من ${shop.name} عبر ${state.settings.brandName || "جارك"}:`,
       ...rows.map(x => `• ${x.qty} × ${x.it.name} = ${money(x.qty * x.price)}`),
