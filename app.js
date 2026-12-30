@@ -2032,18 +2032,28 @@ const IMAGES = {
       const pageUrl = `${baseUrl}?id=${encodeURIComponent(l.id || "")}`;
       const brand = state.settings.brandName || "جارك";
       if (window.GKShare && window.GKShare.listing) return window.GKShare.listing(l, { url: pageUrl, brand });
-      const itemsText = (l.items || []).slice(0, 3).map(it => `• ${it.name} (${it.price})`).join("\n");
-      const locLine = [l.village, l.address].filter(Boolean).join(" — ");
+      const vill = (l.village || "").trim();
+      let addr = (l.address || "").trim();
+      if (vill && addr && addr.includes(vill)) addr = addr.replace(vill, "").replace(/^[\s—-]+/, "");
+      const locLine = [vill, addr].filter(Boolean).join(" — ");
+      const items = (l.items || []).filter(it => it && it.name).slice(0, 4);
       const lines = [
-        `✨ شوف النشاط ده على منصة *${brand}*`,
-        `🏪 *${l.name}*`
+        `🎉 *${l.name || "نشاط"}* بقى على *${brand}*`,
+        "دليل أبوحماد وقراها — الأنشطة والتليفونات والعروض في مكان واحد",
+        "━━━━━━━━━━━━━━━",
+        `🏪 *${l.name || "نشاط"}*${l.category ? ` — ${l.category}` : ""}`
       ];
       if (locLine) lines.push(`📍 ${locLine}`);
-      if (l.hours) lines.push(`⏰ ${l.hours}`);
-      if (l.offer) lines.push(`🔥 عرض حالي: ${l.offer}`);
-      if (itemsText) lines.push(`\nأبرز المنتجات/الخدمات:\n${itemsText}`);
-      if (l.phone) lines.push(`\n📞 للتواصل: ${l.phone}`);
-      lines.push(`\n🔗 افتح الصفحة على جارك:\n${pageUrl}`);
+      if (l.hours) lines.push(`⏰ المواعيد: ${l.hours}`);
+      if (l.offer) lines.push(`🔥 *عرض حالي:* ${l.offer}`);
+      if (items.length) {
+        lines.push("\u200B", "أبرز اللي تقدّمه:");
+        items.forEach(it => lines.push(`• ${it.name}${it.price ? ` — ${it.price}` : ""}`));
+      }
+      lines.push("━━━━━━━━━━━━━━━");
+      if (l.phone) lines.push(`📞 ${l.phone}`);
+      lines.push(l.phone ? "💬 كلّمهم واتساب — *بدون عمولة*" : `💬 شوف التفاصيل وكلّمهم من *${brand}*`);
+      lines.push(`🔗 ${pageUrl}`);
       return lines.join("\n");
     }
 
