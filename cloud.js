@@ -81,6 +81,77 @@
         return { ok: false, error: e?.message || "تعذّر نشر الطلب في قاعدة البيانات" };
       }
     },
+    // ==== طلبات ربط النشاط (claim requests) ====
+    async requestClaim(listingId) {
+      try {
+        if (!user) return { ok: false, error: 'سجّل الدخول أولًا' };
+        const { error } = await db.from('claim_requests').insert({
+          listing_id: listingId, user_id: user.id, email: String(user.email || '').toLowerCase()
+        });
+        if (error) {
+          if (String(error.code) === '23505') return { ok: false, error: 'لديك طلب قيد المراجعة بالفعل لنفس النشاط' };
+          if (String(error.code) === '42P01') return { ok: false, error: 'ميزة طلبات الربط غير مفعّلة بعد' };
+          throw error;
+        }
+        return { ok: true };
+      } catch (e) {
+        return { ok: false, error: e?.message || 'تعذّر إرسال الطلب' };
+      }
+    },
+    async myClaimState(listingId) {
+      try {
+        if (!user) return { ok: true, state: 'none' };
+        const { data, error } = await db.from('claim_requests')
+          .select('id,status,created_at').eq('listing_id', listingId).eq('user_id', user.id)
+          .order('created_at', { ascending: false }).limit(1);
+        if (error) {
+          if (String(error.code) === '42P01') return { ok: true, state: 'unsupported' };
+          throw error;
+        }
+        const row = Array.isArray(data) ? data[0] : null;
+        return { ok: true, state: row ? row.status : 'none', id: row?.id || null };
+      } catch (e) {
+        return { ok: false, error: e?.message || 'تعذّر قراءة حالة الطلب' };
+      }
+    },
+    async listClaims() {
+      try {
+        if (!user || !admin) return { ok: false, error: 'متاح للمشرف فقط' };
+        const { data, error } = await db.from('claim_requests')
+          .select('id,listing_id,email,status,created_at')
+          .eq('status', 'pending').order('created_at', { ascending: true }).limit(200);
+        if (error) {
+          if (String(error.code) === '42P01') return { ok: true, rows: [], unsupported: true };
+          throw error;
+        }
+        return { ok: true, rows: Array.isArray(data) ? data : [] };
+      } catch (e) {
+        return { ok: false, error: e?.message || 'تعذّر جلب الطلبات' };
+      }
+    },
+    async approveClaim(id) {
+      try {
+        if (!user || !admin) return { ok: false, error: 'متاح للمشرف فقط' };
+        const { data, error } = await db.rpc('approve_claim_request', { p_id: Number(id) });
+        if (error) throw error;
+        if (data !== 'OK') return { ok: false, error: String(data || 'تعذّر الاعتماد') };
+        return { ok: true };
+      } catch (e) {
+        return { ok: false, error: e?.message || 'تعذّر اعتماد الطلب' };
+      }
+    },
+    async rejectClaim(id) {
+      try {
+        if (!user || !admin) return { ok: false, error: 'متاح للمشرف فقط' };
+        const { error } = await db.from('claim_requests')
+          .update({ status: 'rejected', resolved_at: new Date().toISOString(), resolved_by: user.id })
+          .eq('id', Number(id)).eq('status', 'pending');
+        if (error) throw error;
+        return { ok: true };
+      } catch (e) {
+        return { ok: false, error: e?.message || 'تعذّر رفض الطلب' };
+      }
+    },
     async assignOwner(listingId, email) {
       try {
         if (!user || !admin) return { ok: false, error: "متاح للمشرف فقط" };
@@ -312,6 +383,7 @@
   const seen = new Map();
 
   // Always mount the login/account bar immediately so it never disappears if a DB query fails
+  const googleEnabled = !!(window.GARAK_CONFIG && window.GARAK_CONFIG.googleAuth);
   const box = document.createElement("div");
   box.id = "garak-auth-bar";
   box.style.cssText = "position:relative;z-index:20";
@@ -323,10 +395,10 @@
          <input id="cl-pass" type="password" placeholder="كلمة المرور (6 أحرف على الأقل)" style="padding:7px 10px;border:1px solid #ccc;border-radius:8px;max-width:100%">
          <button id="cl-login" type="button" style="padding:7px 14px;min-height:44px;background:#F6B21B;color:#0F2342;border-radius:8px;font-weight:700">دخول</button>
          <button id="cl-signup" type="button" style="padding:7px 14px;border:1px solid #0F2342;border-radius:8px;font-weight:700">إنشاء حساب جديد</button>
-         <button id="cl-google" type="button" style="padding:7px 14px;background:#fff;color:#0F2342;border:1px solid #CBD5E1;border-radius:8px;font-weight:700;display:inline-flex;align-items:center;gap:6px">
+         ${googleEnabled ? `<button id="cl-google" type="button" style="padding:7px 14px;background:#fff;color:#0F2342;border:1px solid #CBD5E1;border-radius:8px;font-weight:700;display:inline-flex;align-items:center;gap:6px">
            <span style="display:inline-flex;width:16px;height:16px;border-radius:999px;background:#4285F4;color:#fff;font-size:11px;font-weight:900;align-items:center;justify-content:center">G</span>
            الدخول بحساب Google
-         </button>
+         </button>` : ""}
        </div>`;
   if (location.hash.includes("type=signup") || location.hash.includes("access_token=")) {
     setTimeout(() => showToast("تم تأكيد بريدك الإلكتروني بنجاح! أهلاً بك في جارك 🎉"), 400);

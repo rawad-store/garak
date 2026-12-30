@@ -19,7 +19,7 @@ select 'ab4', o.id, '{"id":"ab4","name":"صيدلية د. سالي","category":"
 from (select id from auth.users where id = '0f64b854-7862-476e-9136-8f277fe17fd4' union all select uid from public.admins limit 1) o
 on conflict (id) do nothing;
 insert into public.listings (id, owner, data, approved, views, clicks)
-select 'ab5', o.id, '{"id":"ab5","name":"صيدلية د. أشرف محمد عبد القادر","category":"صيدليات وعيادات","village":"مركز أبوحماد","address":"شارع الجلاء، أمام موقف الزقازيق، مركز أبوحماد","phone":"01092288288","hours":"يومياً","open24h":false,"verified":false,"plan":"مجاني","active":true,"source":"سمارت للخدمات الطبية","ownerClaimed":false,"ownerPinHash":null,"ownerSalt":null,"offer":"","image":"images/f93942d9.webp","items":[{"name":"صرف روشتات وتأمين طبي","price":"حسب الصنف","desc":"فرع آخر بجوار مدرسة الصنايع"}],"reviews":[]}'::jsonb, true, 0, 0
+select 'ab5', o.id, '{"id":"ab5","name":"صيدلية د. أشرف محمد عبد القادر","category":"صيدليات وعيادات","village":"مركز أبوحماد","address":"شارع الجلاء، أمام موقف الزقازيق، مركز أبوحماد","phone":"01092288288","whatsapp":"01211911061","hours":"يومياً","open24h":false,"verified":false,"plan":"مجاني","active":true,"source":"سمارت للخدمات الطبية","ownerClaimed":false,"ownerPinHash":null,"ownerSalt":null,"offer":"","image":"images/f93942d9.webp","items":[{"name":"صرف روشتات وتأمين طبي","price":"حسب الصنف","desc":"فرع آخر بجوار مدرسة الصنايع"}],"reviews":[]}'::jsonb, true, 0, 0
 from (select id from auth.users where id = '0f64b854-7862-476e-9136-8f277fe17fd4' union all select uid from public.admins limit 1) o
 on conflict (id) do nothing;
 insert into public.listings (id, owner, data, approved, views, clicks)
@@ -39,7 +39,7 @@ select 'ab9', o.id, '{"id":"ab9","name":"مستشفى منارة الطب الت
 from (select id from auth.users where id = '0f64b854-7862-476e-9136-8f277fe17fd4' union all select uid from public.admins limit 1) o
 on conflict (id) do nothing;
 insert into public.listings (id, owner, data, approved, views, clicks)
-select 'ab10', o.id, '{"id":"ab10","name":"كشري الطيب","category":"مطاعم ومأكولات","village":"القطاوية","address":"شارع الجيش، القطاوية، مركز أبوحماد","phone":"01202777815","hours":"يومياً","open24h":false,"verified":false,"plan":"مميز","active":true,"source":"خرائط Google / يلوبيدجز","ownerClaimed":false,"ownerPinHash":null,"ownerSalt":null,"offer":"","image":"images/dbe08933.webp","items":[{"name":"أطباق كشري ومأكولات شعبية","price":"حسب الحجم","desc":"تقييم 4.1/5 من 88 مراجعة على Google"}],"reviews":[]}'::jsonb, true, 0, 0
+select 'ab10', o.id, '{"id":"ab10","name":"كشري الطيب","category":"مطاعم ومأكولات","village":"القطاوية","address":"شارع الجيش، القطاوية، مركز أبوحماد","phone":"01202777815","whatsapp":"01212333357","hours":"يومياً","open24h":false,"verified":false,"plan":"مميز","active":true,"source":"خرائط Google / يلوبيدجز","ownerClaimed":false,"ownerPinHash":null,"ownerSalt":null,"offer":"","image":"images/dbe08933.webp","items":[{"name":"أطباق كشري ومأكولات شعبية","price":"حسب الحجم","desc":"تقييم 4.1/5 من 88 مراجعة على Google"}],"reviews":[]}'::jsonb, true, 0, 0
 from (select id from auth.users where id = '0f64b854-7862-476e-9136-8f277fe17fd4' union all select uid from public.admins limit 1) o
 on conflict (id) do nothing;
 insert into public.listings (id, owner, data, approved, views, clicks)
@@ -143,7 +143,7 @@ select 'ab35', o.id, '{"id":"ab35","name":"مكتبة الفارابي","categor
 from (select id from auth.users where id = '0f64b854-7862-476e-9136-8f277fe17fd4' union all select uid from public.admins limit 1) o
 on conflict (id) do nothing;
 insert into public.listings (id, owner, data, approved, views, clicks)
-select 'ab36', o.id, '{"id":"ab36","name":"مطعم القرش (مأكولات بحرية)","category":"مطاعم ومأكولات","village":"مركز أبوحماد","address":"برج أباظة، مركز أبوحماد، الشرقية","phone":"0553418168","hours":"مواعيد العمل تُؤكَّد بالتواصل","open24h":false,"verified":false,"plan":"مجاني","active":true,"source":"دليل 140 أونلاين الرسمي (140online.com)","ownerClaimed":false,"ownerPinHash":null,"ownerSalt":null,"offer":"","image":"images/dbe08933.webp","items":[{"name":"مأكولات بحرية وأسماك","price":"حسب الطلب"}],"reviews":[]}'::jsonb, true, 0, 0
+select 'ab36', o.id, '{"id":"ab36","name":"مطعم القرش (مأكولات بحرية)","category":"مطاعم ومأكولات","village":"مركز أبوحماد","address":"برج أباظة، مركز أبوحماد، الشرقية","phone":"0553418168","whatsapp":"01212118080","hours":"مواعيد العمل تُؤكَّد بالتواصل","open24h":false,"verified":false,"plan":"مجاني","active":true,"source":"دليل 140 أونلاين الرسمي (140online.com)","ownerClaimed":false,"ownerPinHash":null,"ownerSalt":null,"offer":"","image":"images/dbe08933.webp","items":[{"name":"مأكولات بحرية وأسماك","price":"حسب الطلب"}],"reviews":[]}'::jsonb, true, 0, 0
 from (select id from auth.users where id = '0f64b854-7862-476e-9136-8f277fe17fd4' union all select uid from public.admins limit 1) o
 on conflict (id) do nothing;
 insert into public.listings (id, owner, data, approved, views, clicks)
@@ -151,7 +151,7 @@ select 'ab37', o.id, '{"id":"ab37","name":"سوبر ماركت شيخون","cate
 from (select id from auth.users where id = '0f64b854-7862-476e-9136-8f277fe17fd4' union all select uid from public.admins limit 1) o
 on conflict (id) do nothing;
 insert into public.listings (id, owner, data, approved, views, clicks)
-select 'ab38', o.id, '{"id":"ab38","name":"صيدلية مصر (أبوحماد)","category":"صيدليات وعيادات","village":"مركز أبوحماد","address":"شارع بورسعيد، مركز أبوحماد، الشرقية","phone":"0553400450","hours":"مواعيد العمل تُؤكَّد بالتواصل","open24h":false,"verified":false,"plan":"مجاني","active":true,"source":"دليل 140 أونلاين الرسمي (140online.com)","ownerClaimed":false,"ownerPinHash":null,"ownerSalt":null,"offer":"","image":"images/f93942d9.webp","items":[{"name":"أدوية ومستلزمات طبية","price":"حسب الصنف"}],"reviews":[]}'::jsonb, true, 0, 0
+select 'ab38', o.id, '{"id":"ab38","name":"صيدلية مصر (أبوحماد)","category":"صيدليات وعيادات","village":"مركز أبوحماد","address":"شارع بورسعيد، مركز أبوحماد، الشرقية","phone":"0553400450","whatsapp":"01115918469","hours":"مواعيد العمل تُؤكَّد بالتواصل","open24h":false,"verified":false,"plan":"مجاني","active":true,"source":"دليل 140 أونلاين الرسمي (140online.com)","ownerClaimed":false,"ownerPinHash":null,"ownerSalt":null,"offer":"","image":"images/f93942d9.webp","items":[{"name":"أدوية ومستلزمات طبية","price":"حسب الصنف"}],"reviews":[]}'::jsonb, true, 0, 0
 from (select id from auth.users where id = '0f64b854-7862-476e-9136-8f277fe17fd4' union all select uid from public.admins limit 1) o
 on conflict (id) do nothing;
 

@@ -130,6 +130,12 @@ const IMAGES = {
       return isEgyptianMobile(phone);
     }
 
+    function listingWaPhone(l) {
+      if (!l) return "";
+      var w = (typeof l.whatsapp === "string" ? l.whatsapp.trim() : "");
+      return w || l.phone || "";
+    }
+
     function waLink(phone, text) {
       if (!isEgyptianMobile(phone)) return "";
       let c = cleanDigits(phone);
@@ -552,8 +558,8 @@ const IMAGES = {
       const liveSummaryHtml = isAdm ? `
         <div class="mb-3 rounded-2xl border border-amber-200 bg-amber-50 p-3 text-xs space-y-2">
           <div class="flex items-center justify-between gap-2 flex-wrap">
-            <strong class="text-amber-950">⚡ تنبيهات الإدارة الحية (${pend.total})</strong>
-            ${canNotif && perm !== "granted" ? `<button type="button" id="btn-enable-sys-notif" class="px-2.5 py-1 rounded-lg bg-[#0F2342] text-[#F6B21B] font-black">🔔 تفعيل تنبيهات الهاتف</button>` : (perm === "granted" ? `<button type="button" id="btn-sync-webpush" class="text-emerald-700 font-black underline">✓ مفعّلة (تحديث الاشتراك)</button>` : "")}
+            <strong class="text-amber-950 inline-flex items-center gap-1">${admIco("zap", 13)}تنبيهات الإدارة الحية (${pend.total})</strong>
+            ${canNotif && perm !== "granted" ? `<button type="button" id="btn-enable-sys-notif" class="px-2.5 py-1 rounded-lg bg-[#0F2342] text-[#F6B21B] font-black inline-flex items-center gap-1">${admIco("bell", 13)}تفعيل تنبيهات الهاتف</button>` : (perm === "granted" ? `<button type="button" id="btn-sync-webpush" class="text-emerald-700 font-black underline">✓ مفعّلة (تحديث الاشتراك)</button>` : "")}
           </div>
           <div class="grid grid-cols-4 gap-1.5 text-center font-black">
             <button type="button" data-notif-jump="listings" class="rounded-xl bg-white border border-amber-200 py-2 px-1 text-zinc-900">أنشطة<br><span class="text-sm text-emerald-700">${pend.pendList || 0}</span></button>
@@ -1195,7 +1201,7 @@ const IMAGES = {
           return `<div class="ai-chat-bubble flex justify-start"><div class="bg-zinc-950 text-[#FFD100] px-3.5 py-2.5 rounded-2xl rounded-tr-sm text-xs font-bold max-w-[85%] shadow-sm">${esc(msg.text)}</div></div>`;
         }
         const cards = (msg.matches || []).map(l => {
-          const wa = waLink(l.phone, `مرحباً، وصلت لكم عبر مساعد جارك الذكي بخصوص: ${l.name}`);
+          const wa = waLink(listingWaPhone(l), `مرحباً، وصلت لكم عبر مساعد جارك الذكي بخصوص: ${l.name}`);
           return `
           <div class="ai-match-card bg-white border border-zinc-200 rounded-xl p-2.5 flex items-center gap-2.5 cursor-pointer hover:border-amber-400 transition shadow-sm" data-id="${esc(l.id)}">
             <img src="${esc(safeUrl(l.image))}" alt="${esc(l.name)}" loading="lazy" decoding="async" class="w-12 h-12 rounded-lg object-cover shrink-0">
@@ -1945,8 +1951,8 @@ const IMAGES = {
         const isFav = state.favorites.includes(l.id);
         const avg = avgRating(l);
         const canCall = hasValidPhone(l.phone);
-        const canWa = supportsWhatsApp(l.phone);
-        const waHref = canWa ? waLink(l.phone, `مرحباً، وصلت لكم عبر منصة ${state.settings.brandName || "جارك"} بخصوص: ${l.name}`) : "";
+        const canWa = supportsWhatsApp(listingWaPhone(l));
+        const waHref = canWa ? waLink(listingWaPhone(l), `مرحباً، وصلت لكم عبر منصة ${state.settings.brandName || "جارك"} بخصوص: ${l.name}`) : "";
         const photo = shopPhoto(l);
         const look = categoryLook(l.category);
         const items = l.items || [];
@@ -2072,7 +2078,7 @@ const IMAGES = {
             </div>
             <div class="gk-item-buy">
               <b class="gk-item-price">${esc(pTxt)}</b>
-              ${supportsWhatsApp(l.phone) ? `<a href="${esc(waLink(l.phone, `مرحباً، أستفسر عبر ${state.settings.brandName || "جارك"} عن: ${it.name} (${pTxt}) لدى ${l.name}`))}" target="_blank" rel="noopener noreferrer" class="det-item-wa" aria-label="اسأل عن ${esc(it.name)} على واتساب"><i data-lucide="message-circle"></i> اسأل</a>` : ""}
+              ${supportsWhatsApp(listingWaPhone(l)) ? `<a href="${esc(waLink(listingWaPhone(l), `مرحباً، أستفسر عبر ${state.settings.brandName || "جارك"} عن: ${it.name} (${pTxt}) لدى ${l.name}`))}" target="_blank" rel="noopener noreferrer" class="det-item-wa" aria-label="اسأل عن ${esc(it.name)} على واتساب"><i data-lucide="message-circle"></i> اسأل</a>` : ""}
             </div>
           </article>`;
           }).join("")
@@ -2168,7 +2174,42 @@ const IMAGES = {
         claimBar.classList.remove("hidden");
         sourceText.textContent = l.source ? `المصدر: ${l.source}${l.phone ? "" : " (الهاتف بانتظار استكماله)"}` : "بيانات قابلة للإدارة من المالك عبر حسابه";
         claimBtn.classList.remove("hidden");
-        claimBtn.onclick = () => {
+        const cloudUser = window.GARAK_CLOUD?.enabled && window.GARAK_CLOUD?.user;
+        if (cloudUser && window.GARAK_CLOUD.requestClaim) {
+          claimBtn.textContent = "اطلب ربط النشاط";
+          claimBtn.disabled = true;
+          claimBtn.onclick = async () => {
+            claimBtn.disabled = true;
+            claimBtn.textContent = "جارٍ الإرسال…";
+            const res = await window.GARAK_CLOUD.requestClaim(l.id);
+            if (!res?.ok) {
+              showToast(res?.error || "تعذّر إرسال الطلب");
+              claimBtn.disabled = false;
+              claimBtn.textContent = "اطلب ربط النشاط";
+              return;
+            }
+            claimBtn.textContent = "طلبك قيد المراجعة";
+            claimBtn.classList.add("is-pending");
+            pushNotification("activity", `طلب ربط نشاط: ${l.name}`, `من ${cloudUser.email} — بانتظار مراجعة الإدارة`, { listingId: l.id });
+            showToast("تم إرسال طلبك — بانتظار مراجعة الإدارة ✓");
+          };
+          window.GARAK_CLOUD.myClaimState(l.id).then((st) => {
+            if (!st?.ok) return;
+            if (st.state === "pending") {
+              claimBtn.textContent = "طلبك قيد المراجعة";
+              claimBtn.classList.add("is-pending");
+            } else if (st.state === "approved") {
+              claimBtn.textContent = "تم اعتماد ربطك ✓";
+              claimBtn.classList.add("is-pending");
+            } else {
+              claimBtn.disabled = false;
+            }
+          }).catch(() => { claimBtn.disabled = false; });
+          claimBtn.dataset.claimWired = "1";
+        } else {
+          claimBtn.textContent = "أنت المالك؟ سجّل دخولك";
+        }
+        if (!claimBtn.dataset.claimWired) claimBtn.onclick = () => {
           closeDetailModal();
           const clIn = document.getElementById("cl-in");
           const clForm = document.getElementById("cl-form");
@@ -2186,7 +2227,7 @@ const IMAGES = {
 
       const wa = document.getElementById("det-wa-btn");
       const call = document.getElementById("det-call-btn");
-      const canWaDet = supportsWhatsApp(l.phone);
+      const canWaDet = supportsWhatsApp(listingWaPhone(l));
       const canCallDet = hasValidPhone(l.phone);
       wa.classList.toggle("hidden", !canWaDet);
       call.classList.toggle("hidden", !canCallDet);
@@ -2206,7 +2247,7 @@ const IMAGES = {
           noPh.classList.add("hidden");
         }
       } catch (e) {}
-      wa.href = canWaDet ? waLink(l.phone, (window.GKShare && window.GKShare.contact)
+      wa.href = canWaDet ? waLink(listingWaPhone(l), (window.GKShare && window.GKShare.contact)
         ? window.GKShare.contact({ about: l.name, brand: state.settings.brandName || "جارك" })
         : `مرحباً، وصلت لكم عبر منصة ${state.settings.brandName || "جارك"} بخصوص: ${l.name}`) : "#";
       call.href = canCallDet ? `tel:${telLink(l.phone)}` : "#";
@@ -2443,6 +2484,7 @@ const IMAGES = {
       }).catch(() => {});
 
       renderAdminContent();
+      renderAdminClaims();
     }
 
     function updateAdmBadges() {
@@ -2460,6 +2502,112 @@ const IMAGES = {
       setB("adm-couriers-count", pendCour);
       setB("adm-reviews-count", pendRev);
       if (typeof updateNotifBadges === "function") updateNotifBadges();
+    }
+
+
+    /* ===== قوائم الإدارة المنسدلة (v3.4.8) ===== */
+    const ADM_ACC_KEY = "garak:adm-acc:v1";
+    const ADM_ACC_ICONS = {
+      link: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.1 0l2.4-2.4a5 5 0 0 0-7.1-7.1L11 4.9"/><path d="M14 11a5 5 0 0 0-7.1 0L4.5 13.4a5 5 0 0 0 7.1 7.1L13 19.1"/></svg>',
+      courier: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="6" cy="18" r="2.4"/><circle cx="18" cy="18" r="2.4"/><path d="M8.4 18h7.2M3 6h6.4l3.2 9"/></svg>',
+      shop: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9l1.6-5h14.8L21 9"/><path d="M4.5 9v10.5h15V9"/><path d="M9.5 19.5V14h5v5.5"/></svg>',
+      star: '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2.6l2.9 5.9 6.5.9-4.7 4.6 1.1 6.5L12 17.4 6.2 20.5l1.1-6.5L2.6 9.4l6.5-.9z"/></svg>',
+      trash: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18"/><path d="M8 6V4h8v2"/><path d="M6 6l1 14h10l1-14"/><path d="M10 11v5M14 11v5"/></svg>',
+      zap: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 2 4 14h6l-1 8 9-12h-6l1-8z"/></svg>',
+      crown: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8l4 4 5-7 5 7 4-4-2 11H5L3 8z"/></svg>',
+      bell: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8a6 6 0 1 0-12 0c0 6-2 7-2 7h16s-2-1-2-7"/><path d="M10.3 20a2 2 0 0 0 3.4 0"/></svg>'
+    };
+    const ADM_ACC_CHEV = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>';
+    function admIco(name, size = 14) {
+      const s = ADM_ACC_ICONS[name] || ADM_ACC_ICONS.link;
+      return s.replace("<svg ", `<svg width="${size}" height="${size}" style="flex:0 0 auto" `);
+    }
+    function admAccState() { try { return JSON.parse(localStorage.getItem(ADM_ACC_KEY) || "{}") || {}; } catch { return {}; } }
+    function admAccSave(key, open) { const s = admAccState(); s[key] = !!open; try { localStorage.setItem(ADM_ACC_KEY, JSON.stringify(s)); } catch {} }
+    function admAccIsOpen(key, count) { const s = admAccState(); return typeof s[key] === "boolean" ? s[key] : Number(count) > 0; }
+    function admAccHtml(o) {
+      const key = String(o.key || "");
+      const n = Number(o.count) || 0;
+      const open = admAccIsOpen(key, n);
+      const tone = n > 0 ? (o.tone || "amber") : "muted";
+      return `<section class="adm-acc ${open ? "is-open" : ""}" data-acc="${esc(key)}">
+        <button type="button" class="adm-acc-head" aria-expanded="${open ? "true" : "false"}" aria-controls="acc-body-${esc(key)}">
+          <span class="adm-acc-ico">${admIco(o.icon, 16)}</span>
+          <span class="adm-acc-title">${esc(o.title || "")}</span>
+          <span class="adm-acc-badge adm-acc-badge-${tone}">${n.toLocaleString("en-US")}</span>
+          ${o.hint ? `<span class="adm-acc-hint">${esc(o.hint)}</span>` : ""}
+          <span class="adm-acc-chev">${ADM_ACC_CHEV}</span>
+        </button>
+        <div class="adm-acc-body" id="acc-body-${esc(key)}"><div class="adm-acc-inner">${o.body || ""}</div></div>
+      </section>`;
+    }
+    function bindAdmAcc(root) {
+      (root || document).querySelectorAll(".adm-acc").forEach(card => {
+        if (card.dataset.accBound === "1") return;
+        card.dataset.accBound = "1";
+        const head = card.querySelector(".adm-acc-head");
+        if (!head) return;
+        head.addEventListener("click", () => {
+          const open = !card.classList.contains("is-open");
+          card.classList.toggle("is-open", open);
+          head.setAttribute("aria-expanded", open ? "true" : "false");
+          admAccSave(card.dataset.acc, open);
+        });
+      });
+    }
+
+    async function renderAdminClaims() {
+      const host = document.getElementById("adm-claims");
+      if (!host) return;
+      const cloud = window.GARAK_CLOUD;
+      if (!cloud?.enabled || !cloud?.isAdmin || !cloud?.listClaims) { host.classList.add("hidden"); return; }
+      const res = await cloud.listClaims();
+      if (!res?.ok || !Array.isArray(res.rows) || !res.rows.length) {
+        host.classList.add("hidden");
+        host.innerHTML = "";
+        return;
+      }
+      host.classList.remove("hidden");
+      host.innerHTML = admAccHtml({
+        key: "claims",
+        icon: "link",
+        title: "طلبات ربط الأنشطة",
+        count: res.rows.length,
+        tone: "amber",
+        hint: "اعتماد الطلب يربط النشاط بالحساب فورًا",
+        body: `<div class="space-y-2">
+            ${res.rows.map(r => {
+              const l = state.listings.find(x => x.id === r.listing_id);
+              const name = l ? l.name : r.listing_id;
+              const when = String(r.created_at || "").replace("T", " ").slice(0, 16);
+              return `<div class="flex flex-wrap items-center gap-2 rounded-xl bg-white border border-amber-200 px-3 py-2">
+                <span class="font-black text-xs text-zinc-900">${esc(name)}</span>
+                <span class="text-[11px] font-bold text-zinc-600" dir="ltr">${esc(r.email || "")}</span>
+                <span class="text-[11px] text-zinc-500">${esc(when)}</span>
+                <span class="flex-1"></span>
+                <button class="btn-claim-approve px-2.5 py-1 rounded-lg bg-emerald-600 text-white text-xs font-black" data-id="${esc(r.id)}" data-listing="${esc(r.listing_id)}">اعتماد</button>
+                <button class="btn-claim-reject px-2.5 py-1 rounded-lg bg-red-50 text-red-700 border border-red-200 text-xs font-black" data-id="${esc(r.id)}">رفض</button>
+              </div>`;
+            }).join("")}
+          </div>`
+      });
+      bindAdmAcc(host);
+      host.querySelectorAll(".btn-claim-approve").forEach(b => b.addEventListener("click", async () => {
+        b.disabled = true; b.textContent = "…";
+        const r = await cloud.approveClaim(b.dataset.id);
+        if (!r?.ok) { showToast("تعذّر الاعتماد: " + (r?.error || "")); b.disabled = false; b.textContent = "اعتماد"; return; }
+        const l = state.listings.find(x => x.id === b.dataset.listing);
+        if (l) { l.ownerClaimed = true; saveState(); }
+        showToast("تم اعتماد الربط ✓");
+        renderAdminClaims();
+      }));
+      host.querySelectorAll(".btn-claim-reject").forEach(b => b.addEventListener("click", async () => {
+        b.disabled = true; b.textContent = "…";
+        const r = await cloud.rejectClaim(b.dataset.id);
+        if (!r?.ok) { showToast("تعذّر الرفض: " + (r?.error || "")); b.disabled = false; b.textContent = "رفض"; return; }
+        showToast("تم رفض الطلب");
+        renderAdminClaims();
+      }));
     }
 
     function renderAdminContent() {
@@ -2600,19 +2748,27 @@ const IMAGES = {
         ? [...pendingCrevsList, ...approvedCrevsList].map(r => {
             const cour = (typeof couriersData !== "undefined" ? couriersData : []).find(x => x.id === r.courier_id);
             const isPend = !r.approved;
-            return `<div class="p-3 rounded-xl border ${isPend ? "border-amber-300 bg-amber-50" : "border-zinc-200 bg-zinc-50"} text-xs flex justify-between items-center gap-2"><div class="min-w-0"><strong>🛵 ${esc(cour?.name || "مندوب")}</strong> — ${esc(r.author)} <span class="text-amber-600">${"★".repeat(Number(r.stars) || 0)}</span>${r.text ? `<p class="text-zinc-600 mt-0.5">${esc(r.text)}</p>` : ""}</div><div class="flex gap-2 shrink-0">${isPend ? `<button type="button" data-panel-crev-ok="${esc(r.id)}" class="px-3 py-1.5 rounded-lg bg-emerald-600 text-white font-black">اعتماد</button>` : ""}<button type="button" data-panel-crev-del="${esc(r.id)}" class="px-3 py-1.5 rounded-lg bg-red-50 border border-red-200 text-red-700 font-black">حذف</button></div></div>`;
+            return `<div class="p-3 rounded-xl border ${isPend ? "border-amber-300 bg-amber-50" : "border-zinc-200 bg-zinc-50"} text-xs flex justify-between items-center gap-2"><div class="min-w-0"><strong class="inline-flex items-center gap-1">${admIco("courier", 12)}${esc(cour?.name || "مندوب")}</strong> — ${esc(r.author)} <span class="text-amber-600">${"★".repeat(Number(r.stars) || 0)}</span>${r.text ? `<p class="text-zinc-600 mt-0.5">${esc(r.text)}</p>` : ""}</div><div class="flex gap-2 shrink-0">${isPend ? `<button type="button" data-panel-crev-ok="${esc(r.id)}" class="px-3 py-1.5 rounded-lg bg-emerald-600 text-white font-black">اعتماد</button>` : ""}<button type="button" data-panel-crev-del="${esc(r.id)}" class="px-3 py-1.5 rounded-lg bg-red-50 border border-red-200 text-red-700 font-black">حذف</button></div></div>`;
           }).join("")
         : `<p class="text-xs text-zinc-400 text-center py-4">لا توجد تقييمات مندوبين بعد.</p>`;
       const revPanel = document.getElementById("panel-reviews");
-      revPanel.innerHTML = `
-        <div class="space-y-2">
-          <div class="adm-rev-section-head"><span>🛵 تقييمات المندوبين بانتظار المراجعة</span><span class="adm-tab-badge ${pendingCrevsList.length ? 'adm-tab-badge-amber' : 'bg-zinc-200 text-zinc-600'}">${pendingCrevsList.length}</span></div>
-          ${courierRevsHtml}
-        </div>
-        <div class="space-y-2">
-          <div class="adm-rev-section-head"><span>🏪 تقييمات الأنشطة والمحلات</span><span class="adm-tab-badge ${pendingShopRevs ? 'adm-tab-badge-red' : 'bg-zinc-200 text-zinc-600'}">${pendingShopRevs || allRevs.length}</span></div>
-          ${shopRevsHtml}
-        </div>`;
+      revPanel.innerHTML = admAccHtml({
+        key: "rev-couriers",
+        icon: "courier",
+        title: "تقييمات المندوبين بانتظار المراجعة",
+        count: pendingCrevsList.length,
+        tone: "amber",
+        body: `<div class="space-y-2">${courierRevsHtml}</div>`
+      }) + admAccHtml({
+        key: "rev-shops",
+        icon: "shop",
+        title: "تقييمات الأنشطة والمحلات",
+        count: pendingShopRevs,
+        tone: "red",
+        hint: allRevs.length ? `الإجمالي ${allRevs.length}` : "",
+        body: `<div class="space-y-2">${shopRevsHtml}</div>`
+      });
+      bindAdmAcc(revPanel);
       revPanel.querySelectorAll("[data-panel-crev-ok]").forEach(b => b.onclick = async () => {
         const res = await window.GARAK_CLOUD?.approveCourierReview?.(b.dataset.panelCrevOk);
         if (!res?.ok) return showToast("تعذّر الاعتماد: " + (res?.error || ""));
@@ -3861,7 +4017,7 @@ const IMAGES = {
       const pendingCrevs = (courierReviewsData || []).filter(r => !r.approved);
       const crevsHtml = pendingCrevs.length ? `
         <button type="button" id="btn-jump-pending-crevs" class="w-full mt-2 p-3 rounded-xl border border-amber-300 bg-amber-50 text-amber-950 text-xs font-black flex items-center justify-between gap-2">
-          <span>⭐ يوجد (${pendingCrevs.length}) تقييم مندوب بانتظار المراجعة</span>
+          <span class="inline-flex items-center gap-1">${admIco("star", 13)}يوجد (${pendingCrevs.length}) تقييم مندوب بانتظار المراجعة</span>
           <span class="underline">فتح التقييمات ←</span>
         </button>` : "";
 
@@ -3873,7 +4029,7 @@ const IMAGES = {
               <span class="text-zinc-500 font-bold">(${esc(c.vehicle)} • ${esc(c.village)})</span>
               <span class="px-2 py-0.5 rounded-full text-xs font-black ${c.approved ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-200 text-amber-950'}">${c.approved ? 'معتمد' : 'بانتظار الموافقة'}</span>
               ${c.id_verified ? '<span class="px-2 py-0.5 rounded-full bg-blue-100 text-blue-900 font-black">✓ موثّق</span>' : ''}
-              ${c.plan === 'مميز' ? '<span class="px-2 py-0.5 rounded-full bg-amber-100 text-amber-900 font-black">⭐ مميز</span>' : ''}
+              ${c.plan === 'مميز' ? '<span class="px-2 py-0.5 rounded-full bg-amber-100 text-amber-900 font-black inline-flex items-center gap-1">${admIco("star", 11)} مميز</span>' : ''}
               ${Number(c.rating_count) > 0 ? `<span class="font-black text-amber-600">★ ${Number(c.rating_avg).toFixed(1)} (${c.rating_count})</span>` : ''}
             </div>
             <p class="text-zinc-600 font-bold" dir="ltr" style="text-align:right">${esc(c.phone)} ${c.service_area ? '• ' + esc(c.service_area) : ''}</p>
@@ -3883,8 +4039,8 @@ const IMAGES = {
               ? `<button type="button" data-adm-cour-approve="${esc(c.id)}" class="adm-cour-btn adm-cour-btn-approve">✓ اعتماد</button>`
               : `<button type="button" data-adm-cour-suspend="${esc(c.id)}" class="adm-cour-btn adm-cour-btn-suspend">إيقاف مؤقت</button>`}
             <button type="button" data-adm-cour-verify="${esc(c.id)}" data-cur="${c.id_verified ? '1' : '0'}" class="adm-cour-btn adm-cour-btn-verify ${c.id_verified ? 'is-on' : ''}">${c.id_verified ? 'إلغاء التوثيق' : 'توثيق بالمعاينة ✓'}</button>
-            <button type="button" data-adm-cour-plan="${esc(c.id)}" data-cur="${esc(c.plan)}" class="adm-cour-btn adm-cour-btn-plan">${c.plan === 'مميز' ? 'تحويل لمجاني' : 'ترقية لمميز ⭐'}</button>
-            <button type="button" data-adm-cour-del="${esc(c.id)}" class="adm-cour-btn adm-cour-btn-del">🗑️ حذف</button>
+            <button type="button" data-adm-cour-plan="${esc(c.id)}" data-cur="${esc(c.plan)}" class="adm-cour-btn adm-cour-btn-plan">${c.plan === 'مميز' ? 'تحويل لمجاني' : `ترقية لمميز ${admIco("star", 11)}`}</button>
+            <button type="button" data-adm-cour-del="${esc(c.id)}" class="adm-cour-btn adm-cour-btn-del">${admIco("trash", 13)} حذف</button>
           </div>
         </div>
       `).join("") + crevsHtml;
@@ -3979,7 +4135,7 @@ const IMAGES = {
           <div class="flex flex-wrap gap-1.5">
             ${pills.map(([k, lbl]) => `<button type="button" data-ord-filter="${k}" class="px-2.5 py-1 rounded-full text-[11px] font-black border transition ${adminOrderFilter === k ? 'bg-[#0F2342] text-[#F6B21B] border-[#0F2342]' : 'bg-white text-zinc-700 border-zinc-200'}">${lbl}</button>`).join("")}
           </div>
-          ${counts.cancelled > 0 ? `<button type="button" id="btn-del-cancelled-orders" class="px-3 py-1 rounded-xl bg-red-50 hover:bg-red-100 border border-red-200 text-red-700 text-[11px] font-black">🗑️ حذف كل الملغي (${counts.cancelled})</button>` : ''}
+          ${counts.cancelled > 0 ? `<button type="button" id="btn-del-cancelled-orders" class="px-3 py-1 rounded-xl bg-red-50 hover:bg-red-100 border border-red-200 text-red-700 text-[11px] font-black inline-flex items-center gap-1">${admIco("trash", 12)} حذف كل الملغي (${counts.cancelled})</button>` : ''}
         </div>`;
 
       const approvedCouriers = (couriersData || []).filter(c => c.approved);
@@ -4012,7 +4168,7 @@ const IMAGES = {
 إلى: ${o.dropoff_area}
 الطلب: ${o.items_text}
 العميل: ${o.customer_name} (${o.customer_phone})`))}" target="_blank" rel="noopener noreferrer" class="flex-1 text-center px-2.5 py-1.5 rounded-xl bg-[#0F2342] text-[#F6B21B] font-black whitespace-nowrap">واتساب المندوب</a>` : ''}
-            <button type="button" data-ord-del="${esc(o.id)}" class="px-2.5 py-1.5 rounded-xl bg-red-50 hover:bg-red-100 border border-red-200 text-red-700 font-black whitespace-nowrap">🗑️ حذف</button>
+            <button type="button" data-ord-del="${esc(o.id)}" class="px-2.5 py-1.5 rounded-xl bg-red-50 hover:bg-red-100 border border-red-200 text-red-700 font-black whitespace-nowrap inline-flex items-center gap-1">${admIco("trash", 12)} حذف</button>
           </div>
         </div>`;
       }).join("") : `<p class="text-xs text-zinc-400 text-center py-6">لا توجد طلبات مطابقة لهذا التصنيف.</p>`;

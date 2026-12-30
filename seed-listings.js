@@ -40,7 +40,7 @@ window.createGarakSeedListings = function(IMAGES) {
           },
           {
             id: "ab5", name: "صيدلية د. أشرف محمد عبد القادر", category: "صيدليات وعيادات", village: "مركز أبوحماد",
-            address: "شارع الجلاء، أمام موقف الزقازيق، مركز أبوحماد", phone: "01092288288", hours: "يومياً",
+            address: "شارع الجلاء، أمام موقف الزقازيق، مركز أبوحماد", phone: "01092288288", whatsapp: "01211911061", hours: "يومياً",
             open24h: false, verified: false, plan: "مجاني", active: true, views: 0, clicks: 0,
             source: "سمارت للخدمات الطبية", ownerClaimed: false, ownerPinHash: null, ownerSalt: null,
             offer: "", image: IMAGES.pharmacy,
@@ -85,7 +85,7 @@ window.createGarakSeedListings = function(IMAGES) {
           },
           {
             id: "ab10", name: "كشري الطيب", category: "مطاعم ومأكولات", village: "القطاوية",
-            address: "شارع الجيش، القطاوية، مركز أبوحماد", phone: "01202777815", hours: "يومياً",
+            address: "شارع الجيش، القطاوية، مركز أبوحماد", phone: "01202777815", whatsapp: "01212333357", hours: "يومياً",
             open24h: false, verified: false, plan: "مجاني", active: true, views: 0, clicks: 0,
             source: "خرائط Google / يلوبيدجز", ownerClaimed: false, ownerPinHash: null, ownerSalt: null,
             offer: "", image: IMAGES.restaurant,
@@ -319,7 +319,7 @@ window.createGarakSeedListings = function(IMAGES) {
           },
           {
             id: "ab36", name: "مطعم القرش (مأكولات بحرية)", category: "مطاعم ومأكولات", village: "مركز أبوحماد",
-            address: "برج أباظة، مركز أبوحماد، الشرقية", phone: "0553418168", hours: "مواعيد العمل تُؤكَّد بالتواصل",
+            address: "برج أباظة، مركز أبوحماد، الشرقية", phone: "0553418168", whatsapp: "01212118080", hours: "مواعيد العمل تُؤكَّد بالتواصل",
             open24h: false, verified: false, plan: "مجاني", active: true, views: 0, clicks: 0,
             source: "دليل 140 أونلاين الرسمي (140online.com)", ownerClaimed: false, ownerPinHash: null, ownerSalt: null,
             offer: "", image: IMAGES.restaurant,
@@ -337,7 +337,7 @@ window.createGarakSeedListings = function(IMAGES) {
           },
           {
             id: "ab38", name: "صيدلية مصر (أبوحماد)", category: "صيدليات وعيادات", village: "مركز أبوحماد",
-            address: "شارع بورسعيد، مركز أبوحماد، الشرقية", phone: "0553400450", hours: "مواعيد العمل تُؤكَّد بالتواصل",
+            address: "شارع بورسعيد، مركز أبوحماد، الشرقية", phone: "0553400450", whatsapp: "01115918469", hours: "مواعيد العمل تُؤكَّد بالتواصل",
             open24h: false, verified: false, plan: "مجاني", active: true, views: 0, clicks: 0,
             source: "دليل 140 أونلاين الرسمي (140online.com)", ownerClaimed: false, ownerPinHash: null, ownerSalt: null,
             offer: "", image: IMAGES.pharmacy,
