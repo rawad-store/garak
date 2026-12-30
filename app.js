@@ -21,6 +21,7 @@ const IMAGES = {
       { unit: "الحلمية", villages: ["الحلمية", "المسيد", "الجعفرية", "شنبارة الطنانات"] },
       { unit: "كفر العزازي", villages: ["كفر العزازي", "عرب الفدان"] }
     ];
+    try { window.GARAK_UNITS = UNITS; } catch (e) {};
 
     const DEFAULT_CATEGORIES = [
       "مكتبات وقرطاسية وطباعة",
@@ -85,7 +86,28 @@ const IMAGES = {
     }
 
     function hasValidPhone(phone) {
-      return cleanDigits(phone).length >= 5;
+      const d = cleanDigits(phone);
+      if (d.length === 5 && d[0] === "1") return true; // أرقام قصيرة رسمية زي 16789 و19521
+      return d.length >= 7 && d.length <= 15;
+    }
+
+    // ===== تطبيق أرقام التواصل الموثّقة (data/verified-contacts.js) =====
+    function applyVerifiedContacts() {
+      try {
+        const map = window.GARAK_VERIFIED_CONTACTS;
+        if (!map || !Array.isArray(state.listings)) return 0;
+        let filled = 0;
+        state.listings.forEach(l => {
+          const c = map[l.id];
+          if (!c || !c.applied || !c.phone) return;
+          if (String(l.phone || "").trim()) return;
+          l.phone = c.phone;
+          l.phoneSource = c.source || "";
+          l.phoneLabel = c.label || "";
+          filled++;
+        });
+        return filled;
+      } catch (e) { return 0; }
     }
 
     function isEgyptianMobile(phone) {
@@ -568,7 +590,7 @@ const IMAGES = {
         };
       });
       bindNotifCardClicks(box);
-      lucide.createIcons();
+      if (window.lucide) lucide.createIcons();
     }
 
     function applySiteSettings() {
@@ -600,6 +622,31 @@ const IMAGES = {
     let selCategory = "الكل";
     let selVillage = "all";
     let sortMode = "featured";
+    // قرية المستخدم (من الاختيار اليدوي أو الـGPS) — بتتخزن محليًا
+    let userVillage = (() => { try { return localStorage.getItem("garak_user_village") || ""; } catch (e) { return ""; } })();
+    const setUserVillage = v => { userVillage = v || ""; try { v ? localStorage.setItem("garak_user_village", v) : localStorage.removeItem("garak_user_village"); } catch (e) {} };
+
+    // ترتيب القُربى: قرية المستخدم أولًا، بعدها قرى نفس الوحدة، وبعدها الباقي.
+    // لو مفيش قرية للمستخدم: الصوة والسناجرة وقرى وحدتها في الأول (أهل البلد).
+    const NEAR_FIRST = ["الصوة", "السناجرة"];
+    function unitOf(village) {
+      const units = window.GARAK_UNITS || (typeof ABU_HAMMAD_UNITS !== "undefined" ? ABU_HAMMAD_UNITS : []);
+      const u = units.find(x => (x.villages || []).includes(village));
+      return u ? u.unit : "";
+    }
+    function villageRank(l) {
+      const v = l && l.village ? String(l.village) : "";
+      if (userVillage) {
+        if (v === userVillage) return 0;
+        const u = unitOf(userVillage);
+        if (u && unitOf(v) === u) return 1;
+        return 2;
+      }
+      if (NEAR_FIRST.includes(v)) return 0;
+      const home = unitOf(NEAR_FIRST[0]);
+      if (home && unitOf(v) === home) return 1;
+      return 2;
+    }
     let favsOnly = false;
     let only24hBtn = false;
     let onlyLiveBtn = false;
@@ -1138,7 +1185,7 @@ const IMAGES = {
       }
       renderAIChat();
       document.getElementById("modal-ai-concierge").classList.remove("hidden");
-      lucide.createIcons();
+      if (window.lucide) lucide.createIcons();
     }
 
     function renderAIChat() {
@@ -1167,7 +1214,7 @@ const IMAGES = {
                   ? `<div class="text-[10px] font-black text-sky-700 flex items-center gap-1"><span>⚡</span><span>رد فوري من دليل جارك</span></div>`
                   : ""));
         const retryBtn = (msg.source === "offline" || msg.source === "local") && msg.retryQuestion && navigator.onLine !== false
-          ? `<button type="button" class="ai-retry-cloud mt-1.5 inline-flex items-center gap-1 text-[11px] font-black text-[#164A8A] bg-amber-50 border border-amber-300 rounded-lg px-2.5 py-1 hover:bg-amber-100 transition" data-q="${esc(msg.retryQuestion)}">✨ اسأل الذكاء الاصطناعي لإجابة أوسع</button>`
+          ? `<button type="button" class="ai-retry-cloud mt-1.5 inline-flex items-center gap-1 text-[11px] font-black text-[#164A8A] bg-amber-50 border border-amber-300 rounded-lg px-2.5 py-1 hover:bg-amber-100 transition" data-q="${esc(msg.retryQuestion)}">✨ جرّب صياغة أوسع (مساعد فوري)</button>`
           : "";
         const bodyHtml = msg.pending
           ? `<p class="text-zinc-500 animate-pulse">جاري التفكير والبحث في دليل جارك…</p>`
@@ -1208,6 +1255,57 @@ const IMAGES = {
         .replace(/ئ/g, "ي")
         .replace(/\s+/g, " ")
         .trim();
+    }
+
+    // ربط فئات الطلبات بفئات الأنشطة: الطلب بيتطابق مع الأنشطة اللي فعلاً تقدّم الخدمة
+    const CATEGORY_KEYWORDS = {
+      "حرفيون وصيانة": ["سباك", "سباكة", "كهرب", "كهربائي", "نجار", "نجارة", "نقاش", "دهان", "حداد", "تكييف", "تبريد", "صيانة", "تصليح", "لحام", "المونيوم", "محارة", "بلاط", "سيراميك", "زجاج"],
+      "صيدليات وعيادات": ["صيدلي", "صيدلية", "دكتور", "طبيب", "عيادة", "مستشفى", "تحاليل", "معمل", "اسنان", "علاج", "دواء", "روشتة"],
+      "مطاعم ومأكولات": ["مطعم", "اكل", "كشري", "فول", "فلافل", "مشويات", "دليفري", "فراخ", "لحمة", "سمك", "سفرة"],
+      "مخبوزات وحلويات": ["مخبز", "خبز", "حلويات", "حلواني", "كيك", "فطير", "بسكويت"],
+      "سوبر ماركت وتموين": ["سوبر", "ماركت", "بقالة", "تموين", "خضار", "فاكهة", "جزار", "لحوم"],
+      "ملابس جاهزة": ["ملابس", "ازياء", "قميص", "بنطلون", "جلابية", "احذية", "طرح"],
+      "مكتبات وقرطاسية وطباعة": ["مكتبة", "قرطاسية", "طباعة", "تصوير", "كروت", "كتب", "ورق", "برنتر"],
+      "مواد بناء وتشطيبات": ["بناء", "اسمنت", "حديد", "طوب", "رمل", "تشطيب", "دهانات", "مواسير"],
+      "ألبان ومستلزمات زراعية": ["لبن", "البان", "جبن", "زراعة", "زراعي", "تقاوي", "سماد", "مبيد"],
+      "خدمات حكومية ورسمية": ["شهر عقاري", "سجل", "بريد", "محكمة", "توثيق", "استخراج", "مدرسة", "وحدة صحية", "جمعية"],
+      "برمجه وتصميم المواقع": ["برمجة", "موقع", "تصميم", "سوشيال", "تطبيق", "جرافيك"]
+    };
+
+    function requestCategoryLabels(req) {
+      const txt = normalizeArAI(`${(req && req.category) || ""} ${(req && req.title) || ""} ${(req && req.note) || ""}`);
+      const cats = new Set();
+      Object.keys(CATEGORY_KEYWORDS).forEach(cat => {
+        if (txt.includes(normalizeArAI(cat))) cats.add(cat);
+        CATEGORY_KEYWORDS[cat].forEach(k => { if (txt.includes(normalizeArAI(k))) cats.add(cat); });
+      });
+      if (!cats.size && req && req.category) cats.add(req.category);
+      return [...cats];
+    }
+
+    function listingsForRequest(req) {
+      const cats = requestCategoryLabels(req);
+      return (state.listings || []).filter(l => l.active !== false && cats.includes(l.category));
+    }
+
+    function listingsForCategoryLabel(label) {
+      return (state.listings || []).filter(l => l.active !== false && l.category === label);
+    }
+
+    function updateReqMatchHint() {
+      const rc = document.getElementById("req-category");
+      const hint = document.getElementById("req-match-hint");
+      if (!rc || !hint) return;
+      const fake = { category: rc.value, title: document.getElementById("req-title") ? document.getElementById("req-title").value : "", note: "" };
+      const matches = listingsForRequest(fake);
+      if (!rc.value) { hint.innerHTML = ""; hint.classList.add("hidden"); return; }
+      hint.classList.remove("hidden");
+      if (!matches.length) {
+        hint.innerHTML = `<span class="text-zinc-500">مفيش نشاط مسجّل في الدليل للقسم ده لحد الآن — الطلب هيتنشر لأهل البلد يردوا عليه.</span>`;
+        return;
+      }
+      hint.innerHTML = `<span class="text-emerald-700 font-black">✓ ${matches.length} نشاط في الدليل يقدّم الخدمة دي</span>` +
+        matches.slice(0, 4).map(m => `<button type="button" class="ms-1 px-2 py-0.5 rounded-lg bg-emerald-50 border border-emerald-200 text-emerald-800 font-bold" data-open-match="${esc(m.id)}">${esc(m.name)}</button>`).join("");
     }
 
     async function loadCachedPricesAI() {
@@ -1503,7 +1601,7 @@ const IMAGES = {
       };
       aiChatHistory.push(pendingMsg);
       renderAIChat();
-      lucide.createIcons();
+      if (window.lucide) lucide.createIcons();
 
       // Primary answer: on-device engine (the old rules remain as a fallback if it fails to load)
       if (!forceCloud && window.GarakBrain) {
@@ -1569,7 +1667,7 @@ const IMAGES = {
       pendingMsg.pending = false;
       _aiChatInFlight = false;
       renderAIChat();
-      lucide.createIcons();
+      if (window.lucide) lucide.createIcons();
     }
 
     window.addEventListener("online", () => {
@@ -1613,7 +1711,7 @@ const IMAGES = {
         }
         renderAdmin();
       }
-      lucide.createIcons();
+      if (window.lucide) lucide.createIcons();
       window.scrollTo({ top: 0, behavior: "smooth" });
     }
 
@@ -1660,6 +1758,7 @@ const IMAGES = {
     }
 
     function renderDirectory() {
+      try { applyVerifiedContacts(); } catch (e) {}
       const isSearchingNow = !!(
         (aiKeyword && aiKeyword.trim()) ||
         (document.getElementById("ai-search-input")?.value || "").trim() ||
@@ -1715,6 +1814,11 @@ const IMAGES = {
         if (aiKeyword && scoreListingForQuery(l, aiKeyword) <= 0) return false;
         return true;
       }).sort((a, b) => {
+        // ترتيب القُربى: محلات قريتك الأول (يُلغى عند البحث بكلمة مفتاحية)
+        if (!aiKeyword && selVillage === "all") {
+          const vDiff = villageRank(a) - villageRank(b);
+          if (vDiff !== 0) return vDiff;
+        }
         // When searching by keyword, rank by smart AI relevance score first!
         if (aiKeyword && sortMode === "featured") {
           const sDiff = scoreListingForQuery(b, aiKeyword) - scoreListingForQuery(a, aiKeyword);
@@ -1881,7 +1985,7 @@ const IMAGES = {
                 <span class="card-clicks-count">${clicks > 0 ? `<i data-lucide="message-circle" class="w-3.5 h-3.5"></i> ${clicks} تواصل مباشر` : ''}</span>
                 <div class="gk-shop-actions">
                   ${canWa ? `<a href="${esc(waHref)}" target="_blank" rel="noopener noreferrer" class="card-wa-btn" data-id="${esc(l.id)}"><i data-lucide="message-circle"></i> واتساب</a>` : ""}
-                  ${canCall ? `<a href="tel:${esc(telLink(l.phone))}" class="card-call-btn ${canWa ? '' : 'is-wide'}" data-id="${esc(l.id)}" aria-label="اتصال مباشر"><i data-lucide="phone"></i>${canWa ? '' : ' اتصال'}</a>` : `<span class="gk-nophone">الهاتف غير متوفر</span>`}
+                  ${canCall ? `<a href="tel:${esc(telLink(l.phone))}" class="card-call-btn ${canWa ? '' : 'is-wide'}" data-id="${esc(l.id)}" aria-label="اتصال مباشر"><i data-lucide="phone"></i>${canWa ? '' : ' اتصال'}</a>` : `<button type="button" class="gk-nophone gk-nophone-btn" data-nophone-id="${esc(l.id)}" title="الرقم مش متاح — اطلبه من أهل البلد"><i data-lucide="phone-off"></i> اطلب الرقم</button>`}
                   <button type="button" class="gk-shop-more">التفاصيل</button>
                 </div>
               </div>
@@ -1912,7 +2016,7 @@ const IMAGES = {
       }));
       grid.querySelectorAll(".listing-card").forEach(c => c.addEventListener("click", () => openDetail(c.dataset.id)));
       paginateDirectory(grid);
-      lucide.createIcons();
+      if (window.lucide) lucide.createIcons();
     }
 
     function buildShareMessage(l) {
@@ -2034,7 +2138,10 @@ const IMAGES = {
       document.getElementById("det-24h").classList.toggle("hidden", !l.open24h);
       document.getElementById("det-meta").textContent = l.category;
       document.getElementById("det-address").textContent = l.address || l.village;
-      document.getElementById("det-map").href = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent([l.name, l.address || l.village].filter(Boolean).join("، "))}`;
+      const fixedCoords = (window.GARAK_PLACE_COORDS || {})[l.id];
+      document.getElementById("det-map").href = Array.isArray(fixedCoords)
+        ? `https://www.google.com/maps?q=${fixedCoords[0]},${fixedCoords[1]}`
+        : `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent([l.name, l.address || l.village].filter(Boolean).join("، "))}`;
       document.getElementById("det-hours").textContent = l.hours || "";
       document.getElementById("det-hours-row").hidden = !l.hours;
 
@@ -2081,6 +2188,22 @@ const IMAGES = {
       const canCallDet = hasValidPhone(l.phone);
       wa.classList.toggle("hidden", !canWaDet);
       call.classList.toggle("hidden", !canCallDet);
+      try {
+        let noPh = document.getElementById("det-nophone-note");
+        if (!canWaDet && !canCallDet) {
+          if (!noPh) {
+            noPh = document.createElement("div");
+            noPh.id = "det-nophone-note";
+            noPh.className = "rounded-xl border border-amber-300 bg-amber-50 text-amber-900 text-xs font-bold p-3 flex items-center justify-between gap-2";
+            const host = wa.parentElement || call.parentElement;
+            if (host) host.parentElement.insertBefore(noPh, host);
+          }
+          noPh.innerHTML = `<span>الرقم مش متاح للنشاط ده لحد الآن.</span><button type="button" class="px-2.5 py-1.5 rounded-lg bg-[#0F2342] text-[#F6B21B] font-black" data-nophone-id="${esc(l.id)}">اطلب الرقم من أهل البلد</button>`;
+          noPh.classList.remove("hidden");
+        } else if (noPh) {
+          noPh.classList.add("hidden");
+        }
+      } catch (e) {}
       wa.href = canWaDet ? waLink(l.phone, `مرحباً، وصلت لكم عبر منصة ${state.settings.brandName || "جارك"} بخصوص: ${l.name}`) : "#";
       call.href = canCallDet ? `tel:${telLink(l.phone)}` : "#";
       wa.onclick = () => { l.clicks = (Number(l.clicks) || 0) + 1; if (window.GARAK_CLOUD?.bumpMetric) window.GARAK_CLOUD.bumpMetric(l.id, "click"); saveState(); document.getElementById("det-stat-clicks").textContent = l.clicks; };
@@ -2120,7 +2243,7 @@ const IMAGES = {
       itemSearch.classList.toggle("hidden", (l.items || []).length < 3);
       renderDetailItems(l);
 
-      const shownReviews = l.reviews.filter(r => r.approved !== false);
+      const shownReviews = (Array.isArray(l.reviews) ? l.reviews : []).filter(r => r.approved !== false);
       document.getElementById("det-reviews").innerHTML = shownReviews.length
         ? shownReviews.map(r => `<div class="bg-white border border-zinc-200 rounded-xl p-2.5 text-xs"><div class="flex justify-between font-bold"><span>${esc(r.author)}</span><span class="text-amber-500">${"★".repeat(r.stars)}</span></div><p class="text-zinc-600 mt-0.5">${esc(r.text)}</p></div>`).join("")
         : `<p class="text-xs text-zinc-400">كن أول من يقيّم هذا النشاط!</p>`;
@@ -2164,7 +2287,7 @@ const IMAGES = {
         }
       }
       document.getElementById("modal-detail").classList.remove("hidden");
-      lucide.createIcons();
+      if (window.lucide) lucide.createIcons();
       // التمرير يُصفَّر بعد الإظهار، لأن العنصر المخفي يحتفظ بموضعه السابق
       if (!isRefresh && !_wasSameOpen) document.getElementById("det-scroll").scrollTop = 0;
     }
@@ -2189,7 +2312,7 @@ const IMAGES = {
         }
         gate.classList.remove("hidden");
         ws.classList.add("hidden");
-        lucide.createIcons();
+        if (window.lucide) lucide.createIcons();
         return;
       }
       gate.classList.add("hidden");
@@ -2263,7 +2386,7 @@ const IMAGES = {
         if (editingItemIdx === idx) resetItemForm();
         saveState(); renderProvider(); showToast("تم حذف الصنف");
       }));
-      lucide.createIcons();
+      if (window.lucide) lucide.createIcons();
     }
 
     function renderAdmin() {
@@ -2461,7 +2584,7 @@ const IMAGES = {
         }
       }));
 
-      const allRevs = state.listings.flatMap(l => l.reviews.map((r, rIdx) => ({ shopId: l.id, shop: l.name, rIdx, ...r })));
+      const allRevs = state.listings.flatMap(l => (Array.isArray(l.reviews) ? l.reviews : []).map((r, rIdx) => ({ shopId: l.id, shop: l.name, rIdx, ...r })));
       const pendingShopRevs = allRevs.filter(r => r.approved === false).length;
       const allCrevsList = (typeof courierReviewsData !== "undefined" ? courierReviewsData : []);
       const pendingCrevsList = allCrevsList.filter(r => !r.approved);
@@ -2574,6 +2697,12 @@ const IMAGES = {
     document.getElementById("btn-cta-ask-ai").addEventListener("click", openAIConcierge);
     document.getElementById("dir-village-filter").addEventListener("change", e => { selVillage = e.target.value; renderDirectory(); });
     document.getElementById("dir-sort-select").addEventListener("change", e => { sortMode = e.target.value; renderDirectory(); });
+    document.getElementById("dir-village-filter").addEventListener("change", e => {
+      if (e.target.value && e.target.value !== "all") {
+        setUserVillage(e.target.value);
+        try { window.dispatchEvent(new Event("garak:village")); } catch (err) {}
+      }
+    });
     document.getElementById("btn-toggle-24h").addEventListener("click", () => { only24hBtn = !only24hBtn; renderDirectory(); });
     document.getElementById("btn-toggle-favs-only").addEventListener("click", () => { favsOnly = !favsOnly; document.getElementById("btn-toggle-favs-only").classList.toggle("bg-rose-50", favsOnly); renderDirectory(); });
     document.getElementById("btn-share-platform").addEventListener("click", async () => {
@@ -2802,7 +2931,7 @@ const IMAGES = {
       } else {
         wrap.innerHTML = `<i data-lucide="image-plus" class="w-5 h-5 text-zinc-400"></i>`;
         clr.classList.add("hidden");
-        lucide.createIcons();
+        if (window.lucide) lucide.createIcons();
       }
     }
 
@@ -3036,7 +3165,7 @@ const IMAGES = {
     // Dark Mode Toggle
     document.getElementById("btn-toggle-theme").addEventListener("click", () => {
       state.settings.darkMode = !state.settings.darkMode;
-      saveState(); applySiteSettings(); lucide.createIcons();
+      saveState(); applySiteSettings(); if (window.lucide) lucide.createIcons();
       showToast(state.settings.darkMode ? "تم تفعيل الوضع الليلي 🌙" : "تم تفعيل الوضع النهاري ☀️");
     });
 
@@ -3044,7 +3173,7 @@ const IMAGES = {
     document.getElementById("btn-open-notifs").addEventListener("click", () => {
       renderNotificationsModal();
       document.getElementById("modal-notifications").classList.remove("hidden");
-      lucide.createIcons();
+      if (window.lucide) lucide.createIcons();
     });
     document.getElementById("btn-close-notifs").addEventListener("click", () => document.getElementById("modal-notifications").classList.add("hidden"));
     document.querySelectorAll(".nf-btn").forEach(b => b.addEventListener("click", () => {
@@ -3389,6 +3518,7 @@ const IMAGES = {
       const rv = document.getElementById("req-village");
       if (rc && !rc.options.length) rc.innerHTML = getAllCategories().map(c => `<option value="${esc(c)}">${esc(c)}</option>`).join("");
       if (rv && !rv.options.length) rv.innerHTML = getAllVillages().map(v => `<option value="${esc(v)}">${esc(v)}</option>`).join("");
+      try { updateReqMatchHint(); } catch (e) {}
 
       const openReqs = state.requests.filter(r => r.status !== "closed").sort((a, b) => new Date(b.created_at || 0) - new Date(a.created_at || 0));
       document.getElementById("requests-list-count").textContent = `${openReqs.length} طلب مفتوح`;
@@ -3408,6 +3538,7 @@ const IMAGES = {
               <p class="font-black text-sm text-zinc-950 leading-snug">${esc(r.title)}</p>
               ${r.note ? `<p class="text-xs text-zinc-600">${esc(r.note)}</p>` : ''}
               <p class="text-xs text-zinc-500">الطالب: <b>${esc(r.author_name || "من أهل البلد")}</b></p>
+               ${(() => { const ms = listingsForRequest(r); return ms.length ? `<div class="flex flex-wrap items-center gap-1.5"><span class="text-[11px] font-black text-emerald-700">✓ ${ms.length} نشاط يقدّم الخدمة</span>${ms.slice(0, 3).map(m => `<button type="button" class="text-[11px] font-bold px-2 py-0.5 rounded-lg bg-emerald-50 border border-emerald-200 text-emerald-800" data-open-match="${esc(m.id)}">${esc(m.name)}</button>`).join("")}</div>` : ""; })()}
             </div>
             <div class="flex flex-wrap gap-2 pt-2 border-t border-zinc-100">
               ${waHref ? `<a href="${esc(waHref)}" target="_blank" rel="noopener noreferrer" class="flex-1 text-center px-3 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-black transition">رد على واتساب</a>` : ''}
@@ -3436,7 +3567,7 @@ const IMAGES = {
           showToast("تم إغلاق الطلب كمنفّذ");
         };
       });
-      lucide.createIcons();
+      if (window.lucide) lucide.createIcons();
     }
 
 
@@ -3710,7 +3841,7 @@ const IMAGES = {
           myWrap.classList.add("hidden");
         }
       }
-      lucide.createIcons();
+      if (window.lucide) lucide.createIcons();
     }
 
     function renderAdminCouriers() {
@@ -4525,5 +4656,216 @@ const IMAGES = {
   } else {
     bindProductStudio();
   }
+
+    // ===== ربط أزرار "اطلب الرقم" و"الأنشطة المطابقة" =====
+    document.addEventListener("click", (e) => {
+      const noPh = e.target.closest("[data-nophone-id]");
+      if (noPh) {
+        e.preventDefault(); e.stopPropagation();
+        const l = (state.listings || []).find(x => x.id === noPh.dataset.nophoneId);
+        openPhoneRequest(l);
+        return;
+      }
+      const matchBtn = e.target.closest("[data-open-match]");
+      if (matchBtn) {
+        e.preventDefault(); e.stopPropagation();
+        openDetail(matchBtn.dataset.openMatch);
+      }
+    });
+
+    function openPhoneRequest(l) {
+      const titleEl = document.getElementById("req-title");
+      const catEl = document.getElementById("req-category");
+      const villEl = document.getElementById("req-village");
+      if (!titleEl || !catEl) return;
+      const modal = document.getElementById("modal-requests") || document.getElementById("modal-req") || document.getElementById("req-form");
+      const openers = ["btn-cta-post-request", "btn-jump-req-form", "btn-cta-view-requests"];
+      try {
+        if (modal && modal.classList.contains("hidden")) {
+          const btn = openers.map(id => document.getElementById(id)).find(b => b);
+          if (btn) btn.click();
+        }
+      } catch (e) {}
+      if (l) {
+        titleEl.value = `محتاج رقم تليفون «${l.name}»${l.village ? " — " + l.village : ""}`;
+        if (catEl) { catEl.value = l.category; }
+        if (villEl && l.village) { villEl.value = l.village; }
+      } else {
+        titleEl.value = "محتاج رقم تليفون نشاط من الدليل";
+      }
+      try { updateReqMatchHint(); } catch (e) {}
+      setTimeout(() => { try { titleEl.focus(); titleEl.scrollIntoView({ behavior: "smooth", block: "center" }); } catch (e) {} }, 350);
+      if (typeof showToast === "function") showToast("اكتب اسمك ورقم واتسابك وابعت الطلب — هنوصله لأهل البلد");
+    }
+
+
+
 })();
 try { initRegHoursEditor(); buildHoursEditor("edit-hours-days", "edit-biz-24h", "btn-edit-copy-hours-all"); } catch (e) {}
+
+/* ===== v3.1: تحديد قرية المستخدم (يدوي مرة واحدة أو GPS) وترتيب النتائج حسب القُربى ===== */
+(() => {
+  const KEY_OFF = "garak_village_prompt_off";
+  const geoTable = () => window.GARAK_VILLAGES_GEO || {};
+  const $ = (id) => document.getElementById(id);
+
+  function applyVillage(village, source) {
+    if (!village) return false;
+    setUserVillage(village);
+    const sel = $("dir-village-filter");
+    if (sel && [...sel.options].some((o) => o.value === village)) {
+      sel.value = village;
+      sel.dispatchEvent(new Event("change", { bubbles: true }));
+    }
+    try { renderDirectory(); } catch (e) {}
+    try { window.dispatchEvent(new Event("garak:village")); } catch (e) {}
+    showToast(source === "gps" ? `ظهرنا لك محلات ${village} الأول 👌` : `تمام — محلات ${village} في الأول`);
+    return true;
+  }
+
+  function nearestVillage(lat, lon) {
+    const geo = geoTable();
+    let best = null, bestD = Infinity;
+    Object.keys(geo).forEach((name) => {
+      const entry = geo[name];
+      const [la, lo] = Array.isArray(entry) ? entry : entry.c;
+      const dx = (la - lat) * 111.32;
+      const dy = (lo - lon) * 111.32 * Math.cos((lat * Math.PI) / 180);
+      const d = Math.sqrt(dx * dx + dy * dy);
+      if (d < bestD) { bestD = d; best = { name, entry }; }
+    });
+    if (!best) return null;
+    const target = Array.isArray(best.entry) ? best.name : best.entry.village || best.name;
+    return { name: target, km: bestD, point: best.name };
+  }
+
+  function askGps(btn) {
+    if (!navigator.geolocation) { showToast("جهازك مش بيدعم تحديد الموقع — اختار قريتك من القائمة"); return; }
+    const old = btn.textContent;
+    btn.textContent = "بنجيب موقعك…";
+    btn.disabled = true;
+    navigator.geolocation.getCurrentPosition(
+      (pos) => {
+        btn.textContent = old; btn.disabled = false;
+        const hit = nearestVillage(pos.coords.latitude, pos.coords.longitude);
+        if (hit) {
+          applyVillage(hit.name, "gps");
+          if (hit.km > 12) {
+            showToast(`أقرب قرية ليك في أبوحماد: ${hit.name} — لو مش صح اختار قريتك من القائمة`);
+          }
+        } else { showToast("مش قادرين نحدد قريتك تلقائيًا — اختارها من القائمة وهنفتكرها"); $("dir-village-filter")?.focus(); }
+      },
+      () => {
+        btn.textContent = old; btn.disabled = false;
+        showToast("مفيش مشكلة — اختار قريتك من القائمة وهنفتكرها في كل زيارة");
+        $("dir-village-filter")?.focus();
+      },
+      { enableHighAccuracy: false, timeout: 9000, maximumAge: 600000 }
+    );
+  }
+
+  // شريحة صغيرة جوه شريط الفلاتر بدل الكارت الكبير
+  function villageChip() {
+    const card = $("dir-filter-card");
+    if (!card || $("gk-village-chip")) return;
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.id = "gk-village-chip";
+    btn.setAttribute("aria-label", "اختيار قريتك لعرض محلاتها الأول");
+    btn.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 10c0 4.993-5.539 10.193-7.399 11.799a1 1 0 0 1-1.202 0C9.539 20.193 4 14.993 4 10a8 8 0 0 1 16 0"/><circle cx="12" cy="10" r="3"/></svg><span></span><svg class="gk-vc-caret" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>';
+    const paint = () => {
+      const label = btn.querySelector("span");
+      label.textContent = userVillage || "قريتك؟";
+      btn.classList.toggle("is-set", !!userVillage);
+      btn.title = userVillage ? `بتشوف محلات ${userVillage} الأول — اضغط للتغيير` : "اختار قريتك عشان نوريك محلاتها الأول";
+    };
+    btn.addEventListener("click", () => {
+      const sel = $("dir-village-filter");
+      const toggle = $("gk-filter-toggle");
+      if (toggle && toggle.getAttribute("aria-expanded") === "false") toggle.click();
+      if (sel) {
+        sel.focus({ preventScroll: true });
+        sel.scrollIntoView({ behavior: "smooth", block: "center" });
+        try { sel.showPicker && sel.showPicker(); } catch (e) {}
+      }
+      if (!userVillage && navigator.geolocation) {
+        // أول ضغطة: نعرض له الاختيار، وممكن يستخدم موقعه من زرار صغير جوه الشريط
+        if (!btn.dataset.gpsAsked) {
+          btn.dataset.gpsAsked = "1";
+          const g = document.createElement("button");
+          g.type = "button";
+          g.className = "gk-vc-gps";
+          g.textContent = "استخدم موقعي";
+          g.addEventListener("click", (ev) => { ev.stopPropagation(); askGps(g); });
+          btn.parentNode.insertBefore(g, btn.nextSibling);
+          setTimeout(() => g.remove(), 12000);
+        }
+      }
+    });
+    const toggle = $("gk-filter-toggle");
+    if (toggle && toggle.parentNode) toggle.parentNode.insertBefore(btn, toggle.nextSibling);
+    else card.insertBefore(btn, card.firstChild);
+    paint();
+    window.addEventListener("garak:village", paint);
+  }
+
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", () => setTimeout(villageChip, 1400));
+  else setTimeout(villageChip, 1400);
+
+  // إشعار خفيف «إنت من أي قرية؟» — يظهر بس للمستخدم اللي قريته مش معروفة والـGPS مش متاح/مرفوض
+  function villageNudge() {
+    if (userVillage || $("gk-village-nudge")) return;
+    try { if (localStorage.getItem(KEY_OFF) === "1") return; } catch (e) {}
+    const kill = (permanent) => {
+      const n = $("gk-village-nudge");
+      if (n) { n.classList.remove("is-in"); setTimeout(() => { const x = $("gk-village-nudge"); if (x) x.remove(); }, 220); }
+      document.body.classList.remove("has-nudge");
+      if (permanent) { try { localStorage.setItem(KEY_OFF, "1"); } catch (e) {} }
+    };
+    const mount = () => {
+      if (userVillage || $("gk-village-nudge")) return;
+      const n = document.createElement("div");
+      n.id = "gk-village-nudge";
+      n.setAttribute("role", "status");
+      n.innerHTML = '<svg class="gk-vn-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 10c0 4.993-5.539 10.193-7.399 11.799a1 1 0 0 1-1.202 0C9.539 20.193 4 14.993 4 10a8 8 0 0 1 16 0"/><circle cx="12" cy="10" r="3"/></svg>' +
+        '<span class="gk-vn-txt">إنت من أي قرية؟</span>' +
+        '<button type="button" class="gk-vn-pick">اختار قريتك</button>' +
+        '<button type="button" class="gk-vn-x" aria-label="إغلاق">×</button>';
+      document.body.appendChild(n);
+      document.body.classList.add("has-nudge");
+      requestAnimationFrame(() => n.classList.add("is-in"));
+      n.querySelector(".gk-vn-pick").addEventListener("click", () => {
+        kill(false);
+        const chip = $("gk-village-chip");
+        if (chip) chip.click();
+        else { const sel = $("dir-village-filter"); if (sel) { const t = $("gk-filter-toggle"); if (t && t.getAttribute("aria-expanded") === "false") t.click(); sel.focus(); } }
+      });
+      n.querySelector(".gk-vn-x").addEventListener("click", () => kill(true));
+      setTimeout(() => { if ($("gk-village-nudge")) kill(false); }, 20000);
+    };
+    try {
+      if (!navigator.geolocation) { mount(); return; }
+      if (navigator.permissions && navigator.permissions.query) {
+        navigator.permissions.query({ name: "geolocation" }).then((perm) => {
+          if (perm.state !== "granted") { mount(); return; }
+          navigator.geolocation.getCurrentPosition(
+            (pos) => {
+              const hit = nearestVillage(pos.coords.latitude, pos.coords.longitude);
+              if (hit) applyVillage(hit.name, "gps"); else mount();
+            },
+            () => { if (!userVillage) mount(); },
+            { enableHighAccuracy: false, timeout: 8000, maximumAge: 600000 }
+          );
+        }).catch(() => { if (!userVillage) mount(); });
+      } else { mount(); }
+    } catch (e) { mount(); }
+  }
+  window.addEventListener("garak:village", () => {
+    const n = $("gk-village-nudge");
+    if (n) { n.remove(); document.body.classList.remove("has-nudge"); }
+  });
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", () => setTimeout(villageNudge, 2200));
+  else setTimeout(villageNudge, 2200);
+
+  window.GARAK_SET_VILLAGE = applyVillage;
+})();

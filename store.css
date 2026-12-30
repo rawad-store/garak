@@ -237,3 +237,14 @@ html[data-theme="dark"] .gk-item-media.is-empty {
 #gk-cart input[aria-invalid="true"] { border: 2px solid #dc2626; }
 #gk-cart-clear { min-height: 40px; }
 #gk-cart-send { position: sticky; bottom: 0; z-index: 1; }
+
+
+/* ===== v2: زر «اطلب الرقم» + تلميح الجولة ===== */
+.gk-nophone-btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;font-weight:900;font-size:12px;border:1px dashed var(--line);background:var(--surface-2);color:var(--ink);border-radius:12px;padding:0 12px;cursor:pointer}
+.gk-nophone-btn:hover{background:#FFF7E6;border-color:var(--brand)}
+.gk-nophone-btn svg{width:15px;height:15px}
+.gg-hint-pulse{position:relative;box-shadow:0 0 0 0 rgba(246,178,27,.7);animation:ggPulse 1.8s infinite}
+@keyframes ggPulse{0%{box-shadow:0 0 0 0 rgba(246,178,27,.65)}70%{box-shadow:0 0 0 10px rgba(246,178,27,0)}100%{box-shadow:0 0 0 0 rgba(246,178,27,0)}}
+.gg-hint-tip{position:absolute;top:-8px;inset-inline-start:-58px;background:#F6B21B;color:#10213F;font-size:10px;font-weight:900;padding:2px 6px;border-radius:999px;white-space:nowrap;z-index:2}
+#det-nophone-note{margin:8px 0}
+#req-match-hint button{cursor:pointer}

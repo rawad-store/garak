@@ -1,4 +1,4 @@
-const CACHE_NAME = "garak-pwa-v168";
+const CACHE_NAME = "garak-pwa-v183";
 const NETWORK_TIMEOUT_MS = 3000;
 const APP_SHELL = [
   "./",
@@ -9,6 +9,8 @@ const APP_SHELL = [
   "./cloud.js",
   "./seed-listings.js",
   "./config.js",
+  "./data/verified-contacts.js",
+  "./data/owner-listings.js",
   "./prices.json",
   "./motion.css",
   "./theme.css",
@@ -24,6 +26,12 @@ const APP_SHELL = [
   "./enhance-v106.js",
   "./mobile-v112.css",
   "./store.css",
+  "./styles-v3.css",
+  "./data/villages-geo.js",
+  "./data/place-coords.js",
+  "./v3-motion.js",
+  "./styles-v32.css",
+  "./v32.js",
   "./order.js",
   "./mobile-v112.js",
   "./garak-builder.js",
@@ -182,4 +190,11 @@ self.addEventListener("notificationclick", event => {
       if (clients.openWindow) return clients.openWindow(targetUrl);
     })
   );
+});
+
+
+self.addEventListener("message", (e) => {
+  if (e && e.data && e.data.type === "SKIP_WAITING") {
+    self.skipWaiting();
+  }
 });

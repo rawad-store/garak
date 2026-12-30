@@ -7,14 +7,14 @@
 (() => {
   "use strict";
 
-  const GB_POPULAR_VILLAGES = [
+  const GB_POPULAR_VILLAGES = (function(){try{ if (window.GARAK_UNITS && window.GARAK_UNITS.length) { var seen={}, out=[]; window.GARAK_UNITS.forEach(function(u){ (u.villages||[]).forEach(function(v){ if(!seen[v]){seen[v]=1; out.push(v);} }); }); if (out.length) return ["مركز أبوحماد"].concat(out); } }catch(e){} return [
     "الصوة",
     "مركز أبوحماد",
     "العزازي",
     "الحلمية",
     "العباسة",
     "القرين"
-  ];
+  ]; })();
   const GB_HOURS_CHIPS = [
     "مفتوح 24 ساعة",
     "يومياً 9 ص - 11 م",

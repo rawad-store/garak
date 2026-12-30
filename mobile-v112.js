@@ -43,12 +43,20 @@
   if (!matchMedia("(max-width:767px)").matches) return;
   const $ = id => document.getElementById(id);
   const hero = document.querySelector("#view-directory .hero-surface");
-  const items = [["gk-prices-fold", "📈", "أسعار اليوم"], ["requests-preview-bar", "📣", "مين عنده؟"],
-    ["gk-flash-section", "⚡", "عروض خاطفة"], ["gk-found-home-strip", "📍", "لقيناها"]].filter(i => $(i[0]));
+  const ICONS = {
+    "trending-up": '<path d="M16 7h6v6"/><path d="m22 7-8.5 8.5-5-5L2 17"/>',
+    "megaphone": '<path d="m3 11 18-5v12L3 14v-3z"/><path d="M11.6 16.8a3 3 0 1 1-5.8-1.6"/>',
+    "zap": '<path d="M4 14a1 1 0 0 1-.78-1.63l9.9-10.2a.5.5 0 0 1 .86.46l-1.92 6.02A1 1 0 0 0 13 10h7a1 1 0 0 1 .78 1.63l-9.9 10.2a.5.5 0 0 1-.86-.46l1.92-6.02A1 1 0 0 0 11 14z"/>',
+    "map-pin": '<path d="M20 10c0 4.993-5.539 10.193-7.399 11.799a1 1 0 0 1-1.202 0C9.539 20.193 4 14.993 4 10a8 8 0 0 1 16 0"/><circle cx="12" cy="10" r="3"/>',
+    "sparkles": '<path d="M9.937 15.5A2 2 0 0 0 8.5 14.063l-6.135-1.582a.5.5 0 0 1 0-.962L8.5 9.936A2 2 0 0 0 9.937 8.5l1.582-6.135a.5.5 0 0 1 .963 0L14.063 8.5A2 2 0 0 0 15.5 9.937l6.135 1.581a.5.5 0 0 1 0 .964L15.5 14.063a2 2 0 0 0-1.437 1.437l-1.582 6.135a.5.5 0 0 1-.963 0z"/>'
+  };
+  const icon = (name) => `<svg class="gk-tile-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONS[name] || ""}</svg>`;
+  const items = [["gk-prices-fold", "trending-up", "أسعار اليوم"], ["requests-preview-bar", "megaphone", "مين عنده؟"],
+    ["gk-flash-section", "zap", "عروض خاطفة"], ["gk-found-home-strip", "map-pin", "لقيناها"]].filter(i => $(i[0]));
   if (!hero || !items.length) return;
   const nav = document.createElement("div");
   nav.id = "gk-tiles";
-  nav.innerHTML = items.map(([id, ic, t]) => `<button type="button" aria-controls="${id}" aria-expanded="false"><span aria-hidden="true">${ic}</span>${t}</button>`).join("");
+  nav.innerHTML = items.map(([id, ic, t]) => `<button type="button" aria-controls="${id}" aria-expanded="false">${icon(ic)}<span class="gk-tile-lbl">${t}</span></button>`).join("");
   hero.after(nav);
   const show = id => items.forEach(([k], i) => {
     const on = k === id;

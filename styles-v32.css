@@ -1,0 +1,207 @@
+/* ===== جارك v3.2 — لمسات تجربة ===== */
+
+/* بانر تثبيت التطبيق */
+#gk-install-banner{
+  display:flex;align-items:center;gap:10px;flex-wrap:wrap;
+  margin-top:12px;padding:12px 14px;border-radius:var(--r-lg);
+  background:linear-gradient(180deg,color-mix(in srgb,var(--sign) 8%,var(--surface)),var(--surface));
+  border:1px solid color-mix(in srgb,var(--sign) 22%,var(--hair));
+  box-shadow:var(--sh-1);
+  animation:gk-ib-in .28s var(--e-out) both;
+}
+@keyframes gk-ib-in{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:none}}
+#gk-install-banner.is-out{opacity:0;transform:translateY(-6px);transition:opacity .2s,transform .2s}
+#gk-install-banner .gk-ib-ic{
+  width:36px;height:36px;border-radius:12px;display:grid;place-items:center;flex:0 0 auto;
+  background:color-mix(in srgb,var(--sign) 12%,var(--surface));color:var(--sign)
+}
+#gk-install-banner .gk-ib-ic svg{width:19px;height:19px}
+#gk-install-banner .gk-ib-txt{display:flex;flex-direction:column;gap:2px;flex:1 1 170px;min-width:0;line-height:1.5}
+#gk-install-banner .gk-ib-txt b{font-size:13px;font-weight:900;color:var(--ink)}
+#gk-install-banner .gk-ib-txt span{font-size:11.5px;color:var(--muted);font-weight:600}
+#gk-install-banner .gk-ib-share{width:13px;height:13px;vertical-align:-2px;margin-inline:2px}
+#gk-install-banner .gk-ib-actions{display:flex;align-items:center;gap:6px;flex:0 0 auto}
+#gk-install-banner .gk-ib-go{
+  min-height:36px;padding:0 14px;border:0;border-radius:11px;cursor:pointer;
+  background:linear-gradient(180deg,#FFC845,var(--brand));color:#10213F;font-size:12.5px;font-weight:900;
+  box-shadow:inset 0 -2px 0 var(--brand-dark)
+}
+#gk-install-banner .gk-ib-go:active{transform:scale(.97)}
+#gk-install-banner .gk-ib-x{
+  min-width:32px;min-height:36px;border:0;background:transparent;color:var(--muted);font-size:18px;cursor:pointer;border-radius:9px
+}
+html[data-theme="dark"] #gk-install-banner{background:linear-gradient(180deg,#12253d,#0d1a2b)}
+
+/* سكيلتون */
+#gk-skeleton{display:grid;grid-template-columns:1fr;gap:10px;width:100%}
+.gk-skel-card{
+  border:1px solid var(--hair);border-radius:var(--r-lg);background:var(--surface);
+  padding:16px;display:flex;flex-direction:column;gap:10px;box-shadow:var(--sh-1)
+}
+.gk-skel-line{
+  height:12px;border-radius:8px;position:relative;overflow:hidden;
+  background:color-mix(in srgb,var(--ink) 8%,transparent)
+}
+.gk-skel-line.w35{width:35%}.gk-skel-line.w45{width:45%}.gk-skel-line.w60{width:60%}.gk-skel-line.w90{width:90%}
+.gk-skel-line::after{
+  content:"";position:absolute;inset:0;transform:translateX(-100%);
+  background:linear-gradient(90deg,transparent,color-mix(in srgb,var(--surface) 70%,transparent),transparent);
+  animation:gk-shimmer 1.3s infinite
+}
+
+/* نبضة المفضلة */
+@keyframes gk-fav-pop{0%{transform:scale(1)}35%{transform:scale(1.22)}70%{transform:scale(.94)}100%{transform:scale(1)}}
+.btn-fav.is-pop{animation:gk-fav-pop .4s var(--e-out)}
+.btn-fav.is-pop svg{color:#e11d48;fill:#e11d48}
+
+/* نبضة أيقونة التنقل */
+@keyframes gk-tap{0%{transform:translateY(0)}40%{transform:translateY(-2px) scale(1.06)}100%{transform:none}}
+.is-tap{animation:gk-tap .3s var(--e-out)}
+
+/* ظل الفلاتر عند التمرير */
+#dir-filter-card{transition:box-shadow .2s var(--e-out),border-color .2s var(--e-out)}
+#dir-filter-card.is-stuck{
+  box-shadow:0 12px 28px -22px rgba(15,35,66,.55), 0 2px 8px -6px rgba(15,35,66,.25)!important;
+  border-color:color-mix(in srgb,var(--brand) 30%,var(--hair))!important
+}
+
+/* تنبيه أنعم */
+#toast{animation:gk-toast-in .22s var(--e-out)}
+@keyframes gk-toast-in{from{opacity:0;transform:translate(-50%,8px)}to{opacity:1;transform:translate(-50%,0)}}
+#toast{transform:translateX(-50%)}
+
+@media (prefers-reduced-motion:reduce){
+  #gk-install-banner,.btn-fav.is-pop,.is-tap,#toast{animation:none!important}
+}
+
+/* أهداف لمس مريحة على الموبايل (أولوية الموبايل) */
+@media (max-width:767px){
+  html body #view-directory .hero-surface .ai-chip{min-height:40px!important;padding:9px 15px!important}
+  html body #view-directory .hero-surface #btn-ai-search{min-height:44px!important}
+  html body #view-directory .hero-surface .hero-search-dock{min-height:58px!important}
+  body #dir-filter-card :is(select,button){min-height:42px!important}
+  body .gk-cat-chip,body .cat-chip,body [data-cat-chip]{min-height:40px!important}
+  body .gk-prices-fold>summary{min-height:52px!important}
+  body #gk-tiles button{min-height:70px!important}
+}
+
+/* أزرار البانرات: هدف لمس 40px */
+#gk-install-banner .gk-ib-go{min-height:40px!important}
+#gk-install-banner .gk-ib-x{min-width:40px!important;min-height:40px!important}
+#gk-my-village button{min-height:40px!important}
+#gk-my-village .gk-mv-x{min-width:38px!important}
+
+/* إزالة الفراغ الكبير تحت الهيرو (كان بيحجز مساحة للاختصارات قبل ما تتحرك) */
+html body #view-directory .hero-surface{margin-bottom:14px!important}
+@media (max-width:767px){
+  html body #view-directory .hero-surface{margin-bottom:12px!important}
+}
+
+/* ===== v3.3: شاشة أولى نضيفة ===== */
+/* شريحة القرية داخل شريط الفلاتر */
+#gk-village-chip{
+  display:inline-flex;align-items:center;gap:6px;min-height:38px;padding:0 12px;
+  border-radius:var(--r-full);border:1px solid var(--hair);background:var(--surface);
+  color:var(--ink);font-size:12px;font-weight:800;cursor:pointer;
+  box-shadow:var(--sh-1);transition:border-color var(--d-1) var(--e-out),background var(--d-1) var(--e-out)
+}
+#gk-village-chip svg{width:15px;height:15px;color:var(--sign);flex:0 0 auto}
+#gk-village-chip.is-set{background:var(--gold-100);border-color:color-mix(in srgb,var(--brand) 50%,transparent);color:var(--ink)}
+#gk-village-chip .gk-vc-caret{
+  width:7px;height:7px;border-inline-end:2px solid var(--muted);border-bottom:2px solid var(--muted);
+  transform:rotate(45deg);margin-inline-start:2px
+}
+#gk-village-chip:active{transform:scale(.97)}
+.gk-vc-gps{
+  min-height:38px;padding:0 12px;border-radius:var(--r-full);border:1px dashed color-mix(in srgb,var(--brand) 55%,transparent);
+  background:var(--gold-100);color:#8a5a00;font-size:11.5px;font-weight:800;cursor:pointer;margin-inline-start:6px
+}
+html[data-theme="dark"] .gk-vc-gps{color:var(--brand)}
+#gk-filter-toggle{display:inline-flex;align-items:center;justify-content:center;gap:6px;width:auto!important;flex:1 1 auto}
+
+/* حبة تثبيت صغيرة عائمة */
+#gk-install-pill{
+  position:fixed;z-index:45;inset-inline-start:12px;bottom:calc(70px + env(safe-area-inset-bottom,0px));
+  display:flex;align-items:center;gap:2px;border-radius:var(--r-full);
+  background:var(--surface);border:1px solid var(--hair);box-shadow:var(--sh-2);
+  opacity:0;transform:translateY(8px);transition:opacity .22s var(--e-out),transform .22s var(--e-out)
+}
+#gk-install-pill.is-in{opacity:1;transform:none}
+#gk-install-pill.is-out{opacity:0;transform:translateY(8px)}
+#gk-install-pill .gk-ip-main{
+  display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:0 12px 0 10px;border:0;background:transparent;
+  color:var(--ink);font-size:12px;font-weight:800;cursor:pointer;border-radius:var(--r-full)
+}
+#gk-install-pill .gk-ip-main svg{width:16px;height:16px;color:var(--sign)}
+#gk-install-pill .gk-ip-x{
+  min-width:34px;min-height:40px;border:0;background:transparent;color:var(--muted);font-size:17px;cursor:pointer;border-radius:var(--r-full)
+}
+@media (min-width:768px){#gk-install-pill{inset-inline-start:auto;inset-inline-end:18px;bottom:18px}}
+/* نافذة تعليمات آيفون */
+#gk-ios-hint{position:fixed;inset:0;z-index:60;background:rgba(8,17,33,.45);display:grid;place-items:end center;padding:16px}
+#gk-ios-hint .gk-ih-card{
+  width:100%;max-width:420px;background:var(--surface);border-radius:20px;padding:18px;box-shadow:var(--sh-3);
+  display:flex;flex-direction:column;gap:8px
+}
+#gk-ios-hint b{font-size:15px;font-weight:900;color:var(--ink)}
+#gk-ios-hint p{font-size:12.5px;color:var(--muted);line-height:1.7;margin:0}
+#gk-ios-hint svg{width:15px;height:15px;vertical-align:-3px;color:var(--sign)}
+#gk-ios-hint .gk-ih-ok{
+  margin-top:6px;min-height:44px;border:0;border-radius:12px;background:linear-gradient(180deg,#FFC845,var(--brand));
+  color:#10213F;font-weight:900;font-size:14px;cursor:pointer
+}
+/* منع الفراغ القديم لو لسه موجود */
+#gk-my-village{display:none!important}
+
+/* شريحة القرية: سهم صغير + صف واحد مع زرار الفلاتر */
+#gk-village-chip .gk-vc-caret{width:12px!important;height:12px!important;border:0!important;transform:none!important;margin:0!important;color:var(--muted)!important}
+@media (max-width:767px){
+  #gk-filter-toggle{flex:1 1 auto;min-width:0}
+  #gk-village-chip{flex:0 0 auto;margin-inline-start:8px}
+  #dir-filter-card>div:first-child{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+}
+
+/* v3.3: إشعار خفيف «إنت من أي قرية؟» */
+#gk-village-nudge{
+  position:fixed;z-index:45;inset-inline:12px;bottom:calc(70px + env(safe-area-inset-bottom,0px));
+  display:flex;align-items:center;gap:8px;padding:6px 6px 6px 12px;border-radius:var(--r-full);
+  background:var(--surface);border:1px solid var(--hair);box-shadow:var(--sh-2);
+  opacity:0;transform:translateY(10px);transition:opacity .22s var(--e-out),transform .22s var(--e-out)
+}
+#gk-village-nudge.is-in{opacity:1;transform:none}
+#gk-village-nudge .gk-vn-ic{width:17px;height:17px;color:var(--sign);flex:0 0 auto}
+#gk-village-nudge .gk-vn-txt{font-size:12.5px;font-weight:800;color:var(--ink);white-space:nowrap}
+#gk-village-nudge .gk-vn-pick{
+  margin-inline-start:auto;min-height:34px;padding:0 12px;border-radius:var(--r-full);border:0;
+  background:var(--brand);color:#fff;font-size:12px;font-weight:800;cursor:pointer;white-space:nowrap
+}
+#gk-village-nudge .gk-vn-x{
+  min-width:32px;min-height:34px;border:0;background:transparent;color:var(--muted);font-size:16px;cursor:pointer
+}
+body.has-nudge #gk-install-pill{bottom:calc(122px + env(safe-area-inset-bottom,0px))}
+@media (min-width:768px){
+  #gk-village-nudge{inset-inline:auto;inset-inline-end:18px;bottom:18px;max-width:360px}
+  body.has-nudge #gk-install-pill{bottom:74px}
+}
+
+/* v3.3: شريط تحديث النسخة (يحل محل إشعار التثبيت مؤقتًا) */
+#gk-update-pill{
+  position:fixed;z-index:46;inset-inline:12px;bottom:calc(70px + env(safe-area-inset-bottom,0px));
+  display:flex;align-items:center;gap:8px;padding:6px 6px 6px 12px;border-radius:var(--r-full);
+  background:#0F2342;color:#fff;border:1px solid rgba(255,255,255,.14);box-shadow:var(--sh-3);
+  opacity:0;transform:translateY(10px);transition:opacity .22s var(--e-out),transform .22s var(--e-out)
+}
+#gk-update-pill.is-in{opacity:1;transform:none}
+#gk-update-pill .gk-up-txt{font-size:12.5px;font-weight:800;color:#fff;white-space:nowrap}
+#gk-update-pill .gk-up-go{
+  margin-inline-start:auto;min-height:34px;padding:0 14px;border-radius:var(--r-full);border:0;
+  background:#F6B21B;color:#0F2342;font-size:12px;font-weight:900;cursor:pointer;white-space:nowrap
+}
+#gk-update-pill .gk-up-go[disabled]{opacity:.7;cursor:default}
+#gk-update-pill .gk-up-x{
+  min-width:32px;min-height:34px;border:0;background:transparent;color:rgba(255,255,255,.7);font-size:16px;cursor:pointer
+}
+html[data-theme="dark"] #gk-update-pill{background:#172A42;border-color:#253B57}
+@media (min-width:768px){
+  #gk-update-pill{inset-inline:auto;inset-inline-end:18px;bottom:18px;max-width:380px}
+}
