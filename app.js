@@ -1204,7 +1204,7 @@ const IMAGES = {
           const wa = waLink(listingWaPhone(l), `مرحباً، وصلت لكم عبر مساعد جارك الذكي بخصوص: ${l.name}`);
           return `
           <div class="ai-match-card bg-white border border-zinc-200 rounded-xl p-2.5 flex items-center gap-2.5 cursor-pointer hover:border-amber-400 transition shadow-sm" data-id="${esc(l.id)}">
-            <img src="${esc(safeUrl(l.image))}" alt="${esc(l.name)}" loading="lazy" decoding="async" class="w-12 h-12 rounded-lg object-cover shrink-0">
+            <img src="${esc(listingPhoto(l))}" alt="${esc(l.name)}" loading="lazy" decoding="async" class="w-12 h-12 rounded-lg object-cover shrink-0">
             <div class="min-w-0 flex-1">
               <p class="font-black text-xs text-zinc-950 truncate">${esc(l.name.replace(" (تجريبي)", ""))}</p>
               <p class="text-xs font-bold text-zinc-500 truncate">${esc(l.village)} • ${esc(l.hours)}</p>
@@ -1744,6 +1744,25 @@ const IMAGES = {
       const src = safeUrl(l.image, "");
       return src && !STOCK_IMAGE_RE.test(src) ? src : "";
     }
+    // شرائح الفئات: تُستخدم بدل الصور العامة (stock) اللي مش صورة النشاط نفسه
+    const CAT_TILES = [
+      [/مكتب|قرطاس|طباع/, "images/cat/books.jpg"],
+      [/صيدل|عياد|طبي|مستشف|دكتور/, "images/cat/pharmacy.jpg"],
+      [/مطاعم|مأكول|كشري|مشوي|بحري/, "images/cat/food.jpg"],
+      [/سوبر|تموين|بقال/, "images/cat/market.jpg"],
+      [/حرف|صيانة|ورش/, "images/cat/crafts.jpg"],
+      [/مخبوز|حلويات|كافيه/, "images/cat/bakery.jpg"],
+      [/ملابس|أزياء/, "images/cat/clothes.jpg"],
+      [/حكوم|رسمي|بريد|مدرس|وحدة/, "images/cat/gov.jpg"],
+      [/ألبان|البان|زراع|أعلاف|بذور/, "images/cat/dairy.jpg"]
+    ];
+    function catTile(category) {
+      const hit = CAT_TILES.find(([re]) => re.test(category || ""));
+      return hit ? hit[1] : "images/cat/other.jpg";
+    }
+    function listingPhoto(l) {
+      return shopPhoto(l) || catTile(l && l.category);
+    }
 
     const PAGE_SIZE = 12;
     let dirLimit = PAGE_SIZE, dirFilterKey = "";
@@ -1790,7 +1809,7 @@ const IMAGES = {
       document.getElementById("deals-row").innerHTML = deals.map(l => `
         <div class="deal-card shrink-0 w-72 sm:w-80 bg-white rounded-2xl p-3 border border-orange-200/90 shadow-sm cursor-pointer card-lift flex gap-3 items-center" data-id="${esc(l.id)}">
           <div class="w-16 h-16 rounded-xl overflow-hidden shrink-0 card-img-zoom">
-            <img src="${esc(safeUrl(l.image))}" alt="${esc(l.name)}" loading="lazy" decoding="async" class="w-full h-full object-cover">
+            <img src="${esc(listingPhoto(l))}" alt="${esc(l.name)}" loading="lazy" decoding="async" class="w-full h-full object-cover">
           </div>
           <div class="min-w-0 flex-1 space-y-0.5">
             <div class="flex items-center gap-1.5">
@@ -2026,10 +2045,14 @@ const IMAGES = {
     }
 
     function buildShareMessage(l) {
-      const baseUrl = (window.location.origin && window.location.origin !== "null")
+      const rawBase = (window.location.origin && window.location.origin !== "null")
         ? window.location.origin + window.location.pathname
         : "https://rawad-store.github.io/garak/";
-      const pageUrl = `${baseUrl}?id=${encodeURIComponent(l.id || "")}`;
+      const baseUrl = rawBase.replace(/index\.html?$/i, "").replace(/\/?$/, "/");
+      const hasSharePage = Array.isArray(window.GARAK_SHARE_PAGES) && window.GARAK_SHARE_PAGES.indexOf(l.id) !== -1;
+      const pageUrl = hasSharePage
+        ? `${baseUrl}places/${encodeURIComponent(l.id || "")}.html`
+        : `${baseUrl}?id=${encodeURIComponent(l.id || "")}`;
       const brand = state.settings.brandName || "جارك";
       if (window.GKShare && window.GKShare.listing) return window.GKShare.listing(l, { url: pageUrl, brand });
       const vill = (l.village || "").trim();
@@ -2038,21 +2061,21 @@ const IMAGES = {
       const locLine = [vill, addr].filter(Boolean).join(" — ");
       const items = (l.items || []).filter(it => it && it.name).slice(0, 4);
       const lines = [
-        `🎉 *${l.name || "نشاط"}* بقى على *${brand}*`,
+        `🎉 ${l.name || "نشاط"} بقى على ${brand}`,
         "دليل أبوحماد وقراها — الأنشطة والتليفونات والعروض في مكان واحد",
         "━━━━━━━━━━━━━━━",
-        `🏪 *${l.name || "نشاط"}*${l.category ? ` — ${l.category}` : ""}`
+        `🏪 ${l.name || "نشاط"}${l.category ? ` — ${l.category}` : ""}`
       ];
       if (locLine) lines.push(`📍 ${locLine}`);
       if (l.hours) lines.push(`⏰ المواعيد: ${l.hours}`);
-      if (l.offer) lines.push(`🔥 *عرض حالي:* ${l.offer}`);
+      if (l.offer) lines.push(`🔥 عرض حالي: ${l.offer}`);
       if (items.length) {
         lines.push("\u200B", "أبرز اللي تقدّمه:");
         items.forEach(it => lines.push(`• ${it.name}${it.price ? ` — ${it.price}` : ""}`));
       }
       lines.push("━━━━━━━━━━━━━━━");
       if (l.phone) lines.push(`📞 ${l.phone}`);
-      lines.push(l.phone ? "💬 كلّمهم واتساب — *بدون عمولة*" : `💬 شوف التفاصيل وكلّمهم من *${brand}*`);
+      lines.push(l.phone ? "💬 كلّمهم واتساب — بدون عمولة" : `💬 شوف التفاصيل وكلّمهم من ${brand}`);
       lines.push(`🔗 ${pageUrl}`);
       return lines.join("\n");
     }
@@ -2397,7 +2420,7 @@ const IMAGES = {
       document.getElementById("prov-kpi-ctr").textContent = l.views ? `${Math.round((l.clicks / l.views) * 100)}%` : "0%";
       document.getElementById("prov-kpi-items").textContent = l.items.length;
       document.getElementById("prov-deal-input").value = l.offer || "";
-      document.getElementById("prov-cover-preview").src = safeUrl(l.image);
+      document.getElementById("prov-cover-preview").src = listingPhoto(l);
       document.getElementById("edit-biz-phone").value = l.phone || "";
       document.getElementById("edit-biz-hours").value = l.hours || "";
       document.getElementById("edit-biz-address").value = l.address || "";
