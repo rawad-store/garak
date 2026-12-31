@@ -1,0 +1,32 @@
+name: garak-daily-digest
+
+# ملخص جارك اليومي: إشعار واحد بعد ٨ مساءً (توقيت القاهرة) للمشرف.
+# 18:00 UTC = 20:00 القاهرة في الشتاء، و21:00 في الصيف — الاتنين بعد ٨ مساءً.
+
+on:
+  schedule:
+    - cron: "0 18 * * *"
+  workflow_dispatch: {}   # تقدر تشغّله بإيدك من تاب Actions للتجربة
+
+jobs:
+  send-digest:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Call send-admin-push (digest mode)
+        env:
+          FN_URL: ${{ secrets.GARAK_FN_URL }}
+          FN_SECRET: ${{ secrets.GARAK_WEBHOOK_SECRET }}
+        run: |
+          if [ -z "$FN_URL" ] || [ -z "$FN_SECRET" ]; then
+            echo "::error::لازم تضيف GARAK_FN_URL و GARAK_WEBHOOK_SECRET في Settings → Secrets and variables → Actions"
+            exit 1
+          fi
+          code=$(curl -sS -o /tmp/digest.json -w "%{http_code}" -X POST "${FN_URL}?digest=1" \
+            -H "x-garak-webhook-secret: ${FN_SECRET}" \
+            -H "content-type: application/json" -d '{}')
+          echo "HTTP $code"
+          cat /tmp/digest.json || true
+          if [ "$code" != "200" ]; then
+            echo "::error::فشل إرسال الملخص (HTTP $code)"
+            exit 1
+          fi
