@@ -320,6 +320,7 @@ const IMAGES = {
     }
 
     let _pendingClaimsCount = 0;
+    let _pendingClaimRows = [];
     function getLiveAdminPending() {
       const isAdm = !!(typeof isAdmin === "function" ? isAdmin() : window.GARAK_CLOUD?.isAdmin);
       if (!isAdm) return { openOrd: 0, pendCour: 0, pendRev: 0, pendList: 0, pendClaims: 0, total: 0 };
@@ -584,11 +585,15 @@ const IMAGES = {
         const cloud = window.GARAK_CLOUD;
         if (!cloud?.enabled || !cloud?.isAdmin || !cloud?.listClaims) return;
         const res = await cloud.listClaims();
-        const n = (res?.ok && Array.isArray(res.rows)) ? res.rows.length : 0;
+        const rows = (res?.ok && Array.isArray(res.rows)) ? res.rows : [];
+        const n = rows.length;
         const grew = n > _pendingClaimsCount;
         _pendingClaimsCount = n;
+        _pendingClaimRows = rows;
         updateNotifBadges();
         if (typeof renderAdminClaims === "function") renderAdminClaims();
+        const _nm = document.getElementById("modal-notifications");
+        if (_nm && !_nm.classList.contains("hidden")) renderNotificationsModal();
         if (grew && typeof showToast === "function") showToast(`طلب ربط نشاط جديد (${n}) — راجعه في لوحة الإدارة`);
       } catch (e) {}
     }
@@ -809,16 +814,33 @@ const IMAGES = {
             <strong class="text-amber-950 inline-flex items-center gap-1">${admIco("zap", 13)}تنبيهات الإدارة الحية (${pend.total})</strong>
             ${canNotif && perm !== "granted" ? `<button type="button" id="btn-enable-sys-notif" class="px-2.5 py-1 rounded-lg bg-[#0F2342] text-[#F6B21B] font-black inline-flex items-center gap-1">${admIco("bell", 13)}تفعيل تنبيهات الهاتف</button>` : (perm === "granted" ? `<button type="button" id="btn-sync-webpush" class="text-emerald-700 font-black underline">✓ مفعّلة (تحديث الاشتراك)</button>` : "")}
           </div>
-          <div class="grid grid-cols-4 gap-1.5 text-center font-black">
+          <div style="display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;text-align:center;font-weight:900">
             <button type="button" data-notif-jump="listings" class="rounded-xl bg-white border border-amber-200 py-2 px-1 text-zinc-900">أنشطة<br><span class="text-sm text-emerald-700">${pend.pendList || 0}</span></button>
             <button type="button" data-notif-jump="orders" class="rounded-xl bg-white border border-amber-200 py-2 px-1 text-zinc-900">طلبات<br><span class="text-sm text-[#164A8A]">${pend.openOrd}</span></button>
             <button type="button" data-notif-jump="couriers" class="rounded-xl bg-white border border-amber-200 py-2 px-1 text-zinc-900">مندوبون<br><span class="text-sm text-amber-700">${pend.pendCour}</span></button>
             <button type="button" data-notif-jump="reviews" class="rounded-xl bg-white border border-amber-200 py-2 px-1 text-zinc-900">تقييمات<br><span class="text-sm text-red-600">${pend.pendRev}</span></button>
+            <button type="button" data-notif-jump="claims" class="rounded-xl bg-white border border-amber-200 py-2 px-1 text-zinc-900">ربط<br><span class="text-sm text-amber-600">${pend.pendClaims || 0}</span></button>
           </div>
         </div>` : "";
-      box.innerHTML = liveSummaryHtml + (list.length
+      // طلبات ربط الأنشطة كانت بتتحسب في العدّاد من غير ما يبقى لها سطر في القائمة،
+      // فكان الجرس بيقول «١» والقائمة فاضية. بقت تظهر ككارت باسم النشاط.
+      const claimCardsHtml = (isAdm && notifFilter === "all" && _pendingClaimRows.length)
+        ? _pendingClaimRows.map(r => {
+            const l = (state.listings || []).find(x => x.id === r.listing_id);
+            const nm = l ? l.name : "نشاط من الدليل";
+            return `<div role="button" tabindex="0" data-claim-jump="1" class="mb-2 flex items-center gap-2 rounded-xl bg-white border border-amber-300 px-3 py-2 cursor-pointer">
+              <span class="flex-none w-6 h-6 rounded-lg bg-amber-50 text-amber-700 inline-flex items-center justify-center">${admIco("link", 13)}</span>
+              <div class="min-w-0 flex-1 text-right">
+                <div class="text-xs font-black text-zinc-900">طلب ربط: ${esc(nm)}</div>
+                <div class="text-[10.5px] font-bold text-amber-700">بانتظار مراجعتك — اضغط لفتح طلبات الربط</div>
+              </div>
+              <span class="text-[11px] font-black text-zinc-400">‹</span>
+            </div>`;
+          }).join("")
+        : "";
+      box.innerHTML = liveSummaryHtml + claimCardsHtml + (list.length
         ? list.map(notifCardHtml).join("")
-        : `<div class="text-center py-8 text-xs text-zinc-400 font-bold">لا توجد إشعارات أخرى في هذا التصنيف حالياً.</div>`);
+        : (claimCardsHtml ? "" : `<div class="text-center py-8 text-xs text-zinc-400 font-bold">لا توجد إشعارات أخرى في هذا التصنيف حالياً.</div>`));
       const enBtn = box.querySelector("#btn-enable-sys-notif");
       if (enBtn) {
         enBtn.onclick = async () => {
@@ -837,8 +859,18 @@ const IMAGES = {
       }
       const syncBtn = box.querySelector("#btn-sync-webpush");
       if (syncBtn) syncBtn.onclick = async () => { const wp = await subscribeAdminWebPush({ force: true }); showToast(wp.ok ? "تم تحديث اشتراك إشعارات الجهاز ✓" : (wp.reason === "resubscribe_failed" ? "تعذّر تجديد اشتراك التنبيهات — أعد تحميل الصفحة وجرّب تاني" : (wp.reason === "no_vapid" ? "أضف vapidPublicKey في config.js أولاً" : "تعذّر تحديث الاشتراك"))); };
+      const goClaims = () => {
+        document.getElementById("modal-notifications")?.classList.add("hidden");
+        if (typeof switchMode === "function") switchMode("admin");
+        setTimeout(() => {
+          const host = document.getElementById("adm-claims");
+          if (host) { host.scrollIntoView({ behavior: "smooth", block: "center" }); }
+        }, 120);
+      };
+      box.querySelectorAll("[data-claim-jump]").forEach(el => { el.onclick = goClaims; });
       box.querySelectorAll("[data-notif-jump]").forEach(btn => {
         btn.onclick = () => {
+          if (btn.dataset.notifJump === "claims") { goClaims(); return; }
           document.getElementById("modal-notifications")?.classList.add("hidden");
           if (typeof switchMode === "function") switchMode("admin");
           document.querySelector(`[data-atab="${btn.dataset.notifJump}"]`)?.click();
@@ -4136,6 +4168,8 @@ const IMAGES = {
     document.getElementById("btn-open-notifs").addEventListener("click", () => {
       renderNotificationsModal();
       document.getElementById("modal-notifications").classList.remove("hidden");
+      // نحدّث طلبات الربط لحظة فتح المركز عشان متبقاش ناقصة لو المركز اتفتح قبل التحديث الدوري
+      if (typeof window.garakRefreshPendingClaims === "function") window.garakRefreshPendingClaims();
       if (window.lucide) lucide.createIcons();
     });
     document.getElementById("btn-close-notifs").addEventListener("click", () => document.getElementById("modal-notifications").classList.add("hidden"));
