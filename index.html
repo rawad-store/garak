@@ -42,16 +42,16 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="preconnect" href="https://qadpatuwiddjufhpiiog.supabase.co" crossorigin>
   <link rel="dns-prefetch" href="https://qadpatuwiddjufhpiiog.supabase.co">
-  <link href="https://fonts.googleapis.com/css2?family=Alexandria:wght@600;700;800;900&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="app.css">
-<link rel="stylesheet" href="vendor/tailwind.css">
-<link rel="stylesheet" href="motion.css">
-<link rel="stylesheet" href="theme.css">
-<link rel="stylesheet" href="enhance-v106.css">
-<link rel="stylesheet" href="mobile-v112.css">
-<link rel="stylesheet" href="store.css">
-<link rel="stylesheet" href="styles-v3.css">
-<link rel="stylesheet" href="styles-v32.css">
+  <!-- الخطوط مش بتحجز عرض الصفحة: النص يظهر بخط النظام فورًا وبعدين يتبدّل -->
+  <link href="https://fonts.googleapis.com/css2?family=Alexandria:wght@600;700;800;900&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all';this.onload=null">
+  <noscript><link href="https://fonts.googleapis.com/css2?family=Alexandria:wght@600;700;800;900&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet"></noscript>
+  <!-- ملف ستايل واحد (نفس الـ٩ ملفات بنفس الترتيب): طلب واحد بدل ٩ = فتح أسرع -->
+  <!-- بنجهّز أكبر ملفين من الأول (تحميل بالتوازي من غير ما نغيّر ترتيب التشغيل) -->
+  <link rel="preload" as="script" href="./app.js">
+  <link rel="preload" as="script" href="./cloud.js">
+  <link rel="preload" as="script" href="./data/owner-listings.js">
+  <link rel="stylesheet" href="app-bundle.css" media="print" onload="this.media='all';this.onload=null;window.__gkCSS=1">
+  <noscript><link rel="stylesheet" href="app-bundle.css"></noscript>
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
@@ -160,8 +160,31 @@
   #owner-success-card > div { animation: gkPop .22s ease-out; }
   @keyframes gkPop { from { transform: scale(.94); opacity:0 } to { transform: scale(1); opacity:1 } }
 </style>
+  <!-- شاشة البداية: بترسم من أول بايت، والتطبيق بيشيلها أول ما الكروت تجهز -->
+  <style>
+    #gk-boot{position:fixed;inset:0;z-index:99990;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:#0F2342;font-family:system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif;transition:opacity .38s ease,visibility .38s ease}
+    #gk-boot img{width:76px;height:76px;border-radius:22px;box-shadow:0 10px 26px rgba(0,0,0,.35);display:block}
+    #gk-boot .gk-boot-name{color:#FFD100;font-weight:900;font-size:26px;letter-spacing:-.5px;line-height:1}
+    #gk-boot .gk-boot-sub{color:#CBD5E1;font-weight:700;font-size:12.5px}
+    #gk-boot .gk-boot-bar{width:150px;height:5px;border-radius:999px;background:rgba(255,255,255,.16);overflow:hidden;margin-top:4px}
+    #gk-boot .gk-boot-bar i{display:block;height:100%;width:42%;border-radius:999px;background:#FFD100;animation:gk-boot-slide 1.05s ease-in-out infinite}
+    @keyframes gk-boot-slide{0%{transform:translateX(-105%)}100%{transform:translateX(255%)}}
+    #gk-boot.gk-boot-out{opacity:0;visibility:hidden}
+    .gk-ver-chip{display:inline-flex;align-items:center;gap:3px;background:#F1F5F9;color:#0F2342;border:1px solid #CBD5E1;border-radius:7px;padding:1px 6px;font-size:10.5px;font-weight:900;line-height:1.5;cursor:pointer;font-family:inherit}
+    .gk-ver-chip:active{transform:scale(.96)}
+    .gk-ver-foot{margin-top:10px;display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap;font-size:11.5px;font-weight:800;color:#94A3B8}
+    .gk-ver-foot button{background:#164A8A;color:#FFD100;border:0;border-radius:8px;padding:4px 9px;font-size:11px;font-weight:900;font-family:inherit;cursor:pointer}
+  </style>
+  <script>window.GARAK_VER={n:216,date:"31/12/2026",note:"فتح أسرع + كل لمسة توديك لمكانها + حفظ المنتجات شغال"};</script>
 </head>
 <body class="min-h-screen flex flex-col">
+  <div id="gk-boot" aria-hidden="true">
+    <img src="icon-192.png" width="76" height="76" alt="">
+    <div class="gk-boot-name">جارك</div>
+    <div class="gk-boot-sub">دليل وخدمات أبوحماد وقراها</div>
+    <div class="gk-boot-bar"><i></i></div>
+  </div>
+  <script>document.addEventListener("DOMContentLoaded",function(){setTimeout(function(){var b=document.getElementById("gk-boot");if(b)b.classList.add("gk-boot-out");},7000);});</script>
 
   <!-- Top Glass Header (Safe left padding for mobile close button) -->
   <header class="sticky top-0 z-40 glass-header border-b border-zinc-200/80 shadow-[0_1px_12px_rgba(0,0,0,0.03)]">
@@ -1697,6 +1720,7 @@
       <div class="gk-foot-brand">
         <p class="gk-foot-title">جارك (Garak) — دليل وخدمات أبوحماد وكل قراها</p>
         <p class="gk-foot-sub">دليل وتوصيل محلي مباشر • 9 وحدات و34 قرية وفق بيانات محافظة الشرقية الرسمية<br>بإشراف مكتبة الرواد — الصوة</p>
+        <div class="gk-ver-foot"><span>الإصدار <b id="gk-ver-foot-n" dir="ltr">216</b> · آخر تحديث <span id="gk-ver-foot-d" dir="ltr">31/12/2026</span></span><button type="button" id="gk-ver-foot-btn">تحديث الآن</button></div>
       </div>
     </div>
   </footer>
@@ -1717,7 +1741,6 @@
     </div>
   </div>
 
-    <script async src="vendor/lucide.js" onload="try{lucide.createIcons()}catch(e){}"></script>
   <script src="./assistant.js"></script>
   <script src="./share-format.js"></script>
   <script src="./app.js"></script>

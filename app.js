@@ -2854,6 +2854,7 @@ const IMAGES = {
     }
 
     function renderProvider() {
+      setTimeout(() => { try { gkSaveBanner(); } catch (e) {} }, 0);
       const gate = document.getElementById("prov-auth-gate");
       const ws = document.getElementById("prov-authed-workspace");
       if (!ownerSession && window.GARAK_CLOUD?.isAdmin) {
@@ -3913,6 +3914,80 @@ const IMAGES = {
       document.getElementById("prov-panel-manage").classList.add("hidden");
     });
     document.getElementById("prov-listing-select").addEventListener("change", e => { selectedProvId = e.target.value; provPicked = true; renderProvider(); });
+
+    // الخطوات التلاتة («سجّل حسابك / اربط صفحتك / أضف منتجاتك») بقت قابلة للضغط:
+    // الخطوة ٣ تفتح إضافة منتج على طول، و٢ توديه لاختيار النشاط، و١ تفتح الدخول.
+    function provStepAddProduct() {
+      const cloud = window.GARAK_CLOUD;
+      if (!cloud || !cloud.enabled || !cloud.user) {
+        if (cloud && typeof cloud.openOwnerAuth === "function") cloud.openOwnerAuth({ listingId: selectedProvId || "", linked: true });
+        else showToast("سجّل الدخول الأول عشان تضيف منتجاتك");
+        return;
+      }
+      const l = (state.listings || []).find(x => x.id === selectedProvId) || null;
+      if (!l) {
+        showToast("اختار نشاطك الأول من القائمة");
+        const sel = document.getElementById("prov-listing-select");
+        if (sel) { sel.scrollIntoView({ behavior: "smooth", block: "center" }); try { sel.focus({ preventScroll: true }); } catch (e) {} }
+        return;
+      }
+      try { switchMode("provider"); } catch (e) {}
+      const man = document.getElementById("prov-tab-manage");
+      if (man) { try { man.click(); } catch (e) {} }
+      setTimeout(() => {
+        const form = document.getElementById("form-add-item");
+        if (!form) return;
+        form.scrollIntoView({ behavior: "smooth", block: "center" });
+        const nm = document.getElementById("item-name");
+        if (nm) { try { nm.focus({ preventScroll: true }); } catch (e) {} }
+        const card = form.closest("div");
+        if (card) {
+          const old = card.style.boxShadow;
+          card.style.boxShadow = "0 0 0 3px #F6B21B";
+          setTimeout(() => { card.style.boxShadow = old; }, 1600);
+        }
+        showToast("اكتب اسم المنتج وسعره واضغط «إضافة لصفحتي»");
+      }, 520);
+    }
+    function wireProvSteps() {
+      document.querySelectorAll(".prov-step").forEach(el => {
+        el.style.cursor = "pointer";
+        el.setAttribute("role", "button");
+        el.setAttribute("tabindex", "0");
+        el.setAttribute("title", "اضغط للانتقال للخطوة");
+      });
+    }
+    wireProvSteps();
+    document.addEventListener("click", (ev) => {
+      const el = ev.target && ev.target.closest ? ev.target.closest(".prov-step") : null;
+      if (!el) return;
+      const n = Number(el.getAttribute("data-step") || 0);
+      if (n === 3) { ev.preventDefault(); provStepAddProduct(); return; }
+      if (n === 2) {
+        ev.preventDefault();
+        const cloud = window.GARAK_CLOUD;
+        if (!cloud || !cloud.enabled || !cloud.user) {
+          if (cloud && typeof cloud.openOwnerAuth === "function") cloud.openOwnerAuth({ listingId: selectedProvId || "", linked: true });
+          return;
+        }
+        const sel = document.getElementById("prov-listing-select");
+        if (sel) { sel.scrollIntoView({ behavior: "smooth", block: "center" }); showToast("اختار النشاط اللي عايز تديره من القائمة"); }
+        else showToast("افتح صفحة نشاطك من الدليل واضغط «أنا صاحب الصفحة»");
+        return;
+      }
+      if (n === 1) {
+        const cloud = window.GARAK_CLOUD;
+        if (!cloud || !cloud.user) {
+          ev.preventDefault();
+          if (cloud && typeof cloud.openOwnerAuth === "function") cloud.openOwnerAuth({ listingId: selectedProvId || "", linked: true });
+        } else showToast("حسابك جاهز ✓");
+      }
+    }, true);
+    document.addEventListener("keydown", (ev) => {
+      if (ev.key !== "Enter" && ev.key !== " ") return;
+      const el = document.activeElement;
+      if (el && el.classList && el.classList.contains("prov-step")) { ev.preventDefault(); el.click(); }
+    }, true);
 
     function updateItemPhotoPreview(dataUrl) {
       const wrap = document.getElementById("item-photo-preview-wrap");
@@ -5909,10 +5984,36 @@ try { initRegHoursEditor(); buildHoursEditor("edit-hours-days", "edit-biz-24h", 
     try {
       const params = new URLSearchParams(location.search || "");
       const go = String(params.get("go") || "").toLowerCase();
+      // إشعار «تم اعتماد نشاطك» و«الفصل» بيجوا بمعرّف النشاط مباشرة: نفتح صفحته
+      const _idTarget = String(params.get("id") || "").trim();
+      if (!go && _idTarget) {
+        const openIt = (n) => {
+          if (typeof window.openDetail === "function") {
+            try { window.openDetail(_idTarget); } catch (e) {}
+            try { history.replaceState(null, "", location.pathname + location.hash); } catch (e) {}
+            return;
+          }
+          if (n > 0) setTimeout(() => openIt(n - 1), 400);
+        };
+        setTimeout(() => openIt(20), 900);
+        return;
+      }
       if (!go) return;
-      const map = { delivery: "delivery", orders: "admin", admin: "admin", analytics: "admin", requests: "requests", provider: "provider", directory: "directory", home: "directory" };
+      const map = {
+        delivery: "delivery", orders: "admin", admin: "admin", analytics: "admin",
+        claims: "admin", reviews: "admin", couriers: "admin", listings: "admin",
+        requests: "requests", provider: "provider", directory: "directory", home: "directory"
+      };
       const mode = map[go] || "";
-      const wantAdmin = (go === "orders" || go === "admin" || go === "analytics");
+      // الوجهة جوه لوحة الإدارة لكل نوع إشعار: التاب + العنصر اللي نتمرر له
+      const ADMIN_LAND = {
+        orders: { tab: "orders", panel: "panel-orders" },
+        reviews: { tab: "reviews", panel: "panel-reviews" },
+        couriers: { tab: "couriers", panel: "panel-couriers" },
+        listings: { tab: "listings", panel: "tbl-listings" },
+        claims: { tab: "", panel: "adm-claims" }
+      };
+      const wantAdmin = (go === "orders" || go === "admin" || go === "analytics" || go === "claims" || go === "reviews" || go === "couriers" || go === "listings");
       const visible = (id) => { const e = document.getElementById(id); return !!e && getComputedStyle(e).display !== "none"; };
       const openAnalyticsTab = (tries) => {
         const tab = document.querySelector('.adm-tab-btn[data-atab="analytics"]');
@@ -5924,12 +6025,24 @@ try { initRegHoursEditor(); buildHoursEditor("edit-hours-days", "edit-biz-24h", 
         if (tries > 0) setTimeout(() => openAnalyticsTab(tries - 1), 300);
       };
       const finish = () => {
+        const land = ADMIN_LAND[go] || null;
+        if (land && land.tab) {
+          activeAdminTab = land.tab;
+          try { renderAdminContent(); } catch (e) {}
+          const tabBtn = document.querySelector('.adm-tab-btn[data-atab="' + land.tab + '"]');
+          if (tabBtn) { try { tabBtn.click(); } catch (e) {} }
+        }
         if (go === "orders" || go === "analytics") {
           activeAdminTab = (go === "analytics") ? "analytics" : "orders";
           try { renderAdminContent(); } catch (e) {}
         }
         if (go === "analytics") openAnalyticsTab(16);
-        else if (go === "orders") setTimeout(() => { const p = document.getElementById("panel-orders"); if (p) p.scrollIntoView({ behavior: "smooth", block: "start" }); }, 700);
+        else if (go === "claims") {
+          try { if (typeof renderAdminClaims === "function") renderAdminClaims(); } catch (e) {}
+          setTimeout(() => { const h = document.getElementById("adm-claims"); if (h) h.scrollIntoView({ behavior: "smooth", block: "center" }); }, 800);
+        } else if (land) {
+          setTimeout(() => { const p = document.getElementById(land.panel); if (p) p.scrollIntoView({ behavior: "smooth", block: "start" }); }, 700);
+        }
         try { history.replaceState(null, "", location.pathname + location.hash); } catch (e) {}
       };
       let attempt = 0;
@@ -5952,3 +6065,140 @@ try { initRegHoursEditor(); buildHoursEditor("edit-hours-days", "edit-biz-24h", 
 
   window.GARAK_SET_VILLAGE = applyVillage;
 })();
+
+/* ===== gk-ux-v215: شاشة البداية + تحميل الأيقونات بعد أول رسم + رقم الإصدار ===== */
+(function () {
+  "use strict";
+  var V = window.GARAK_VER || { n: 0, date: "", note: "" };
+
+  // (1) شاشة البداية: تتشال أول ما أول كارت يظهر، أو بعد ٧ ثواني كحد أقصى
+  var boot = document.getElementById("gk-boot");
+  function killBoot() {
+    if (!boot) return;
+    var b = boot; boot = null;
+    b.classList.add("gk-boot-out");
+    setTimeout(function () { if (b && b.parentNode) b.parentNode.removeChild(b); }, 430);
+  }
+  if (boot) {
+    var tries = 0;
+    var iv = setInterval(function () {
+      tries++;
+      var anyCard = document.querySelectorAll(".gk-shop-card, .gk-item-card, #grid > *, [data-id]").length > 0;
+      // مش بنشيل الشاشة قبل ما الستايل يوصل، عشان مفيش لقطة صفحة بدون تنسيق
+      var styled = (window.__gkCSS === 1) || (tries > 26);
+      if (anyCard && styled) { clearInterval(iv); killBoot(); }
+      else if (tries > 41) { clearInterval(iv); killBoot(); }
+    }, 120);
+  }
+
+  // (2) أيقونات lucide: بتتحمّل بعد ما الصفحة ترسم، فمش بتزاحم تحميل التطبيق
+  function loadLucide() {
+    if (window.lucide) { try { window.lucide.createIcons(); } catch (e) {} return; }
+    if (document.querySelector('script[data-gk-lucide]')) return;
+    var s = document.createElement("script");
+    s.src = "vendor/lucide.js";
+    s.async = true;
+    s.setAttribute("data-gk-lucide", "1");
+    s.onload = function () { try { window.lucide.createIcons(); } catch (e) {} };
+    document.body.appendChild(s);
+  }
+  if (window.requestIdleCallback) { try { requestIdleCallback(loadLucide, { timeout: 2200 }); } catch (e) { setTimeout(loadLucide, 1200); } }
+  else setTimeout(loadLucide, 1200);
+
+  // (3) رقم الإصدار: شيب في الهيدر + سطر في الفوتر + شيت فيه زر تحديث حقيقي
+  function verText() { return "الإصدار " + V.n; }
+  function buildChip() {
+    if (document.getElementById("gk-ver-chip")) return;
+    var brand = document.getElementById("site-brand-name");
+    if (!brand || !brand.parentNode) return;
+    var b = document.createElement("button");
+    b.type = "button";
+    b.id = "gk-ver-chip";
+    b.className = "gk-ver-chip";
+    b.setAttribute("dir", "ltr");
+    b.textContent = "v" + V.n;
+    b.title = verText() + " — اضغط للتفاصيل والتحديث";
+    b.setAttribute("aria-label", verText() + "، اضغط للتفاصيل والتحديث");
+    b.onclick = function (e) { e.stopPropagation(); openVerSheet(); };
+    brand.parentNode.appendChild(b);
+  }
+  function fillFoot() {
+    var n = document.getElementById("gk-ver-foot-n");
+    var d = document.getElementById("gk-ver-foot-d");
+    if (n) n.textContent = String(V.n);
+    if (d && V.date) d.textContent = V.date;
+    var btn = document.getElementById("gk-ver-foot-btn");
+    if (btn) btn.onclick = function () { openVerSheet(); };
+  }
+  function openVerSheet() {
+    var old = document.getElementById("gk-ver-sheet");
+    if (old) old.remove();
+    var wrap = document.createElement("div");
+    wrap.id = "gk-ver-sheet";
+    wrap.style.cssText = "position:fixed;inset:0;z-index:99999;background:rgba(15,35,66,.55);display:flex;align-items:center;justify-content:center;padding:18px";
+    var box = document.createElement("div");
+    box.style.cssText = "background:#fff;border-radius:18px;padding:18px;max-width:340px;width:100%;text-align:center;font-family:inherit;box-shadow:0 20px 50px rgba(0,0,0,.3)";
+    box.innerHTML =
+      '<div style="font-weight:900;font-size:15px;color:#0F2342">' + verText() + '</div>' +
+      '<div style="font-size:12px;color:#64748B;font-weight:800;margin-top:4px">آخر تحديث: <span dir="ltr">' + (V.date || "—") + '</span></div>' +
+      (V.note ? '<div style="font-size:12px;color:#0F2342;font-weight:800;margin-top:9px;background:#F1F5F9;border-radius:10px;padding:8px 10px;line-height:1.7">' + V.note + '</div>' : '') +
+      '<div style="font-size:11.5px;color:#64748B;font-weight:700;margin-top:9px;line-height:1.8">لو التطبيق مش بيوريك آخر تعديلات، اضغط «تحديث الآن».</div>' +
+      '<button type="button" id="gk-ver-go" style="margin-top:14px;width:100%;padding:12px;border-radius:12px;background:#164A8A;color:#FFD100;font-weight:900;font-size:14px;border:0;font-family:inherit">تحديث الآن</button>' +
+      '<button type="button" id="gk-ver-x" style="margin-top:8px;width:100%;padding:10px;border-radius:12px;background:#F1F5F9;color:#0F2342;font-weight:900;font-size:13px;border:0;font-family:inherit">إغلاق</button>';
+    wrap.appendChild(box);
+    document.body.appendChild(wrap);
+    wrap.onclick = function (e) { if (e.target === wrap) wrap.remove(); };
+    var x = document.getElementById("gk-ver-x");
+    if (x) x.onclick = function () { wrap.remove(); };
+    var go = document.getElementById("gk-ver-go");
+    if (go) go.onclick = async function () {
+      go.textContent = "بحدّث…";
+      go.disabled = true;
+      try { var ks = await caches.keys(); await Promise.all(ks.map(function (k) { return caches.delete(k); })); } catch (e) {}
+      try {
+        if (navigator.serviceWorker) {
+          var rs = await navigator.serviceWorker.getRegistrations();
+          await Promise.all(rs.map(function (r) { return r.unregister(); }));
+        }
+      } catch (e) {}
+      location.reload();
+    };
+  }
+  window.gkVersionSheet = openVerSheet;
+  function paintVer() { try { buildChip(); fillFoot(); } catch (e) {} }
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", paintVer);
+  else paintVer();
+  setTimeout(paintVer, 1500);
+})();
+
+/* ===== gk-save-banner: تعديل مش محفوظ على السيرفر مايظهرش كأنه منشور ===== */
+function gkSaveBanner() {
+  var host = document.getElementById("prov-panel-manage");
+  if (!host) return;
+  var old = document.getElementById("gk-save-banner");
+  var bad = [];
+  try { bad = (state.listings || []).filter(function (l) { return l && l._saveFailed; }); } catch (e) { bad = []; }
+  if (!bad.length) { if (old) old.parentNode && old.parentNode.removeChild(old); return; }
+  var names = bad.map(function (l) { return l.name || "نشاطك"; }).slice(0, 2).join("، ");
+  if (!old) {
+    old = document.createElement("div");
+    old.id = "gk-save-banner";
+    old.style.cssText = "background:#FEF2F2;border:1.5px solid #FCA5A5;border-radius:14px;padding:11px 12px;margin-bottom:12px;font-weight:800;color:#991B1B;font-size:12.5px;line-height:1.7";
+    host.insertBefore(old, host.firstChild);
+  }
+  old.innerHTML =
+    '<div style="display:flex;gap:7px;align-items:flex-start">' +
+      '<span style="font-size:15px;line-height:1">⚠️</span>' +
+      '<div style="flex:1">' +
+        '<div style="font-weight:900;margin-bottom:3px">التعديلات دي مش محفوظة على السيرفر</div>' +
+        '<div style="color:#B91C1C">' + names + ' — ظاهرة على جهازك بس، ومش ظاهرة لباقي الناس.</div>' +
+        '<button type="button" id="gk-save-retry" style="margin-top:8px;background:#991B1B;color:#fff;border:0;border-radius:9px;padding:7px 12px;font-weight:900;font-size:12px;font-family:inherit">حاول تاني</button>' +
+      '</div>' +
+    '</div>';
+  var btn = document.getElementById("gk-save-retry");
+  if (btn) btn.onclick = function () {
+    btn.textContent = "بحاول…"; btn.disabled = true;
+    try { window.GARAK_CLOUD && window.GARAK_CLOUD.retrySave && window.GARAK_CLOUD.retrySave(); } catch (e) {}
+    setTimeout(function () { try { renderProvider(); } catch (e) {} }, 2200);
+  };
+}

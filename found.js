@@ -227,7 +227,13 @@
     const filtered = arr.filter(x => !(x.id === id || (x.item === nextItem.item && x.shop === nextItem.shop)));
     filtered.unshift(nextItem);
     saveSightings(filtered);
-    if (!localOnly) pushFoundToCloud(nextItem).then(ok => { if (ok) markShared(nextItem); });
+    if (!localOnly) pushFoundToCloud(nextItem).then(ok => {
+      if (ok) { markShared(nextItem); return; }
+      // الكارت اتعمل محلي بس: لازم نقول للمستخدم بدل ما يفتكر إنه اتنشر
+      try { if (typeof notify === "function") notify("الكارت اتعمل على جهازك بس — مش هيتشاف لباقي الناس. جرّب تنشره تاني لما النت يرجع."); } catch (_) {}
+    }).catch(() => {
+      try { if (typeof notify === "function") notify("الكارت اتعمل على جهازك بس — مش هيتشاف لباقي الناس."); } catch (_) {}
+    });
     return nextItem;
   }
 

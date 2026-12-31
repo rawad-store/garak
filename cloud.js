@@ -306,6 +306,12 @@
       }
     },
     get user() { return user; },
+    // إعادة محاولة حفظ التعديلات اللي فشلت (زرار «حاول تاني» في لوحة النشاط)
+    retrySave() {
+      try { failedSigs.clear(); } catch (e) {}
+      queue = queue.then(push);
+      return true;
+    },
     openOwnerAuth: showOwnerAuth,
     saveSettings: () => saveSharedSettings(),
     reloadSettings: () => loadSharedSettings(),
@@ -1100,13 +1106,30 @@
         const payload = { id: l.id, data: clean(l) };
         if (isInsert) payload.owner = l._owner || user.id;
         if (admin) payload.approved = l._approved !== false;
+        // مهم: upsert بيخلّي قاعدة البيانات تفحص سياسة «الإضافة» (with check owner = auth.uid())
+        // على الصف المقترح، والصف هنا جاي من غير owner — فالـ RLS بيرفضه
+        // حتى لو النشاط ملك صاحبه. عشان كده: إضافة = insert، وتعديل نشاط موجود = update مباشر.
         const op = isInsert
           ? db.from("listings").insert(payload)
-          : db.from("listings").upsert(payload);
+          : db.from("listings").update(payload).eq("id", l.id);
         const { data: saved, error } = await op.select("updated_at");
         if (error) throw error;
+        if (!isInsert && (!saved || !saved.length)) {
+          // مفيش صف اتعدّل: يا النشاط مش موجود، يا الحساب مش مالكه
+          if (!admin) throw new Error("42501 listing not updated (no rows)");
+          const { data: ins, error: insErr } = await db.from("listings")
+            .insert({ ...payload, owner: l._owner || user.id, approved: l._approved !== false })
+            .select("updated_at");
+          if (insErr) throw insErr;
+          if (ins?.[0]) l._updatedAt = ins[0].updated_at;
+        }
         if (saved?.[0]) l._updatedAt = saved[0].updated_at;
         l._pending = false;
+        if (l._saveFailed) {
+          l._saveFailed = false;
+          l._saveErrMsg = "";
+          try { if (typeof renderProvider === "function") renderProvider(); } catch (e) {}
+        }
         failedSigs.delete(l.id);
         l._cloud = true;
         if (isInsert) l._owner = payload.owner;
@@ -1118,6 +1141,11 @@
         if (!admin && isNewLocal) showToast("تم الإرسال بنجاح. يظهر المحل الجديد للجميع بعد موافقة الإدارة");
       } catch (e) {
         failedSigs.set(l.id, curSig);
+        // الحفظ فشل: التعديل يفضل محلي بس، فلازم يبان للمالك إنه مش منشور
+        l._saveFailed = true;
+        l._saveErrMsg = String((e && (e.message || e.error_description)) || "تعذّر الحفظ");
+        l._pending = true;
+        try { if (typeof renderProvider === "function") renderProvider(); } catch (er) {}
         console.error("push listing failed:", l.id, e);
         const msg = String((e && (e.message || e.error_description)) || "").toLowerCase();
         if (msg.includes("413") || msg.includes("maximum allowed size") || msg.includes("exceeded")) {
@@ -1171,7 +1199,7 @@
   renderDirectory(); populateDropdowns();
   try { window.dispatchEvent(new Event("garak:listings-ready")); } catch (e) {}
   if (typeof renderLiveTicker === "function") renderLiveTicker();
-  lucide.createIcons();
+  if (window.lucide) lucide.createIcons();
   queue = queue.then(push);
 
   // إعدادات الموقع المشتركة: تحميل أول مرة + متابعة أي تعديل من المشرف
