@@ -209,7 +209,12 @@
     if (!lastPrice || Date.now() - lastPrice > 2 * DAY) out.push({ level: "med", icon: "trending-up", title: "أسعار اليوم مش محدَّثة", body: "اكتب أسعار النهاردة عشان تظهر للناس في الشريط.", cta: "افتح الأسعار", target: { type: "prices" } });
     if (activeFlash === 0) out.push({ level: "low", icon: "zap", title: "مفيش عرض خاطف شغال", body: "عرض واحد شغال بيحرّك القسم كله في الرئيسية.", cta: "شوف قسم العروض", target: { type: "flash" } });
     if (hotNoClick) out.push({ level: "low", icon: "store", title: `«${hotNoClick.name}» عليه ${hotNoClick.views} مشاهدة و٠ ضغطة`, body: "الناس بتشوف ومش بتتواصل — راجع الصورة ورقم الواتساب.", cta: "افتح النشاط", target: { type: "listing", value: hotNoClick.id } });
-    if (avg7 >= 5 && visitsToday >= Math.ceil(avg7 * 2)) out.push({ level: "low", icon: "sparkles", title: "زيارات النهاردة ضعف المعدل", body: `${visitsToday} زيارة مقابل متوسط ${Math.round(avg7)} في اليوم.`, cta: "", target: null });
+    // المقارنة بمعدل الأيام السابقة: لازم يكون فيه ٣ أيام فيها زيارات على الأقل، وإلا مفيش «معدل» أصلًا
+    const prevDays = daysBack(7).slice(0, 6);
+    const prevVisits = prevDays.reduce((n, day) => n + totalOf(d.events, "visit", day), 0);
+    const activePrevDays = prevDays.filter(day => totalOf(d.events, "visit", day) > 0).length;
+    const avgPrev = activePrevDays ? prevVisits / activePrevDays : 0;
+    if (activePrevDays >= 3 && avgPrev >= 5 && visitsToday >= Math.ceil(avgPrev * 2)) out.push({ level: "low", icon: "sparkles", title: "زيارات النهاردة ضعف المعدل", body: `${visitsToday} زيارة مقابل متوسط ${Math.round(avgPrev)} في اليوم على آخر ${activePrevDays} أيام.`, cta: "", target: null });
     if (!out.length) out.push({ level: "ok", icon: "check", title: "كله متظبط", body: "مفيش حاجة محتاجة تدخلك دلوقتي." });
     return out;
   }
@@ -233,9 +238,9 @@
 
   function kpi(label, value, sub, color) {
     return `<div style="flex:1 1 132px;min-width:0;background:#fff;border:1px solid #E4E4E7;border-radius:16px;padding:11px 12px;box-shadow:0 1px 2px rgba(0,0,0,.03)">
-      <div style="font-size:11px;font-weight:800;color:#64748B">${esc(label)}</div>
-      <div style="font-size:20px;font-weight:900;color:${color || "#0F2342"};line-height:1.25">${esc(value)}</div>
-      ${sub ? `<div style="font-size:10.5px;font-weight:700;color:#94A3B8">${esc(sub)}</div>` : ""}
+      <div style="font-size:11px;font-weight:800;color:#475569">${esc(label)}</div>
+      <div style="font-size:23px;font-weight:900;color:${color || "#0F2342"};line-height:1.2;letter-spacing:-.3px;font-variant-numeric:tabular-nums">${esc(value)}</div>
+      ${sub ? `<div style="font-size:10.5px;font-weight:700;color:#64748B">${esc(sub)}</div>` : ""}
     </div>`;
   }
   function bars(days, values, label) {
@@ -247,12 +252,17 @@
       </div>`).join("")}
     </div><div style="font-size:10.5px;font-weight:800;color:#64748B;text-align:center">${esc(label)}</div>`;
   }
-  function listBox(title, rows, emptyTxt) {
+  function listBox(title, rows, emptyTxt, labelOf) {
+    const label = (r) => {
+      let t = r.key;
+      try { if (typeof labelOf === "function") t = labelOf(r.key) || r.key; } catch (e) { t = r.key; }
+      return String(t);
+    };
     return `<div style="background:#fff;border:1px solid #E4E4E7;border-radius:16px;padding:12px">
       <div style="font-size:12px;font-weight:900;color:#0F2342;margin-bottom:7px">${esc(title)}</div>
-      ${rows.length ? rows.map((r, i) => `<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;padding:5px 0;border-top:${i ? "1px solid #F4F4F5" : "0"}">
-        <span style="font-size:11.5px;font-weight:700;color:#334155;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(r.key)}</span>
-        <span style="font-size:11.5px;font-weight:900;color:#0F2342;background:#FEF3C7;border-radius:999px;padding:1px 8px">${fmt(r.n)}</span>
+      ${rows.length ? rows.map((r, i) => `<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;padding:6px 0;border-top:${i ? "1px solid #F4F4F5" : "0"}">
+        <span title="${esc(label(r))}" style="font-size:12px;font-weight:800;color:#0F2342;line-height:1.35;overflow-wrap:anywhere">${esc(label(r))}</span>
+        <span style="flex:0 0 auto;font-size:11.5px;font-weight:900;color:#0F2342;background:#FEF3C7;border-radius:999px;padding:1px 9px">${fmt(r.n)}</span>
       </div>`).join("") : `<p style="font-size:11px;color:#94A3B8;font-weight:700;margin:4px 0">${esc(emptyTxt)}</p>`}
     </div>`;
   }
@@ -274,6 +284,10 @@
     const openReqs = (d.reqs || []).filter(r => r.status !== "closed").length;
     const manualPrices = (d.prices || []).filter(p => p.price != null && Number(p.price) > 0).length;
     const urgent = insights.filter(i => i.level === "high").length;
+    // خريطة معرّف النشاط → اسمه، عشان اللوحة تعرض أسماء المحلات مش أكواد
+    const listingNames = {};
+    (d.listings || []).forEach(l => { const dd = l.data || {}; listingNames[String(l.id)] = String(dd.name || "").trim() || String(l.id); });
+    const shopNameOf = (key) => listingNames[String(key)] || "نشاط محذوف";
 
     mount.innerHTML = `
       <div style="display:flex;flex-direction:column;gap:10px">
@@ -289,9 +303,9 @@
             <span style="font-size:10.5px;font-weight:900;background:${urgent ? "#DC2626" : "#047857"};padding:3px 9px;border-radius:999px">${urgent ? urgent + " يحتاج تدخلك" : "كله متظبط"}</span>
           </div>
           <div style="display:flex;gap:8px;margin-top:12px;flex-wrap:wrap">
-            ${kpi("زيارات النهاردة", fmt(visits[6]), visits[5] ? `أمس ${fmt(visits[5])} (${visits[6] >= visits[5] ? "▲" : "▼"} ${Math.abs(Math.round(((visits[6] - visits[5]) / Math.max(1, visits[5])) * 100))}%)` : "أول يوم مسجّل", "#FDE68A")}
-            ${kpi("بحث النهاردة", fmt(searches[6]), `${fmt(totalOf(d.events, "search_none", t))} بدون نتيجة`, "#FDE68A")}
-            ${kpi("طلبات توصيل النهاردة", fmt(todayOrders), `مفتوح ${orders.filter(o => ["new", "accepted", "on_the_way"].includes(o.status)).length}`, "#FDE68A")}
+            ${kpi("زيارات النهاردة", fmt(visits[6]), visits[5] ? `أمس ${fmt(visits[5])} (${visits[6] >= visits[5] ? "▲" : "▼"} ${Math.abs(Math.round(((visits[6] - visits[5]) / Math.max(1, visits[5])) * 100))}%)` : "أول يوم مسجّل")}
+            ${kpi("بحث النهاردة", fmt(searches[6]), `${fmt(totalOf(d.events, "search_none", t))} بدون نتيجة`)}
+            ${kpi("طلبات توصيل النهاردة", fmt(todayOrders), `مفتوح ${orders.filter(o => ["new", "accepted", "on_the_way"].includes(o.status)).length}`)}
           </div>
         </div>
 
@@ -320,7 +334,7 @@
         </div>
         <div style="display:flex;gap:8px;flex-wrap:wrap">
           ${listBox("أكتر القرى", topOf(d.events, "village", null, 5), "لسه مفيش فلترة قرى متسجلة")}
-          ${listBox("أكتر الأنشطة فتحًا", topOf(d.events, "shop_view", null, 5), "لسه مفيش فتح أنشطة متسجل")}
+          ${listBox("أكتر الأنشطة فتحًا", topOf(d.events, "shop_view", null, 5), "لسه مفيش فتح أنشطة متسجل", shopNameOf)}
         </div>
 
         <div style="background:#fff;border:1px solid #E4E4E7;border-radius:16px;padding:12px">

@@ -1281,6 +1281,8 @@ const IMAGES = {
       if (_hp) _hp.href = ownerHelpHref(l);
       claimBtn.onclick = null;
       claimBtn.dataset.claimWired = "";
+      claimBtn.dataset.lid = String(l.id || "");
+      claimBtn.dataset.linked = l.ownerClaimed ? "1" : "";
       claimBtn.classList.remove("is-pending");
       claimBtn.disabled = false;
       claimBtn.style.background = "#0F2342";
@@ -1288,17 +1290,23 @@ const IMAGES = {
       const cloud = window.GARAK_CLOUD;
       const signed = !!(cloud && cloud.enabled && cloud.user);
       if (l.ownerClaimed) {
-        const canEnter = !!(signed || ownerSession);
-        if (_st) _st.textContent = "✓ صفحة مرتبطة بحساب مالك";
+        const _uid = (cloud && cloud.user && cloud.user.id) ? cloud.user.id : "";
+        // «بتاعتي» = جلسة مالك مفتوحة، أو الحساب المربوط بالصفحة نفسه، أو مشرف
+        const isMine = !!(ownerSession || (signed && _uid && l._owner && l._owner === _uid) || (signed && cloud && cloud.isAdmin));
+        const canEnter = isMine;
+        if (_st) _st.textContent = canEnter ? "✓ صفحتك" : "✓ صفحة مرتبطة بحساب مالك";
+        if (_hp) _hp.textContent = "مش فاكر الإيميل؟ كلّمني على واتساب";
         if (_ln) _ln.textContent = canEnter
-          ? "صفحتك مربوطة بحسابك — عدّل بياناتها وأضف منتجاتك من لوحة نشاطي."
-          : "ادخل بحسابك اللي مربوط بيه الصفحة عشان تديرها.";
-        claimBtn.textContent = canEnter ? "ادخل لوحة نشاطي" : "سجّل الدخول لإدارة صفحتك";
+          ? "الصفحة دي تحت إدارتك — عدّل بياناتها وأضف منتجاتك من لوحة نشاطي."
+          : (signed
+            ? "إنت داخل بحساب مختلف. الصفحة دي تحت إدارة صاحبها — ادخل بالحساب المربوط بيها."
+            : "لو دي صفحتك، ادخل بالحساب اللي ربطتها بيه.");
+        claimBtn.textContent = canEnter ? "ادخل لوحة نشاطي" : (signed ? "ادخل بحساب المالك" : "أنا صاحب الصفحة — دخول");
         claimBtn.dataset.claimWired = "1";
         claimBtn.onclick = () => {
           closeDetailModal();
           if (!canEnter) {
-            if (cloud && typeof cloud.openOwnerAuth === "function") cloud.openOwnerAuth({ mode: "login", shopName: l.name, listingId: l.id });
+            if (cloud && typeof cloud.openOwnerAuth === "function") cloud.openOwnerAuth({ mode: "login", shopName: l.name, listingId: l.id, linked: true });
             else showToast("الدخول يحتاج اتصالاً بالإنترنت");
             return;
           }
@@ -1308,14 +1316,15 @@ const IMAGES = {
         };
         return;
       }
+      if (_hp) _hp.textContent = "مش عارف أسجل؟ كلّمني على واتساب";
       if (_st) _st.textContent = l.source
         ? ("المصدر: " + l.source + (l.phone ? "" : " (الهاتف بانتظار استكماله)"))
         : "بيانات قابلة للإدارة من المالك";
       if (_ln) _ln.textContent = signed
-        ? "خطوة واحدة وتبقى الصفحة دي تحت إدارتك."
-        : "تقدر تدير صفحتك بنفسك: المواعيد، العروض، والرد على الناس.";
+        ? "الصفحة دي مش مربوطة بحساب. ابعت طلب إدارتها وهنراجعه."
+        : "تقدر تدير الصفحة دي بنفسك: تعدّل بياناتها وتضيف منتجاتك وترد على الناس.";
       if (!signed) {
-        claimBtn.textContent = "ابدأ إدارة صفحتي";
+        claimBtn.textContent = "أنا صاحب النشاط — ابدأ";
         claimBtn.dataset.claimWired = "1";
         claimBtn.onclick = () => {
           closeDetailModal();
@@ -1326,7 +1335,7 @@ const IMAGES = {
       }
       let pendingClaim = false;
       try { pendingClaim = localStorage.getItem("garak_claim_after_login") === l.id; } catch (e) { pendingClaim = false; }
-      claimBtn.textContent = pendingClaim ? "اربط الصفحة بحسابي الآن" : "اربط الصفحة بحسابي";
+      claimBtn.textContent = pendingClaim ? "كمّل طلب إدارة الصفحة" : "ابعت طلب إدارة الصفحة";
       if (pendingClaim) { claimBtn.style.background = "#F6B21B"; claimBtn.style.color = "#0F2342"; }
       claimBtn.dataset.claimWired = "1";
       claimBtn.onclick = async () => {
@@ -1336,18 +1345,18 @@ const IMAGES = {
         if (!res || !res.ok) {
           showToast((res && res.error) || "تعذّر إرسال الطلب");
           claimBtn.disabled = false;
-          claimBtn.textContent = "اربط الصفحة بحسابي";
+          claimBtn.textContent = "ابعت طلب إدارة الصفحة";
           return;
         }
         try { localStorage.removeItem("garak_claim_after_login"); } catch (e) {}
-        claimBtn.textContent = "طلبك قيد المراجعة ⏳";
+        claimBtn.textContent = "طلبك وصلنا — بنراجعه ⏳";
         claimBtn.disabled = true;
         showToast("تم إرسال طلب الربط — بنراجعه ونبلغك ✓");
       };
       if (cloud.myClaimState) {
         cloud.myClaimState(l.id).then((st) => {
           if (!st || !st.ok) return;
-          if (st.state === "pending") { claimBtn.textContent = "طلبك قيد المراجعة ⏳"; claimBtn.disabled = true; }
+          if (st.state === "pending") { claimBtn.textContent = "طلبك وصلنا — بنراجعه ⏳"; claimBtn.disabled = true; }
           else if (st.state === "approved") { claimBtn.textContent = "تم اعتماد ربطك ✓"; claimBtn.disabled = true; }
         }).catch(() => {});
       }
@@ -1363,7 +1372,7 @@ const IMAGES = {
       const _lid = btn.getAttribute("data-lid") || "";
       const _l = (state.listings || []).find(x => x.id === _lid) || null;
       if (window.GARAK_CLOUD && typeof window.GARAK_CLOUD.openOwnerAuth === "function") {
-        window.GARAK_CLOUD.openOwnerAuth({ mode: "login", shopName: _l ? _l.name : "", listingId: _lid });
+        window.GARAK_CLOUD.openOwnerAuth({ mode: "login", shopName: _l ? _l.name : "", listingId: _lid, linked: btn.getAttribute("data-linked") === "1" });
         return;
       }
       const clForm = document.getElementById("cl-form");

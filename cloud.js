@@ -138,56 +138,42 @@
     var o = opts || {};
     var shopName = o.shopName || "";
     var listingId = o.listingId || "";
-    var st = { step: o.mode === "signup" ? "choice" : "choice", mode: "signup", mail: "", pass: "" };
+    // الصفحة المربوطة بحساب مالك: مفيش اختيار ومفيش «حساب جديد» — دخول بس بالحساب المربوط بيها.
+    // وغير المربوطة: نبدأ على طول بخانة الإيميل (أغلب اللي بيدخل صاحب نشاط جديد) وفيها لينك تبديل.
+    var linked = !!o.linked;
+    var st = { step: "mail", mode: linked ? "login" : "signup", mail: "", pass: "" };
     var wrap = _pwOverlay(
       '<div style="text-align:center;margin-bottom:10px">' +
         '<div style="width:44px;height:44px;border-radius:14px;background:#0F2342;color:#F6B21B;display:flex;align-items:center;justify-content:center;margin:0 auto 8px;font-size:13px;font-weight:900">جارك</div>' +
         '<h3 style="margin:0;font-size:17px;font-weight:900;color:#0F2342">إدارة صفحة نشاطك</h3>' +
-        '<div id="ow-dots" style="display:flex;gap:5px;justify-content:center;margin-top:8px"></div>' +
+        (shopName ? '<p style="margin:6px 0 0;font-size:12px;font-weight:800;color:#64748b">الصفحة: «' + _escH(shopName) + '»</p>' : '') +
         '<p id="ow-sub" style="margin:7px 0 0;font-size:12.5px;color:#475569;line-height:1.65"></p>' +
       '</div>' +
       '<div id="ow-pane"></div>' +
-      '<a href="' + _ownerHelpHref(shopName) + '" target="_blank" rel="noopener noreferrer" style="display:block;text-align:center;margin-top:12px;font-size:12.5px;font-weight:800;color:#0f766e;text-decoration:underline">مش عارف أسجل؟ كلّمني على واتساب</a>' +
+      '<a id="ow-help" href="' + _ownerHelpHref(shopName) + '" target="_blank" rel="noopener noreferrer" style="display:block;text-align:center;margin-top:12px;font-size:12.5px;font-weight:800;color:#0f766e;text-decoration:underline">مش عارف أسجل؟ كلّمني على واتساب</a>' +
       '<button id="ow-close" type="button" style="width:100%;min-height:36px;margin-top:2px;border:none;background:transparent;color:#94a3b8;font-size:12.5px;font-weight:800;cursor:pointer">إغلاق</button>'
     );
     var sub = wrap.querySelector("#ow-sub");
     var pane = wrap.querySelector("#ow-pane");
-    var dots = wrap.querySelector("#ow-dots");
     wrap.querySelector("#ow-close").onclick = _pwClose;
     var bigBtn = "width:100%;min-height:48px;border:none;border-radius:14px;background:#F6B21B;color:#0F2342;font-size:15px;font-weight:900;cursor:pointer";
     var altBtn = "width:100%;min-height:46px;margin-top:8px;border:1px solid #0F2342;border-radius:14px;background:#fff;color:#0F2342;font-size:14px;font-weight:900;cursor:pointer";
     var backBtn = "width:100%;min-height:36px;margin-top:4px;border:none;background:transparent;color:#94a3b8;font-size:12.5px;font-weight:800;cursor:pointer";
 
-    function paintDots(active) {
-      var labels = ["البداية", "الإيميل", "كلمة السر"];
-      dots.innerHTML = labels.map(function (_, i) {
-        var on = i === active, done = i < active;
-        return '<span title="' + labels[i] + '" style="width:' + (on ? "22px" : "8px") + ';height:8px;border-radius:999px;background:' +
-          (on ? "#0F2342" : (done ? "#10b981" : "#e2e8f0")) + ';transition:all .2s"></span>';
-      }).join("");
-    }
-
     function render() {
-      if (st.step === "choice") {
-        paintDots(0);
-        sub.textContent = shopName
-          ? "هنربط صفحة «" + shopName + "» بحسابك — خطوتين بس."
-          : "خطوتين بس، ومجاني بالكامل.";
-        pane.innerHTML =
-          '<button id="ow-new" type="button" style="' + bigBtn + '">أنا جديد — اعمل لي حساب</button>' +
-          '<button id="ow-have" type="button" style="' + altBtn + '">عندي حساب بالفعل</button>' +
-          '<p style="margin:10px 0 0;font-size:11.5px;color:#94a3b8;text-align:center;line-height:1.6">الحساب مجاني، وبيفيدك إنك تعدّل صفحتك في أي وقت.</p>';
-        pane.querySelector("#ow-new").onclick = function () { st.mode = "signup"; st.step = "mail"; render(); };
-        pane.querySelector("#ow-have").onclick = function () { st.mode = "login"; st.step = "mail"; render(); };
-        return;
-      }
+      var helpEl = wrap.querySelector("#ow-help");
+      if (helpEl) helpEl.textContent = st.step === "done"
+        ? "مش لاقي الرسالة؟ كلّمني على واتساب"
+        : (linked ? "مش فاكر الإيميل؟ كلّمني على واتساب" : "مش عارف أسجل؟ كلّمني على واتساب");
       if (st.step === "mail") {
-        paintDots(1);
-        sub.textContent = st.mode === "signup" ? "اكتب إيميلك — هو اللي هتستخدمه للدخول." : "اكتب الإيميل اللي سجلت بيه.";
+        sub.textContent = st.mode === "signup"
+          ? "اكتب إيميلك — وهنعمل لك حساب على طول."
+          : (linked ? "ادخل بالإيميل اللي ربطت بيه الصفحة." : "اكتب الإيميل اللي سجلت بيه.");
         pane.innerHTML =
           '<input id="ow-mail" type="email" inputmode="email" autocomplete="email" placeholder="الإيميل (مثال: name@gmail.com)" style="' + _pwInputStyle + '">' +
           '<button id="ow-next" type="button" style="' + bigBtn + '">التالي</button>' +
-          '<button id="ow-back" type="button" style="' + backBtn + '">رجوع</button>' +
+          (linked ? '' : '<button id="ow-switch" type="button" style="width:100%;min-height:38px;margin-top:6px;border:none;background:transparent;color:#164A8A;font-size:12.5px;font-weight:800;text-decoration:underline;cursor:pointer">' +
+            (st.mode === "signup" ? "عندي حساب بالفعل — ادخل" : "معنديش حساب — اعمل واحد") + '</button>') +
           '<p id="ow-msg" style="margin:2px 0 0;font-size:12px;color:#b91c1c;min-height:16px;text-align:center"></p>';
         var mail = pane.querySelector("#ow-mail");
         mail.value = st.mail || "";
@@ -199,12 +185,14 @@
         };
         pane.querySelector("#ow-next").onclick = next;
         mail.addEventListener("keydown", function (ev) { if (ev.key === "Enter") { ev.preventDefault(); next(); } });
-        pane.querySelector("#ow-back").onclick = function () { st.step = "choice"; render(); };
+        var _sw = pane.querySelector("#ow-switch");
+        if (_sw) _sw.onclick = function () { st.mode = st.mode === "signup" ? "login" : "signup"; st.pass = ""; render(); };
         return;
       }
       if (st.step === "pass") {
-        paintDots(2);
-        sub.textContent = st.mode === "signup" ? "اختار كلمة سر — ٦ أحرف أو أكتر." : "اكتب كلمة السر بتاعتك.";
+        sub.textContent = st.mode === "signup"
+          ? "اختار كلمة سر — ٦ أحرف أو أكتر."
+          : (linked ? "اكتب كلمة السر بتاعت الحساب المربوط بالصفحة." : "اكتب كلمة السر بتاعتك.");
         pane.innerHTML =
           '<input id="ow-pass" type="password" autocomplete="' + (st.mode === "signup" ? "new-password" : "current-password") + '" placeholder="كلمة السر" style="' + _pwInputStyle + '">' +
           '<button id="ow-go" type="button" style="' + bigBtn + '">' + (st.mode === "signup" ? "إنشاء الحساب" : "دخول") + '</button>' +
@@ -225,7 +213,7 @@
             if (st.mode === "login") {
               var r = await db.auth.signInWithPassword({ email: st.mail, password: pass.value });
               if (r.error || !r.data.session) { msg.textContent = "الإيميل أو كلمة السر مش مظبوطين — جرّب تاني"; go.disabled = false; go.textContent = "دخول"; return; }
-              if (listingId) { try { localStorage.setItem("garak_claim_after_login", String(listingId)); } catch (e) {} }
+              if (listingId && !linked) { try { localStorage.setItem("garak_claim_after_login", String(listingId)); } catch (e) {} }
               try { localStorage.setItem("garak_notif_ask_pending_v1", "login"); } catch (e) {}
               location.reload();
               return;
@@ -238,7 +226,13 @@
               go.disabled = false; go.textContent = "إنشاء الحساب";
               return;
             }
-            if (r2.data && r2.data.session) { location.reload(); return; }
+            if (r2.data && r2.data.session) {
+              // تأكيد الإيميل مقفول: الحساب جاهز والجلسة مفتوحة — نكمّل على طول من غير شاشة «افتح إيميلك»
+              if (listingId && !linked) { try { localStorage.setItem("garak_claim_after_login", String(listingId)); } catch (e) {} }
+              try { localStorage.setItem("garak_notif_ask_pending_v1", "signup"); } catch (e) {}
+              location.reload();
+              return;
+            }
             st.step = "done"; render();
           } catch (e) {
             msg.textContent = "في مشكلة في الاتصال — جرّب تاني"; go.disabled = false; go.textContent = st.mode === "signup" ? "إنشاء الحساب" : "دخول";
@@ -249,13 +243,13 @@
         return;
       }
       // done
-      paintDots(3);
       sub.textContent = "";
       pane.innerHTML =
         '<div style="text-align:center;padding:2px 0 8px">' +
-          '<div style="font-size:38px;line-height:1;margin-bottom:6px">✅</div>' +
-          '<p style="margin:0 0 4px;font-size:15.5px;font-weight:900;color:#065f46">تم إنشاء حسابك</p>' +
-          '<p style="margin:0 0 12px;font-size:13px;color:#334155;line-height:1.75">آخر خطوة: افتح إيميلك <b>' + _escH(st.mail) + '</b> (شوف كمان مجلد «الرسائل غير المرغوبة») واضغط رابط التأكيد، وبعدها ادخل من هنا.</p>' +
+          '<div style="width:34px;height:34px;border-radius:999px;background:#dcfce7;color:#059669;display:flex;align-items:center;justify-content:center;font-size:17px;font-weight:900;margin:0 auto 8px">✓</div>' +
+          '<p style="margin:0 0 6px;font-size:15.5px;font-weight:900;color:#065f46">تم إنشاء حسابك</p>' +
+          '<p style="margin:0 0 4px;font-size:13px;color:#334155;line-height:1.75">بعتنالك رسالة على <b>' + _escH(st.mail) + '</b>. افتحها واضغط رابط التأكيد، وبعدها اضغط «تم التأكيد — ادخل».</p>' +
+          '<p style="margin:0 0 12px;font-size:11.5px;color:#94a3b8;line-height:1.6">مش لاقيها؟ شوف مجلد «الرسائل غير المرغوبة».</p>' +
         '</div>' +
         '<button id="ow-resend" type="button" style="width:100%;min-height:44px;border:1px solid #0F2342;border-radius:13px;background:#fff;color:#0F2342;font-size:13.5px;font-weight:900;cursor:pointer;margin-bottom:8px">ابعت رابط التأكيد تاني</button>' +
         '<button id="ow-tologin" type="button" style="' + bigBtn + '">تم التأكيد — ادخل</button>' +
@@ -760,6 +754,7 @@
       <p style="margin:0 0 12px;font-size:13px;color:#475569;line-height:1.6">اكتب بريدك الإلكتروني، وهنبعتلك رابط تختار منه كلمة مرور جديدة.</p>
       <input id="pw-mail" type="email" inputmode="email" placeholder="البريد الإلكتروني" style="${_pwInputStyle}" value="${prefill ? String(prefill).replace(/"/g, "&quot;") : ""}">
       <button id="pw-send" type="button" style="${_pwBtnStyle}">ابعت رابط الاستعادة</button>
+      <a href="${_ownerHelpHref("")}" target="_blank" rel="noopener noreferrer" style="display:block;text-align:center;margin-top:10px;font-size:12px;font-weight:800;color:#0f766e;text-decoration:underline">الرسالة مجتش؟ كلّمني على واتساب</a>
       <button id="pw-cancel" type="button" style="width:100%;min-height:42px;margin-top:8px;border:none;background:transparent;color:#64748b;font-size:13px;font-weight:800;cursor:pointer">إلغاء</button>
       <p id="pw-msg" style="margin:8px 0 0;font-size:12px;color:#b91c1c;min-height:16px"></p>`);
     const msg = wrap.querySelector("#pw-msg");
@@ -779,7 +774,7 @@
           return;
         }
         _pwClose();
-        showToast("لو البريد ده مسجّل عندنا، هيوصلك رابط لاختيار كلمة مرور جديدة خلال دقايق ✓");
+        showToast("لو البريد ده مسجّل عندنا، هيوصلك رابط لاختيار كلمة مرور جديدة خلال دقايق ✓ — لو مجتش، كلّمنا على واتساب");
       } catch (e) {
         msg.textContent = "تعذّر الإرسال — جرّب تاني";
         btn.disabled = false; btn.textContent = "ابعت رابط الاستعادة";
