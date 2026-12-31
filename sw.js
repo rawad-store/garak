@@ -1,4 +1,4 @@
-const CACHE_NAME = "garak-pwa-v216";
+const CACHE_NAME = "garak-pwa-v218";
 const NETWORK_TIMEOUT_MS = 3000;
 const APP_SHELL = [
   "./",

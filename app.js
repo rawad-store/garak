@@ -6192,6 +6192,7 @@ function gkSaveBanner() {
       '<div style="flex:1">' +
         '<div style="font-weight:900;margin-bottom:3px">التعديلات دي مش محفوظة على السيرفر</div>' +
         '<div style="color:#B91C1C">' + names + ' — ظاهرة على جهازك بس، ومش ظاهرة لباقي الناس.</div>' +
+        (bad[0]._saveErrMsg ? '<div style="margin-top:5px;font-size:10.5px;color:#7F1D1D;font-weight:700;direction:ltr;text-align:left;word-break:break-word;background:#FEE2E2;border-radius:7px;padding:4px 6px">' + String(bad[0]._saveErrMsg).slice(0,180) + '</div>' : '') +
         '<button type="button" id="gk-save-retry" style="margin-top:8px;background:#991B1B;color:#fff;border:0;border-radius:9px;padding:7px 12px;font-weight:900;font-size:12px;font-family:inherit">حاول تاني</button>' +
       '</div>' +
     '</div>';
@@ -6202,3 +6203,33 @@ function gkSaveBanner() {
     setTimeout(function () { try { renderProvider(); } catch (e) {} }, 2200);
   };
 }
+
+/* ===== v218: صفحة النشاط بتجيب نسختها من السيرفر لو أحدث (مش نسخة قديمة محفوظة) ===== */
+(function () {
+  var orig = window.openDetail;
+  if (typeof orig !== "function" || orig.__gkFresh) return;
+  var wrapped = function (id) {
+    var r = orig.apply(this, arguments);
+    try {
+      var db = window.garakDb;
+      if (db && window.GARAK_CLOUD && window.GARAK_CLOUD.enabled) {
+        db.from("listings").select("data,updated_at").eq("id", id).maybeSingle().then(function (res) {
+          var row = res && res.data;
+          if (!row || !row.data) return;
+          var list = (state.listings || []);
+          var l = list.find(function (x) { return x.id === id; });
+          if (!l || l._pending || l._saveFailed) return;
+          var newer = !l._updatedAt || (row.updated_at && Date.parse(row.updated_at) > Date.parse(l._updatedAt));
+          if (!newer) return;
+          Object.assign(l, row.data);
+          l._updatedAt = row.updated_at;
+          try { renderDirectory(); } catch (e) {}
+          try { orig.call(window, id); } catch (e) {}
+        }).catch(function () {});
+      }
+    } catch (e) {}
+    return r;
+  };
+  wrapped.__gkFresh = 1;
+  window.openDetail = wrapped;
+})();

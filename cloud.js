@@ -1143,7 +1143,7 @@
         failedSigs.set(l.id, curSig);
         // الحفظ فشل: التعديل يفضل محلي بس، فلازم يبان للمالك إنه مش منشور
         l._saveFailed = true;
-        l._saveErrMsg = String((e && (e.message || e.error_description)) || "تعذّر الحفظ");
+        l._saveErrMsg = [String((e && (e.code || e.status)) || "").trim(), String((e && (e.message || e.error_description)) || "")].filter(Boolean).join(" · ") || "تعذّر الحفظ";
         l._pending = true;
         try { if (typeof renderProvider === "function") renderProvider(); } catch (er) {}
         console.error("push listing failed:", l.id, e);
