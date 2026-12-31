@@ -5372,24 +5372,51 @@ try { initRegHoursEditor(); buildHoursEditor("edit-hours-days", "edit-biz-24h", 
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", () => setTimeout(villageNudge, 2200));
   else setTimeout(villageNudge, 2200);
 
-  // v3.5.24: روابط الإشعارات (?go=…) كانت بتفتح الرئيسية ومش بتودّي على حاجة — بقت توجّه صح
+  // v3.5.25: روابط الإشعارات (?go=…) توجّه صح — بنحاول لحد ما الشاشة المطلوبة تظهر فعلاً
   function routeFromQuery() {
     try {
       const params = new URLSearchParams(location.search || "");
       const go = String(params.get("go") || "").toLowerCase();
       if (!go) return;
-      const map = { delivery: "delivery", orders: "admin", admin: "admin", requests: "requests", provider: "provider", directory: "directory", home: "directory" };
+      const map = { delivery: "delivery", orders: "admin", admin: "admin", analytics: "admin", requests: "requests", provider: "provider", directory: "directory", home: "directory" };
       const mode = map[go] || "";
-      if (mode) switchMode(mode);
-      if (go === "orders") {
-        activeAdminTab = "orders";
-        try { renderAdminContent(); } catch (e) {}
-        setTimeout(() => { const p = document.getElementById("panel-orders"); if (p) p.scrollIntoView({ behavior: "smooth", block: "start" }); }, 600);
-      }
-      try { history.replaceState(null, "", location.pathname + location.hash); } catch (e) {}
+      const wantAdmin = (go === "orders" || go === "admin" || go === "analytics");
+      const visible = (id) => { const e = document.getElementById(id); return !!e && getComputedStyle(e).display !== "none"; };
+      const openAnalyticsTab = (tries) => {
+        const tab = document.querySelector('.adm-tab-btn[data-atab="analytics"]');
+        if (tab) {
+          tab.click();
+          setTimeout(() => { const p = document.getElementById("panel-analytics"); if (p) p.scrollIntoView({ behavior: "smooth", block: "start" }); }, 800);
+          return;
+        }
+        if (tries > 0) setTimeout(() => openAnalyticsTab(tries - 1), 300);
+      };
+      const finish = () => {
+        if (go === "orders" || go === "analytics") {
+          activeAdminTab = (go === "analytics") ? "analytics" : "orders";
+          try { renderAdminContent(); } catch (e) {}
+        }
+        if (go === "analytics") openAnalyticsTab(16);
+        else if (go === "orders") setTimeout(() => { const p = document.getElementById("panel-orders"); if (p) p.scrollIntoView({ behavior: "smooth", block: "start" }); }, 700);
+        try { history.replaceState(null, "", location.pathname + location.hash); } catch (e) {}
+      };
+      let attempt = 0;
+      const step = () => {
+        attempt++;
+        if (mode) {
+          // بنضغط زرار الوضع نفسه (نفس مسار المستخدم) — أضمن من النداء الداخلي وقت التحميل
+          const btn = document.querySelector('[data-mode="' + mode + '"]');
+          if (btn) { try { btn.click(); } catch (e) {} }
+          else { try { switchMode(mode); } catch (e) {} }
+        }
+        const ready = wantAdmin ? visible("view-admin") : true;
+        if (!ready && attempt < 30) return setTimeout(step, 400);
+        finish();
+      };
+      step();
     } catch (e) {}
   }
-  setTimeout(routeFromQuery, 900);
+  setTimeout(routeFromQuery, 700);
 
   window.GARAK_SET_VILLAGE = applyVillage;
 })();
