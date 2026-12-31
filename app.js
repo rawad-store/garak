@@ -2677,7 +2677,7 @@ const IMAGES = {
       document.getElementById("prov-kpi-views").textContent = l.views;
       document.getElementById("prov-kpi-clicks").textContent = l.clicks;
       document.getElementById("prov-kpi-ctr").textContent = l.views ? `${Math.round((l.clicks / l.views) * 100)}%` : "0%";
-      document.getElementById("prov-kpi-items").textContent = l.items.length;
+      document.getElementById("prov-kpi-items").textContent = (Array.isArray(l.items) ? l.items.length : 0);
       document.getElementById("prov-deal-input").value = l.offer || "";
       document.getElementById("prov-cover-preview").src = listingPhoto(l);
       document.getElementById("edit-biz-phone").value = l.phone || "";
@@ -5371,6 +5371,25 @@ try { initRegHoursEditor(); buildHoursEditor("edit-hours-days", "edit-biz-24h", 
   });
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", () => setTimeout(villageNudge, 2200));
   else setTimeout(villageNudge, 2200);
+
+  // v3.5.24: روابط الإشعارات (?go=…) كانت بتفتح الرئيسية ومش بتودّي على حاجة — بقت توجّه صح
+  function routeFromQuery() {
+    try {
+      const params = new URLSearchParams(location.search || "");
+      const go = String(params.get("go") || "").toLowerCase();
+      if (!go) return;
+      const map = { delivery: "delivery", orders: "admin", admin: "admin", requests: "requests", provider: "provider", directory: "directory", home: "directory" };
+      const mode = map[go] || "";
+      if (mode) switchMode(mode);
+      if (go === "orders") {
+        activeAdminTab = "orders";
+        try { renderAdminContent(); } catch (e) {}
+        setTimeout(() => { const p = document.getElementById("panel-orders"); if (p) p.scrollIntoView({ behavior: "smooth", block: "start" }); }, 600);
+      }
+      try { history.replaceState(null, "", location.pathname + location.hash); } catch (e) {}
+    } catch (e) {}
+  }
+  setTimeout(routeFromQuery, 900);
 
   window.GARAK_SET_VILLAGE = applyVillage;
 })();
