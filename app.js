@@ -379,21 +379,71 @@ const IMAGES = {
       return output;
     }
 
-    async function subscribeUserWebPush() {
+    // مقارنة مفتاح VAPID المخزّن جوه الاشتراك بمفتاح config.js —
+    // لو المفتاح اتغير، الاشتراك القديم بيترفض بـ403 عند الإرسال ومش هينفع نعيد رفعه.
+    function _pushKeyMatches(sub, vapidKey) {
+      try {
+        const raw = sub && sub.options && sub.options.applicationServerKey;
+        if (!raw) return true; // المتصفح مش بيوضّح المفتاح: مش هنعتبره عدم تطابق
+        const bytes = new Uint8Array(raw);
+        let bin = "";
+        for (let i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
+        const cur = btoa(bin).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+        return cur === String(vapidKey || "").trim();
+      } catch (_) { return true; }
+    }
+
+    // opts.force = المستخدم ضغط زر تفعيل/تحديث بنفسه: نلغي الاشتراك القديم ونعمل واحد جديد دايمًا.
+    // opts.auto  = مسار الفتح التلقائي: لو صف الجهاز مش موجود في قاعدة البيانات (السيرفر شاله لأنه ميت) نجدّد.
+    // في المسار التلقائي بنشارك نفس العملية لو اتنادت مرتين في نفس اللحظة (مش هنعمل اشتراكين).
+    let _pushInFlight = null;
+    async function subscribeUserWebPush(opts) {
+      const _auto = !!(opts && opts.auto), _force = !!(opts && opts.force);
+      if (_auto && !_force) {
+        if (_pushInFlight) return _pushInFlight;
+        _pushInFlight = _subscribeUserWebPush(opts).finally(() => { _pushInFlight = null; });
+        return _pushInFlight;
+      }
+      return _subscribeUserWebPush(opts);
+    }
+    async function _subscribeUserWebPush(opts) {
       if (!("serviceWorker" in navigator) || !("PushManager" in window)) return { ok: false, reason: "unsupported" };
+      if (!("Notification" in window) || Notification.permission !== "granted") return { ok: false, reason: "no_permission" };
       const vapidKey = String(window.GARAK_CONFIG?.vapidPublicKey || "").trim();
       if (!vapidKey) return { ok: false, reason: "no_vapid" };
       const db = window.garakDb;
       const uid = window.GARAK_CLOUD?.user?.id;
       if (!db || !uid) return { ok: false, reason: "not_logged_in" };
+      const force = !!(opts && opts.force);
+      const auto = !!(opts && opts.auto);
       try {
         const reg = await navigator.serviceWorker.ready;
         let sub = await reg.pushManager.getSubscription();
+        let needFresh = force;
+        if (sub && !needFresh && !_pushKeyMatches(sub, vapidKey)) needFresh = true;
+        // المسار التلقائي: لو السيرفر حذف صف الجهاز (endpoint رجّع 410) نجدّد بدل ما نرفع الميت تاني.
+        // لو الفحص نفسه فشل (شبكة/صلاحيات) منلمسش الاشتراك — مش هنلغي اشتراك سليم بسبب فحص فاشل.
+        if (sub && !needFresh && auto) {
+          try {
+            const probe = await db.from("push_subscriptions").select("endpoint").eq("endpoint", sub.toJSON().endpoint).maybeSingle();
+            if (!probe.error && !probe.data) needFresh = true;
+          } catch (_) {}
+        }
+        let cancelled = false;
+        if (sub && needFresh) {
+          try { cancelled = !!(await sub.unsubscribe()); } catch (_) { cancelled = false; }
+          sub = null;
+        }
         if (!sub) {
-          sub = await reg.pushManager.subscribe({
-            userVisibleOnly: true,
-            applicationServerKey: urlBase64ToUint8Array(vapidKey)
-          });
+          try {
+            sub = await reg.pushManager.subscribe({
+              userVisibleOnly: true,
+              applicationServerKey: urlBase64ToUint8Array(vapidKey)
+            });
+          } catch (e) {
+            // فشل بعد إلغاء اشتراك قديم = الجهاز بقى من غير اشتراك خالص — لازم يظهر للمستخدم
+            return { ok: false, reason: "resubscribe_failed", message: e?.message || String(e), cancelled };
+          }
         }
         const json = sub.toJSON();
         // بنستخدم الدالة اللي بتنقل ملكية اشتراك الجهاز للحساب الحالي،
@@ -451,7 +501,7 @@ const IMAGES = {
         if (!iosTab) {
           if (!("Notification" in window)) return false;
           const perm = Notification.permission;
-          if (perm === "granted") { subscribeUserWebPush(); return false; }
+          if (perm === "granted") { subscribeUserWebPush({ auto: true }); return false; }
           if (perm === "denied") return false;
         }
         const title = reason === "signup" ? "حسابك جاهز — خطوة أخيرة" : "خلّي جارك يوصّلك";
@@ -492,9 +542,10 @@ const IMAGES = {
           try {
             const res = await Notification.requestPermission();
             if (res === "granted") {
-              const wp = await subscribeUserWebPush();
+              const wp = await subscribeUserWebPush({ force: true });
               closeNotifAsk();
               if (wp && wp.ok) showToast("تم ✓ هنبعتلك تنبيه على الموبايل حتى لو التطبيق مقفول");
+              else if (wp && wp.reason === "resubscribe_failed") showToast("تعذّر تجديد اشتراك التنبيهات — أعد تحميل الصفحة وجرّب تاني");
               else showToast("تم تفعيل التنبيهات على الجهاز ✓");
             } else {
               _snoozeNotifAsk(30);
@@ -773,8 +824,9 @@ const IMAGES = {
         enBtn.onclick = async () => {
           const res = await Notification.requestPermission();
           if (res === "granted") {
-            const wp = await subscribeAdminWebPush();
+            const wp = await subscribeAdminWebPush({ force: true });
             if (wp.ok) showToast("تم تفعيل إشعارات الهاتف حتى عند إغلاق الموقع ✓");
+            else if (wp.reason === "resubscribe_failed") showToast("تعذّر تجديد اشتراك التنبيهات — أعد تحميل الصفحة وجرّب تاني");
             else if (wp.reason === "no_vapid") showToast("تم تفعيل تنبيهات المتصفح ✓ (أضف vapidPublicKey لتفعيل الدفع والموقع مغلق)");
             else showToast("تم تفعيل تنبيهات المتصفح ✓");
             renderNotificationsModal();
@@ -784,7 +836,7 @@ const IMAGES = {
         };
       }
       const syncBtn = box.querySelector("#btn-sync-webpush");
-      if (syncBtn) syncBtn.onclick = async () => { const wp = await subscribeAdminWebPush(); showToast(wp.ok ? "تم تحديث اشتراك إشعارات الجهاز ✓" : (wp.reason === "no_vapid" ? "أضف vapidPublicKey في config.js أولاً" : "تعذّر تحديث الاشتراك")); };
+      if (syncBtn) syncBtn.onclick = async () => { const wp = await subscribeAdminWebPush({ force: true }); showToast(wp.ok ? "تم تحديث اشتراك إشعارات الجهاز ✓" : (wp.reason === "resubscribe_failed" ? "تعذّر تجديد اشتراك التنبيهات — أعد تحميل الصفحة وجرّب تاني" : (wp.reason === "no_vapid" ? "أضف vapidPublicKey في config.js أولاً" : "تعذّر تحديث الاشتراك"))); };
       box.querySelectorAll("[data-notif-jump]").forEach(btn => {
         btn.onclick = () => {
           document.getElementById("modal-notifications")?.classList.add("hidden");
@@ -4101,8 +4153,9 @@ const IMAGES = {
       if (!("Notification" in window)) { showToast("هذا المتصفح لا يدعم إشعارات الهاتف"); return; }
       const p = await Notification.requestPermission();
       if (p === "granted") {
-        const wp = await subscribeUserWebPush();
+        const wp = await subscribeUserWebPush({ force: true });
         if (wp.ok) showToast("تم تفعيل إشعارات الهاتف بنجاح (حتى والتطبيق مغلق) 🔔");
+        else if (wp.reason === "resubscribe_failed") showToast("تعذّر تجديد اشتراك التنبيهات — أعد تحميل الصفحة وجرّب تاني");
         else if (wp.reason === "not_logged_in") showToast("سجّل الدخول أولاً لتصلك إشعارات طلباتك على الهاتف");
         else showToast("تم تفعيل إشعارات المتصفح بنجاح 🔔");
       } else {

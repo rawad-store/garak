@@ -862,7 +862,14 @@
   }
   if (window.GARAK_CLOUD) window.GARAK_CLOUD.signOut = doCloudSignOut;
   // أول ما الصفحة تفتح بحساب داخل: نتأكد إن اشتراك الجهاز (لو موجود) باسمه
-  setTimeout(() => { claimPushDevice(); }, 2500);
+  setTimeout(() => {
+    // نفس مسار الاشتراك الذكي: بيجدّد الاشتراك لو السيرفر شال صف الجهاز (endpoint ميت)
+    if (typeof subscribeUserWebPush === "function") {
+      Promise.resolve(subscribeUserWebPush({ auto: true })).catch(() => {});
+    } else {
+      claimPushDevice();
+    }
+  }, 2500);
 
   // Hide Admin navigation tabs for non-admins in cloud mode
   if (!admin) {
@@ -1155,7 +1162,13 @@
   if (typeof renderDeliveryView === "function") renderDeliveryView();
   // Silently keep logged-in user's push subscription fresh (for closed-app response notifications)
   if (user && "Notification" in window && Notification.permission === "granted" && typeof subscribeUserWebPush === "function") {
-    setTimeout(() => { subscribeUserWebPush().catch(() => {}); }, 1500);
+    setTimeout(() => {
+      Promise.resolve(subscribeUserWebPush({ auto: true })).then((r) => {
+        if (r && !r.ok && r.reason === "resubscribe_failed" && typeof showToast === "function") {
+          showToast("تعذّر تجديد اشتراك التنبيهات — افتح مركز التنبيهات واضغط «تحديث الاشتراك»");
+        }
+      }).catch(() => {});
+    }, 1500);
   }
   syncPendingReviewsToNotifs();
   if (typeof updateNotifBadges === "function") updateNotifBadges();
