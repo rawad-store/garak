@@ -6177,7 +6177,10 @@ function gkSaveBanner() {
   if (!host) return;
   var old = document.getElementById("gk-save-banner");
   var bad = [];
-  try { bad = (state.listings || []).filter(function (l) { return l && l._saveFailed; }); } catch (e) { bad = []; }
+  try {
+    // الشريط يظهر بس لو فيه تعديل فعلاً لسه مش محفوظ (مش مجرد علم قديم من محاولة قديمة)
+    bad = (state.listings || []).filter(function (l) { return l && l._saveFailed && (l._pending || !l._cloud); });
+  } catch (e) { bad = []; }
   if (!bad.length) { if (old) old.parentNode && old.parentNode.removeChild(old); return; }
   var names = bad.map(function (l) { return l.name || "نشاطك"; }).slice(0, 2).join("، ");
   if (!old) {
@@ -6190,7 +6193,9 @@ function gkSaveBanner() {
     '<div style="display:flex;gap:7px;align-items:flex-start">' +
       '<span style="font-size:15px;line-height:1">⚠️</span>' +
       '<div style="flex:1">' +
-        '<div style="font-weight:900;margin-bottom:3px">التعديلات دي مش محفوظة على السيرفر</div>' +
+        '<div style="font-weight:900;margin-bottom:3px">التعديلات دي مش محفوظة على السيرفر' +
+          (bad[0]._saveFailedAt ? '<span style="font-weight:800;font-size:11px;color:#B91C1C"> · آخر محاولة ' + new Date(bad[0]._saveFailedAt).toLocaleTimeString("ar-EG", { hour: "2-digit", minute: "2-digit" }) + '</span>' : '') +
+        '</div>' +
         '<div style="color:#B91C1C">' + names + ' — ظاهرة على جهازك بس، ومش ظاهرة لباقي الناس.</div>' +
         (bad[0]._saveErrMsg ? '<div style="margin-top:5px;font-size:10.5px;color:#7F1D1D;font-weight:700;direction:ltr;text-align:left;word-break:break-word;background:#FEE2E2;border-radius:7px;padding:4px 6px">' + String(bad[0]._saveErrMsg).slice(0,180) + '</div>' : '') +
         '<button type="button" id="gk-save-retry" style="margin-top:8px;background:#991B1B;color:#fff;border:0;border-radius:9px;padding:7px 12px;font-weight:900;font-size:12px;font-family:inherit">حاول تاني</button>' +

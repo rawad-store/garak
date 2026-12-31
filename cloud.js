@@ -1125,9 +1125,11 @@
         }
         if (saved?.[0]) l._updatedAt = saved[0].updated_at;
         l._pending = false;
-        if (l._saveFailed) {
-          l._saveFailed = false;
-          l._saveErrMsg = "";
+        if (l._saveFailed || l._saveFailedAt) {
+          // ننضف العلم من كل نسخة بنفس المعرّف (ممكن يكون فيه نسخة مكررة في الحالة)
+          state.listings.forEach(function (x) {
+            if (x && x.id === l.id) { x._saveFailed = false; x._saveErrMsg = ""; x._saveFailedAt = 0; }
+          });
           try { if (typeof renderProvider === "function") renderProvider(); } catch (e) {}
         }
         failedSigs.delete(l.id);
@@ -1143,6 +1145,7 @@
         failedSigs.set(l.id, curSig);
         // الحفظ فشل: التعديل يفضل محلي بس، فلازم يبان للمالك إنه مش منشور
         l._saveFailed = true;
+        l._saveFailedAt = Date.now();
         l._saveErrMsg = [String((e && (e.code || e.status)) || "").trim(), String((e && (e.message || e.error_description)) || "")].filter(Boolean).join(" · ") || "تعذّر الحفظ";
         l._pending = true;
         try { if (typeof renderProvider === "function") renderProvider(); } catch (er) {}
@@ -1197,6 +1200,12 @@
   if (typeof updateNotifBadges === "function") updateNotifBadges();
   refreshGlobalCounters();
   renderDirectory(); populateDropdowns();
+  // أي نشاط اتزامن مع السيرفر: نشيل أي علم فشل قديم (عشان شريط «مش محفوظ» مايفضلش ظاهر غلط)
+  try {
+    state.listings.forEach(function (x) {
+      if (x && !x._pending) { x._saveFailed = false; x._saveErrMsg = ""; x._saveFailedAt = 0; }
+    });
+  } catch (e) {}
   try { window.dispatchEvent(new Event("garak:listings-ready")); } catch (e) {}
   if (typeof renderLiveTicker === "function") renderLiveTicker();
   if (window.lucide) lucide.createIcons();
