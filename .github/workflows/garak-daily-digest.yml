@@ -6,7 +6,12 @@ name: garak-daily-digest
 on:
   schedule:
     - cron: "0 18 * * *"
-  workflow_dispatch: {}   # تقدر تشغّله بإيدك من تاب Actions للتجربة
+  workflow_dispatch:
+    inputs:
+      dry:
+        description: "فحص فقط بدون إرسال إشعار (1 = فحص)"
+        required: false
+        default: "0"
 
 jobs:
   send-digest:
@@ -16,17 +21,40 @@ jobs:
         env:
           FN_URL: ${{ secrets.GARAK_FN_URL }}
           FN_SECRET: ${{ secrets.GARAK_WEBHOOK_SECRET }}
+          DRY: ${{ github.event.inputs.dry }}
         run: |
           if [ -z "$FN_URL" ] || [ -z "$FN_SECRET" ]; then
             echo "::error::لازم تضيف GARAK_FN_URL و GARAK_WEBHOOK_SECRET في Settings → Secrets and variables → Actions"
             exit 1
           fi
-          code=$(curl -sS -o /tmp/digest.json -w "%{http_code}" -X POST "${FN_URL}?digest=1" \
+          URL="${FN_URL}?digest=1"
+          if [ "$DRY" = "1" ]; then URL="${URL}&dry=1"; fi
+          code=$(curl -sS -o /tmp/digest.json -w "%{http_code}" -X POST "$URL" \
             -H "x-garak-webhook-secret: ${FN_SECRET}" \
             -H "content-type: application/json" -d '{}')
           echo "HTTP $code"
           cat /tmp/digest.json || true
-          if [ "$code" != "200" ]; then
-            echo "::error::فشل إرسال الملخص (HTTP $code)"
+          echo
+          if [ "$code" = "401" ]; then
+            echo "::error::السر مرفوض (401) — GARAK_WEBHOOK_SECRET مش مطابق لـWEBHOOK_SECRET في Supabase"
             exit 1
           fi
+          if [ "$code" != "200" ]; then
+            echo "::error::الدالة رجّعت HTTP $code — شوف الرسالة فوق (admins/devices/sent)"
+            exit 1
+          fi
+          if [ "$DRY" = "1" ]; then
+            dev=$(sed -n 's/.*"devices":\([0-9]*\).*/\1/p' /tmp/digest.json)
+            echo "::notice::وضع الفحص — مفيش إشعار اتبعت. devices=${dev:-?}"
+            exit 0
+          fi
+          sent=$(sed -n 's/.*"sent":\([0-9]*\).*/\1/p' /tmp/digest.json)
+          if [ -z "$sent" ]; then
+            echo "::error::مفيش رد JSON واضح من الدالة"
+            exit 1
+          fi
+          if [ "$sent" = "0" ]; then
+            echo "::error::الدالة اشتغلت بس ٠ جهاز استلم — راجع admins/devices في الرد"
+            exit 1
+          fi
+          echo "::notice::تم إرسال الملخص لـ $sent جهاز"
