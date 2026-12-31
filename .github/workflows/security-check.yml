@@ -65,9 +65,11 @@ jobs:
           grep -q "vendor/chart.js" sw.js
           grep -q "app.js" sw.js
           grep -q "cloud.js" sw.js
-          grep -q "app.css" sw.js
+          # v216: التسع ملفات CSS اتدمجوا في app-bundle.css (طلب واحد بدل تسعة)
+          # بنتحقق إن الـservice worker بيحفظ الستايل اللي الصفحة فعلاً بتحمّله
+          grep -q "app-bundle.css" sw.js
+          grep -q "app-bundle.css" index.html
           grep -q "enhance-v106.js" sw.js
-          grep -q "enhance-v106.css" sw.js
           test -f supabase/migrations/021_v106_security_and_integrity.sql
           echo "All Garak v106 security checks passed."
 
