@@ -115,6 +115,165 @@
   }
 
   // Expose cloud helpers to main app
+  // ===== v3.5.30: شيت تسجيل أصحاب الأنشطة — خطوة واحدة في كل شاشة =====
+  // الهدف: أي صاحب محل يوصل لآخر المسار من غير ما يتشتت أو يحتاج حد.
+  // بيستخدم نفس دوال المصادقة الحالية (signInWithPassword / signUp) — مفيش تغيير في قاعدة البيانات.
+  function _escH(v) {
+    return String(v == null ? "" : v).replace(/[&<>"']/g, function (c) {
+      return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+    });
+  }
+  function _ownerHelpHref(shopName) {
+    var num = "";
+    try {
+      var raw = localStorage.getItem("garak_state_v3") || "";
+      var st = raw ? (JSON.parse(raw) || {}) : {};
+      num = String((st.settings && st.settings.ownerWhatsApp) || "").replace(/\D/g, "");
+    } catch (e) { num = ""; }
+    if (!num) num = "201126630356";   // نفس الرقم الافتراضي اللي في إعدادات التطبيق
+    var txt = "السلام عليكم، أنا صاحب نشاط" + (shopName ? " «" + shopName + "»" : "") + " على تطبيق جارك، ومحتاج مساعدة في التسجيل.";
+    return "https://wa.me/" + num + "?text=" + encodeURIComponent(txt);
+  }
+  function showOwnerAuth(opts) {
+    var o = opts || {};
+    var shopName = o.shopName || "";
+    var listingId = o.listingId || "";
+    var st = { step: o.mode === "signup" ? "choice" : "choice", mode: "signup", mail: "", pass: "" };
+    var wrap = _pwOverlay(
+      '<div style="text-align:center;margin-bottom:10px">' +
+        '<div style="width:44px;height:44px;border-radius:14px;background:#0F2342;color:#F6B21B;display:flex;align-items:center;justify-content:center;margin:0 auto 8px;font-size:13px;font-weight:900">جارك</div>' +
+        '<h3 style="margin:0;font-size:17px;font-weight:900;color:#0F2342">إدارة صفحة نشاطك</h3>' +
+        '<div id="ow-dots" style="display:flex;gap:5px;justify-content:center;margin-top:8px"></div>' +
+        '<p id="ow-sub" style="margin:7px 0 0;font-size:12.5px;color:#475569;line-height:1.65"></p>' +
+      '</div>' +
+      '<div id="ow-pane"></div>' +
+      '<a href="' + _ownerHelpHref(shopName) + '" target="_blank" rel="noopener noreferrer" style="display:block;text-align:center;margin-top:12px;font-size:12.5px;font-weight:800;color:#0f766e;text-decoration:underline">مش عارف أسجل؟ كلّمني على واتساب</a>' +
+      '<button id="ow-close" type="button" style="width:100%;min-height:36px;margin-top:2px;border:none;background:transparent;color:#94a3b8;font-size:12.5px;font-weight:800;cursor:pointer">إغلاق</button>'
+    );
+    var sub = wrap.querySelector("#ow-sub");
+    var pane = wrap.querySelector("#ow-pane");
+    var dots = wrap.querySelector("#ow-dots");
+    wrap.querySelector("#ow-close").onclick = _pwClose;
+    var bigBtn = "width:100%;min-height:48px;border:none;border-radius:14px;background:#F6B21B;color:#0F2342;font-size:15px;font-weight:900;cursor:pointer";
+    var altBtn = "width:100%;min-height:46px;margin-top:8px;border:1px solid #0F2342;border-radius:14px;background:#fff;color:#0F2342;font-size:14px;font-weight:900;cursor:pointer";
+    var backBtn = "width:100%;min-height:36px;margin-top:4px;border:none;background:transparent;color:#94a3b8;font-size:12.5px;font-weight:800;cursor:pointer";
+
+    function paintDots(active) {
+      var labels = ["البداية", "الإيميل", "كلمة السر"];
+      dots.innerHTML = labels.map(function (_, i) {
+        var on = i === active, done = i < active;
+        return '<span title="' + labels[i] + '" style="width:' + (on ? "22px" : "8px") + ';height:8px;border-radius:999px;background:' +
+          (on ? "#0F2342" : (done ? "#10b981" : "#e2e8f0")) + ';transition:all .2s"></span>';
+      }).join("");
+    }
+
+    function render() {
+      if (st.step === "choice") {
+        paintDots(0);
+        sub.textContent = shopName
+          ? "هنربط صفحة «" + shopName + "» بحسابك — خطوتين بس."
+          : "خطوتين بس، ومجاني بالكامل.";
+        pane.innerHTML =
+          '<button id="ow-new" type="button" style="' + bigBtn + '">أنا جديد — اعمل لي حساب</button>' +
+          '<button id="ow-have" type="button" style="' + altBtn + '">عندي حساب بالفعل</button>' +
+          '<p style="margin:10px 0 0;font-size:11.5px;color:#94a3b8;text-align:center;line-height:1.6">الحساب مجاني، وبيفيدك إنك تعدّل صفحتك في أي وقت.</p>';
+        pane.querySelector("#ow-new").onclick = function () { st.mode = "signup"; st.step = "mail"; render(); };
+        pane.querySelector("#ow-have").onclick = function () { st.mode = "login"; st.step = "mail"; render(); };
+        return;
+      }
+      if (st.step === "mail") {
+        paintDots(1);
+        sub.textContent = st.mode === "signup" ? "اكتب إيميلك — هو اللي هتستخدمه للدخول." : "اكتب الإيميل اللي سجلت بيه.";
+        pane.innerHTML =
+          '<input id="ow-mail" type="email" inputmode="email" autocomplete="email" placeholder="الإيميل (مثال: name@gmail.com)" style="' + _pwInputStyle + '">' +
+          '<button id="ow-next" type="button" style="' + bigBtn + '">التالي</button>' +
+          '<button id="ow-back" type="button" style="' + backBtn + '">رجوع</button>' +
+          '<p id="ow-msg" style="margin:2px 0 0;font-size:12px;color:#b91c1c;min-height:16px;text-align:center"></p>';
+        var mail = pane.querySelector("#ow-mail");
+        mail.value = st.mail || "";
+        setTimeout(function () { try { mail.focus(); } catch (e) {} }, 120);
+        var next = function () {
+          var v = String(mail.value || "").trim().toLowerCase();
+          if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v)) { pane.querySelector("#ow-msg").textContent = "اكتب إيميل صحيح"; return; }
+          st.mail = v; st.step = "pass"; render();
+        };
+        pane.querySelector("#ow-next").onclick = next;
+        mail.addEventListener("keydown", function (ev) { if (ev.key === "Enter") { ev.preventDefault(); next(); } });
+        pane.querySelector("#ow-back").onclick = function () { st.step = "choice"; render(); };
+        return;
+      }
+      if (st.step === "pass") {
+        paintDots(2);
+        sub.textContent = st.mode === "signup" ? "اختار كلمة سر — ٦ أحرف أو أكتر." : "اكتب كلمة السر بتاعتك.";
+        pane.innerHTML =
+          '<input id="ow-pass" type="password" autocomplete="' + (st.mode === "signup" ? "new-password" : "current-password") + '" placeholder="كلمة السر" style="' + _pwInputStyle + '">' +
+          '<button id="ow-go" type="button" style="' + bigBtn + '">' + (st.mode === "signup" ? "إنشاء الحساب" : "دخول") + '</button>' +
+          (st.mode === "login" ? '<button id="ow-forgot" type="button" style="width:100%;min-height:36px;border:none;background:transparent;color:#164A8A;font-size:12.5px;font-weight:800;text-decoration:underline;cursor:pointer">نسيت كلمة السر؟</button>' : "") +
+          '<button id="ow-back" type="button" style="' + backBtn + '">رجوع</button>' +
+          '<p id="ow-msg" style="margin:2px 0 0;font-size:12px;color:#b91c1c;min-height:16px;text-align:center"></p>';
+        var pass = pane.querySelector("#ow-pass");
+        var msg = pane.querySelector("#ow-msg");
+        var go = pane.querySelector("#ow-go");
+        setTimeout(function () { try { pass.focus(); } catch (e) {} }, 120);
+        var forgot = pane.querySelector("#ow-forgot");
+        if (forgot) forgot.onclick = function () { showForgotPassword(st.mail); };
+        pane.querySelector("#ow-back").onclick = function () { st.step = "mail"; render(); };
+        var submit = async function () {
+          if (String(pass.value || "").length < 6) { msg.textContent = "كلمة السر ٦ أحرف على الأقل"; return; }
+          go.disabled = true; go.textContent = st.mode === "signup" ? "جارٍ إنشاء الحساب…" : "جارٍ الدخول…"; msg.textContent = "";
+          try {
+            if (st.mode === "login") {
+              var r = await db.auth.signInWithPassword({ email: st.mail, password: pass.value });
+              if (r.error || !r.data.session) { msg.textContent = "الإيميل أو كلمة السر مش مظبوطين — جرّب تاني"; go.disabled = false; go.textContent = "دخول"; return; }
+              if (listingId) { try { localStorage.setItem("garak_claim_after_login", String(listingId)); } catch (e) {} }
+              try { localStorage.setItem("garak_notif_ask_pending_v1", "login"); } catch (e) {}
+              location.reload();
+              return;
+            }
+            var redirectUrl = window.location.origin + window.location.pathname;
+            var r2 = await db.auth.signUp({ email: st.mail, password: pass.value, options: { emailRedirectTo: redirectUrl } });
+            if (r2.error) {
+              var em = String(r2.error.message || "");
+              msg.textContent = /already|registered|exists/i.test(em) ? "الإيميل ده عليه حساب بالفعل — اختار «عندي حساب»." : "تعذّر إنشاء الحساب: " + (em || "جرّب تاني");
+              go.disabled = false; go.textContent = "إنشاء الحساب";
+              return;
+            }
+            if (r2.data && r2.data.session) { location.reload(); return; }
+            st.step = "done"; render();
+          } catch (e) {
+            msg.textContent = "في مشكلة في الاتصال — جرّب تاني"; go.disabled = false; go.textContent = st.mode === "signup" ? "إنشاء الحساب" : "دخول";
+          }
+        };
+        go.onclick = submit;
+        pass.addEventListener("keydown", function (ev) { if (ev.key === "Enter") { ev.preventDefault(); submit(); } });
+        return;
+      }
+      // done
+      paintDots(3);
+      sub.textContent = "";
+      pane.innerHTML =
+        '<div style="text-align:center;padding:2px 0 8px">' +
+          '<div style="font-size:38px;line-height:1;margin-bottom:6px">✅</div>' +
+          '<p style="margin:0 0 4px;font-size:15.5px;font-weight:900;color:#065f46">تم إنشاء حسابك</p>' +
+          '<p style="margin:0 0 12px;font-size:13px;color:#334155;line-height:1.75">آخر خطوة: افتح إيميلك <b>' + _escH(st.mail) + '</b> (شوف كمان مجلد «الرسائل غير المرغوبة») واضغط رابط التأكيد، وبعدها ادخل من هنا.</p>' +
+        '</div>' +
+        '<button id="ow-resend" type="button" style="width:100%;min-height:44px;border:1px solid #0F2342;border-radius:13px;background:#fff;color:#0F2342;font-size:13.5px;font-weight:900;cursor:pointer;margin-bottom:8px">ابعت رابط التأكيد تاني</button>' +
+        '<button id="ow-tologin" type="button" style="' + bigBtn + '">تم التأكيد — ادخل</button>' +
+        '<p id="ow-msg" style="margin:8px 0 0;font-size:12px;color:#0f766e;min-height:16px;text-align:center"></p>';
+      var msg3 = pane.querySelector("#ow-msg");
+      pane.querySelector("#ow-tologin").onclick = function () { st.mode = "login"; st.step = "mail"; render(); };
+      pane.querySelector("#ow-resend").onclick = async function () {
+        this.disabled = true; this.textContent = "جارٍ الإرسال…";
+        try {
+          var rr = await db.auth.resend({ type: "signup", email: st.mail, options: { emailRedirectTo: window.location.origin + window.location.pathname } });
+          msg3.textContent = (rr && rr.error) ? "تعذّر الإرسال — جرّب بعد شوية" : "تم إرسال الرابط تاني ✓";
+        } catch (e) { msg3.textContent = "تعذّر الإرسال — جرّب بعد شوية"; }
+        this.disabled = false; this.textContent = "ابعت رابط التأكيد تاني";
+      };
+    }
+    render();
+  }
+
   window.GARAK_CLOUD = {
     enabled: true,
     db,
@@ -153,6 +312,7 @@
       }
     },
     get user() { return user; },
+    openOwnerAuth: showOwnerAuth,
     saveSettings: () => saveSharedSettings(),
     reloadSettings: () => loadSharedSettings(),
     async bumpMetric(id, kind) {
@@ -1276,4 +1436,6 @@
     document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") resyncAllLive(); });
     window.addEventListener("online", resyncAllLive);
   } catch (e) {}
+  // إشارة للموقع إن جلسة السحابة جاهزة — كارت المالك بيتحدّث لوحده من غير ما المستخدم يعمل حاجة
+  try { window.dispatchEvent(new CustomEvent("garak:cloud-ready", { detail: { user: window.GARAK_CLOUD && window.GARAK_CLOUD.user } })); } catch (e) {}
 })();

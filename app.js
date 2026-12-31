@@ -443,6 +443,7 @@ const IMAGES = {
     }
     function askEnableNotifications(reason) {
       try {
+        if (document.getElementById("owner-success-card")) return false;
         if (document.getElementById("garak-notif-ask")) return false;
         if (_notifSnoozed()) return false;
         const iosTab = _notifIsIOS() && !_notifIsStandalone();
@@ -1139,6 +1140,166 @@ const IMAGES = {
       toastTimer = setTimeout(() => el.classList.add("hidden"), 2800);
     }
 
+    // ===== v3.5.30: كارت المالك + شيت التسجيل =====
+    function ownerHelpHref(l) {
+      const st = (state && state.settings) || {};
+      const num = String(st.ownerWhatsApp || "201126630356").replace(/\D/g, "");
+      const txt = "السلام عليكم، أنا صاحب نشاط «" + ((l && l.name) || "") + "» على تطبيق جارك ومحتاج مساعدة في التسجيل.\n" +
+        "https://rawad-store.github.io/garak/?id=" + ((l && l.id) || "");
+      return "https://wa.me/" + num + "?text=" + encodeURIComponent(txt);
+    }
+    // جلسة المالك بقت تفتح كمان لصاحب النشاط اللي مربوط بحسابه في السحابة (قبل كده كانت للأدمن بس)
+    function cloudOwnedListings() {
+      const uid = window.GARAK_CLOUD && window.GARAK_CLOUD.user && window.GARAK_CLOUD.user.id;
+      if (!uid) return [];
+      return (state.listings || []).filter(x => x && x._owner === uid && x.ownerClaimed);
+    }
+    // كارت نجاح واحد واضح بعد التسجيل: مفيش تشتيت — خطوة واحدة بعد كده
+    function showOwnerSuccess(item) {
+      const old = document.getElementById("owner-success-card");
+      if (old) old.remove();
+      try { const _n = document.getElementById("garak-notif-ask"); if (_n) _n.remove(); } catch (e) {}
+      const card = document.createElement("div");
+      card.id = "owner-success-card";
+      card.setAttribute("role", "status");
+      card.style.cssText = "position:fixed;inset:0;z-index:10050;display:flex;align-items:center;justify-content:center;background:rgba(8,15,28,.55);padding:16px;direction:rtl";
+      const pendingApproval = !!(window.GARAK_CLOUD && window.GARAK_CLOUD.enabled && !window.GARAK_CLOUD.isAdmin);
+      card.innerHTML =
+        '<div style="width:100%;max-width:420px;background:#fff;border-radius:22px;padding:20px;text-align:center;box-shadow:0 18px 50px rgba(0,0,0,.28)">' +
+          '<div style="font-size:40px;line-height:1;margin-bottom:6px">🎉</div>' +
+          '<h3 style="margin:0 0 6px;font-size:17px;font-weight:900;color:#0F2342">' + (pendingApproval ? "تم حفظ صفحتك" : "صفحتك جاهزة") + '</h3>' +
+          '<p style="margin:0 0 14px;font-size:13px;color:#475569;line-height:1.7">' +
+            (pendingApproval
+              ? '«' + esc(item.name) + '» محفوظة عندنا وبانتظار موافقة الإدارة قبل ما تظهر للناس — هنبلغك أول ما تنشر. وتقدر تضيف منتجاتك من دلوقتي.'
+              : '«' + esc(item.name) + '» بقت على جارك. الخطوة اللي بعدها: أضف أول منتج أو خدمة عشان الناس تلاقيها.') + '</p>' +
+          '<button id="os-add" type="button" style="width:100%;min-height:46px;border:none;border-radius:13px;background:#F6B21B;color:#0F2342;font-size:14.5px;font-weight:900;cursor:pointer">أضف أول منتج</button>' +
+          '<button id="os-view" type="button" style="width:100%;min-height:44px;margin-top:8px;border:1px solid #0F2342;border-radius:13px;background:#fff;color:#0F2342;font-size:14px;font-weight:900;cursor:pointer">شوف صفحتي</button>' +
+          '<button id="os-close" type="button" style="width:100%;min-height:38px;margin-top:6px;border:none;background:transparent;color:#94a3b8;font-size:12.5px;font-weight:800;cursor:pointer">تمام، كمّل بعدين</button>' +
+        '</div>';
+      document.body.appendChild(card);
+      const close = () => {
+        try { card.dispatchEvent(new Event("gk-closed")); } catch (e) {}
+        card.remove();
+      };
+      card.addEventListener("click", ev => { if (ev.target === card) close(); });
+      card.querySelector("#os-close").onclick = close;
+      card.querySelector("#os-view").onclick = () => { close(); openDetail(item.id); };
+      card.querySelector("#os-add").onclick = () => {
+        close();
+        const box = document.getElementById("form-add-item");
+        if (box) {
+          box.scrollIntoView({ behavior: "smooth", block: "center" });
+          setTimeout(() => { const n = document.getElementById("item-name"); if (n) n.focus(); }, 400);
+        }
+      };
+
+    }
+    // لما جلسة السحابة تجهز بعد تحميل الصفحة، نعيد رسم كارت المالك للنشاط المفتوح
+    window.addEventListener("garak:cloud-ready", () => {
+      try {
+        if (!activeDetailId) return;
+        const _l = (state.listings || []).find(x => x.id === activeDetailId);
+        if (_l) renderOwnerCard(_l);
+      } catch (e) {}
+    });
+    function markProvSteps(current) {
+      document.querySelectorAll(".prov-step").forEach(el => {
+        const n = Number(el.getAttribute("data-step") || 0);
+        const done = n < current;
+        const now = n === current;
+        el.style.background = done ? "#ecfdf5" : (now ? "#0F2342" : "#fff");
+        el.style.borderColor = done ? "#6ee7b7" : (now ? "#0F2342" : "#e2e8f0");
+        const t = el.querySelectorAll("div");
+        if (t[0]) t[0].style.color = now ? "#F6B21B" : (done ? "#059669" : "#94a3b8");
+        if (t[1]) {
+          if (!t[1].dataset.base) t[1].dataset.base = t[1].textContent.replace(/^✓\s*/, "");
+          t[1].style.color = now ? "#F6B21B" : (done ? "#065f46" : "#0F2342");
+          t[1].textContent = (done ? "✓ " : "") + t[1].dataset.base;
+        }
+      });
+    }
+    function renderOwnerCard(l) {
+      const _cb = document.getElementById("det-claim-bar");
+      const _st = document.getElementById("det-source-text");
+      const claimBtn = document.getElementById("btn-det-claim-owner");
+      const _ln = document.getElementById("det-owner-line");
+      const _hp = document.getElementById("det-owner-help");
+      if (!_cb || !claimBtn) return;
+      _cb.classList.remove("hidden");
+      if (_hp) _hp.href = ownerHelpHref(l);
+      claimBtn.onclick = null;
+      claimBtn.dataset.claimWired = "";
+      claimBtn.classList.remove("is-pending");
+      claimBtn.disabled = false;
+      claimBtn.style.background = "#0F2342";
+      claimBtn.style.color = "#F6B21B";
+      const cloud = window.GARAK_CLOUD;
+      const signed = !!(cloud && cloud.enabled && cloud.user);
+      if (l.ownerClaimed) {
+        const canEnter = !!(signed || ownerSession);
+        if (_st) _st.textContent = "✓ صفحة مرتبطة بحساب مالك";
+        if (_ln) _ln.textContent = canEnter
+          ? "صفحتك مربوطة بحسابك — عدّل بياناتها وأضف منتجاتك من لوحة نشاطي."
+          : "ادخل بحسابك اللي مربوط بيه الصفحة عشان تديرها.";
+        claimBtn.textContent = canEnter ? "ادخل لوحة نشاطي" : "سجّل الدخول لإدارة صفحتك";
+        claimBtn.dataset.claimWired = "1";
+        claimBtn.onclick = () => {
+          closeDetailModal();
+          if (!canEnter) {
+            if (cloud && typeof cloud.openOwnerAuth === "function") cloud.openOwnerAuth({ mode: "login", shopName: l.name, listingId: l.id });
+            else showToast("الدخول يحتاج اتصالاً بالإنترنت");
+            return;
+          }
+          selectedProvId = l.id;
+          provPicked = true;
+          switchMode("provider");
+        };
+        return;
+      }
+      if (_st) _st.textContent = l.source
+        ? ("المصدر: " + l.source + (l.phone ? "" : " (الهاتف بانتظار استكماله)"))
+        : "بيانات قابلة للإدارة من المالك";
+      if (_ln) _ln.textContent = signed
+        ? "خطوة واحدة وتبقى الصفحة دي تحت إدارتك."
+        : "تقدر تدير صفحتك بنفسك: المواعيد، العروض، والرد على الناس.";
+      if (!signed) {
+        claimBtn.textContent = "ابدأ إدارة صفحتي";
+        claimBtn.dataset.claimWired = "1";
+        claimBtn.onclick = () => {
+          closeDetailModal();
+          if (cloud && typeof cloud.openOwnerAuth === "function") cloud.openOwnerAuth({ mode: "login", shopName: l.name, listingId: l.id });
+          else showToast("الدخول يحتاج اتصالاً بالإنترنت");
+        };
+        return;
+      }
+      let pendingClaim = false;
+      try { pendingClaim = localStorage.getItem("garak_claim_after_login") === l.id; } catch (e) { pendingClaim = false; }
+      claimBtn.textContent = pendingClaim ? "اربط الصفحة بحسابي الآن" : "اربط الصفحة بحسابي";
+      if (pendingClaim) { claimBtn.style.background = "#F6B21B"; claimBtn.style.color = "#0F2342"; }
+      claimBtn.dataset.claimWired = "1";
+      claimBtn.onclick = async () => {
+        claimBtn.disabled = true;
+        claimBtn.textContent = "جارٍ الربط…";
+        const res = await cloud.requestClaim(l.id);
+        if (!res || !res.ok) {
+          showToast((res && res.error) || "تعذّر إرسال الطلب");
+          claimBtn.disabled = false;
+          claimBtn.textContent = "اربط الصفحة بحسابي";
+          return;
+        }
+        try { localStorage.removeItem("garak_claim_after_login"); } catch (e) {}
+        claimBtn.textContent = "طلبك قيد المراجعة ⏳";
+        claimBtn.disabled = true;
+        showToast("تم إرسال طلب الربط — بنراجعه ونبلغك ✓");
+      };
+      if (cloud.myClaimState) {
+        cloud.myClaimState(l.id).then((st) => {
+          if (!st || !st.ok) return;
+          if (st.state === "pending") { claimBtn.textContent = "طلبك قيد المراجعة ⏳"; claimBtn.disabled = true; }
+          else if (st.state === "approved") { claimBtn.textContent = "تم اعتماد ربطك ✓"; claimBtn.disabled = true; }
+        }).catch(() => {});
+      }
+    }
     // v3.5.19: زر «أنت المالك؟» لازم يشتغل دايمًا.
     // أحيانًا المودال بيتعاد بناؤه فيضيع onclick، والزر يبقى ميت للزائر.
     // المستمع ده على مستند الصفحة (capture) فبيشتغل مهما حصل إعادة رسم.
@@ -1147,17 +1308,17 @@ const IMAGES = {
       if (!btn || btn.disabled) return;
       if (btn.dataset.claimWired || typeof btn.onclick === "function") return;
       ev.preventDefault();
-      const clIn = document.getElementById("cl-in");
-      const clForm = document.getElementById("cl-form");
-      if (clForm) {
-        clForm.hidden = false;
-        clForm.scrollIntoView({ behavior: "smooth", block: "center" });
-        showToast("سجّل دخولك بحسابك، وبعدها اضغط «اطلب ربط النشاط» على صفحة النشاط والمشرف يراجعه");
-      } else if (clIn) {
-        clIn.click();
-      } else {
-        showToast("سجّل دخولك من «حسابي»، وبعدها اضغط «اطلب ربط النشاط» على صفحة النشاط");
+      const _lid = btn.getAttribute("data-lid") || "";
+      const _l = (state.listings || []).find(x => x.id === _lid) || null;
+      if (window.GARAK_CLOUD && typeof window.GARAK_CLOUD.openOwnerAuth === "function") {
+        window.GARAK_CLOUD.openOwnerAuth({ mode: "login", shopName: _l ? _l.name : "", listingId: _lid });
+        return;
       }
+      const clForm = document.getElementById("cl-form");
+      const clIn = document.getElementById("cl-in");
+      if (clForm) { clForm.hidden = false; clForm.scrollIntoView({ behavior: "smooth", block: "center" }); }
+      else if (clIn) { clIn.click(); }
+      else { showToast("الدخول يحتاج اتصالاً بالإنترنت"); }
     }, true);
 
     function getAllCategories() {
@@ -1913,6 +2074,7 @@ const IMAGES = {
     });
 
     function switchMode(m) {
+      try { document.body.classList.toggle("is-provider", m === "provider"); } catch (e) {}
       mode = m;
       const hideAdmin = !!(window.GARAK_CLOUD?.enabled && !window.GARAK_CLOUD.isAdmin);
       document.querySelectorAll(".mode-btn").forEach(b => {
@@ -2473,66 +2635,7 @@ const IMAGES = {
       offerBox.classList.toggle("hidden", !l.offer);
       offerBox.textContent = l.offer ? `🔥 عرض حالي: ${l.offer}` : "";
 
-      const claimBar = document.getElementById("det-claim-bar");
-      const sourceText = document.getElementById("det-source-text");
-      const claimBtn = document.getElementById("btn-det-claim-owner");
-      if (l.ownerClaimed) {
-        claimBar.classList.remove("hidden");
-        sourceText.textContent = "✓ صفحة مرتبطة بحساب مالك موثّق";
-        claimBtn.classList.add("hidden");
-      } else {
-        claimBar.classList.remove("hidden");
-        sourceText.textContent = l.source ? `المصدر: ${l.source}${l.phone ? "" : " (الهاتف بانتظار استكماله)"}` : "بيانات قابلة للإدارة من المالك عبر حسابه";
-        claimBtn.classList.remove("hidden");
-        const cloudUser = window.GARAK_CLOUD?.enabled && window.GARAK_CLOUD?.user;
-        if (cloudUser && window.GARAK_CLOUD.requestClaim) {
-          claimBtn.textContent = "اطلب ربط النشاط";
-          claimBtn.disabled = true;
-          claimBtn.onclick = async () => {
-            claimBtn.disabled = true;
-            claimBtn.textContent = "جارٍ الإرسال…";
-            const res = await window.GARAK_CLOUD.requestClaim(l.id);
-            if (!res?.ok) {
-              showToast(res?.error || "تعذّر إرسال الطلب");
-              claimBtn.disabled = false;
-              claimBtn.textContent = "اطلب ربط النشاط";
-              return;
-            }
-            claimBtn.textContent = "طلبك قيد المراجعة";
-            claimBtn.classList.add("is-pending");
-            showToast("تم إرسال طلبك — بانتظار مراجعة الإدارة ✓");
-          };
-          window.GARAK_CLOUD.myClaimState(l.id).then((st) => {
-            if (!st?.ok) return;
-            if (st.state === "pending") {
-              claimBtn.textContent = "طلبك قيد المراجعة";
-              claimBtn.classList.add("is-pending");
-            } else if (st.state === "approved") {
-              claimBtn.textContent = "تم اعتماد ربطك ✓";
-              claimBtn.classList.add("is-pending");
-            } else {
-              claimBtn.disabled = false;
-            }
-          }).catch(() => { claimBtn.disabled = false; });
-          claimBtn.dataset.claimWired = "1";
-        } else {
-          claimBtn.textContent = "أنت المالك؟ سجّل دخولك";
-        }
-        if (!claimBtn.dataset.claimWired) claimBtn.onclick = () => {
-          closeDetailModal();
-          const clIn = document.getElementById("cl-in");
-          const clForm = document.getElementById("cl-form");
-          if (clForm) {
-            clForm.hidden = false;
-            clForm.scrollIntoView({ behavior: "smooth", block: "center" });
-            showToast("سجّل دخولك بحسابك، وبعدها اضغط «اطلب ربط النشاط» على صفحة النشاط والمشرف يراجعه");
-          } else if (clIn) {
-            clIn.click();
-          } else {
-            showToast("سجّل دخولك من «حسابي»، وبعدها اضغط «اطلب ربط النشاط» على صفحة النشاط");
-          }
-        };
-      }
+      renderOwnerCard(l);
 
       const wa = document.getElementById("det-wa-btn");
       const call = document.getElementById("det-call-btn");
@@ -2667,21 +2770,55 @@ const IMAGES = {
           phoneRaw: window.GARAK_CLOUD.user?.email || "مشرف"
         };
       }
+      if (!ownerSession && window.GARAK_CLOUD?.user) {
+        const _mine = cloudOwnedListings();
+        if (_mine.length) {
+          ownerSession = {
+            isAdmin: false,
+            phoneNorm: "cloud",
+            phoneRaw: window.GARAK_CLOUD.user.email || "",
+            listingIds: _mine.map(x => x.id)
+          };
+        }
+      }
       if (!ownerSession) {
         const loginBtn = document.getElementById("btn-owner-cloud-login");
+        const sub = document.getElementById("prov-gate-sub");
+        const helpTxt = document.getElementById("prov-gate-help");
         const signedInUser = window.GARAK_CLOUD?.user?.email;
+        if (sub) sub.textContent = signedInUser
+          ? `مسجّل بحساب ${signedInUser} — بس لسه مفيش نشاط مربوط بيه.`
+          : "ادخل بحسابك في خطوتين، وبعدها تربط صفحة نشاطك بضغطة واحدة.";
+        if (helpTxt) helpTxt.textContent = signedInUser
+          ? "افتح صفحة نشاطك من الدليل واضغط «اربط الصفحة بحسابي» — ولو نشاطك مش موجود، اضغط «سجّل نشاطاً جديداً»."
+          : "لو نشاطك موجود في الدليل بالفعل، اربطه بحسابك. ولو مش موجود، سجّله من تاب «سجّل نشاطاً جديداً».";
         if (loginBtn) {
-          loginBtn.textContent = signedInUser
-            ? `مسجّل كـ ${signedInUser} — اضغط لإضافة نشاط أو التبديل`
-            : "سجّل الدخول بحسابك";
+          loginBtn.textContent = signedInUser ? "اربط صفحة نشاطي" : "ادخل أو اعمل حساب";
+          loginBtn.onclick = () => {
+            if (signedInUser) {
+              switchMode("directory");
+              showToast("افتح صفحة نشاطك واضغط «اربط الصفحة بحسابي»");
+              return;
+            }
+            if (window.GARAK_CLOUD && typeof window.GARAK_CLOUD.openOwnerAuth === "function") {
+              window.GARAK_CLOUD.openOwnerAuth({ mode: "login" });
+            } else {
+              showToast("الدخول يحتاج اتصالاً بالإنترنت");
+            }
+          };
         }
         gate.classList.remove("hidden");
         ws.classList.add("hidden");
+        markProvSteps(signedInUser ? 2 : 1);
         if (window.lucide) lucide.createIcons();
         return;
       }
       gate.classList.add("hidden");
       ws.classList.remove("hidden");
+      {
+        const _sel = state.listings.find(x => x.id === selectedProvId);
+        markProvSteps(_sel && Array.isArray(_sel.items) && _sel.items.length ? 4 : 3);
+      }
 
       const allowed = ownerSession.isAdmin
         ? state.listings
@@ -3751,6 +3888,7 @@ const IMAGES = {
     document.getElementById("form-add-item").addEventListener("submit", e => {
       e.preventDefault();
       const l = state.listings.find(x => x.id === selectedProvId); if (!l) return;
+      const _wasFirstItem = !l.items || l.items.length === 0;
       const itemObj = {
         name: document.getElementById("item-name").value.trim(),
         price: document.getElementById("item-price").value.trim(),
@@ -3767,6 +3905,9 @@ const IMAGES = {
         showToast("تمت إضافة المنتج بنجاح ✓");
       }
       resetItemForm(); saveState(); renderProvider();
+      if (_wasFirstItem && !editingItemIdx && typeof askEnableNotifications === "function") {
+        setTimeout(() => askEnableNotifications("listing"), 700);
+      }
     });
 
     document.getElementById("form-update-deal").addEventListener("submit", e => {
@@ -3810,11 +3951,8 @@ const IMAGES = {
       saveState(); e.target.reset();
       document.getElementById("reg-cat-custom").classList.add("hidden"); document.getElementById("reg-village-custom").classList.add("hidden");
       pushNotification("signup", `تسجيل نشاط جديد: ${item.name}`, `المجال: ${item.category} • القرية: ${item.village} • الهاتف: ${item.phone}`, { listingId: item.id });
-      if (typeof askEnableNotifications === "function") setTimeout(() => askEnableNotifications("listing"), 600);
       populateDropdowns(); document.getElementById("prov-tab-manage").click();
-      showToast(window.GARAK_CLOUD?.enabled && !window.GARAK_CLOUD.isAdmin
-        ? `تم حفظ "${item.name}" — سجّل الدخول لرفعه وانتظر موافقة الإدارة`
-        : `تم نشر "${item.name}" وإرسال إشعار للإدارة!`);
+      showOwnerSuccess(item);
     });
 
     // Admin Events
@@ -5398,7 +5536,14 @@ const IMAGES = {
     const form = document.getElementById("form-add-item");
     if (!form || form.dataset.studioBound === "1") return;
     form.dataset.studioBound = "1";
+    setTimeout(() => { try { syncPreviewVisibility(); } catch (e) {} }, 0);
     const nameIn = document.getElementById("item-name");
+    const lpWrap = document.getElementById("item-live-preview");
+    function syncPreviewVisibility() {
+      if (!lpWrap) return;
+      const has = !!(nameIn && nameIn.value.trim());
+      lpWrap.style.display = has ? "" : "none";
+    }
     const priceIn = document.getElementById("item-price");
     const descIn = document.getElementById("item-desc");
     const lpName = document.getElementById("item-lp-name");
@@ -5408,6 +5553,7 @@ const IMAGES = {
     const srcWrap = document.getElementById("item-photo-preview-wrap");
 
     function syncPreview() {
+      syncPreviewVisibility();
       if (lpName) lpName.textContent = (nameIn?.value || "").trim() || "اسم المنتج أو الخدمة";
       if (lpDesc) lpDesc.textContent = (descIn?.value || "").trim() || "وصف مختصر يوضح المميزات...";
       if (lpPrice) lpPrice.textContent = fmtP(priceIn?.value || "");
