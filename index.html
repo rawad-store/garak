@@ -101,6 +101,54 @@
     ]
   }
   </script>
+  <style id="gk-fold-css">
+    /* قوائم منسدلة موحّدة: بدون علامة المتصفح الافتراضية */
+    details.adm-fold > summary, .gk-cour-card > summary { list-style: none; }
+    details.adm-fold > summary::-webkit-details-marker, .gk-cour-card > summary::-webkit-details-marker { display: none; }
+    details.adm-fold > summary::marker, .gk-cour-card > summary::marker { content: ""; }
+    details.adm-fold > summary:active { background: #FAFAFA; }
+    .gk-cour-card > summary > svg { transition: transform .18s ease; }
+    .gk-cour-card[open] > summary > svg { transform: rotate(180deg); }
+    .gk-cour-card { padding: 0 !important; }
+    .gk-cour-card > summary.gk-cour-head { padding: 12px 13px; }
+    .gk-cour-body { padding: 0 13px 13px; }
+    /* تحليلات الأداء — رسوم تفاعلية */
+    .adm-chart-card { background:#fff; border:1px solid #E4E4E7; border-radius:16px; padding:12px; }
+    .adm-chart-topbar { display:flex; align-items:flex-start; justify-content:space-between; gap:10px; flex-wrap:wrap; }
+    .adm-chart-title { font-size:12.5px; font-weight:900; color:#0F2342; }
+    .adm-chart-sub { font-size:10.5px; font-weight:700; color:#64748B; margin-top:2px; }
+    .adm-chart-metrics { display:flex; gap:4px; flex-wrap:wrap; }
+    .adm-chart-metric { font-size:10.5px; font-weight:900; padding:4px 9px; border-radius:999px; border:1px solid #E4E4E7; background:#fff; color:#475569; }
+    .adm-chart-metric.is-on { background:#0F2342; border-color:#0F2342; color:#FFD100; }
+    .adm-chart-legend { display:flex; gap:12px; margin:9px 0 6px; font-size:10px; font-weight:800; color:#64748B; }
+    .adm-chart-legend i { display:inline-block; width:9px; height:9px; border-radius:3px; margin-inline-end:4px; }
+    .adm-chart-legend i.is-v { background:#2F6FBD; } .adm-chart-legend i.is-c { background:#F6B21B; }
+    .adm-chart-rows { display:flex; flex-direction:column; gap:2px; }
+    .adm-chart-row { border-radius:12px; padding:6px 6px 7px; }
+    .adm-chart-row.is-open { background:#F8FAFC; box-shadow:inset 0 0 0 1px #E2E8F0; }
+    .adm-chart-head { width:100%; display:flex; align-items:center; gap:8px; background:none; border:0; padding:3px 2px; text-align:right; }
+    .adm-chart-name { flex:1; font-size:11.5px; font-weight:900; color:#0F2342; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+    .adm-chart-val { font-size:11.5px; font-weight:900; color:#0F2342; font-variant-numeric:tabular-nums; }
+    .adm-chart-chev { font-size:11px; color:#94A3B8; font-weight:900; }
+    .adm-chart-track { height:9px; border-radius:999px; background:#F1F5F9; overflow:hidden; margin-top:4px; }
+    .adm-chart-bar-stack { display:flex; gap:2px; height:100%; }
+    .adm-chart-bar-v { display:block; height:100%; background:#2F6FBD; border-radius:999px; transition:width .25s ease; }
+    .adm-chart-bar-c { display:block; height:100%; background:#F6B21B; border-radius:999px; transition:width .25s ease; }
+    .adm-chart-detail { margin-top:8px; padding:9px 10px; background:#fff; border:1px solid #E2E8F0; border-radius:12px; display:flex; flex-direction:column; gap:7px; }
+    .adm-chart-stats { display:flex; flex-wrap:wrap; gap:6px 12px; font-size:10.5px; font-weight:800; color:#475569; }
+    .adm-chart-stats b { color:#0F2342; font-variant-numeric:tabular-nums; }
+    .adm-chart-stats .is-good b { color:#047857; } .adm-chart-stats .is-warn b { color:#B45309; }
+    .adm-chart-top { font-size:10.5px; font-weight:700; color:#64748B; line-height:1.5; }
+    .adm-chart-actions { display:flex; gap:6px; flex-wrap:wrap; }
+    .adm-chart-act { font-size:10.5px; font-weight:900; padding:6px 11px; border-radius:10px; background:#0F2342; color:#FFD100; border:0; }
+    .adm-chart-act.is-ghost { background:#fff; color:#0F2342; border:1px solid #CBD5E1; }
+    .adm-chart-refresh { cursor:pointer; background:#0F2342; color:#FFD100; border-color:#0F2342; }
+    .adm-chart-more { width:100%; margin-top:7px; padding:7px; border-radius:11px; border:1px dashed #CBD5E1; background:#fff; font-size:10.5px; font-weight:900; color:#475569; }
+    .adm-chart-summary { display:flex; flex-wrap:wrap; gap:5px; }
+    .adm-chart-chip { font-size:10.5px; font-weight:800; color:#475569; background:#F8FAFC; border:1px solid #E2E8F0; border-radius:999px; padding:3px 9px; }
+    .adm-chart-chip b { color:#0F2342; font-variant-numeric:tabular-nums; }
+    .adm-chart-chip.is-good b { color:#047857; } .adm-chart-chip.is-warn { background:#FFFBEB; border-color:#FDE68A; } .adm-chart-chip.is-warn b { color:#B45309; }
+  </style>
 </head>
 <body class="min-h-screen flex flex-col">
 
@@ -1121,6 +1169,10 @@
             <button type="button" data-atab="subs" class="adm-tab-btn" role="tab"><i data-lucide="crown" class="w-3.5 h-3.5"></i> الاشتراكات</button>
             <button type="button" data-atab="units" class="adm-tab-btn" role="tab"><i data-lucide="map" class="w-3.5 h-3.5"></i> الوحدات (9)</button>
             <button type="button" data-atab="settings" class="adm-tab-btn" role="tab"><i data-lucide="settings" class="w-3.5 h-3.5"></i> الإعدادات</button>
+            <button type="button" data-atab="supervisors" class="adm-tab-btn hidden" role="tab"><i data-lucide="users" class="w-3.5 h-3.5"></i> المشرفون</button>
+          </div>
+          <div id="adm-role-row" class="flex items-center justify-between gap-2 pt-1">
+            <span id="adm-role-chip" class="hidden"></span>
           </div>
           <!-- Contextual toolbar: ONLY visible in Listings tab -->
           <div id="adm-listings-toolbar" class="hidden flex items-center gap-2 flex-wrap pt-2 border-t border-zinc-100">
@@ -1162,7 +1214,8 @@
           <div id="panel-subs" class="hidden p-3.5 sm:p-4">
             <p class="text-xs text-zinc-500 text-center py-6 font-bold">جارٍ تحميل لوحة الاشتراكات...</p>
           </div>
-          <div id="panel-units" class="hidden p-3.5 sm:p-4 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3"></div>
+          <div id="panel-units" class="hidden p-3.5 sm:p-4"></div>
+          <div id="panel-supervisors" class="hidden p-3.5 sm:p-4"></div>
           <div id="panel-settings" class="hidden p-5 space-y-5">
             <form id="form-site-settings" class="grid grid-cols-1 lg:grid-cols-2 gap-4">
               <div class="space-y-3 bg-zinc-50 p-4 rounded-2xl border border-zinc-200">
@@ -1257,16 +1310,7 @@
           </div>
           <span class="adm-charts-chevron text-zinc-500 font-black text-sm">⌄</span>
         </summary>
-        <div class="p-4 pt-1 border-t border-zinc-100 grid grid-cols-1 lg:grid-cols-2 gap-4">
-          <div class="bg-zinc-50/70 rounded-2xl p-4 border border-zinc-200">
-            <h4 class="font-black text-xs text-zinc-950 mb-3">التفاعل (مشاهدات + نقرات) حسب القرية</h4>
-            <div class="relative" style="height:240px"><canvas id="chart-villages"></canvas></div>
-          </div>
-          <div class="bg-zinc-50/70 rounded-2xl p-4 border border-zinc-200">
-            <h4 class="font-black text-xs text-zinc-950 mb-3">توزيع الأنشطة حسب المجال</h4>
-            <div class="relative" style="height:240px"><canvas id="chart-cats"></canvas></div>
-          </div>
-        </div>
+        <div id="adm-live-charts" class="p-4 pt-1 border-t border-zinc-100 space-y-3"></div>
       </details>
     </section>
 

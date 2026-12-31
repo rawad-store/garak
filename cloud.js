@@ -6,9 +6,21 @@
   const db = window.garakDb = supabase.createClient(URL_, KEY);
   let user = (await db.auth.getSession()).data.session?.user || null;
   let admin = false;
-  if (user) {
+  // role: 'owner' (صلاحيات كاملة) أو 'supervisor' (تسيير اليوم).
+  // لو ملف supervisor-role-setup.sql لسه ما اتنفذش، الدالة مش موجودة وبنفترض owner
+  // عشان محدش يفقد صلاحية بالغلط قبل تنفيذ الملف.
+  let adminRole = null;
+  async function refreshRole() {
+    admin = false; adminRole = null;
+    if (!user) return;
     try { admin = !!(await db.rpc("is_admin")).data; } catch (e) { admin = false; }
+    if (!admin) return;
+    try {
+      const r = await db.rpc("admin_role");
+      adminRole = (r && r.data) ? String(r.data) : "owner";
+    } catch (e) { adminRole = "owner"; }
   }
+  await refreshRole();
 
   // ==== إعدادات الموقع المشتركة (app_settings) — v3.5.14 ====
   // اللي بيتشترك بين كل الأجهزة: الهوية والأسعار وبيانات المالك + المجالات والقرى.
@@ -50,7 +62,7 @@
 
   async function saveSharedSettings(dataOverride) {
     try {
-      if (!user || !admin) return { ok: false, error: "متاح للمشرف فقط" };
+      if (!user || !admin || adminRole === "supervisor") return { ok: false, error: "إعدادات الموقع والأسعار للمالك فقط" };
       const { error } = await db.from("app_settings").upsert({ id: 1, data: dataOverride || collectSharedSettings(), updated_at: new Date().toISOString() });
       if (error) {
         const code = String(error.code || "");
@@ -107,6 +119,39 @@
     enabled: true,
     db,
     isAdmin: admin,
+    get role() { return adminRole || (admin ? "owner" : null); },
+    get isOwner() { return !!(admin && (adminRole || "owner") === "owner"); },
+    get isSupervisor() { return !!(admin && adminRole === "supervisor"); },
+    async refreshRole() { await refreshRole(); return { admin, role: adminRole }; },
+    // إدارة المشرفين — الدوال دي بترفض من السيرفر لو اللي بينادي مش مالك
+    async listAdmins() {
+      try {
+        const { data, error } = await db.rpc("owner_list_admins");
+        if (error) throw error;
+        return { ok: true, rows: Array.isArray(data) ? data : [] };
+      } catch (e) {
+        return { ok: false, error: e?.message || "تعذّر تحميل قائمة المشرفين" };
+      }
+    },
+    async addSupervisor(email) {
+      try {
+        const { data, error } = await db.rpc("owner_add_supervisor", { p_email: String(email || "").trim() });
+        if (error) throw error;
+        const out = (data && typeof data === "object") ? data : { ok: false, error: "رد غير متوقع" };
+        return out;
+      } catch (e) {
+        return { ok: false, error: e?.message || "تعذّر إضافة المشرف" };
+      }
+    },
+    async removeSupervisor(uid) {
+      try {
+        const { data, error } = await db.rpc("owner_remove_supervisor", { p_uid: uid });
+        if (error) throw error;
+        return (data && typeof data === "object") ? data : { ok: false, error: "رد غير متوقع" };
+      } catch (e) {
+        return { ok: false, error: e?.message || "تعذّر حذف المشرف" };
+      }
+    },
     get user() { return user; },
     saveSettings: () => saveSharedSettings(),
     reloadSettings: () => loadSharedSettings(),
@@ -151,7 +196,7 @@
     },
     async savePrice(rec) {
       try {
-        if (!user || !admin) return { ok: false, error: "تحديث أسعار اليوم متاح للمشرف فقط" };
+        if (!user || !admin || adminRole === "supervisor") return { ok: false, error: "أسعار اليوم للمالك فقط" };
         const { error } = await db.from("daily_prices").upsert({
           id: rec.id, item: rec.item, unit: rec.unit, price: rec.price,
           source_shop: rec.source_shop, village: rec.village,

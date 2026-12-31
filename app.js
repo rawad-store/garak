@@ -676,6 +676,23 @@ const IMAGES = {
       switchMode("directory");
     }
 
+    // غلاف منسدل موحّد لكل قوائم الإدارة (نفس شكل أكورديون الطلبات)
+    function admFoldHtml(o) {
+      const open = o.open !== false;
+      const n = Number(o.count) || 0;
+      return `<details ${open ? "open" : ""} class="adm-fold" style="background:#fff;border:1px solid #E4E4E7;border-radius:16px;overflow:hidden;margin-bottom:10px">
+        <summary style="cursor:pointer;list-style:none;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 14px;font-size:12.5px;font-weight:900;color:#0F2342">
+          <span style="display:inline-flex;align-items:center;gap:7px">${o.icon ? admIco(o.icon, 15) : ""}${esc(o.title || "")}</span>
+          <span style="display:inline-flex;align-items:center;gap:7px">
+            ${o.hint ? `<span style="font-size:10.5px;font-weight:800;color:#64748B">${esc(o.hint)}</span>` : ""}
+            <span style="font-size:11px;font-weight:900;color:#0F2342;background:${n > 0 ? "#FEF3C7" : "#F4F4F5"};border-radius:999px;padding:1px 8px;font-variant-numeric:tabular-nums">${n.toLocaleString("en-US")}</span>
+            <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="#64748B" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+          </span>
+        </summary>
+        <div style="padding:0 10px 10px">${o.body || ""}</div>
+      </details>`;
+    }
+
     function notifCardHtml(n) {
       const s = { ...DEFAULT_SETTINGS, ...(state.settings || {}) };
       const waTarget = String(s.ownerWhatsApp || "201126630356").replace(/\D/g, "");
@@ -1094,6 +1111,17 @@ const IMAGES = {
       return uid ? allowed.find(x => x._owner === uid && x.ownerClaimed)?.id : null;
     }
     window.GARAK_openOwnShop = () => { provPicked = false; };
+    // ==== الأدوار: مالك / مشرف ====
+    // isOwner=false يعني المشرف شغّال: يشوف ويقبل الطلبات والردود، لكن الأسعار
+    // وإضافة/حذف الأنشطة والمندوبين وإعدادات الموقع وإضافة مشرفين للمالك فقط.
+    function gkRole() {
+      const c = window.GARAK_CLOUD;
+      if (!c || !c.isAdmin) return null;
+      return c.isSupervisor ? "supervisor" : "owner";
+    }
+    function gkIsOwner() { return gkRole() === "owner"; }
+    function gkIsSupervisor() { return gkRole() === "supervisor"; }
+
     let activeAdminTab = "orders";
     let admSearch = "";
     let admSort = { key: "views", dir: "desc" };
@@ -2726,6 +2754,200 @@ const IMAGES = {
       if (window.lucide) lucide.createIcons();
     }
 
+    // ================= تحليلات الأداء: رسوم تفاعلية ببيانات حقيقية =================
+    // البيانات كلها من state.listings (المشاهدات/النقرات الفعلية) + المندوبين + الطلبات.
+    // كل صف قابل للضغط: يفتح تفاصيل القرية/المجال وأرقامه ونسبة التحويل وأزرار انتقال.
+    let admChartMetric = "views";     // views | clicks | count
+    let admChartCatMetric = "count";  // count | views | clicks
+    let admChartOpen = null;          // "v:<قرية>" أو "c:<مجال>"
+    let admChartsAll = false;         // عرض كل القرى بدل أعلى 8
+    let liveChartRows = null;         // آخر قراءة من السيرفر (views/clicks الحقيقية)
+    let liveChartBusy = false;
+
+    // القراءة الحقيقية: مشاهدات ونقرات كل نشاط من جدول listings على السيرفر.
+    async function refreshLiveChartsFromServer() {
+      const db = window.GARAK_CLOUD?.db;
+      if (!db || liveChartBusy) return false;
+      liveChartBusy = true;
+      try {
+        const { data, error } = await db.from("listings").select("id,approved,data,views,clicks").limit(2000);
+        // رد فاضي (RLS/شبكة) مش معناه إن الأرقام صفر — سيبنا على بيانات التطبيق الحالية
+        if (error || !Array.isArray(data) || !data.length) return false;
+        liveChartRows = data.map(r => {
+          const d = (r.data && typeof r.data === "object") ? r.data : {};
+          return Object.assign({}, d, {
+            id: r.id,
+            name: d.name || "نشاط",
+            village: d.village || "غير محدد",
+            category: d.category || "غير محدد",
+            views: Number(r.views ?? d.views ?? 0) || 0,
+            clicks: Number(r.clicks ?? d.clicks ?? 0) || 0
+          });
+        });
+        return true;
+      } catch (e) { return false; }
+      finally { liveChartBusy = false; }
+    }
+
+    function liveChartsData() {
+      const listings = (Array.isArray(liveChartRows) && liveChartRows.length)
+        ? liveChartRows
+        : (Array.isArray(state.listings) ? state.listings : []);
+      const couriers = (typeof couriersData !== "undefined" && Array.isArray(couriersData)) ? couriersData : [];
+      const orders = (typeof deliveryOrdersData !== "undefined" && Array.isArray(deliveryOrdersData)) ? deliveryOrdersData : [];
+      const mk = () => ({ count: 0, views: 0, clicks: 0, items: [], couriers: 0, orders: 0 });
+      const vills = new Map(), cats = new Map();
+      listings.forEach(l => {
+        const v = String(l.village || "غير محدد").trim() || "غير محدد";
+        const c = String(l.category || "غير محدد").trim() || "غير محدد";
+        const views = Number(l.views) || 0, clicks = Number(l.clicks) || 0;
+        if (!vills.has(v)) vills.set(v, mk());
+        if (!cats.has(c)) cats.set(c, mk());
+        [vills.get(v), cats.get(c)].forEach(g => { g.count++; g.views += views; g.clicks += clicks; });
+        vills.get(v).items.push(l);
+        cats.get(c).items.push(l);
+      });
+      couriers.forEach(cr => { const v = String(cr.village || "").trim(); if (v && vills.has(v)) vills.get(v).couriers++; });
+      orders.forEach(o => { const v = String(o.village || "").trim(); if (v && vills.has(v)) vills.get(v).orders++; });
+      const toRows = m => [...m].map(([k, g]) => ({ key: k, ...g, conv: g.views > 0 ? Math.round((g.clicks / g.views) * 1000) / 10 : 0 }));
+      return {
+        villages: toRows(vills).sort((a, b) => b[admChartMetric] - a[admChartMetric]),
+        cats: toRows(cats).sort((a, b) => b[admChartCatMetric] - a[admChartCatMetric]),
+        totals: {
+          listings: listings.length,
+          views: listings.reduce((a, l) => a + (Number(l.views) || 0), 0),
+          clicks: listings.reduce((a, l) => a + (Number(l.clicks) || 0), 0),
+          villages: vills.size, cats: cats.size
+        }
+      };
+    }
+
+    function fmtNum(n) { return Number(n || 0).toLocaleString("en-US"); }
+
+    function liveChartSection(kind, rows, metric, title, sub) {
+      const isV = kind === "v";
+      const max = Math.max(1, ...rows.map(r => Number(r[metric]) || 0));
+      const metricBtn = (val, label) => `<button type="button" data-chart-metric="${kind}:${val}" class="adm-chart-metric ${metric === val ? "is-on" : ""}" aria-pressed="${metric === val ? "true" : "false"}">${label}</button>`;
+      const LIMIT = 8;
+      const shown = (isV && !admChartsAll && rows.length > LIMIT) ? rows.slice(0, LIMIT) : rows;
+      const hiddenN = rows.length - shown.length;
+      const rowsHtml = shown.length ? shown.map(r => {
+        const val = Number(r[metric]) || 0;
+        const pct = Math.max(2, Math.round((val / max) * 100));
+        const open = admChartOpen === `${kind}:${r.key}`;
+        const bar = isV
+          ? `<span class="adm-chart-bar-stack"><span class="adm-chart-bar-v" style="width:${r.views ? Math.max(2, Math.round((r.views / Math.max(1, max)) * 100)) : 0}%"></span><span class="adm-chart-bar-c" style="width:${r.clicks ? Math.max(2, Math.round((r.clicks / Math.max(1, max)) * 100)) : 0}%"></span></span>`
+          : `<span class="adm-chart-bar-stack"><span class="adm-chart-bar-v" style="width:${val ? pct : 0}%"></span></span>`;
+        const detail = open ? `
+          <div class="adm-chart-detail">
+            <div class="adm-chart-stats">
+              <span><b>${fmtNum(r.count)}</b> نشاط</span>
+              <span><b>${fmtNum(r.views)}</b> مشاهدة</span>
+              <span><b>${fmtNum(r.clicks)}</b> نقرة</span>
+              <span class="${r.conv >= 10 ? "is-good" : (r.views > 50 && r.conv < 3 ? "is-warn" : "")}"><b>${r.conv}%</b> تحويل</span>
+              ${isV ? `<span><b>${fmtNum(r.couriers)}</b> مندوب</span><span><b>${fmtNum(r.orders)}</b> طلب توصيل</span>` : ""}
+            </div>
+            ${r.items.length ? `<p class="adm-chart-top">أعلى نشاط: <b>${esc([...r.items].sort((a, b) => (Number(b.views) || 0) - (Number(a.views) || 0))[0]?.name || "—")}</b> · ${r.items.slice(0, 3).map(x => esc(x.name)).join(" · ")}${r.items.length > 3 ? " …" : ""}</p>` : ""}
+            <div class="adm-chart-actions">
+              ${isV ? `<button type="button" class="adm-chart-act" data-chart-open-village="${esc(r.key)}">افتح أنشطة ${esc(r.key)}</button>` : ""}
+              <button type="button" class="adm-chart-act is-ghost" data-chart-filter="${isV ? "village" : "category"}:${esc(r.key)}">اعرض في الجدول</button>
+            </div>
+          </div>` : "";
+        return `<div class="adm-chart-row ${open ? "is-open" : ""}">
+          <button type="button" class="adm-chart-head" data-chart-toggle="${kind}:${esc(r.key)}" aria-expanded="${open ? "true" : "false"}">
+            <span class="adm-chart-name">${esc(r.key)}</span>
+            <span class="adm-chart-val">${fmtNum(val)}${metric === "count" ? "" : ""}</span>
+            <span class="adm-chart-chev">${open ? "⌃" : "⌄"}</span>
+          </button>
+          <div class="adm-chart-track">${bar}</div>
+          ${detail}
+        </div>`;
+      }).join("") : `<p class="text-xs text-zinc-400 text-center py-4 font-bold">مفيش بيانات لسه — أول ما تبدأ أنشطة تظهر هنا.</p>`;
+
+      return `<div class="adm-chart-card">
+        <div class="adm-chart-topbar">
+          <div>
+            <h4 class="adm-chart-title">${title}</h4>
+            <p class="adm-chart-sub">${sub}</p>
+          </div>
+          <div class="adm-chart-metrics">
+            ${isV ? metricBtn("views", "مشاهدات") + metricBtn("clicks", "نقرات") + metricBtn("count", "أنشطة") + metricBtn("conv", "نسبة التحويل") : metricBtn("count", "أنشطة") + metricBtn("views", "مشاهدات") + metricBtn("clicks", "نقرات")}
+          </div>
+        </div>
+        <div class="adm-chart-legend">${isV ? `<span><i class="is-v"></i> مشاهدات</span><span><i class="is-c"></i> نقرات تواصل</span>` : `<span><i class="is-v"></i> عدد الأنشطة</span>`}</div>
+        <div class="adm-chart-rows">${rowsHtml}</div>
+        ${(isV && rows.length > LIMIT) ? `<button type="button" class="adm-chart-more" data-chart-all="${admChartsAll ? "0" : "1"}">${admChartsAll ? "اعرض أعلى 8 فقط ⌃" : `عرض كل القرى (${rows.length}) ⌄`}</button>` : ""}
+      </div>`;
+    }
+
+    function renderLiveCharts() {
+      const box = document.getElementById("adm-live-charts");
+      if (!box) return;
+      const d = liveChartsData();
+      const conv = d.totals.views > 0 ? Math.round((d.totals.clicks / d.totals.views) * 1000) / 10 : 0;
+      const bestV = d.villages.slice().sort((a, b) => b.views - a.views)[0];
+      const weakV = d.villages.slice().sort((a, b) => (a.views + a.clicks) - (b.views + b.clicks))[0];
+      box.innerHTML = `
+        <div class="adm-chart-summary">
+          <span class="adm-chart-chip"><b>${fmtNum(d.totals.listings)}</b> نشاط</span>
+          <span class="adm-chart-chip"><b>${fmtNum(d.totals.views)}</b> مشاهدة</span>
+          <span class="adm-chart-chip"><b>${fmtNum(d.totals.clicks)}</b> نقرة</span>
+          <span class="adm-chart-chip is-${conv >= 10 ? "good" : (conv > 0 && conv < 3 ? "warn" : "muted")}">تحويل <b>${conv}%</b></span>
+          ${bestV && bestV.views > 0 ? `<span class="adm-chart-chip">أقوى قرية: <b>${esc(bestV.key)}</b></span>` : ""}
+          ${weakV && d.villages.length > 1 && weakV.views + weakV.clicks === 0 ? `<span class="adm-chart-chip is-warn">قرية محتاجة دفعة: <b>${esc(weakV.key)}</b></span>` : ""}
+          <button type="button" class="adm-chart-chip adm-chart-refresh" data-chart-refresh="1">${liveChartRows ? "تحديث الأرقام ↻" : "تحميل الأرقام من السيرفر ↻"}</button>
+        </div>
+        ${liveChartSection("v", d.villages, admChartMetric, "التفاعل حسب القرية", "اضغط أي قرية تفتح أرقامها ونسبة التحويل")}
+        ${liveChartSection("c", d.cats, admChartCatMetric, "توزيع الأنشطة حسب المجال", "اضغط أي مجال تشوف أنشطته وتوصل للجدول")}
+        <p class="text-[10.5px] font-bold text-zinc-400 text-center">أرقام حقيقية من مشاهدات ونقرات الأنشطة المسجّلة — تتحدث مع كل تحديث للصفحة.</p>`;
+      bindLiveCharts(box);
+      if (!liveChartRows && !liveChartBusy) {
+        refreshLiveChartsFromServer().then(ok => { if (ok) renderLiveCharts(); });
+      }
+    }
+
+    function bindLiveCharts(box) {
+      box.querySelectorAll("[data-chart-toggle]").forEach(b => b.onclick = () => {
+        const key = b.dataset.chartToggle;
+        admChartOpen = admChartOpen === key ? null : key;
+        renderLiveCharts();
+      });
+      box.querySelectorAll("[data-chart-refresh]").forEach(b => b.onclick = async () => {
+        b.disabled = true; b.textContent = "جارٍ التحديث...";
+        const ok = await refreshLiveChartsFromServer();
+        renderLiveCharts();
+        showToast(ok ? "تم تحديث الأرقام من السيرفر ✓" : "تعذّر التحديث — بتعرض آخر بيانات متاحة");
+      });
+      box.querySelectorAll("[data-chart-all]").forEach(b => b.onclick = () => {
+        admChartsAll = b.dataset.chartAll === "1";
+        renderLiveCharts();
+      });
+      box.querySelectorAll("[data-chart-metric]").forEach(b => b.onclick = () => {
+        const [kind, val] = String(b.dataset.chartMetric).split(":");
+        if (kind === "v") admChartMetric = val; else admChartCatMetric = val;
+        admChartOpen = null;
+        renderLiveCharts();
+      });
+      box.querySelectorAll("[data-chart-open-village]").forEach(b => b.onclick = () => {
+        const v = b.dataset.chartOpenVillage;
+        if (typeof window.GARAK_SET_VILLAGE === "function") window.GARAK_SET_VILLAGE(v);
+        switchMode("directory");
+      });
+      box.querySelectorAll("[data-chart-filter]").forEach(b => b.onclick = () => {
+        const [kind, val] = String(b.dataset.chartFilter).split(":");
+        if (kind === "village") {
+          if (typeof window.GARAK_SET_VILLAGE === "function") window.GARAK_SET_VILLAGE(val);
+          switchMode("directory");
+          return;
+        }
+        activeAdminTab = "listings";
+        const inp = document.getElementById("adm-search");
+        if (inp) { inp.value = val; admSearch = val; }
+        renderAdminContent();
+        showToast(`الجدول مفلتر على مجال: ${val}`);
+      });
+    }
+
     function renderAdmin() {
       const mrr = state.listings.reduce((a, l) => a + (PLAN_PRICES[l.plan] || 0), 0);
       const views = state.listings.reduce((a, l) => a + (Number(l.views) || 0), 0);
@@ -2748,32 +2970,7 @@ const IMAGES = {
       };
       const vills = group("village", l => [Number(l.views) || 0, Number(l.clicks) || 0]);
       const cats = group("category", () => [1, 0]);
-      ensureChartJs().then(() => {
-        if (!window.Chart) return;
-        const css = getComputedStyle(document.documentElement), v = n => css.getPropertyValue(n).trim();
-        const draw = (id, old, rows, sets, stacked) => {
-          const el = document.getElementById(id);
-          if (!el) return old;
-          old?.destroy();
-          el.parentElement.style.height = Math.max(220, rows.length * 34 + 60) + "px";
-          return new Chart(el, {
-            type: "bar",
-            data: { labels: rows.map(r => r[0]), datasets: sets.map(([label, color], i) => ({ label, data: rows.map(r => r[1][i]), backgroundColor: color, borderRadius: 6 })) },
-            options: {
-              indexAxis: "y", responsive: true, maintainAspectRatio: false,
-              animation: matchMedia("(prefers-reduced-motion: reduce)").matches ? false : { duration: 500 },
-              interaction: { mode: "index", axis: "y", intersect: false },
-              scales: {
-                x: { stacked, beginAtZero: true, ticks: { precision: 0, color: v("--muted") }, grid: { color: v("--line") } },
-                y: { stacked, ticks: { autoSkip: false, color: v("--ink") }, grid: { display: false } }
-              },
-              plugins: { legend: { display: sets.length > 1, position: "bottom", labels: { color: v("--ink") } }, tooltip: { rtl: true } }
-            }
-          });
-        };
-        chartVillages = draw("chart-villages", chartVillages, vills, [["مشاهدات", "#2F6FBD"], ["نقرات واتساب/اتصال", "#F6B21B"]], true);
-        chartCats = draw("chart-cats", chartCats, cats, [["عدد الأنشطة", "#2F6FBD"]], false);
-      }).catch(() => {});
+      renderLiveCharts();
 
       renderAdminContent();
       renderAdminClaims();
@@ -2915,6 +3112,7 @@ const IMAGES = {
         return admSort.dir === "asc" ? String(av).localeCompare(String(bv), "ar") : String(bv).localeCompare(String(av), "ar");
       });
 
+      const _lstOwner = gkIsOwner();
       document.getElementById("tbody-listings").innerHTML = list.map(l => `
         <tr class="${l._cloud && l._approved === false ? 'bg-amber-50/80 ring-1 ring-inset ring-amber-300' : 'hover:bg-amber-50/40'}">
           <td class="px-4 py-3 font-bold text-zinc-950">${esc(l.name)}</td>
@@ -2922,23 +3120,21 @@ const IMAGES = {
           <td class="px-4 py-3"><span class="inline-block bg-zinc-100 text-zinc-800 px-2.5 py-0.5 rounded-full font-bold">${esc(l.village)}</span></td>
           <td class="px-4 py-3 font-black">${esc(Number(l.views) || 0)}</td>
           <td class="px-4 py-3 font-black text-emerald-700">${esc(Number(l.clicks) || 0)}</td>
-          <td class="px-4 py-3">
-            <select class="sel-plan rounded-lg border border-zinc-300 px-2 py-1 font-bold bg-white" data-id="${l.id}">
+          <td class="px-4 py-3">${_lstOwner ? `<select class="sel-plan rounded-lg border border-zinc-300 px-2 py-1 font-bold bg-white" data-id="${l.id}">
               ${Object.keys(PLAN_PRICES).map(p => `<option value="${p}" ${l.plan === p ? "selected" : ""}>${p}${p === "مجاني" ? "" : ` (${planPriceText(PLAN_PRICES[p])})`}</option>`).join("")}
-            </select>
-          </td>
-          <td class="px-4 py-3"><button class="btn-verify px-2.5 py-1 rounded-lg border text-xs font-bold ${l.verified ? 'bg-blue-50 border-blue-200 text-blue-700' : 'border-zinc-300 text-zinc-500'}" data-id="${l.id}">${l.verified ? "موثق ✓" : "توثيق"}</button></td>
-          <td class="px-4 py-3">${l.ownerClaimed ? `<button class="btn-reset-claim px-2 py-1 rounded-lg bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs font-bold whitespace-nowrap" data-id="${esc(l.id)}" title="اضغط لفك القفل وإعادة ضبط الملكية">مُرتبط ✓ (فك)</button>` : `<button class="btn-assign-owner px-2 py-1 rounded-lg bg-blue-50 border border-blue-200 text-blue-800 text-xs font-bold whitespace-nowrap" data-id="${esc(l.id)}" data-name="${esc(l.name)}">ربط بمالك</button>`}</td>
-          <td class="px-4 py-3">${
+            </select>` : `<span class="inline-block bg-zinc-100 text-zinc-800 px-2 py-0.5 rounded-lg font-bold">${esc(l.plan || "مجاني")}</span>`}</td>
+          <td class="px-4 py-3">${_lstOwner ? `<button class="btn-verify px-2.5 py-1 rounded-lg border text-xs font-bold ${l.verified ? 'bg-blue-50 border-blue-200 text-blue-700' : 'border-zinc-300 text-zinc-500'}" data-id="${l.id}">${l.verified ? "موثق ✓" : "توثيق"}</button>` : (l.verified ? `<span class="text-xs font-bold text-blue-700">موثق ✓</span>` : `<span class="text-xs font-bold text-zinc-400">—</span>`)}</td>
+          <td class="px-4 py-3">${_lstOwner ? (l.ownerClaimed ? `<button class="btn-reset-claim px-2 py-1 rounded-lg bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs font-bold whitespace-nowrap" data-id="${esc(l.id)}" title="اضغط لفك القفل وإعادة ضبط الملكية">مُرتبط ✓ (فك)</button>` : `<button class="btn-assign-owner px-2 py-1 rounded-lg bg-blue-50 border border-blue-200 text-blue-800 text-xs font-bold whitespace-nowrap" data-id="${esc(l.id)}" data-name="${esc(l.name)}">ربط بمالك</button>`) : `<span class="text-xs font-bold ${l.ownerClaimed ? 'text-emerald-700' : 'text-zinc-400'}">${l.ownerClaimed ? 'مُرتبط ✓' : '—'}</span>`}</td>
+          <td class="px-4 py-3">${!_lstOwner ? `<span class="text-xs font-bold ${l._approved === false ? "text-amber-800" : (l.active ? "text-emerald-700" : "text-red-700")}">${l._approved === false ? "بانتظار المالك" : (l.active ? "منشور" : "موقوف")}</span>` : `${
             l._cloud && l._approved === false
               ? `<button class="btn-approve px-2.5 py-1 rounded-lg border text-xs font-bold bg-amber-50 border-amber-300 text-amber-900" data-id="${esc(l.id)}">⏳ بانتظار الموافقة</button>`
               : !l._cloud && window.GARAK_CLOUD?.enabled
                 ? `<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg border text-xs font-bold bg-amber-50 border-amber-200 text-amber-900" title="محفوظ على جهازك فقط — أعد المحاولة عند توفر الإنترنت">⚠ محلي فقط</span>`
                 : `<button class="btn-active px-2.5 py-1 rounded-lg border text-xs font-bold ${l.active ? 'bg-emerald-50 border-emerald-200 text-emerald-700' : 'bg-red-50 border-red-200 text-red-700'}" data-id="${esc(l.id)}">${l.active ? "✓ منشور ونشط" : "موقوف"}</button>`
-          }</td>
+          }`}</td>
           <td class="px-4 py-3 flex items-center gap-1.5">
-            <button class="btn-adm-edit-biz px-2 py-1 rounded-lg bg-zinc-950 text-[#FFD100] text-xs font-bold" data-id="${l.id}">إدارة</button>
-            <button class="btn-adm-del-biz px-2 py-1 rounded-lg bg-red-50 text-red-600 border border-red-200 text-xs font-black" data-id="${l.id}">×</button>
+            ${_lstOwner ? `<button class="btn-adm-edit-biz px-2 py-1 rounded-lg bg-zinc-950 text-[#FFD100] text-xs font-bold" data-id="${l.id}">إدارة</button>
+            <button class="btn-adm-del-biz px-2 py-1 rounded-lg bg-red-50 text-red-600 border border-red-200 text-xs font-black" data-id="${l.id}">×</button>` : `<span class="text-xs font-bold text-zinc-400">قراءة فقط</span>`}
           </td>
         </tr>
       `).join("");
@@ -3024,13 +3220,17 @@ const IMAGES = {
       // Notifications Log inside Admin Dashboard
       const pNotifs = document.getElementById("panel-notifs");
       if (pNotifs) {
-        pNotifs.innerHTML = (state.notifications || []).length
-          ? (state.notifications || []).map(notifCardHtml).join("")
+        const allN = (state.notifications || []);
+        const freshN = allN.filter(n => !n.read);
+        const oldN = allN.filter(n => n.read);
+        pNotifs.innerHTML = allN.length
+          ? admFoldHtml({ icon: "bell", title: "إشعارات جديدة", count: freshN.length, open: freshN.length > 0, body: freshN.length ? freshN.map(notifCardHtml).join("") : `<p class="text-xs text-zinc-400 text-center py-3">لا يوجد جديد.</p>` })
+            + admFoldHtml({ icon: "bell", title: "إشعارات سابقة", count: oldN.length, open: false, body: oldN.length ? oldN.map(notifCardHtml).join("") : `<p class="text-xs text-zinc-400 text-center py-3">لا يوجد سابق.</p>` })
           : `<p class="text-xs text-zinc-400 text-center py-6">لا توجد إشعارات مسجلة بعد.</p>`;
         bindNotifCardClicks(pNotifs);
       }
 
-      document.getElementById("panel-units").innerHTML = ABU_HAMMAD_UNITS.map((u, idx) => {
+      const unitsGrid = ABU_HAMMAD_UNITS.map((u, idx) => {
         const count = state.listings.filter(l => u.villages.includes(l.village)).length;
         return `
           <div class="unit-card p-4 rounded-2xl border ${count > 0 ? 'border-emerald-300 bg-emerald-50/40' : 'border-zinc-200 bg-zinc-50/60'} space-y-2 cursor-pointer hover:border-amber-400 transition" data-idx="${idx}">
@@ -3042,6 +3242,8 @@ const IMAGES = {
           </div>
         `;
       }).join("");
+      const unitsTotal = ABU_HAMMAD_UNITS.reduce((a, u) => a + state.listings.filter(l => u.villages.includes(l.village)).length, 0);
+      document.getElementById("panel-units").innerHTML = admFoldHtml({ icon: "shop", title: "وحدات القرى", count: ABU_HAMMAD_UNITS.length, hint: `${unitsTotal} نشاط موزّع`, open: true, body: `<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">${unitsGrid}</div>` });
       document.querySelectorAll(".unit-card").forEach(card => card.addEventListener("click", () => {
         const u = ABU_HAMMAD_UNITS[Number(card.dataset.idx)];
         if (u && u.villages[0]) {
@@ -3135,6 +3337,22 @@ const IMAGES = {
 
       if (typeof updateAdmBadges === "function") updateAdmBadges();
 
+      // المشرف: يختفي عنه الإعدادات والاشتراكات والمشرفون (صلاحيات المالك)
+      const _ownerMode = gkIsOwner();
+      const OWNER_TABS = ["settings", "subs", "supervisors"];
+      document.querySelectorAll(".adm-tab-btn").forEach(x => {
+        const ownerOnly = OWNER_TABS.includes(x.dataset.atab);
+        x.classList.toggle("hidden", ownerOnly && !_ownerMode);
+      });
+      if (!_ownerMode && OWNER_TABS.includes(activeAdminTab)) activeAdminTab = "orders";
+      const chip = document.getElementById("adm-role-chip");
+      if (chip) {
+        chip.classList.remove("hidden");
+        chip.textContent = _ownerMode ? "المالك — صلاحيات كاملة" : "مشرف — تسيير الطلبات والردود";
+        chip.style.cssText = _ownerMode
+          ? "display:inline-flex;align-items:center;gap:5px;padding:3px 10px;border-radius:999px;font-size:10.5px;font-weight:900;background:#0F2342;color:#FFD100;margin-inline-start:auto;white-space:nowrap"
+          : "display:inline-flex;align-items:center;gap:5px;padding:3px 10px;border-radius:999px;font-size:10.5px;font-weight:900;background:#FEF3C7;color:#78350F;margin-inline-start:auto;white-space:nowrap";
+      }
       document.querySelectorAll(".adm-tab-btn").forEach(x => x.classList.toggle("is-active", x.dataset.atab === activeAdminTab));
       document.getElementById("adm-listings-toolbar")?.classList.toggle("hidden", activeAdminTab !== "listings");
       document.getElementById("adm-table-scroll-hint")?.classList.toggle("hidden", activeAdminTab !== "listings");
@@ -3148,6 +3366,73 @@ const IMAGES = {
       if (activeAdminTab === "couriers") renderAdminCouriers();
       if (activeAdminTab === "orders") renderAdminOrders();
       document.getElementById("panel-settings").classList.toggle("hidden", activeAdminTab !== "settings");
+      document.getElementById("panel-supervisors")?.classList.toggle("hidden", activeAdminTab !== "supervisors");
+      if (activeAdminTab === "supervisors") renderAdminSupervisors();
+    }
+
+    // ==== تبويب المشرفين (للمالك فقط) ====
+    async function renderAdminSupervisors() {
+      const box = document.getElementById("panel-supervisors");
+      if (!box) return;
+      if (!gkIsOwner()) {
+        box.innerHTML = `<p class="text-xs text-zinc-500 text-center py-6 font-bold">الصفحة دي للمالك فقط.</p>`;
+        return;
+      }
+      box.innerHTML = `
+        <div class="bg-white border border-zinc-200 rounded-2xl p-3.5 space-y-2.5">
+          <div>
+            <h4 class="font-black text-sm text-zinc-950">إضافة مشرف</h4>
+            <p class="text-xs text-zinc-500 font-bold leading-relaxed mt-0.5">المشرف يقدر يقبل ويرفض الطلبات، يتابع التوصيل، ويرد على العملاء وتقييماتهم. الأسعار والأنشطة والمندوبون والإعدادات وإضافة المشرفين تفضل لك.</p>
+          </div>
+          <div class="flex flex-col sm:flex-row gap-2">
+            <input id="sup-email" type="email" dir="ltr" placeholder="بريد المشرف الإلكتروني" class="flex-1 rounded-xl border border-zinc-300 px-3 py-2 text-xs font-bold" aria-label="بريد المشرف">
+            <button id="btn-add-sup" type="button" class="px-4 py-2 rounded-xl bg-zinc-950 text-[#FFD100] text-xs font-black whitespace-nowrap">إضافة مشرف</button>
+          </div>
+          <p class="text-[11px] font-bold text-zinc-500">لازم المشرف يكون عمل حساب في التطبيق بنفس البريد الأول.</p>
+        </div>
+        <div id="sup-list" class="mt-3 space-y-2"><p class="text-xs text-zinc-400 text-center py-4 font-bold">جارٍ التحميل...</p></div>`;
+
+      const listBox = box.querySelector("#sup-list");
+      const paint = async () => {
+        const res = await window.GARAK_CLOUD?.listAdmins?.();
+        if (!res || !res.ok) {
+          listBox.innerHTML = `<p class="text-xs text-red-600 text-center py-4 font-bold">${esc(res?.error || "تعذّر التحميل")}</p>`;
+          return;
+        }
+        const rows = res.rows || [];
+        listBox.innerHTML = rows.length
+          ? rows.map(r => {
+              const isOwnerRow = String(r.role) === "owner";
+              return `<div class="flex items-center justify-between gap-2 bg-white border border-zinc-200 rounded-xl px-3 py-2.5">
+                <div class="min-w-0">
+                  <p class="text-xs font-black text-zinc-950 truncate" dir="ltr" style="text-align:right">${esc(r.email || "—")}</p>
+                  <p class="text-[11px] font-bold ${isOwnerRow ? "text-zinc-700" : "text-amber-700"}">${isOwnerRow ? "مالك — صلاحيات كاملة" : "مشرف — تسيير الطلبات والردود"}</p>
+                </div>
+                ${isOwnerRow ? `<span class="text-[10px] font-black px-2 py-1 rounded-full bg-zinc-950 text-[#FFD100]">مالك</span>`
+                  : `<button type="button" data-del-sup="${esc(r.uid)}" class="text-[11px] font-black px-2.5 py-1.5 rounded-lg bg-red-50 text-red-700 border border-red-200">إزالة</button>`}
+              </div>`;
+            }).join("")
+          : `<p class="text-xs text-zinc-400 text-center py-4 font-bold">مفيش مشرفين مضافين بعد.</p>`;
+        listBox.querySelectorAll("[data-del-sup]").forEach(b => b.onclick = async () => {
+          if (!confirm("تأكيد إزالة المشرف؟ هيفقد الدخول للوحة الإدارة.")) return;
+          const r = await window.GARAK_CLOUD?.removeSupervisor?.(b.dataset.delSup);
+          showToast(r?.ok ? "تمت إزالة المشرف" : ("تعذّر: " + (r?.error || "")));
+          if (r?.ok) paint();
+        });
+      };
+      await paint();
+
+      box.querySelector("#btn-add-sup").onclick = async () => {
+        const inp = box.querySelector("#sup-email");
+        const email = String(inp.value || "").trim();
+        if (!email) return showToast("اكتب بريد المشرف");
+        const btn = box.querySelector("#btn-add-sup");
+        btn.disabled = true; btn.textContent = "جارٍ الإضافة...";
+        const r = await window.GARAK_CLOUD?.addSupervisor?.(email);
+        btn.disabled = false; btn.textContent = "إضافة مشرف";
+        showToast(r?.ok ? "تمت إضافة المشرف ✓" : ("تعذّر: " + (r?.error || "")));
+        if (r?.ok) { inp.value = ""; paint(); }
+      };
     }
 
     // Core Navigation & Directory Events
@@ -4154,17 +4439,20 @@ const IMAGES = {
             : c.id_verified
               ? '<span class="gk-cour-trust is-blue">✓ موثّق بالمعاينة</span>'
               : '<span class="gk-cour-trust is-amber">⚠ جديد — عاين الطلب</span>';
-          return `<div class="gk-cour-card ${c.plan === 'مميز' ? 'is-featured' : ''}">
-            <div class="gk-cour-head">
+          return `<details class="gk-cour-card ${c.plan === 'مميز' ? 'is-featured' : ''}" style="padding:0;overflow:hidden">
+            <summary class="gk-cour-head" style="list-style:none;cursor:pointer;-webkit-tap-highlight-color:transparent">
               <div class="gk-cour-id">
                 <h4 class="gk-cour-name">${esc(c.name)}</h4>
                 <div class="gk-cour-badges">
                   ${c.plan === 'مميز' ? '<span class="gk-cour-trust is-star">⭐ مميز</span>' : ''}
                   ${trustBadge}
+                  ${rCnt > 0 ? `<span class="gk-cour-trust is-rating">★ ${rAvg.toFixed(1)}</span>` : ''}
                 </div>
               </div>
               <span class="gk-cour-status ${c.is_available ? 'is-on' : 'is-off'}">${c.is_available ? '<span class="gk-live-dot"></span> متاح الآن' : 'غير متاح'}</span>
-            </div>
+              <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="#64748B" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:0 0 auto"><path d="m6 9 6 6 6-6"/></svg>
+            </summary>
+            <div class="gk-cour-body" style="display:flex;flex-direction:column;gap:9px">
             <div class="gk-cour-meta">
               <span class="gk-cour-chip">🛵 ${esc(c.vehicle)} • ${esc(c.village)}</span>
               ${c.service_area ? `<span class="gk-cour-chip">📍 ${esc(c.service_area)}</span>` : ''}
@@ -4190,7 +4478,8 @@ const IMAGES = {
               ${reportWa ? `<a href="${esc(reportWa)}" target="_blank" rel="noopener noreferrer" class="gk-cbtn gk-cbtn-rep">⚠ إبلاغ</a>` : ''}
             </div>
             ${canToggle ? `<div class="gk-cour-owner"><button type="button" data-toggle-avail="${esc(c.id)}" data-cur="${c.is_available ? '1' : '0'}" class="gk-cbtn gk-cbtn-toggle ${c.is_available ? 'is-busy' : 'is-free'}">${c.is_available ? 'تغيير إلى غير متاح' : '✓ أنا متاح الآن للتوصيل'}</button></div>` : ''}
-          </div>`;
+            </div>
+          </details>`;
         }).join("");
 
         grid.querySelectorAll("[data-pick-courier]").forEach(btn => {
@@ -4353,7 +4642,8 @@ const IMAGES = {
           : state === "approved"
             ? '<span class="px-2 py-0.5 rounded-full text-xs font-black" style="background:#d1fae5;color:#065f46">معتمد</span>'
             : '<span class="px-2 py-0.5 rounded-full text-xs font-black" style="background:#fee2e2;color:#991b1b">موقوف مؤقتاً</span>';
-        const mainBtn = state === "approved"
+        const _own = gkIsOwner();
+        const mainBtn = !_own ? "" : state === "approved"
           ? `<button type="button" data-adm-cour-suspend="${esc(c.id)}" class="adm-cour-btn adm-cour-btn-suspend">إيقاف مؤقت</button>`
           : `<button type="button" data-adm-cour-approve="${esc(c.id)}" class="adm-cour-btn adm-cour-btn-approve">✓ ${state === "suspended" ? "إعادة الاعتماد" : "اعتماد"}</button>`;
         return `
@@ -4372,9 +4662,9 @@ const IMAGES = {
           </div>
           <div class="adm-cour-actions">
             ${mainBtn}
-            <button type="button" data-adm-cour-verify="${esc(c.id)}" data-cur="${c.id_verified ? '1' : '0'}" class="adm-cour-btn adm-cour-btn-verify ${c.id_verified ? 'is-on' : ''}">${c.id_verified ? 'إلغاء التوثيق' : 'توثيق بالمعاينة ✓'}</button>
+            ${_own ? `<button type="button" data-adm-cour-verify="${esc(c.id)}" data-cur="${c.id_verified ? '1' : '0'}" class="adm-cour-btn adm-cour-btn-verify ${c.id_verified ? 'is-on' : ''}">${c.id_verified ? 'إلغاء التوثيق' : 'توثيق بالمعاينة ✓'}</button>
             <button type="button" data-adm-cour-plan="${esc(c.id)}" data-cur="${esc(c.plan)}" class="adm-cour-btn adm-cour-btn-plan">${c.plan === 'مميز' ? 'تحويل لمجاني' : `ترقية لمميز ${admIco("star", 11)}`}</button>
-            <button type="button" data-adm-cour-del="${esc(c.id)}" class="adm-cour-btn adm-cour-btn-del">${admIco("trash", 13)} حذف</button>
+            <button type="button" data-adm-cour-del="${esc(c.id)}" class="adm-cour-btn adm-cour-btn-del">${admIco("trash", 13)} حذف</button>` : `<span class="text-[11px] font-bold text-zinc-500">اعتماد وتعديل المندوبين عند المالك</span>`}
           </div>
         </div>`;
       };
