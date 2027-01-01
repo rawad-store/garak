@@ -1100,7 +1100,7 @@
           if (curErr) throw curErr;
           if (cur && Date.parse(cur.updated_at) !== Date.parse(l._updatedAt)) {
             if (mergeServer(l, cur)) showToast("عُدّل هذا النشاط من جهاز آخر في نفس الحقل؛ أبقينا النسخة الأحدث، أعد تعديلك");
-            renderDirectory();
+            try { const _c = gkCardFor(l.id); if (_c) gkPatchCard(_c, l); } catch (e) {}
             if (sig(l) === seen.get(l.id)) { l._pending = false; localSave(); continue; }
           }
         }
@@ -1210,7 +1210,17 @@
   syncPendingReviewsToNotifs();
   if (typeof updateNotifBadges === "function") updateNotifBadges();
   refreshGlobalCounters();
-  renderDirectory(); populateDropdowns();
+  // v225: بعد جلب بيانات السيرفر ما نعيدش رسم الدليل كامل — نعدّل الكروت اللي اتغيرت بس.
+  try {
+    let structural = false;
+    state.listings.forEach(function (it) {
+      const card = gkCardFor(it.id);
+      if (!card) { structural = true; return; }
+      if (gkPatchCard(card, it)) structural = true;
+    });
+    if (structural) scheduleListingsRefresh();
+  } catch (e) { try { renderDirectory(); } catch (e2) {} }
+  populateDropdowns();
   // أي نشاط اتزامن مع السيرفر: نشيل أي علم فشل قديم (عشان شريط «مش محفوظ» مايفضلش ظاهر غلط)
   try {
     state.listings.forEach(function (x) {
@@ -1396,8 +1406,9 @@
       }
     } catch (e) {}
 
-    // v224: تجميع إعادات الرسم — الأحداث بتيجي متتابعة (٣٩ إدخال مرة واحدة، وكل مشاهدة/نقرة)
-    // فكانت كل واحدة بتعيد رسم الدليل والعدادات والشريط. رسمة واحدة بعد ٤٥٠ms سكون.
+    // ===== v225: تحديث في المكان بدل إعادة رسم الدليل =====
+    // المشكلة: أي تغيير (حتى عدّاد مشاهدات) كان بيعيد بناء ٨٠ كارت → الشاشة تفرغ وتمتلي = اهتزاز.
+    // الحل: نعدّل الكارت نفسه لو موجود؛ إعادة الرسم بتحصل بس لو الكارت مش موجود أو محتاج بنية جديدة.
     let _listingsRefreshTimer = null;
     function refreshListingsNow() {
       try { if (typeof renderDirectory === "function") renderDirectory(); } catch (e) {}
@@ -1406,52 +1417,158 @@
       try { refreshAdminNow(); } catch (e) {}
       try { if (typeof renderLiveTicker === "function") renderLiveTicker(); } catch (e) {}
     }
+    // إعادة رسم كاملة — للحالات النادرة بس (نشاط جديد، أو ظهور/اختفاء أزرار تواصل)
     function scheduleListingsRefresh() {
       if (_listingsRefreshTimer) clearTimeout(_listingsRefreshTimer);
-      _listingsRefreshTimer = setTimeout(() => { _listingsRefreshTimer = null; refreshListingsNow(); }, 450);
+      _listingsRefreshTimer = setTimeout(() => { _listingsRefreshTimer = null; refreshListingsNow(); }, 700);
     }
     window.gkScheduleListingsRefresh = scheduleListingsRefresh;
 
-    db.channel("garak-live-listings")
-      .on("postgres_changes", { event: "*", schema: "public", table: "listings" }, payload => {
-        if (payload.eventType === "DELETE" && payload.old?.id) {
-          state.listings = state.listings.filter(x => x.id !== payload.old.id);
-          seen.delete(payload.old.id);
-          ids.delete(payload.old.id);
-        } else if (payload.new && payload.new.data) {
-          const item = { ...payload.new.data, id: payload.new.id };
-          if (typeof payload.new.views === "number") item.views = payload.new.views;
-          if (typeof payload.new.clicks === "number") item.clicks = payload.new.clicks;
-          if (typeof payload.new.approved === "boolean") item.approved = payload.new.approved;
-          Object.assign(item, {
-            _cloud: true,
-            _owner: payload.new.owner,
-            _approved: !!payload.new.approved,
-            _updatedAt: payload.new.updated_at
-          });
-          const idx = state.listings.findIndex(x => x.id === item.id);
-          const held = state.listings[idx];
-          if (held?._pending && Date.parse(held._updatedAt) === Date.parse(payload.new.updated_at)) {
-            held.views = item.views; held.clicks = item.clicks;
-            return;
-          }
-          item._pending = false;
-          if (idx >= 0) {
-            const oldRevs = state.listings[idx].reviews || [];
-            state.listings[idx] = { ...state.listings[idx], ...item, reviews: item.reviews || oldRevs };
-          } else {
-            state.listings.unshift({ ...item, reviews: item.reviews || [] });
-          }
-          const m = state.listings.find(x => x.id === payload.new?.id);
-          if (m) {
-            seen.set(m.id, sig(m));
-            ids.add(m.id);
+    // الحقول اللي لو اتغيّرت يبقى محتوى النشاط اتغيّر فعلاً (مش مجرد عدّاد)
+    const GK_MATERIAL_FIELDS = ["name", "category", "village", "address", "hours", "phone", "whatsapp", "items", "offer", "image", "active", "open24h"];
+    function gkListingMaterialChange(prev, row) {
+      if (!prev) return true;
+      const d = (row && row.data) || {};
+      for (const k of GK_MATERIAL_FIELDS) {
+        if (JSON.stringify(prev[k] === undefined ? null : prev[k]) !== JSON.stringify(d[k] === undefined ? null : d[k])) return true;
+      }
+      if (!!prev._approved !== !!row.approved) return true;
+      if ((prev._owner || null) !== (row.owner || null)) return true;
+      return false;
+    }
+    function gkCardFor(id) {
+      try {
+        const g = document.getElementById("grid");
+        if (!g || !id) return null;
+        const btn = g.querySelector('[data-id="' + String(id).replace(/"/g, "") + '"]');
+        return btn && btn.closest ? btn.closest(".gk-shop") : null;
+      } catch (e) { return null; }
+    }
+    function gkValidPhone(p) {
+      const d = String(p || "").replace(/\D/g, "");
+      if (d.length === 5 && d[0] === "1") return true;
+      return d.length >= 7 && d.length <= 15;
+    }
+    function gkWaPhone(item) { return item && (item.whatsapp || item.phone) ? String(item.whatsapp || item.phone) : ""; }
+    // بيرجّع true لو محتاج إعادة رسم (بنية الأزرار اتغيّرت)
+    function gkPatchCard(card, item) {
+      if (!card || !item) return false;
+      try {
+        const n = card.querySelector(".gk-shop-name");
+        if (n && item.name && n.textContent !== item.name) n.textContent = item.name;
+      } catch (e) {}
+      try {
+        const p = card.querySelector(".gk-shop-head p");
+        const meta = [item.category, item.village].filter(Boolean).join(" · ");
+        if (p && meta && p.textContent !== meta) p.textContent = meta;
+      } catch (e) {}
+      try {
+        const o = card.querySelector(".gk-offer");
+        if (o && item.offer) { const t = "🔥 " + item.offer; if (o.textContent !== t) o.textContent = t; }
+      } catch (e) {}
+      try {
+        const c = card.querySelector(".card-clicks-count");
+        if (c) {
+          const num = Number(item.clicks) || 0;
+          const html = num > 0 ? '<i data-lucide="message-circle" class="w-3.5 h-3.5"></i> ' + num + ' تواصل مباشر' : "";
+          if (c.innerHTML !== html) c.innerHTML = html;
+        }
+      } catch (e) {}
+      // أزرار الاتصال/واتساب: لو الحالة اتغيّرت (رقم ظهر أو اختفى) محتاجين إعادة رسم
+      try {
+        const wa = card.querySelector(".card-wa-btn");
+        const call = card.querySelector(".card-call-btn");
+        const nophone = card.querySelector(".gk-nophone-btn");
+        const hasCall = gkValidPhone(item.phone);
+        const hasWa = gkValidPhone(gkWaPhone(item));
+        if (hasCall !== !!call || hasWa !== !!wa) return true;
+        if (hasCall && call && item.phone) {
+          const href = "tel:" + String(item.phone).replace(/[^0-9+]/g, "");
+          if (call.getAttribute("href") !== href) call.setAttribute("href", href);
+        }
+        if (hasWa && wa) {
+          const ph = gkWaPhone(item).replace(/\D/g, "").replace(/^0/, "20");
+          if (!wa.getAttribute("href") || wa.getAttribute("href").indexOf(ph) === -1) {
+            wa.setAttribute("href", "https://wa.me/" + ph);
           }
         }
-        // v224: كل حدث realtime (حتى تحديث المشاهدات/النقرات) كان بيعيد رسم الدليل كامل → اهتزاز مستمر.
-        // بقى في رسمة واحدة مجمّعة بعد سكون الأحداث.
-        scheduleListingsRefresh();
-        if (activeDetailId && payload.new?.id === activeDetailId && !document.getElementById("modal-detail")?.classList.contains("hidden")) openDetail(activeDetailId, true);
+        if (!hasCall && !hasWa && !nophone) return true;
+      } catch (e) {}
+      return false;
+    }
+    function gkRemoveCard(id) {
+      const c = gkCardFor(id);
+      if (c && c.parentNode) { c.parentNode.removeChild(c); return true; }
+      return false;
+    }
+    // ===== معالج حدث listings: بيرجّع نوع الإجراء (للاختبار) =====
+    function gkHandleListingEvent(payload) {
+      let material = true;
+      let action = "none";
+      if (!payload) return action;
+      if (payload.eventType === "DELETE" && payload.old && payload.old.id) {
+        const id = payload.old.id;
+        state.listings = state.listings.filter(x => x.id !== id);
+        seen.delete(id); ids.delete(id);
+        gkRemoveCard(id);
+        return "remove";
+      }
+      const row = payload.new;
+      if (!row || !row.data) return action;
+      material = gkListingMaterialChange(state.listings.find(x => x.id === row.id), row);
+      const item = { ...row.data, id: row.id };
+      if (typeof row.views === "number") item.views = row.views;
+      if (typeof row.clicks === "number") item.clicks = row.clicks;
+      if (typeof row.approved === "boolean") item.approved = row.approved;
+      Object.assign(item, { _cloud: true, _owner: row.owner, _approved: !!row.approved, _updatedAt: row.updated_at });
+      const idx = state.listings.findIndex(x => x.id === item.id);
+      const held = state.listings[idx];
+      if (held && held._pending && Date.parse(held._updatedAt) === Date.parse(row.updated_at)) {
+        held.views = item.views; held.clicks = item.clicks;
+        const card0 = gkCardFor(held.id);
+        if (card0) { gkPatchCard(card0, held); return "counter"; }
+        return "none";
+      }
+      item._pending = false;
+      const isNew = idx < 0;
+      if (!isNew) {
+        const oldRevs = state.listings[idx].reviews || [];
+        state.listings[idx] = { ...state.listings[idx], ...item, reviews: item.reviews || oldRevs };
+      } else {
+        state.listings.unshift({ ...item, reviews: item.reviews || [] });
+      }
+      const m = state.listings.find(x => x.id === row.id);
+      if (m) { seen.set(m.id, sig(m)); ids.add(m.id); }
+      // كارت مش موجود (نشاط جديد أو مفلتر) → إعادة رسم واحدة
+      const card = gkCardFor(item.id);
+      if (!card) { scheduleListingsRefresh(); return isNew ? "render-new" : "render-missing"; }
+      if (!material) { gkPatchCard(card, m || item); return "counter"; }
+      const needRender = gkPatchCard(card, m || item);
+      if (needRender) { scheduleListingsRefresh(); return "render-structure"; }
+      try { refreshGlobalCounters(); } catch (e) {}
+      return "patch";
+    }
+    window.gkHandleListingEvent = gkHandleListingEvent;
+    window.gkCardFor = gkCardFor;
+    window.gkPatchCard = gkPatchCard;
+    window.gkApplyListingsPatch = function () {
+      let structural = false;
+      try {
+        state.listings.forEach(function (it) {
+          const card = gkCardFor(it.id);
+          if (!card) { structural = true; return; }
+          if (gkPatchCard(card, it)) structural = true;
+        });
+      } catch (e) { structural = true; }
+      if (structural) scheduleListingsRefresh();
+      return structural;
+    };
+
+    db.channel("garak-live-listings")
+      .on("postgres_changes", { event: "*", schema: "public", table: "listings" }, payload => {
+        // v225: تعديل في المكان — مفيش إعادة رسم للدليل مع كل حدث
+        try { gkHandleListingEvent(payload); } catch (e) {}
+        if (activeDetailId && payload && payload.new && payload.new.id === activeDetailId && !document.getElementById("modal-detail")?.classList.contains("hidden")) openDetail(activeDetailId, true);
       })
       .subscribe();
 

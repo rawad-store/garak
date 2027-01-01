@@ -175,7 +175,7 @@
     .gk-ver-foot{margin-top:10px;display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap;font-size:11.5px;font-weight:800;color:#94A3B8}
     .gk-ver-foot button{background:#164A8A;color:#FFD100;border:0;border-radius:8px;padding:4px 9px;font-size:11px;font-weight:900;font-family:inherit;cursor:pointer}
   </style>
-  <script>window.GARAK_VER={n:224,date:"01/01/2027",note:"إصلاح الاهتزاز: تحديثات البيانات المباشرة كانت بتعيد رسم الشاشة مع كل حدث (كل مشاهدة/نقرة/تعديل) — بقى رسمة واحدة مجمّعة + حفظ واحد بعد المزامنة + دمج الملف مرة واحدة"};</script>
+  <script>window.GARAK_VER={n:225,date:"01/01/2027",note:"تحديث في المكان: التطبيق بيعرض من بياناته المحلية فورًا، وتحديثات السيرفر بتعدّل الكارت المتأثر بس — مفيش إعادة رسم للدليل مع كل مشاهدة/نقرة/تعديل، ومفيش اهتزاز"};</script>
 </head>
 <body class="min-h-screen flex flex-col">
   <div id="gk-boot" aria-hidden="true">
@@ -2708,7 +2708,10 @@ ${GARAK_URL}`;
         });
       });
       if (changed) {
-        if (typeof renderDirectory === "function") renderDirectory();
+        // v225: تعديل الكروت المتأثرة في مكانها بدل إعادة رسم الدليل كامل (كان بيخلي الشاشة تفرغ وتمتلي)
+        let structural = false;
+        try { if (window.gkApplyListingsPatch) structural = !!window.gkApplyListingsPatch(); } catch (e) {}
+        if (structural && typeof renderDirectory === "function") renderDirectory();
         if (typeof populateDropdowns === "function") populateDropdowns();
         // ندفع التحديث للسيرفر بدل ما يستنى حفظ يدوي
         try { if (window.GARAK_CLOUD && window.GARAK_CLOUD.retrySave) window.GARAK_CLOUD.retrySave(); } catch (e) {}
