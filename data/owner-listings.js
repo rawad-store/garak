@@ -35,7 +35,7 @@ window.GARAK_OWNER_LISTINGS = [
     "village": "الصوة",
     "address": "الصوة",
     "hours": "",
-    "phone": "",
+    "phone": "01228337270",
     "items": [
       {
         "name": "بقالة ومواد غذائية",
@@ -45,7 +45,8 @@ window.GARAK_OWNER_LISTINGS = [
     "offer": "",
     "source": "صاحب التطبيق (طارق) — من علمه الشخصي",
     "open24h": false,
-    "active": true
+    "active": true,
+    "whatsapp": "01228337270"
   },
   {
     "id": "ab44",
@@ -54,7 +55,7 @@ window.GARAK_OWNER_LISTINGS = [
     "village": "الصوة",
     "address": "الصوة",
     "hours": "",
-    "phone": "",
+    "phone": "01007841178",
     "items": [
       {
         "name": "صرف روشتات",
@@ -64,7 +65,8 @@ window.GARAK_OWNER_LISTINGS = [
     "offer": "",
     "source": "صاحب التطبيق (طارق) — من علمه الشخصي",
     "open24h": false,
-    "active": true
+    "active": true,
+    "whatsapp": "01007841178"
   },
   {
     "id": "ab45",
@@ -769,5 +771,45 @@ window.GARAK_OWNER_LISTINGS = [
     "source": "مساهمة صاحب التطبيق (طارق) — الموقع: https://maps.app.goo.gl/Nmx1S1WZvWA6bGCc9",
     "open24h": false,
     "active": true
+  },
+  {
+    "id": "ab79",
+    "name": "صيدلية د. عبد الكريم",
+    "category": "صيدليات وعيادات",
+    "village": "مركز أبوحماد",
+    "address": "مركز أبوحماد",
+    "hours": "",
+    "phone": "01080959132",
+    "items": [
+      {
+        "name": "صرف روشتات",
+        "price": ""
+      }
+    ],
+    "offer": "",
+    "source": "صاحب التطبيق (طارق) — من علمه الشخصي · رقم بديل على فيسبوك: 01019921636",
+    "open24h": false,
+    "active": true,
+    "whatsapp": "01080959132"
+  },
+  {
+    "id": "ab80",
+    "name": "عطارة ميشو",
+    "category": "عطارة وأعشاب",
+    "village": "الصوة",
+    "address": "الصوة",
+    "hours": "",
+    "phone": "01277402464",
+    "items": [
+      {
+        "name": "أعشاب وعطارة",
+        "price": ""
+      }
+    ],
+    "offer": "",
+    "source": "صاحب التطبيق (طارق) — من علمه الشخصي",
+    "open24h": false,
+    "active": true,
+    "whatsapp": "01277402464"
   }
 ];
