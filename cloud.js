@@ -1075,6 +1075,11 @@
     return db.storage.from("photos").getPublicUrl(path).data.publicUrl;
   }
 
+  const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+  function ownerIdFor(l) {
+    const o = l && l._owner;
+    return (typeof o === "string" && UUID_RE.test(o)) ? o : user.id;
+  }
   let queue = Promise.resolve();
   const failedSigs = new Map();
   async function push() {
@@ -1104,7 +1109,9 @@
         // قبل كده كان كل حفظ يبعت المالك القديم ويكسر الربط اللي لسه اتعمل.
         const isInsert = isNewLocal && !ids.has(l.id);
         const payload = { id: l.id, data: clean(l) };
-        if (isInsert) payload.owner = l._owner || user.id;
+        // v221: _owner ممكن يكون علامة نصية زي "owner" (أنشطة صاحب التطبيق) — العمود uuid فكان
+        // بيفشل بـ 22P02 عند أول إدخال. بنبعت uuid صالح أو حساب المستخدم الحالي.
+        if (isInsert) payload.owner = ownerIdFor(l);
         if (admin) payload.approved = l._approved !== false;
         // مهم: upsert بيخلّي قاعدة البيانات تفحص سياسة «الإضافة» (with check owner = auth.uid())
         // على الصف المقترح، والصف هنا جاي من غير owner — فالـ RLS بيرفضه
@@ -1118,7 +1125,7 @@
           // مفيش صف اتعدّل: يا النشاط مش موجود، يا الحساب مش مالكه
           if (!admin) throw new Error("42501 listing not updated (no rows)");
           const { data: ins, error: insErr } = await db.from("listings")
-            .insert({ ...payload, owner: l._owner || user.id, approved: l._approved !== false })
+            .insert({ ...payload, owner: ownerIdFor(l), approved: l._approved !== false })
             .select("updated_at");
           if (insErr) throw insErr;
           if (ins?.[0]) l._updatedAt = ins[0].updated_at;
