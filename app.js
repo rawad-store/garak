@@ -2269,6 +2269,20 @@ const IMAGES = {
 
     function renderDirectory() {
       try { applyVerifiedContacts(); } catch (e) {}
+      // v227: لو مفيش أي تغيير في البيانات أو الفلاتر، منعيدش بناء الدليل كله (كان ده سبب هزة التنقل)
+      try {
+        const _grid = document.getElementById("listings-grid");
+        const _sig = [
+          mode, aiKeyword, selVillage, selCategory, dirLimit,
+          onlyLiveBtn, only24hBtn, favsOnly, aiOnly24h, aiOnlyOffers,
+          (window.GARAK_CLOUD && ((window.GARAK_CLOUD.currentUser && window.GARAK_CLOUD.currentUser.id) || (window.GARAK_CLOUD.user && window.GARAK_CLOUD.user.id))) || "",
+          JSON.stringify(state.listings || []), JSON.stringify(state.favorites || []),
+          JSON.stringify(state.settings || {}), JSON.stringify(state.customCategories || []),
+          JSON.stringify(state.customVillages || [])
+        ].join("|");
+        if (_grid && _grid.childElementCount > 0 && window.__gkDirSig === _sig) return;
+        window.__gkDirSig = _sig;
+      } catch (e) {}
       const isSearchingNow = !!(
         (aiKeyword && aiKeyword.trim()) ||
         (document.getElementById("ai-search-input")?.value || "").trim() ||
@@ -2302,7 +2316,7 @@ const IMAGES = {
               ${l.open24h ? '<span class="text-xs font-black text-emerald-700 bg-emerald-50 px-1.5 py-0.5 rounded-full">24س</span>' : ''}
             </div>
             <p class="font-black text-xs text-zinc-950 truncate">${esc(l.name.replace(" (تجريبي)", ""))}</p>
-            <p class="text-xs font-semibold text-orange-700 truncate">🔥 ${esc(l.offer)}</p>
+            <p class="text-xs font-semibold text-orange-700 truncate">🔥 ${esc(String(l.offer||"").replace(/^\s*(?:🔥|🏷️|🏷)\s*/u,""))}</p>
           </div>
         </div>
       `).join("");
@@ -2491,7 +2505,7 @@ const IMAGES = {
               </div>
               ${facts ? `<div class="gk-chips">${facts}</div>` : ''}
               ${!l.open24h && l.hours ? `<p class="gk-shop-hours"><i data-lucide="clock"></i><span>${esc(l.hours)}</span></p>` : ''}
-              ${l.offer ? `<p class="gk-offer">🔥 ${esc(l.offer)}</p>` : ''}
+              ${l.offer ? `<p class="gk-offer">🔥 ${esc(String(l.offer||"").replace(/^\s*(?:🔥|🏷️|🏷)\s*/u,""))}</p>` : ''}
               ${items.length ? `<ul class="gk-shop-menu">${items.slice(0, 2).map(it => `<li><span>${esc(it.name)}</span><b>${esc(fmtItemPrice(it.price))}</b></li>`).join("")}${items.length > 2 ? `<li class="is-more">و${items.length - 2} أصناف أخرى</li>` : ''}</ul>` : ''}
               <div class="gk-shop-foot">
                 <span class="card-clicks-count">${clicks > 0 ? `<i data-lucide="message-circle" class="w-3.5 h-3.5"></i> ${clicks} تواصل مباشر` : ''}</span>
@@ -3889,7 +3903,7 @@ const IMAGES = {
       }
       l.reviews.unshift(rev);
       pushNotification("engage", `تقييم جديد (${rStars} ★) على ${l.name}`, `بواسطة ${rAuthor}: ${rText}`, { listingId: l.id });
-      saveState(); e.target.reset(); openDetail(l.id, true); showToast("شكراً لتقييمك!");
+      saveState(); e.target.reset(); openDetail(l.id, true);
     });
 
     // Provider Events
@@ -4849,18 +4863,18 @@ const IMAGES = {
               : `أهلاً ${o.customer_name || ""}، أنا مندوب جارك بخصوص طلب التوصيل من ${o.pickup_place} إلى ${o.dropoff_area}`) : "";
 
             const courierPanelHtml = (isAssignedCourier && !isClosed) ? `
-              <div class="rounded-2xl bg-emerald-50/80 border border-emerald-200 p-3 space-y-2.5">
+              <div class="rounded-2xl bg-zinc-50/90 border border-zinc-200 p-3 space-y-2.5" style="border-inline-start:3px solid #047857;">
                 <div class="flex items-center justify-between gap-2 flex-wrap">
-                  <span class="font-black text-emerald-900">🛵 لوحة المندوب — طلب مُسند إليك</span>
+                  <span class="font-black text-zinc-900">🛵 لوحة المندوب — طلب مُسند إليك</span>
                   ${custWa ? `<a href="${esc(custWa)}" target="_blank" rel="noopener noreferrer" class="px-2.5 py-1 rounded-lg bg-emerald-600 text-white font-black">واتساب العميل</a>` : ''}
                 </div>
                 <p class="text-zinc-700 font-bold">العميل: ${esc(o.customer_name || "")} • <span dir="ltr">${esc(o.customer_phone || "")}</span></p>
                 <div class="flex items-center gap-2 flex-wrap">
-                  ${o.status === "new" ? `<button type="button" data-cour-step="${esc(o.id)}" data-cour-next="accepted" class="px-3 py-1.5 rounded-xl bg-[#0F2342] text-[#F6B21B] font-black">✓ قبول الطلب</button>` : ''}
-                  ${o.status === "accepted" ? `<button type="button" data-cour-step="${esc(o.id)}" data-cour-next="on_the_way" class="px-3 py-1.5 rounded-xl bg-amber-500 text-[#0F2342] font-black">🛵 في الطريق الآن</button>` : ''}
+                  ${o.status === "new" ? `<button type="button" data-cour-step="${esc(o.id)}" data-cour-next="accepted" class="px-3 py-1.5 rounded-xl bg-emerald-600 text-white font-black">✓ قبول الطلب</button>` : ''}
+                  ${o.status === "accepted" ? `<button type="button" data-cour-step="${esc(o.id)}" data-cour-next="on_the_way" class="px-3 py-1.5 rounded-xl bg-[#0F2342] text-white font-black">🛵 في الطريق الآن</button>` : ''}
                 </div>
-                ${(o.status === "accepted" || o.status === "on_the_way") ? `<div style="display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding-top:10px;border-top:1px solid rgba(16,185,129,0.28);width:100%;box-sizing:border-box;">
-                  <input type="text" inputmode="numeric" maxlength="4" placeholder="0000" data-pin-input="${esc(o.id)}" aria-label="كود الاستلام السري من العميل" dir="ltr" style="flex:0 0 108px;width:108px;max-width:100%;height:42px;box-sizing:border-box;border-radius:12px;border:1.5px solid #6ee7b7;background:#ffffff;color:#0f2342;padding:0 10px;text-align:center;font-weight:900;font-size:16px;letter-spacing:0.22em;">
+                ${(o.status === "accepted" || o.status === "on_the_way") ? `<div style="display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding-top:10px;border-top:1px solid #E4E4E7;width:100%;box-sizing:border-box;">
+                  <input type="text" inputmode="numeric" maxlength="4" placeholder="0000" data-pin-input="${esc(o.id)}" aria-label="كود الاستلام السري من العميل" dir="ltr" style="flex:0 0 108px;width:108px;max-width:100%;height:42px;box-sizing:border-box;border-radius:12px;border:1.5px solid #A1A1AA;background:#ffffff;color:#0f2342;padding:0 10px;text-align:center;font-weight:900;font-size:16px;letter-spacing:0.22em;">
                   <button type="button" data-pin-confirm="${esc(o.id)}" style="flex:1 1 150px;min-width:0;height:42px;border-radius:12px;border:0;background:#047857;color:#ffffff;font-weight:900;font-size:12.5px;padding:0 12px;cursor:pointer;white-space:nowrap;box-shadow:0 2px 6px rgba(4,120,87,.22);">✓ تأكيد التسليم بالكود</button>
                 </div>` : `<p class="text-[11px] font-bold text-emerald-800/80">اقبل الطلب الأول، وبعدها يظهر كود التسليم.</p>`}
               </div>` : '';
@@ -4967,7 +4981,7 @@ const IMAGES = {
               ${c.plan === 'مميز' ? `<span class="px-2 py-0.5 rounded-full font-black inline-flex items-center gap-1" style="background:#fef3c7;color:#78350f">${admIco("star", 11)} مميز</span>` : ''}
               ${Number(c.rating_count) > 0 ? `<span class="font-black text-amber-600">★ ${Number(c.rating_avg).toFixed(1)} (${c.rating_count})</span>` : ''}
             </div>
-            <p class="text-zinc-600 font-bold" dir="ltr" style="text-align:right">${esc(c.phone)} ${c.service_area ? '• ' + esc(c.service_area) : ''}</p>
+            <p class="text-zinc-600 font-bold" dir="ltr" style="text-align:right">${esc(String(c.phone||"").replace(/[^\d+]/g,""))} ${c.service_area ? '• ' + esc(c.service_area) : ''}</p>
           </div>
           <div class="adm-cour-actions">
             ${mainBtn}
@@ -5244,7 +5258,6 @@ const IMAGES = {
         }
         try { window.open(href, "_blank", "noopener,noreferrer"); } catch {}
       }
-      showToast("تم تسجيل طلب التوصيل بنجاح ✓");
     });
 
     document.getElementById("form-register-courier")?.addEventListener("submit", async e => {

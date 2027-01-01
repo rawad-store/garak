@@ -53,7 +53,13 @@
     if (!changed) return false;
     try { if (typeof applySiteSettings === "function") applySiteSettings(); } catch (e) {}
     try { if (typeof populateDropdowns === "function") populateDropdowns(); } catch (e) {}
-    try { if (typeof renderDirectory === "function") renderDirectory(); } catch (e) {}
+    // v227: ما نعيدش رسم الدليل لو نفس الإعدادات اللي اتطبقت قبل كده (كانت بتضيف هزة عند أول فتح)
+    let _needRender = true;
+    try {
+      const sig = JSON.stringify([row.settings || null, row.customCategories || null, row.customVillages || null]);
+      if (window.__gkSettingsSig === sig) _needRender = false; else window.__gkSettingsSig = sig;
+    } catch (e) {}
+    if (_needRender) { try { if (typeof renderDirectory === "function") renderDirectory(); } catch (e) {} }
     try {
       if (typeof mode !== "undefined" && mode === "admin" && typeof renderAdminContent === "function") renderAdminContent();
     } catch (e) {}
@@ -1438,7 +1444,8 @@
     }
     function gkCardFor(id) {
       try {
-        const g = document.getElementById("grid");
+        // v227: الحاوية الحقيقية اسمها listings-grid (كانت grid — فمافيش كارت كان بيتلاقى، وكل مزامنة كانت بتعيد رسم الدليل كله)
+        const g = document.getElementById("listings-grid") || document.getElementById("grid");
         if (!g || !id) return null;
         const btn = g.querySelector('[data-id="' + String(id).replace(/"/g, "") + '"]');
         return btn && btn.closest ? btn.closest(".gk-shop") : null;
@@ -1464,7 +1471,7 @@
       } catch (e) {}
       try {
         const o = card.querySelector(".gk-offer");
-        if (o && item.offer) { const t = "🔥 " + item.offer; if (o.textContent !== t) o.textContent = t; }
+        if (o && item.offer) { const t = "🔥 " + String(item.offer).replace(/^\s*(?:🔥|🏷️|🏷)\s*/u,""); if (o.textContent !== t) o.textContent = t; }
       } catch (e) {}
       try {
         const c = card.querySelector(".card-clicks-count");

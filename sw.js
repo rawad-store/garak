@@ -1,4 +1,4 @@
-const CACHE_NAME = "garak-pwa-v226";
+const CACHE_NAME = "garak-pwa-v228";
 const NETWORK_TIMEOUT_MS = 3000;
 const APP_SHELL = [
   "./",
@@ -139,7 +139,7 @@ self.addEventListener("fetch", event => {
 
 // Web Push listener (ready for VAPID Edge Function / backend pushes when app is closed)
 self.addEventListener("push", event => {
-  let payload = { title: "جارك — تنبيه جديد", body: "يوجد تحديث جديد على جارك.", url: "./" };
+  let payload = { title: "جارك", body: "يوجد تحديث جديد على جارك.", url: "./" };
   try {
     if (event.data) {
       const parsed = event.data.json();
@@ -148,6 +148,11 @@ self.addEventListener("push", event => {
   } catch (e) {
     try { if (event.data) payload.body = event.data.text(); } catch (_) {}
   }
+  // v227: تنظيف عنوان الإشعار — إزالة الرموز البادئة (• · -) وتقصير الاسم
+  try {
+    payload.title = String(payload.title || "جارك").replace(/^[\s\u2022\u00b7\-\u2013\u2014]+/, "").trim() || "جارك";
+    if (payload.body) payload.body = String(payload.body).trim();
+  } catch (e) {}
   event.waitUntil(
     self.registration.showNotification(payload.title, {
       body: payload.body,

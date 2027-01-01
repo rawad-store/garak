@@ -1,6 +1,33 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
+  <script>
+    /* v227: حارس الرسم المتطابق — لو المحتوى الجديد نفسه بالحرف، منلمسش الـ DOM (يمنع الوميض/الهزة) */
+    (function () {
+      try {
+        var d = Object.getOwnPropertyDescriptor(Element.prototype, "innerHTML");
+        if (!d || !d.set) return;
+        var WATCH = { "listings-grid": 1, "dir-category-pills": 1, "deals-row": 1, "gov-grid": 1,
+                      "gk-digest-card": 1, "gk-villages-board": 1, "requests-list": 1, "my-delivery-orders-list": 1 };
+        Object.defineProperty(Element.prototype, "innerHTML", {
+          configurable: true,
+          get: function () { return d.get.call(this); },
+          set: function (v) {
+            try { if (this.id && WATCH[this.id] && d.get.call(this) === String(v)) return; } catch (e) {}
+            var _r = d.set.call(this, v);
+            try {
+              if (this.id === "listings-grid") {
+                var el = this;
+                el.classList.remove("gk-swap"); void el.offsetWidth; el.classList.add("gk-swap");
+                setTimeout(function () { try { el.classList.remove("gk-swap"); } catch (e) {} }, 260);
+              }
+            } catch (e) {}
+            return _r;
+          }
+        });
+      } catch (e) {}
+    })();
+  </script>
   <meta charset="UTF-8">
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob: https:; connect-src 'self' https://qadpatuwiddjufhpiiog.supabase.co wss://qadpatuwiddjufhpiiog.supabase.co https://fonts.googleapis.com https://fonts.gstatic.com; object-src 'none'; base-uri 'self'; form-action 'self';">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -38,6 +65,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="جارك">
+  <meta name="application-name" content="جارك">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="preconnect" href="https://qadpatuwiddjufhpiiog.supabase.co" crossorigin>
@@ -177,7 +205,76 @@
     .gk-ver-foot{margin-top:10px;display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap;font-size:11.5px;font-weight:800;color:#94A3B8}
     .gk-ver-foot button{background:#164A8A;color:#FFD100;border:0;border-radius:8px;padding:4px 9px;font-size:11px;font-weight:900;font-family:inherit;cursor:pointer}
   </style>
-  <script>window.GARAK_VER={n:226,date:"01/01/2027",note:"زر «سجّل كمندوب» أصفر جنب «اطلب توصيل الآن» + تحسين استجابة اللمس (إلغاء تأخير ٣٠٠ms) وتجهيز اتصال مسبق بالسيرفر + تحديث في المكان بدون اهتزاز"};</script>
+  <style>
+    /* ===== v227: هيدر الموبايل — منع التزاحم وقص الشعار على ٣٦٠px ===== */
+    @media (max-width:430px){
+      header.glass-header > div{ padding-left:6px !important; padding-right:6px !important; }
+      header.glass-header #btn-open-notifs,
+      header.glass-header #btn-toggle-theme,
+      header.glass-header #btn-open-guide,
+      header.glass-header #btn-header-reels{ width:38px !important; height:38px !important; min-width:38px !important; }
+      header.glass-header .flex.items-center.shrink-0{ gap:2px !important; }
+      #brand-home-btn{ min-width:0 !important; gap:7px !important; flex:1 1 auto !important; justify-content:flex-start !important; }
+      #brand-home-btn > div:first-child{ width:34px !important; height:34px !important; border-radius:11px !important; }
+      #brand-home-btn .leading-tight{ min-width:0 !important; overflow:hidden; }
+      #brand-home-btn .leading-tight > *:not(#gk-ver-chip){ overflow:hidden; text-overflow:ellipsis; white-space:nowrap; max-width:100%; }
+      /* سطر الإصدار داخل الهيدر: شيب مصغّر جنب «جارك» بدل ما يتصادم مع شارة العدّاد */
+      #gk-ver-chip{ position:static !important; flex:0 0 auto !important; font-size:9px !important; padding:0 4px !important;
+        border-radius:5px !important; opacity:.85; box-shadow:none !important; background:#EEF2F7 !important; }
+      #brand-home-btn .leading-tight{ display:flex !important; flex-direction:row !important; align-items:center !important; gap:5px !important; }
+      #brand-home-btn .leading-tight p{ display:none !important; }
+    }
+    /* ===== v227: زر الرجوع لأعلى — ما يغطيش المحتوى ولا النافبار ===== */
+    #btn-scroll-top{ bottom:calc(86px + env(safe-area-inset-bottom,0px)) !important; left:12px !important;
+      width:40px !important; height:40px !important; border-radius:14px !important; z-index:29 !important;
+      box-shadow:0 6px 18px rgba(15,35,66,.22) !important; }
+    /* ===== v227: تبويبات أفقية — هامش بسيط بدل ما تتقص من الطرف ===== */
+    .gk-dlv-tabs{ padding-inline:2px; scroll-padding-inline:2px; }
+    .gk-dlv-tabs::-webkit-scrollbar{ display:none; }
+    /* ===== v227: شارات الهيدر — شارة صغيرة في كورنر الزرار بدل شريط عايم فوق الأيقونة ===== */
+    header.glass-header button > span[class*="badge"]{
+      left:auto !important; right:-4px !important; top:-4px !important;
+      width:16px !important; height:16px !important; min-width:16px !important; max-width:16px !important;
+      padding:0 !important; box-sizing:border-box; border-radius:999px !important;
+      display:inline-flex !important; align-items:center !important; justify-content:center !important;
+      font-size:9.5px !important; line-height:1 !important; font-weight:900 !important;
+      border:1.5px solid #fff !important; box-shadow:0 1px 3px rgba(15,35,66,.18) !important; z-index:3;
+    }
+    /* ===== v228: نافذة التفاصيل — شيب «الخريطة» بدل الخط الأصفر المتقطّع + منع حلقة التركيز السميكة ===== */
+    #det-map em{ text-decoration:none !important; font-style:normal !important; background:#FFF8E6; color:#7A4A00 !important;
+      border:1px solid #FDE68A; border-radius:999px; padding:1px 8px; font-size:10.5px; font-weight:900; line-height:1.6; }
+    #det-map{ align-items:center; }
+    #modal-detail button:focus, #modal-detail a:focus, #modal-notifications button:focus{ outline:none !important; box-shadow:none; }
+    #modal-detail button:focus-visible, #modal-detail a:focus-visible, #modal-notifications button:focus-visible{ outline:2px solid rgba(15,35,66,.35) !important; outline-offset:2px; }
+    /* ===== v228: صف فلاتر مركز الإشعارات — هامش + تلاشي عند الطرف بدل قطع الحرف ===== */
+    .notif-filter-scroll{ padding-inline:2px 8px !important; scroll-padding-inline:8px !important;
+      -webkit-mask-image:linear-gradient(to left,#000 0,#000 86%,rgba(0,0,0,.12) 100%);
+      mask-image:linear-gradient(to left,#000 0,#000 86%,rgba(0,0,0,.12) 100%); }
+    .notif-filter-scroll::-webkit-scrollbar{ display:none; }
+    /* ===== v228: رأس شروحات الفيديو — العنوان في سطر واحد والأزرار تحته على الموبايل ===== */
+    @media (max-width:430px){
+      .gk-reels-head{ flex-direction:column !important; align-items:stretch !important; gap:8px !important; }
+      .gk-reels-head .gk-reels-title-wrap{ min-width:0 !important; width:100% !important; }
+      .gk-reels-head h3{ white-space:nowrap !important; font-size:13px !important; line-height:1.4 !important; overflow:hidden; text-overflow:ellipsis; }
+      .gk-reels-head .gk-reels-head-actions{ width:100% !important; justify-content:space-between !important; }
+    }
+    /* ===== v228: بلوك شروحات الفيديو جوه جولة الترحيب — عنوان في سطر واحد + صف أزرار مرتب ===== */
+    @media (max-width:430px){
+      .gg-reels-head{ flex-wrap:wrap !important; gap:4px 8px !important; align-items:center !important; justify-content:space-between !important; }
+      .gg-reels-title{ white-space:nowrap !important; font-size:11px !important; line-height:1.5 !important; }
+      .gg-reels-hub-link{ font-size:10.5px !important; padding:2px 9px !important; white-space:nowrap !important; }
+    }
+    .gg-reels-tabs{ padding-inline:1px 6px !important;
+      -webkit-mask-image:linear-gradient(to left,#000 0,#000 87%,rgba(0,0,0,.1) 100%);
+      mask-image:linear-gradient(to left,#000 0,#000 87%,rgba(0,0,0,.1) 100%); }
+    /* ===== v228: انتقال أهدى عند تبديل محتوى الدليل (بدل القفزة المفاجئة) ===== */
+    #listings-grid.gk-swap{ animation: gk-swap-in .2s ease-out both; }
+    @keyframes gk-swap-in{ from{opacity:.6;transform:translateY(3px)} to{opacity:1;transform:none} }
+    @media (prefers-reduced-motion:reduce){ #listings-grid.gk-swap{animation:none!important} }
+    /* ===== v227: مسمّى تطبيق واضح للإشعارات ===== */
+    .gk-notif-appname{ font-weight:900; }
+  </style>
+  <script>window.GARAK_VER={n:228,date:"01/01/2027",note:"الإشعار العايم فوق النافبار والتوست + أرقام مندوبين متصلة + انتقال أهدى عند تبديل المحتوى + شيب «الخريطة» وحلقات التركيز في النوافذ + تلاشي صف فلاتر الإشعارات + رأس شروحات الفيديو في سطر واحد"};</script>
   <style>
     /* v226: إلغاء تأخير النقر ٣٠٠ms على الموبايل + منع وميض اللمس */
     a, button, [role="button"], summary, .gk-shop, .gk-item, .gk-dlv-tab, .gk-nav-dot { touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
@@ -188,6 +285,87 @@
     .gk-dlv-primary { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
     .gk-dlv-primary > button { width: 100%; min-height: 44px; display: inline-flex; align-items: center; justify-content: center; white-space: nowrap; }
     .gk-dlv-videos { display: grid; grid-template-columns: 1fr 1fr; gap: 8px 10px; padding-top: 12px; border-top: 1px solid rgba(255,255,255,.16); }
+    /* ===== v227: تناسق عام للمربعات + حواف ناعمة للسكرول الأفقي ===== */
+    /* الصفوف الأفقية: الشريحة المقطوعة تبهت بدل ما تبان مقصوصة */
+    #view-directory .no-scrollbar,
+    #view-delivery .no-scrollbar,
+    #deals-row {
+      -webkit-mask-image: linear-gradient(to left, #000 0, #000 calc(100% - 18px), transparent 100%);
+      mask-image: linear-gradient(to left, #000 0, #000 calc(100% - 18px), transparent 100%);
+    }
+    /* كارت الفلاتر: الشريحة الوحيدة كانت واقفة لوحدها وبسيب فراغ كبير */
+    #gk-village-chip { width: 100% !important; justify-content: center; }
+    /* تناسق أنصاف الأقطار والظلال للمربعات الأساسية */
+    #dir-filter-card { border-radius: 18px !important; }
+    #deals-section .deal-card { border-radius: 16px; }
+    .listing-card.gk-shop { border-radius: 18px; box-shadow: 0 10px 26px -22px rgba(15,35,66,.55); }
+    .listing-card.gk-shop.is-featured { box-shadow: 0 12px 28px -22px rgba(15,35,66,.65); }
+    /* ===== v227: بوابة أصحاب الأنشطة ===== */
+    #view-provider #prov-tab-manage, #view-provider #prov-tab-register { min-height: 42px; border-radius: 12px; }
+    #view-provider #prov-tab-register { background: rgba(255,255,255,.12); }
+    #prov-steps .prov-step, #prov-steps-reg .prov-step { padding: 10px 8px !important; }
+    #prov-steps .prov-step > div:first-child, #prov-steps-reg .prov-step > div:first-child {
+      display: inline-block; padding: 1px 7px; border-radius: 999px;
+      background: rgba(148,163,184,.18); color: #64748b !important; letter-spacing: .2px;
+    }
+    #prov-steps .prov-step[style*="0F2342"] > div:first-child, #prov-steps-reg .prov-step[style*="0F2342"] > div:first-child,
+    #prov-steps .prov-step[style*="0f2342"] > div:first-child, #prov-steps-reg .prov-step[style*="0f2342"] > div:first-child,
+    #prov-steps .prov-step[style*="rgb(15, 35, 66)"] > div:first-child, #prov-steps-reg .prov-step[style*="rgb(15, 35, 66)"] > div:first-child {
+      background: rgba(255,255,255,.16); color: #FFD98A !important;
+    }
+    /* ===== v227: كارت «مين عنده؟» — كحلي/أصفر بدرجات متناسقة ===== */
+    #view-requests > .pulse-card.gk-req-hero:first-child {
+      position: relative; overflow: hidden;
+      border-radius: 22px !important; padding: 20px 18px !important; text-align: right !important;
+      background:
+        radial-gradient(120% 90% at 100% 0%, rgba(246,178,27,.20), rgba(246,178,27,0) 58%),
+        linear-gradient(200deg, #16406F 0%, #0F2342 48%, #0A1930 100%) !important;
+      box-shadow:
+        inset 0 0 0 1px rgba(255,255,255,.12),
+        inset 0 1px 0 rgba(255,255,255,.10),
+        0 16px 34px -18px rgba(10,25,48,.75) !important;
+    }
+    #view-requests > .pulse-card.gk-req-hero:first-child::after {
+      content: ""; position: absolute; inset: 0; pointer-events: none;
+      background: radial-gradient(60% 42% at 12% 0%, rgba(255,255,255,.10), transparent 70%);
+    }
+    #view-requests > .pulse-card.gk-req-hero:first-child > * { position: relative; z-index: 1; }
+    #view-requests .gk-req-hero * { justify-content: flex-start !important; }
+    #view-requests .gk-req-badge {
+      display: inline-flex; align-items: center; gap: 6px;
+      font-size: 11px; font-weight: 900; letter-spacing: .2px;
+      padding: 6px 12px; border-radius: 999px;
+      background: linear-gradient(180deg, #FFC64B, #F6B21B); border: 1px solid rgba(255,255,255,.35); color: #0F2342;
+      box-shadow: 0 6px 14px -8px rgba(246,178,27,.8);
+    }
+    #view-requests .gk-req-title {
+      font-size: 21px !important; line-height: 1.45 !important; font-weight: 900;
+      color: #FFFFFF !important; margin: 12px 0 0 !important; letter-spacing: -.2px;
+    }
+    #view-requests .gk-req-title .gk-req-accent { color: #F6B21B; }
+    #view-requests .gk-req-sub {
+      color: rgba(219,232,250,.82) !important; font-size: 12.5px !important; line-height: 1.85 !important;
+      margin: 6px 0 0 !important; max-width: 34em;
+    }
+    #view-requests .gk-req-actions {
+      display: grid; gap: 10px; margin-top: 14px; padding-top: 14px;
+      border-top: 1px solid rgba(255,255,255,.10);
+    }
+    #view-requests .gk-req-cta {
+      width: 100%; min-height: 46px; border-radius: 14px;
+      font-size: 13.5px; font-weight: 900; color: #0F2342 !important;
+      background: linear-gradient(180deg, #FFC64B, #F6B21B) !important;
+      box-shadow: 0 8px 18px -12px rgba(246,178,27,.65), inset 0 1px 0 rgba(255,255,255,.45) !important;
+      justify-content: center !important;
+    }
+    #view-requests .gk-req-vids { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    #view-requests .gk-req-vids .gk-vid-pill {
+      width: 100%; min-height: 44px; padding: 8px 8px; border-radius: 12px;
+      font-size: 11.5px; line-height: 1.35; text-align: center; white-space: normal;
+      justify-content: center; background: rgba(255,255,255,.08);
+      border: 1px solid rgba(255,255,255,.16); color: #E8F0FB;
+    }
+    #view-requests .gk-req-vids .gk-vid-pill:hover { background: rgba(255,255,255,.16); }
     .gk-dlv-videos-label { grid-column: 1 / -1; font-size: 11px; font-weight: 900; color: rgba(255,255,255,.62); letter-spacing: .2px; }
     .gk-dlv-videos .gk-vid-pill { width: 100%; justify-content: center; min-height: 40px; padding: 9px 8px; font-size: 12px; line-height: 1.35; text-align: center; white-space: normal; }
     @media (min-width: 640px) { .gk-dlv-cta { width: auto; min-width: 300px; } }
@@ -775,17 +953,19 @@
     </section>
 
     <section id="view-requests" class="hidden space-y-5 fade-in">
-      <div class="pulse-card rounded-3xl p-5 sm:p-6 shadow-md space-y-2">
-        <div class="inline-flex items-center gap-1.5 text-xs font-black bg-white/15 px-3 py-1 rounded-full">
+      <div class="pulse-card gk-req-hero rounded-3xl shadow-md">
+        <div class="gk-req-badge">
           <span class="w-2 h-2 rounded-full bg-emerald-400 pulse-dot"></span>
           <span>طلبات أهل البلد المباشرة</span>
         </div>
-        <h2 class="font-black text-xl sm:text-2xl">مين عنده؟ / اطلب خدمة في ثانية</h2>
-        <p class="text-xs sm:text-sm text-blue-100 leading-relaxed max-w-2xl">بدل ما سؤالك يضيع وسط تعليقات فيسبوك — اكتبه هنا عشان التجار والحرفيين في قريتك يشوفوه ويتواصلوا معاك مباشرةً على واتساب.</p>
-        <div class="flex flex-wrap items-center gap-2 pt-1">
-          <button type="button" id="btn-jump-req-form" onclick="const f=document.getElementById('req-form'),t=document.getElementById('req-title');if(f){f.scrollIntoView({behavior:'smooth',block:'center'});}if(t){setTimeout(()=>t.focus(),300);}" class="px-4 py-2.5 rounded-xl bg-[#F6B21B] text-[#0F2342] text-xs sm:text-sm font-black shadow min-h-[44px]">+ انشر طلبك الآن</button>
-          <a href="https://www.facebook.com/share/r/1FpM29MpnQ/" target="_blank" rel="noopener noreferrer" class="gk-vid-pill is-glass">▶ شاهد شرح «مين عنده؟» بالفيديو</a>
-          <a href="https://www.facebook.com/share/r/1L8CoDuauP/" target="_blank" rel="noopener noreferrer" class="gk-vid-pill is-glass">▶ اسأل واتواصل واتساب (جديد)</a>
+        <h2 class="gk-req-title">مين عنده؟<span class="gk-req-accent"> / اطلب خدمة في ثانية</span></h2>
+        <p class="gk-req-sub">بدل ما سؤالك يضيع وسط تعليقات فيسبوك — اكتبه هنا عشان التجار والحرفيين في قريتك يشوفوه ويتواصلوا معاك مباشرةً على واتساب.</p>
+        <div class="gk-req-actions">
+          <button type="button" id="btn-jump-req-form" onclick="const f=document.getElementById('req-form'),t=document.getElementById('req-title');if(f){f.scrollIntoView({behavior:'smooth',block:'center'});}if(t){setTimeout(()=>t.focus(),300);}" class="gk-req-cta">+ انشر طلبك الآن</button>
+          <div class="gk-req-vids">
+            <a href="https://www.facebook.com/share/r/1FpM29MpnQ/" target="_blank" rel="noopener noreferrer" class="gk-vid-pill is-glass">▶ شاهد شرح «مين عنده؟» بالفيديو</a>
+            <a href="https://www.facebook.com/share/r/1L8CoDuauP/" target="_blank" rel="noopener noreferrer" class="gk-vid-pill is-glass">▶ اسأل واتواصل واتساب (جديد)</a>
+          </div>
         </div>
       </div>
 

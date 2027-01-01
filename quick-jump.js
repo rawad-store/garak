@@ -302,7 +302,7 @@
     const h = cachedH || el.offsetHeight || 40;
     const pad = 8;
     const maxX = Math.max(pad, window.innerWidth - w - pad);
-    const maxY = Math.max(58, window.innerHeight - h - 78);
+    const maxY = Math.max(58, window.innerHeight - h - 132);
     const cx = Math.min(Math.max(pad, x), maxX);
     const cy = Math.min(Math.max(58, y), maxY);
     el.style.left = "0px";
@@ -371,7 +371,7 @@
         applyPos(wrap, saved.x, saved.y, w, h);
       } else {
         const defX = Math.max(12, window.innerWidth - w - 12);
-        const defY = Math.max(64, window.innerHeight - h - 88);
+        const defY = Math.max(64, window.innerHeight - h - 136);
         applyPos(wrap, defX, defY, w, h);
       }
     };
