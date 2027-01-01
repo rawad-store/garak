@@ -830,13 +830,20 @@
         <div class="gk-qr-actions no-print">
           <button type="button" id="gk-qr-print" class="gk-btn-wa-solid">🖨️ طباعة / حفظ PDF</button>
           <a id="gk-qr-share" href="#" target="_blank" rel="noopener noreferrer" class="gk-btn-copy-soft">📲 مشاركة</a>
+          <button type="button" id="gk-qr-copy" class="gk-btn-copy-soft">🔗 نسخ الرابط</button>
         </div>
       </div>`;
     document.body.appendChild(modal);
 
-    document.getElementById("gk-qr-close").onclick = () => { modal.hidden = true; };
+    document.getElementById("gk-qr-close").onclick = e => { e.preventDefault(); modal.hidden = true; };
     modal.onclick = e => { if (e.target === modal) modal.hidden = true; };
     document.getElementById("gk-qr-print").onclick = () => { window.print(); };
+    document.getElementById("gk-qr-copy").onclick = e => {
+      e.preventDefault();
+      const u = document.getElementById("gk-qr-url").textContent || "";
+      try { navigator.clipboard.writeText(u); if (typeof showToast === "function") showToast("تم نسخ رابط النشاط ✓"); }
+      catch (err) { if (typeof showToast === "function") showToast(u); }
+    };
     return modal;
   }
 
@@ -891,21 +898,10 @@
     }
   }
 
-  function hookOpenDetail() {
-    if (typeof window.openDetail === "function" && !window.openDetail.__gkWrapped) {
-      const orig = window.openDetail;
-      const wrapped = function (id) {
-        const res = orig.apply(this, arguments);
-        setTimeout(() => updateDetailEnhancements(id), 20);
-        return res;
-      };
-      wrapped.__gkWrapped = true;
-      window.openDetail = wrapped;
-    }
-  }
+  /* v234: بقى التطبيق بينادي الدالة دي من openDetail نفسه بدل ما نلفّ الدالة من برّه */
+  window.GKGrowthEnhance = updateDetailEnhancements;
 
   function init() {
-    hookOpenDetail();
     renderFlashSection();
     renderDigestCard();
     renderVillagesBoard();
@@ -919,7 +915,6 @@
 
     // Refresh leaderboard & listing dropdown once cloud sync finishes
     setTimeout(() => {
-      hookOpenDetail();
       renderVillagesBoard();
       renderDigestCard();
       initProviderFlashForm();

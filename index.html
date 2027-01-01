@@ -293,13 +293,16 @@
       background:#EF4444; color:#fff; font-size:9.5px; font-weight:900; line-height:1; display:flex; align-items:center;
       justify-content:center; padding:0 4px; border:1.5px solid #fff; box-shadow:0 1px 3px rgba(15,35,66,.22); box-sizing:border-box; }
     /* v230: لوحة الإدارة — شريط التابات بتلاشي وشرائح موحّدة */
-    .adm-tabs-strip{ display:flex; gap:7px; overflow-x:auto; scrollbar-width:none; padding:2px 2px 4px;
-      -webkit-mask-image:linear-gradient(to left,#000 0,#000 90%,rgba(0,0,0,.1) 100%);
-      mask-image:linear-gradient(to left,#000 0,#000 90%,rgba(0,0,0,.1) 100%); }
+    /* v234: شريط تابات الإدارة — من غير قناع تلاشي بيبهّت آخر تاب ظاهر */
+    .adm-tabs-strip{ display:flex; gap:7px; overflow-x:auto; scrollbar-width:none; padding:2px 2px 6px; scroll-padding-inline:2px; }
     .adm-tabs-strip::-webkit-scrollbar{ display:none; height:0 }
-    .adm-tabs-strip .adm-tab-btn{ flex:0 0 auto; height:38px; min-height:38px; padding:0 14px; border-radius:12px;
+    .adm-tabs-strip .adm-tab-btn{ flex:0 0 auto; height:40px; min-height:40px; padding:0 15px; border-radius:13px;
       font-size:11.5px; font-weight:900; letter-spacing:-.1px; display:inline-flex; align-items:center; justify-content:center;
-      gap:5px; border:1px solid #E6ECF3; background:#fff; color:#0F2342; white-space:nowrap; }
+      gap:5px; border:1px solid #E2E9F3; background:linear-gradient(180deg,#FFFFFF,#F7FAFF); color:#0F2342; white-space:nowrap;
+      box-shadow:0 1px 2px rgba(15,35,66,.05), 0 8px 16px -18px rgba(15,35,66,.5);
+      transition:transform .15s ease, background .15s ease, border-color .15s ease, box-shadow .15s ease; }
+    .adm-tabs-strip .adm-tab-btn:hover{ background:#fff; border-color:#CFDDF0; transform:translateY(-1px); }
+    .adm-tabs-strip .adm-tab-btn:active{ transform:scale(.97); }
     .adm-tabs-strip .adm-tab-btn.is-active{ background:#0F2342; color:#FFD100; border-color:#0F2342;
       box-shadow:0 8px 16px -12px rgba(15,35,66,.85); }
     /* v230: شرائح «مين عنده؟» السريعة بنفس لغة التصميم */
@@ -520,7 +523,7 @@
     /* ===== v227: مسمّى تطبيق واضح للإشعارات ===== */
     .gk-notif-appname{ font-weight:900; }
   </style>
-  <script>window.GARAK_VER={n:233,date:"01/01/2027",note:"v232: بطاقة النشاط بتنسيق بريميوم وخلفية دافئة وقصّ سطرين للأسماء الطويلة + شارة «موثق» ذهبية + شرائح أقسام 11 لون + أزرار هيدر موحّدة وشارة ذهبية + «شارك جارك» بارز + زر «عرض الكل» وشيت اختصارات ملوّن + أزرار هيرو زجاجية وذهبية + إفصاح الصفوف الأفقية + تثبيت شريط الأسعار + كروت الخطوات + صف الحساب سطر واحد + كروت تحليلات + عدّاد تنزيلات + زر QR شغال"};</script>
+  <script>window.GARAK_VER={n:234,date:"01/01/2027",note:"v234: تعديل الكود الأصلي بدل الطبقات — إصلاح مودال التفاصيل الفاضي، بطاقة QR واحدة، شارة الخطوة مقروءة، تابات الإدارة، زر «؟»، خانة البحث"};</script>
   <style>
     /* v226: إلغاء تأخير النقر ٣٠٠ms على الموبايل + منع وميض اللمس */
     a, button, [role="button"], summary, .gk-shop, .gk-item, .gk-dlv-tab, .gk-nav-dot { touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
@@ -550,14 +553,17 @@
     #view-provider #prov-tab-manage, #view-provider #prov-tab-register { min-height: 42px; border-radius: 12px; }
     #view-provider #prov-tab-register { background: rgba(255,255,255,.12); }
     #prov-steps .prov-step, #prov-steps-reg .prov-step { padding: 10px 8px !important; }
+    /* v234: شارة «الخطوة ١/٢/٣» — نص واضح على كل لون (كان رمادي على تعبئة ملوّنة) */
     #prov-steps .prov-step > div:first-child, #prov-steps-reg .prov-step > div:first-child {
-      display: inline-block; padding: 1px 7px; border-radius: 999px;
-      background: rgba(148,163,184,.18); color: #64748b !important; letter-spacing: .2px;
+      display: inline-block; padding: 2px 9px; border-radius: 999px; letter-spacing: .2px;
+      background: linear-gradient(180deg,#1B3A6B,#0F2342); color: #FFD100 !important;
+      font-size: 9.5px; font-weight: 900;
     }
-    #prov-steps .prov-step[style*="0F2342"] > div:first-child, #prov-steps-reg .prov-step[style*="0F2342"] > div:first-child,
-    #prov-steps .prov-step[style*="0f2342"] > div:first-child, #prov-steps-reg .prov-step[style*="0f2342"] > div:first-child,
-    #prov-steps .prov-step[style*="rgb(15, 35, 66)"] > div:first-child, #prov-steps-reg .prov-step[style*="rgb(15, 35, 66)"] > div:first-child {
-      background: rgba(255,255,255,.16); color: #FFD98A !important;
+    #prov-steps .prov-step[data-step="2"] > div:first-child, #prov-steps-reg .prov-step[data-step="2"] > div:first-child {
+      background: linear-gradient(180deg,#FFD100,#F5B700); color: #0F2342 !important;
+    }
+    #prov-steps .prov-step[data-step="3"] > div:first-child, #prov-steps-reg .prov-step[data-step="3"] > div:first-child {
+      background: linear-gradient(180deg,#1F7A5A,#12634A); color: #FFFFFF !important;
     }
     /* ===== v227: كارت «مين عنده؟» — كحلي/أصفر بدرجات متناسقة ===== */
     #view-requests > .pulse-card.gk-req-hero:first-child {
@@ -681,6 +687,12 @@
       background:#F7FAFF!important; border-color:#CFDDF0!important; transform:translateY(-1px);
       box-shadow:0 8px 16px -14px rgba(15,35,66,.8); }
     #btn-header-reels:active, #btn-open-guide:active, #btn-toggle-theme:active, #btn-open-notifs:active{ transform:scale(.94); }
+    /* v234: أزرار الهيدر الأربعة بكارت واحد موحّد — «؟» كان بلا خلفية، والقاعدة القديمة في app-bundle
+       (body>header :is(...) بخلفية شفافة) كانت بتلغي الكارت على التلاتة التانية كمان */
+    body>header #btn-header-reels, body>header #btn-open-guide, body>header #btn-toggle-theme, body>header #btn-open-notifs{
+      background:#fff!important; border:1px solid #E2E9F3!important; box-shadow:0 1px 2px rgba(15,35,66,.05)!important; }
+    body>header #btn-header-reels:hover, body>header #btn-open-guide:hover, body>header #btn-toggle-theme:hover, body>header #btn-open-notifs:hover{
+      background:#F7FAFF!important; border-color:#CFDDF0!important; }
     .gk-hdr-reels-badge{ background:linear-gradient(180deg,#FFD100,#F6B21B)!important; color:#0F2342!important;
       border:2px solid #fff!important; font-weight:900!important; font-size:10px!important; min-width:18px!important; height:18px!important;
       top:-5px!important; right:-5px!important; box-shadow:0 2px 6px rgba(15,35,66,.28)!important; }
@@ -708,13 +720,15 @@
     .prov-step:hover{ transform:translateY(-2px); border-color:#CFDDF0!important;
       box-shadow:0 2px 4px rgba(15,35,66,.05), 0 14px 24px -20px rgba(15,35,66,.6)!important; }
     .prov-step:active{ transform:scale(.98); }
-    .prov-step>div:first-child{ display:inline-block!important; padding:2px 9px!important; border-radius:999px!important;
-      background:linear-gradient(180deg,#1B3A6B,#0F2342)!important; color:#FFD100!important;
-      font-size:9.5px!important; font-weight:900!important; letter-spacing:.2px;
-      box-shadow:0 6px 12px -10px rgba(15,35,66,.9); }
     .prov-step>div:last-child{ font-size:12.5px!important; margin-top:6px!important; letter-spacing:-.2px; }
-    .prov-step[data-step="2"]>div:first-child{ background:linear-gradient(180deg,#FFD100,#F5B700)!important; color:#0F2342!important; }
-    .prov-step[data-step="3"]>div:first-child{ background:linear-gradient(180deg,#1F7A5A,#12634A)!important; color:#EAFFF5!important; }
+    /* v234: كارت الخطوة الحالية/المكتملة — الخلفية لازم تتبع الحالة اللي markProvSteps بيحطها
+       (كان التدرّج الأبيض بـ!important بيلغي الخلفية الكحلي ويسيب العنوان ذهبي على أبيض) */
+    #prov-steps .prov-step[style*="rgb(15, 35, 66)"], #prov-steps-reg .prov-step[style*="rgb(15, 35, 66)"],
+    #prov-steps .prov-step[style*="0F2342"], #prov-steps-reg .prov-step[style*="0F2342"]{
+      background:linear-gradient(180deg,#1B3A6B,#0F2342)!important; border-color:#0F2342!important; }
+    #prov-steps .prov-step[style*="ecfdf5"], #prov-steps-reg .prov-step[style*="ecfdf5"],
+    #prov-steps .prov-step[style*="236, 253, 245"], #prov-steps-reg .prov-step[style*="236, 253, 245"]{
+      background:linear-gradient(180deg,#F0FDF9,#DCFCE7)!important; border-color:#6EE7B7!important; }
     /* 7) صف الحساب: سطر واحد دايمًا */
     #garak-auth-bar-inner{ display:flex!important; align-items:center!important; gap:8px!important; flex-wrap:nowrap!important; min-width:0!important; }
     #garak-auth-bar-inner>span:first-child{ flex:1 1 auto!important; min-width:0!important; }
@@ -960,7 +974,7 @@
             <div class="hero-search-dock bg-white rounded-2xl p-1.5 border border-black/5 flex flex-col sm:flex-row gap-1.5">
               <div class="relative flex-1 flex items-center">
                 <i data-lucide="sparkles" class="w-4 h-4 text-amber-500 absolute right-3.5 pointer-events-none"></i>
-                <input id="ai-search-input" type="text" placeholder="ابحث عن خدمة..." class="w-full bg-transparent rounded-xl pr-10 pl-11 py-3 text-xs sm:text-sm font-bold text-zinc-900 placeholder:text-zinc-400 focus:outline-none" aria-label="بحث ذكي في الأنشطة والخدمات">
+                <input id="ai-search-input" type="text" placeholder="ابحث عن نشاط أو خدمة" class="w-full bg-transparent rounded-xl pr-9 pl-10 py-3 text-[11.5px] sm:text-sm font-bold text-zinc-900 placeholder:text-zinc-400 focus:outline-none" aria-label="بحث ذكي في الأنشطة والخدمات">
                 <button id="btn-voice-search" type="button" title="بحث بالصوت" aria-label="بحث بالصوت" class="absolute left-2 w-8 h-8 rounded-xl bg-zinc-100 hover:bg-zinc-200 text-zinc-700 flex items-center justify-center transition">
                   <i data-lucide="mic" class="w-4 h-4"></i>
                 </button>
@@ -3431,38 +3445,8 @@ ${GARAK_URL}`;
 })();
 </script>
 
-<script>
-/* v232: ضمان إن أي زر إغلاق (×) يقفل من أول ضغطة — مهما كان مصدر المودال */
-document.addEventListener("click", function (e) {
-  var b = e.target.closest('[aria-label="إغلاق"], [aria-label="إغلاق النافذة"], [data-close], .modal-close, .gk-modal-x');
-  if (!b) return;
-  var m = b.closest('[id^="modal-"], [role="dialog"], .fixed.inset-0');
-  if (!m) return;
-  if (m.id === "gk-qr-overlay" || m.id === "gk-chips-sheet") return; /* دول عندهم هاندلر خاص */
-  if (!m.classList.contains("hidden")) m.classList.add("hidden");
-}, true);
-</script>
 
 
 
-<script>
-/* v233: زر «اطلب الرقم من أهل البلد» يضمن الوصول لقسم «مين عنده؟» (مش بيعمل حاجة لو القسم مفتوح بالفعل) */
-document.addEventListener("click", function (e) {
-  var n = e.target.closest("[data-nophone-id]");
-  if (!n) return;
-  var v = document.getElementById("view-requests");
-  if (!v) return;
-  setTimeout(function () {
-    if (!v.classList.contains("hidden")) return;
-    document.querySelectorAll('section[id^="view-"]').forEach(function (x) { x.classList.add("hidden"); });
-    v.classList.remove("hidden");
-    document.querySelectorAll(".mob-btn[data-mode]").forEach(function (x) {
-      x.classList.toggle("border-b-2", x.dataset.mode === "requests");
-    });
-    var t = document.getElementById("req-title");
-    if (t) setTimeout(function () { try { t.focus(); t.scrollIntoView({ block: "center" }); } catch (err) {} }, 200);
-  }, 60);
-});
-</script>
 </body>
 </html>

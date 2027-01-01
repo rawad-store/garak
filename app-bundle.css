@@ -4004,7 +4004,8 @@ html[data-theme="dark"] .gk-vid-card {
 .gk-qr-biz-meta { margin: 3px 0 0; font-size: 12px; font-weight: 700; color: #475569; }
 .gk-qr-biz-phone { margin: 4px 0 0; font-size: 13px; font-weight: 900; color: #047857; }
 .gk-qr-url { margin-top: 10px; font-size: 13px; font-weight: 800; color: #0f2342; word-break: break-all; line-height: 1.45; }
-.gk-qr-actions { display: flex; gap: 8px; margin-top: 10px; }
+.gk-qr-actions { display: flex; gap: 8px; margin-top: 10px; flex-wrap: wrap; }
+.gk-qr-actions > * { flex: 1 1 auto; min-width: 0; }
 
 /* Dark mode overrides */
 html[data-theme="dark"] .gk-flash-empty {
@@ -6374,8 +6375,7 @@ body .gk-shop-foot{margin-top:0!important;padding-top:8px!important}
 /* شريط الاقتراحات: مساحة آمنة أسفل الهيرو */
 html body #view-directory .hero-surface .ai-chip{flex:0 0 auto}
 html body #view-directory .hero-surface .flex.items-center.gap-2.overflow-x-auto{padding-bottom:4px!important}
-/* زر الدليل: بدون خلفية ذهبية من الحاوية */
-#btn-open-guide,body>header #btn-open-guide{background:transparent!important;box-shadow:none!important;border-color:transparent!important}
+/* v234: زر «؟» بقى بنفس كارت باقي أزرار الهيدر (شيلنا استثناء الخلفية الشفافة) */
 
 /* الهيرو: لا نقص في صف الاقتراحات */
 html body #view-directory .hero-surface{overflow:visible!important}
@@ -6727,3 +6727,16 @@ body #prices-section{
   margin-top:6px
 }
 body #gk-prices-fold>summary{border-radius:var(--r-md)}
+
+
+/* ===== v234: بطاقة QR — زر إغلاق جوه الإطار، أول ضغطة، ومكان ثابت ===== */
+#gk-qr-modal .gk-qr-close{
+  position:absolute!important; top:10px!important; left:10px!important; right:auto!important;
+  inset-inline-start:auto!important; inset-inline-end:auto!important;
+  width:34px!important; height:34px!important; min-width:34px!important; padding:0!important;
+  display:flex!important; align-items:center!important; justify-content:center!important;
+  line-height:1!important; font-size:20px!important; border-radius:999px!important;
+  background:#0f2342!important; color:#fff!important; box-shadow:0 8px 18px -8px rgba(15,35,66,.6)!important;
+  z-index:6!important;
+}
+#gk-qr-modal .gk-qr-dialog{ padding-top:52px!important; }

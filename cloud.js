@@ -1049,7 +1049,7 @@
           serverSigs.set(r.id, sig(server));
           return { ...local, views: server.views, clicks: server.clicks, reviews: server.reviews, _owner: r.owner, _approved: admin ? local._approved : server._approved };
         }
-        showToast("تعديل سابق لم يُرفع وتغيّر النشاط بعده؛ راجع بياناته وأعد التعديل");
+        showToast("تعديلك على «" + ((r.data && r.data.name) || r.id) + "» ما اترفعش وتغيّر النشاط بعده؛ راجع بياناته وأعد التعديل");
       }
       return server;
     }),

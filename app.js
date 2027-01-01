@@ -2914,6 +2914,27 @@ const IMAGES = {
       if (window.lucide) lucide.createIcons();
       // التمرير يُصفَّر بعد الإظهار، لأن العنصر المخفي يحتفظ بموضعه السابق
       if (!isRefresh && !_wasSameOpen) document.getElementById("det-scroll").scrollTop = 0;
+
+      /* v234: تحسينات صفحة النشاط (شارة «اختيار أهل البلد» + ربط زر بطاقة QR) في مكانها الأصلي
+         بدل ما ملف تاني يلفّ الدالة من برّه — اللفّ كان بيسبق تحميل الدالة فما كانش بيربط الزر */
+      try { if (window.GKGrowthEnhance) window.GKGrowthEnhance(id); } catch (e) {}
+      /* v234: قياس «فتح نشاط» — كان كمان بلفّاف على الدالة، ونقلناه هنا */
+      try { if (window.GK_TRACK) window.GK_TRACK("shop_view", String(l.name || id).slice(0, 80)); } catch (e) {}
+      /* v234: لو نسخة السيرفر أحدث من المحفوظة على الجهاز، بنجيبها ونعيد الرسم (بدل اللفّاف القديم) */
+      if (!isRefresh && window.GARAK_CLOUD && window.GARAK_CLOUD.enabled && window.garakDb) {
+        try {
+          window.garakDb.from("listings").select("data,updated_at").eq("id", id).maybeSingle().then(function (res) {
+            var row = res && res.data;
+            if (!row || !row.data || l._pending || l._saveFailed) return;
+            var newer = !l._updatedAt || (row.updated_at && Date.parse(row.updated_at) > Date.parse(l._updatedAt));
+            if (!newer) return;
+            Object.assign(l, row.data);
+            l._updatedAt = row.updated_at;
+            try { renderDirectory(); } catch (e) {}
+            openDetail(id, true);
+          }).catch(function () {});
+        } catch (e) {}
+      }
     }
 
     function renderProvider() {
@@ -5889,12 +5910,6 @@ const IMAGES = {
         openPhoneRequest(l);
         return;
       }
-      const qrBtn = e.target.closest("#btn-det-qr-card, .gk-qr-btn");
-      if (qrBtn) {
-        e.preventDefault(); e.stopPropagation();
-        openQrCard(qrBtn.dataset.qrId || activeDetailId);
-        return;
-      }
       const matchBtn = e.target.closest("[data-open-match]");
       if (matchBtn) {
         e.preventDefault(); e.stopPropagation();
@@ -5941,44 +5956,6 @@ const IMAGES = {
     }
     window.addEventListener("appinstalled", function () { try { localStorage.removeItem("gk_install_logged"); } catch (e) {} gkTrackInstall(); });
     if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", gkTrackInstall); else gkTrackInstall();
-
-    function openQrCard(id) {
-      const l = (state.listings || []).find(x => x.id === id) || null;
-      const old = document.getElementById("gk-qr-overlay");
-      if (old) old.remove();
-      const url = "https://rawad-store.github.io/garak/?id=" + encodeURIComponent(id || "");
-      const qr = "https://api.qrserver.com/v1/create-qr-code/?size=420x420&margin=8&data=" + encodeURIComponent(url);
-      const box = document.createElement("div");
-      box.id = "gk-qr-overlay";
-      box.style.cssText = "position:fixed;inset:0;z-index:99995;background:rgba(15,35,66,.55);backdrop-filter:blur(4px);display:flex;align-items:center;justify-content:center;padding:16px";
-      box.innerHTML = `
-        <div id="gk-qr-card" style="background:#fff;border-radius:20px;max-width:340px;width:100%;padding:18px;text-align:center;box-shadow:0 24px 60px -24px rgba(15,35,66,.75);border:1px solid #E7E4DA;font-family:inherit">
-          <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px">
-            <b style="font-size:13px;color:#0F2342">بطاقة النشاط</b>
-            <button type="button" id="gk-qr-close" aria-label="إغلاق" style="width:32px;height:32px;border-radius:10px;border:1px solid #E2E9F3;background:#fff;color:#0F2342;font-size:18px;line-height:1;cursor:pointer">×</button>
-          </div>
-          <div style="font-size:16px;font-weight:900;color:#0F2342;line-height:1.4">${l ? l.name.replace(/</g,"&lt;") : "نشاط على جارك"}</div>
-          <div style="font-size:11.5px;font-weight:700;color:#6B7C93;margin-top:2px">${l ? (l.category||"") + (l.village ? " · " + l.village : "") : ""}</div>
-          <div style="margin:14px auto 8px;width:200px;height:200px;border:1px solid #E7E4DA;border-radius:14px;padding:8px;background:#fff">
-            <img src="${qr}" alt="QR" style="width:100%;height:100%;object-fit:contain;display:block">
-          </div>
-          <div style="font-size:10.5px;color:#6B7C93;word-break:break-all;margin-bottom:12px">${url}</div>
-          <div class="gk-qr-noprint" style="display:flex;gap:8px">
-            <button type="button" id="gk-qr-print" style="flex:1;height:40px;border-radius:12px;border:1px solid #E9A800;background:linear-gradient(180deg,#FFD100,#F5B700);color:#0F2342;font-weight:900;font-size:12.5px;cursor:pointer">طباعة البطاقة</button>
-            <button type="button" id="gk-qr-copy" style="height:40px;padding:0 14px;border-radius:12px;border:1px solid #E2E9F3;background:#fff;color:#0F2342;font-weight:900;font-size:12.5px;cursor:pointer">نسخ الرابط</button>
-          </div>
-          <div style="font-size:10px;color:#94A3B8;margin-top:10px">جارك — دليل وخدمات أبوحماد وقراها</div>
-        </div>`;
-      document.body.appendChild(box);
-      const close = () => { const el = document.getElementById("gk-qr-overlay"); if (el) el.remove(); };
-      box.addEventListener("click", (ev) => { if (ev.target === box) close(); });
-      document.getElementById("gk-qr-close").addEventListener("click", (ev) => { ev.preventDefault(); ev.stopPropagation(); close(); });
-      document.getElementById("gk-qr-print").addEventListener("click", (ev) => { ev.preventDefault(); ev.stopPropagation(); window.print(); });
-      document.getElementById("gk-qr-copy").addEventListener("click", (ev) => {
-        ev.preventDefault(); ev.stopPropagation();
-        try { navigator.clipboard.writeText(url); showToast("تم نسخ رابط النشاط ✓"); } catch (err) { showToast(url); }
-      });
-    }
 
     function openPhoneRequest(l) {
       const titleEl = document.getElementById("req-title");
@@ -6415,37 +6392,6 @@ function gkSaveBanner() {
     setTimeout(function () { try { renderProvider(); } catch (e) {} }, 2200);
   };
 }
-
-/* ===== v218: صفحة النشاط بتجيب نسختها من السيرفر لو أحدث (مش نسخة قديمة محفوظة) ===== */
-(function () {
-  var orig = window.openDetail;
-  if (typeof orig !== "function" || orig.__gkFresh) return;
-  var wrapped = function (id) {
-    var r = orig.apply(this, arguments);
-    try {
-      var db = window.garakDb;
-      if (db && window.GARAK_CLOUD && window.GARAK_CLOUD.enabled) {
-        db.from("listings").select("data,updated_at").eq("id", id).maybeSingle().then(function (res) {
-          var row = res && res.data;
-          if (!row || !row.data) return;
-          var list = (state.listings || []);
-          var l = list.find(function (x) { return x.id === id; });
-          if (!l || l._pending || l._saveFailed) return;
-          var newer = !l._updatedAt || (row.updated_at && Date.parse(row.updated_at) > Date.parse(l._updatedAt));
-          if (!newer) return;
-          Object.assign(l, row.data);
-          l._updatedAt = row.updated_at;
-          try { renderDirectory(); } catch (e) {}
-          try { orig.call(window, id); } catch (e) {}
-        }).catch(function () {});
-      }
-    } catch (e) {}
-    return r;
-  };
-  wrapped.__gkFresh = 1;
-  window.openDetail = wrapped;
-})();
-
 
 /* ===== v231: عروض اليوم — مؤشر «فيه عروض تانية» + تمرير تلقائي هادئ =====
    1) الكارت أضيق فبيبان اللي بعده، وعدّاد «1 من N» + نقط بتتحرك مع التمرير.

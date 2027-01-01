@@ -20,6 +20,8 @@
   }
   function writeQ(a) { try { localStorage.setItem(Q_KEY, JSON.stringify(a.slice(-200))); } catch (e) {} }
 
+  window.GK_TRACK = function (kind, key, n) { return track(kind, key, n); };
+
   function track(kind, key, n) {
     if (!kind) return;
     try {
@@ -91,22 +93,7 @@
     const vsel = document.getElementById("dir-village-filter");
     if (vsel) vsel.addEventListener("change", () => { if (vsel.value) track("village", vsel.value); });
 
-    // فتح نشاط
-    if (typeof window.openDetail === "function" && !window.openDetail.__aHooked) {
-      const orig = window.openDetail;
-      const wrapped = function (id) {
-        const res = orig.apply(this, arguments);
-        setTimeout(() => {
-          try {
-            const name = (document.querySelector("#det-title, #detail-title, .det-title") || {}).textContent || "";
-            track("shop_view", String(name).trim().slice(0, 80) || String(id || ""));
-          } catch (e) {}
-        }, 600);
-        return res;
-      };
-      wrapped.__aHooked = true;
-      window.openDetail = wrapped;
-    }
+    // v234: «فتح نشاط» بقى بينادات من openDetail نفسه — مفيش لفّاف على الدالة
 
     // أقسام الإدارة
     document.addEventListener("click", e => {
