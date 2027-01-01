@@ -5496,6 +5496,35 @@ const IMAGES = {
       if (xBtn) xBtn.addEventListener("click", function (ev) { ev.preventDefault(); ev.stopPropagation(); close(); });
       sheet.addEventListener("click", function (ev) { if (ev.target === sheet) close(); });
       document.addEventListener("keydown", function (ev) { if (ev.key === "Escape") close(); });
+
+      /* v236: شيت «كل التصنيفات» — نفس الشكل والألوان، والتصنيفات بتتبني من صف الفلاتر الأصلي */
+      const catsSheet = document.getElementById("gk-cats-sheet");
+      const catsBtn = document.getElementById("btn-cats-more");
+      const catsGrid = document.getElementById("gk-cats-grid");
+      if (catsSheet && catsBtn && catsGrid) {
+        const closeCats = () => catsSheet.classList.add("hidden");
+        catsBtn.addEventListener("click", function (ev) {
+          ev.preventDefault(); ev.stopPropagation();
+          const cats = Array.from(document.querySelectorAll("#dir-category-pills .cat-btn"));
+          if (!cats.length) return;
+          catsGrid.innerHTML = cats.map(function (c, i) {
+            const pal = PAL[i % PAL.length];
+            return '<button type="button" data-cat-pick="' + i + '" class="gk-sheet-cell" style="background:' + pal[0] + ";border-color:" + pal[1] + "55;color:" + pal[2] + '"><span>' + esc((c.textContent || "").trim()) + "</span></button>";
+          }).join("");
+          catsGrid.querySelectorAll("[data-cat-pick]").forEach(function (b) {
+            b.addEventListener("click", function () {
+              const c = cats[Number(b.dataset.catPick)];
+              closeCats();
+              if (c) c.click();
+            });
+          });
+          catsSheet.classList.remove("hidden");
+        });
+        const catsX = document.getElementById("gk-cats-close");
+        if (catsX) catsX.addEventListener("click", function (ev) { ev.preventDefault(); ev.stopPropagation(); closeCats(); });
+        catsSheet.addEventListener("click", function (ev) { if (ev.target === catsSheet) closeCats(); });
+        document.addEventListener("keydown", function (ev) { if (ev.key === "Escape") closeCats(); });
+      }
     })();
     document.getElementById("btn-open-privacy")?.addEventListener("click", () => document.getElementById("modal-privacy")?.classList.remove("hidden"));
     document.getElementById("btn-close-privacy")?.addEventListener("click", () => document.getElementById("modal-privacy")?.classList.add("hidden"));

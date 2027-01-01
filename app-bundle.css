@@ -338,9 +338,7 @@ body .hero-surface{background:var(--sign);color:#fff;border:0;border-radius:18px
 @media(max-width:639px){#site-hero-title{margin-inline:auto}}
 .hero-surface .hero-search-dock{border-radius:12px;box-shadow:0 4px 0 var(--sign-deep)}
 body #btn-ai-search{background:var(--brand);color:var(--brand-ink);border-radius:9px}
-.hero-surface .ai-chip{background:transparent!important;color:#fff!important;border:1px solid rgba(255,255,255,.45)!important;border-radius:9px;box-shadow:none}
-.hero-surface .ai-chip:hover{background:rgba(255,255,255,.14)!important}
-.hero-surface .ai-chip[data-prompt="عروض اليوم"]{background:var(--brand)!important;color:var(--ink)!important;border-color:var(--brand)!important}
+.hero-surface .ai-chip{border-radius:9px;box-shadow:none}
 .hero-surface .lg\:col-span-4{margin-top:20px;border-top:1px solid rgba(255,255,255,.3);padding-top:12px}
 .hero-surface .lg\:col-span-4>.grid{grid-template-columns:repeat(3,1fr);gap:0}
 .hero-surface .lg\:col-span-4>.grid>div{background:transparent!important;border:0;border-radius:0;backdrop-filter:none;padding:4px 8px;flex-direction:column;align-items:center;justify-content:center;text-align:center}
@@ -1773,7 +1771,7 @@ html[data-theme="dark"] body .mob-btn.border-b-2{background:#33290F!important;co
 html[data-theme="dark"] body .hero-surface .lg\:col-span-4 .grid *{color:#fff!important}
 html[data-theme="dark"] #garak-auth-bar :is(a,button:not([class*="bg-"]):not(#cl-login):not(#cl-google):not(#cl-out)){color:#A9CDFF!important}
 html[data-theme="dark"] #cl-out{background:#172A42!important;color:#EAF1FA!important;border-color:#2F4D75!important}
-html[data-theme="dark"] body .hero-surface .ai-chip:not([data-prompt="عروض اليوم"]){background:transparent!important;color:#fff!important}
+/* v236: ألوان شرائح الهيرو بقت موحّدة للوضعين (تعبئة فاتحة تقرأ على الكحلي في الحالتين) */
 html[data-theme="dark"] body [class*="bg-[#FFD100]"]:not([class*="bg-[#FFD100]/"]),html[data-theme="dark"] body [class*="bg-[#FFD100]"]:not([class*="bg-[#FFD100]/"]) *{color:#0F2342!important}
 html:not([data-theme="dark"]) footer .text-zinc-400{color:var(--muted)}
 html:not([data-theme="dark"]) .price-tile .text-zinc-400{color:var(--muted)}
@@ -6075,18 +6073,15 @@ html body #view-directory .hero-surface #btn-ai-search:hover{filter:brightness(1
 html body #view-directory .hero-surface #btn-ai-search:active{transform:scale(.98)}
 body #btn-voice-search{border-radius:10px!important}
 /* شرائح الاقتراحات */
+/* v236: شرائح الاقتراحات — الشكل هنا بس، والألوان لكل شريحة في index.html (عائلة شيت «كل اختصارات البحث»)
+   عشان كل زر ياخد لونه من غير ما قاعدة عامة تغلبه */
 html body #view-directory .hero-surface .ai-chip{
-  background:rgba(255,255,255,.12)!important;color:#fff!important;
-  border:1px solid rgba(255,255,255,.26)!important;border-radius:var(--r-full)!important;
+  border-radius:var(--r-full)!important;
   font-size:12px!important;font-weight:700!important;padding:8px 14px!important;min-height:36px;
-  backdrop-filter:blur(6px);transition:background var(--d-1) var(--e-out),transform var(--d-1) var(--e-out)
+  transition:filter var(--d-1) var(--e-out),transform var(--d-1) var(--e-out)
 }
-html body #view-directory .hero-surface .ai-chip:hover{background:rgba(255,255,255,.2)!important}
+html body #view-directory .hero-surface .ai-chip:hover{filter:brightness(.97)}
 html body #view-directory .hero-surface .ai-chip:active{transform:scale(.97)}
-html body #view-directory .hero-surface .ai-chip[data-prompt="عروض اليوم"]{
-  background:linear-gradient(180deg,#FFC845,var(--brand))!important;color:#10213F!important;
-  border-color:transparent!important;box-shadow:0 8px 20px -14px rgba(246,178,27,.9)
-}
 /* شريط الأرقام داخل الهيرو */
 html body #view-directory .hero-surface .lg\:col-span-4{margin-top:18px;border-top:1px solid rgba(255,255,255,.16)!important;padding-top:14px!important}
 html body #view-directory .hero-surface .lg\:col-span-4>.grid{gap:0!important}

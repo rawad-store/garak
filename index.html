@@ -469,9 +469,16 @@
       box-shadow:0 8px 18px -14px rgba(15,35,66,.75)!important; }
     .gk-quick-chips > .ai-chip .gk-chip-ic{ width:16px; height:16px; flex:none; }
     .gk-quick-chips > .ai-chip:first-child,
-    .gk-quick-chips > .ai-chip:nth-child(2){ min-width:150px!important; justify-content:center; }
-    .gk-quick-chips > .ai-chip:first-child{ background:linear-gradient(180deg,#FFC531,#F6B21B)!important; color:#0F2342!important; border:1px solid rgba(15,35,66,.14)!important; }
-    .gk-quick-chips > .ai-chip:nth-child(2){ background:rgba(15,35,66,.8)!important; color:#EAF1FA!important; border:1px solid rgba(255,255,255,.22)!important; }
+    .gk-quick-chips > .ai-chip:nth-child(2){ justify-content:center; }
+    /* v236: كل اختصار في الهيرو بلونه زي خلايا شيت «كل اختصارات البحث» — نفس العائلة والأيقونة بلونها،
+       وخلفية فاتحة عشان تتقري على كحلي الهيرو (وفي الوضع الليلي كذلك لأن التعبئة فاتحة) */
+    .gk-quick-chips > .ai-chip:nth-child(1){ background:linear-gradient(180deg,#FFF9E3,#FFF1C2)!important; color:#6B4A00!important; border:1px solid #E9C46A!important; }
+    .gk-quick-chips > .ai-chip:nth-child(2){ background:linear-gradient(180deg,#EAF9F2,#DCF4E8)!important; color:#0F5B44!important; border:1px solid #97D8B8!important; }
+    .gk-quick-chips > .ai-chip:nth-child(3){ background:linear-gradient(180deg,#F3EFFD,#E9E1FB)!important; color:#4A2F9E!important; border:1px solid #C3B2F0!important; }
+    .gk-quick-chips > .ai-chip:nth-child(4){ background:linear-gradient(180deg,#EAF6FE,#DCEFFC)!important; color:#0B5C86!important; border:1px solid #A5D6F0!important; }
+    .gk-quick-chips > .ai-chip:nth-child(5){ background:linear-gradient(180deg,#E6F6F3,#D7EFEA)!important; color:#0E5E51!important; border:1px solid #9FD8CD!important; }
+    .gk-quick-chips > .ai-chip:nth-child(6){ background:linear-gradient(180deg,#EDF1F8,#E1E8F4)!important; color:#16305A!important; border:1px solid #BFCDE2!important; }
+    .gk-quick-chips > .ai-chip:active{ transform:scale(.97); }
     /* v230: هيدر العروض على سطرين مرتّبين — العنوان سطر واحد بعرض كامل، والشيب تحته */
     #deals-section > div:first-child{ align-items:center; flex-wrap:wrap; gap:6px 8px; }
     #deals-section > div:first-child h2{ flex:1 1 100%; font-size:13px; letter-spacing:-.2px; line-height:1.3; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
@@ -519,7 +526,7 @@
     /* ===== v227: مسمّى تطبيق واضح للإشعارات ===== */
     .gk-notif-appname{ font-weight:900; }
   </style>
-  <script>window.GARAK_VER={n:235,date:"01/01/2027",note:"v235: تعديل الكود الأصلي — شيت «عرض الكل» وزرّه بقوا في الـ markup، حارس الرسم بقى لكل عنصر بدل باتش عالمي، لفّاف found.js اتدمج، ألوان مميزة لأزرار الهيدر وتابات الإدارة"};</script>
+  <script>window.GARAK_VER={n:236,date:"01/01/2027",note:"v236: ألوان مميزة لاختصارات الهيرو زي شيت «كل اختصارات البحث» + v235 (شيت وزر «عرض الكل» في الـ markup، حارس رسم لكل عنصر، ألوان الهيدر وتابات الإدارة)"};</script>
   <style>
     /* v226: إلغاء تأخير النقر ٣٠٠ms على الموبايل + منع وميض اللمس */
     a, button, [role="button"], summary, .gk-shop, .gk-item, .gk-dlv-tab, .gk-nav-dot { touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
@@ -674,6 +681,22 @@
     #dir-category-pills .cat-btn[data-cat="الكل"]{ background:linear-gradient(180deg,#FBFCFE,#F1F5FA)!important; border-color:#DCE5F0!important; color:#0F2342!important; }
     #dir-category-pills .cat-btn.bg-zinc-950{ background:linear-gradient(180deg,#1B3A6B,#0F2342)!important; color:#FFD100!important;
       border-color:#F6C33C!important; box-shadow:0 8px 18px -12px rgba(15,35,66,.9)!important; }
+
+    /* v236: صفّا الاختصارات والتصنيفات — زرار واحد لكل صف (في الأول) وبيفتح شيت ملوّن بكل الخيارات */
+    .gk-quick-chips > .ai-chip{ display:none!important; }
+    #dir-category-pills{ display:none!important; }
+    .gk-row-open{ display:inline-flex!important; align-items:center!important; gap:8px!important; height:44px!important; padding:0 16px!important;
+      border-radius:14px!important; border:1px solid #E9C46A!important; background:linear-gradient(180deg,#FFF9E3,#FFF1C2)!important;
+      color:#6B4A00!important; font-size:12.5px!important; font-weight:900!important; cursor:pointer;
+      box-shadow:0 10px 22px -18px rgba(15,35,66,.9)!important; }
+    .gk-row-open:active{ transform:scale(.97); }
+    .gk-row-open svg{ width:18px; height:18px; padding:3px; box-sizing:content-box; border-radius:8px; background:rgba(245,183,0,.20); }
+    #btn-cats-more{ border-color:#C6D3E6!important; background:linear-gradient(180deg,#EDF1F8,#E1E8F4)!important; color:#16305A!important; }
+    #btn-cats-more svg{ background:rgba(43,75,126,.14); }
+    /* v236: صف التصنيفات — لفّ كامل، كل التصنيفات ظاهرة، بدون قص أو تمرير جانبي */
+    #dir-category-pills{ flex-wrap:wrap!important; overflow:visible!important; padding-inline-end:0!important;
+      -webkit-mask-image:none!important; mask-image:none!important; row-gap:7px!important; }
+    #dir-category-pills .cat-btn{ flex:0 1 auto!important; max-width:100%; }
     /* 3) أزرار الهيدر */
     #btn-header-reels, #btn-open-guide, #btn-toggle-theme, #btn-open-notifs, #btn-install-app{
       width:38px!important; height:38px!important; min-width:38px!important; border-radius:12px!important;
@@ -798,18 +821,28 @@
     #dir-category-pills .cat-btn{ scroll-snap-align:start; }
 
   
-    /* 12) أزرار الهيرو — تصميم أرقى: زجاجي على الكحلي + أيقونة في شريحة + الأساسي ذهبي */
-    .gk-quick-chips > .ai-chip{ border-radius:999px!important; height:42px!important; padding:0 14px 0 7px!important; gap:8px!important;
-      font-size:12px!important; font-weight:900!important; background:rgba(255,255,255,.10)!important; color:#FFFFFF!important;
-      border:1px solid rgba(255,255,255,.20)!important; box-shadow:inset 0 1px 0 rgba(255,255,255,.14)!important;
-      transition:transform .15s ease, background .15s ease, border-color .15s ease; }
-    .gk-quick-chips > .ai-chip:hover{ background:rgba(255,255,255,.16)!important; }
+    /* 12) v236: أزرار الهيرو — كل اختصار بلونه زي شيت «كل اختصارات البحث»،
+       وكلهم ظاهرين بالكامل (لفّ بدل التمرير الجانبي والقناع اللي كان بيقص آخر زر) */
+    .gk-quick-chips{ flex-wrap:wrap!important; overflow:visible!important; padding-inline-end:0!important;
+      -webkit-mask-image:none!important; mask-image:none!important; }
+    .gk-quick-chips > .ai-chip{ flex:0 1 auto!important; min-width:0!important; border-radius:14px!important;
+      height:auto!important; min-height:40px!important; padding:7px 12px 7px 8px!important; gap:7px!important;
+      font-size:11.5px!important; font-weight:900!important; box-shadow:0 8px 18px -16px rgba(15,35,66,.85)!important;
+      transition:transform .15s ease, filter .15s ease; }
     .gk-quick-chips > .ai-chip:active{ transform:scale(.97); }
-    .gk-quick-chips > .ai-chip .gk-chip-ic{ width:24px!important; height:24px!important; padding:4px!important; border-radius:9px!important;
-      background:rgba(255,255,255,.16)!important; color:#FFFFFF!important; flex:none; }
-    .gk-quick-chips > .ai-chip:first-child{ background:linear-gradient(180deg,#FFD100,#F5B700)!important; color:#0F2342!important;
-      border-color:#E9A800!important; box-shadow:0 10px 20px -14px rgba(233,168,0,.95), inset 0 1px 0 rgba(255,255,255,.55)!important; }
-    .gk-quick-chips > .ai-chip:first-child .gk-chip-ic{ background:rgba(15,35,66,.14)!important; color:#0F2342!important; }
+    .gk-quick-chips > .ai-chip .gk-chip-ic{ width:22px!important; height:22px!important; padding:4px!important; border-radius:8px!important; flex:none; }
+    .gk-quick-chips > .ai-chip:nth-child(1){ background:linear-gradient(180deg,#FFF9E3,#FFF1C2)!important; color:#6B4A00!important; border:1px solid #E9C46A!important; }
+    .gk-quick-chips > .ai-chip:nth-child(2){ background:linear-gradient(180deg,#EAF9F2,#DCF4E8)!important; color:#0F5B44!important; border:1px solid #97D8B8!important; }
+    .gk-quick-chips > .ai-chip:nth-child(3){ background:linear-gradient(180deg,#F3EFFD,#E9E1FB)!important; color:#4A2F9E!important; border:1px solid #C3B2F0!important; }
+    .gk-quick-chips > .ai-chip:nth-child(4){ background:linear-gradient(180deg,#EAF6FE,#DCEFFC)!important; color:#0B5C86!important; border:1px solid #A5D6F0!important; }
+    .gk-quick-chips > .ai-chip:nth-child(5){ background:linear-gradient(180deg,#E6F6F3,#D7EFEA)!important; color:#0E5E51!important; border:1px solid #9FD8CD!important; }
+    .gk-quick-chips > .ai-chip:nth-child(6){ background:linear-gradient(180deg,#EDF1F8,#E1E8F4)!important; color:#16305A!important; border:1px solid #BFCDE2!important; }
+    .gk-quick-chips > .ai-chip:nth-child(1) .gk-chip-ic{ background:rgba(245,183,0,.20)!important; color:#8A6A00!important; }
+    .gk-quick-chips > .ai-chip:nth-child(2) .gk-chip-ic{ background:rgba(20,160,110,.16)!important; color:#0F5B44!important; }
+    .gk-quick-chips > .ai-chip:nth-child(3) .gk-chip-ic{ background:rgba(124,92,224,.16)!important; color:#4A2F9E!important; }
+    .gk-quick-chips > .ai-chip:nth-child(4) .gk-chip-ic{ background:rgba(30,136,199,.16)!important; color:#0B5C86!important; }
+    .gk-quick-chips > .ai-chip:nth-child(5) .gk-chip-ic{ background:rgba(18,144,124,.16)!important; color:#0E5E51!important; }
+    .gk-quick-chips > .ai-chip:nth-child(6) .gk-chip-ic{ background:rgba(43,75,126,.14)!important; color:#16305A!important; }
 
   
     /* 13) زر «عرض الكل» + شيت كل اختصارات البحث */
@@ -995,6 +1028,7 @@
 
             <!-- Symmetrical Quick Prompts (2x2 + Featured on Mobile) -->
             <div class="gk-quick-chips flex items-center gap-2 overflow-x-auto no-scrollbar pb-0.5 sm:flex-wrap">
+              <button type="button" id="btn-chips-more" class="gk-row-open" aria-label="كل اختصارات البحث"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z"/></svg><span>كل الاختصارات</span></button>
               <button data-prompt="عروض اليوم" class="ai-chip bg-zinc-950 hover:bg-zinc-800 text-[#FFD100] text-xs font-black px-4 py-2 rounded-full shadow-sm transition flex items-center justify-center gap-1.5"><svg class="gk-chip-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z"/></svg><span>عروض اليوم الحصرية</span></button>
               <button data-prompt="صيدلية 24 ساعة" class="ai-chip bg-white/95 hover:bg-white text-zinc-900 text-xs font-bold px-3.5 py-2 rounded-full shadow-sm border border-black/5 transition whitespace-nowrap"><svg class="gk-chip-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/></svg><span>صيدلية 24 ساعة</span></button>
               <button data-prompt="كهربائي أو سباك" class="ai-chip bg-white/95 hover:bg-white text-zinc-900 text-xs font-bold px-3.5 py-2 rounded-full shadow-sm border border-black/5 transition whitespace-nowrap"><svg class="gk-chip-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg><span>حرفيون وصيانة</span></button>
@@ -1002,7 +1036,7 @@
               <button data-prompt="ألبان ومستلزمات زراعية" class="ai-chip bg-white/95 hover:bg-white text-zinc-900 text-xs font-bold px-3.5 py-2 rounded-full shadow-sm border border-black/5 transition whitespace-nowrap"><svg class="gk-chip-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 2h8"/><path d="M9 2v2.789a4 4 0 0 1-.672 2.219l-.656.984A4 4 0 0 0 7 10.212V20a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2v-9.789a4 4 0 0 0-.672-2.219l-.656-.984A4 4 0 0 1 15 4.788V2"/></svg><span>ألبان وزراعة</span></button>
               <a href="./reels.html" class="ai-chip gk-chip-reels bg-white/95 hover:bg-white text-zinc-900 text-xs font-bold px-3.5 py-2 rounded-full shadow-sm border border-black/5 transition whitespace-nowrap flex items-center gap-1.5 no-underline"><svg class="gk-chip-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M7 4v16M17 4v16M3 9h4M17 9h4M3 15h4M17 15h4"/></svg><span>دليل الفيديو (15)</span></a>
             
-              <button type="button" id="btn-chips-more" class="gk-chips-more" aria-label="عرض كل اختصارات البحث"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/><circle cx="5" cy="12" r="1"/></svg><span>عرض الكل</span></button>
+              
             </div>
           </div>
 
@@ -1135,6 +1169,7 @@
         </div>
 
         <div id="dir-category-pills" class="flex items-center gap-2 overflow-x-auto no-scrollbar pt-1"></div>
+            <button type="button" id="btn-cats-more" class="gk-row-open" aria-label="كل التصنيفات"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/></svg><span>كل التصنيفات</span></button>
       </div>
 
       <!-- Daily Deals Strip -->
@@ -2413,6 +2448,17 @@
   </footer>
 
   <!-- Privacy Policy Modal -->
+  <!-- v236: شيت «كل التصنيفات» — نفس شكل شيت الاختصارات -->
+  <div id="gk-cats-sheet" class="hidden" style="position:fixed;inset:0;z-index:99994;background:rgba(15,35,66,.55);-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px)" role="dialog" aria-modal="true" aria-label="كل التصنيفات">
+    <div style="position:absolute;left:0;right:0;bottom:0;background:#fff;border-radius:22px 22px 0 0;padding:16px 14px calc(18px + env(safe-area-inset-bottom));box-shadow:0 -20px 40px -24px rgba(15,35,66,.6);max-height:80vh;overflow:auto">
+      <div class="flex items-center justify-between mb-3">
+        <b style="font-size:14px;color:#0F2342">كل التصنيفات</b>
+        <button type="button" id="gk-cats-close" aria-label="إغلاق" style="width:32px;height:32px;border-radius:10px;border:1px solid #E2E9F3;background:#fff;color:#0F2342;font-size:18px;line-height:1;cursor:pointer">×</button>
+      </div>
+      <div id="gk-cats-grid" style="display:grid;grid-template-columns:1fr 1fr;gap:8px"></div>
+    </div>
+  </div>
+
   <!-- v235: شيت «كل اختصارات البحث» بقى جزء من الـ markup بدل ما سكربت يبنيه في الهوا -->
   <div id="gk-chips-sheet" class="hidden" style="position:fixed;inset:0;z-index:99994;background:rgba(15,35,66,.55);-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px)" role="dialog" aria-modal="true" aria-label="كل اختصارات البحث">
     <div style="position:absolute;left:0;right:0;bottom:0;background:#fff;border-radius:22px 22px 0 0;padding:16px 14px calc(18px + env(safe-area-inset-bottom));box-shadow:0 -20px 40px -24px rgba(15,35,66,.6)">
