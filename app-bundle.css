@@ -4219,19 +4219,31 @@ html[data-theme="dark"] .gk-qr-btn {
   flex-direction: column;
   gap: 10px;
 }
+/* v237: رأس الكارت — العنوان وزر × جنب بعض، من غير تراكب */
+.gk-fn-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  width: 100%;
+}
 .gk-fn-close {
-  position: absolute;
-  top: 12px;
-  left: 12px;
-  width: 32px;
-  height: 32px;
+  flex: none;
+  width: 34px;
+  height: 34px;
   border-radius: 999px;
   border: none;
   background: #0f2342;
   color: #ffffff;
   font-size: 20px;
+  line-height: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
   cursor: pointer;
+  box-shadow: 0 6px 14px -8px rgba(15,35,66,.6);
 }
+.gk-fn-head .gk-fn-kicker { align-self: center; margin: 0; }
 .gk-fn-kicker {
   display: inline-block;
   align-self: flex-start;

@@ -338,8 +338,10 @@
     const shareHref = `https://wa.me/?text=${encodeURIComponent(buildShareMessage(s))}`;
     const hasShopWa = !!cleanDigits(s.phone);
     inner.innerHTML = `
-      <button type="button" class="gk-fn-close" id="gk-fn-close" aria-label="إغلاق">×</button>
-      <div class="gk-fn-kicker">📍 كارت «لقيناها» — جارك</div>
+      <div class="gk-fn-head">
+        <div class="gk-fn-kicker">📍 كارت «لقيناها» — جارك</div>
+        <button type="button" class="gk-fn-close" id="gk-fn-close" aria-label="إغلاق">×</button>
+      </div>
       <div class="gk-fn-status ${meta.cls}">${esc(meta.badge)}</div>
       <h3 class="gk-fn-item">${esc(s.item)}</h3>
       <p class="gk-fn-shop">🏪 ${esc(s.shop)}${s.village ? ` <span>• ${esc(s.village)}</span>` : ""}</p>
@@ -358,7 +360,12 @@
         ${!meta.needsAskAgain ? `<button type="button" class="gk-fn-btn is-soft full" id="gk-fn-ask-again">🔁 اسأل تاني عن بدائل</button>` : ""}
       </div>`;
 
-    document.getElementById("gk-fn-close").onclick = () => { modal.hidden = true; };
+    /* v237: الإغلاق مفوّض على المودال نفسه — إعادة رسم الكارت كانت بتشيل زرار × من الـ DOM
+       قبل ما ينفّذ الضغطة، فالضغطة كانت بتروح للحاوية ومفيش حاجة بتتقفل */
+    modal.onclick = e => {
+      if (e.target.closest && e.target.closest(".gk-fn-close")) { e.preventDefault(); modal.hidden = true; return; }
+      if (e.target === modal) modal.hidden = true;
+    };
     document.getElementById("gk-fn-confirm").onclick = () => {
       const updated = upsertSighting({ ...s, status: "ok", ts: Date.now() });
       renderAll();
