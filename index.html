@@ -520,7 +520,7 @@
     /* ===== v227: مسمّى تطبيق واضح للإشعارات ===== */
     .gk-notif-appname{ font-weight:900; }
   </style>
-  <script>window.GARAK_VER={n:231,date:"01/01/2027",note:"v231: لمسات بصرية شاملة — شريط تنقل سفلي بكروت ملوّنة ومؤشر ذهبي رفيع للتاب النشِط، شرائح فلترة المندوبين و«مين عنده؟» والاختصارات السريعة بلون كل قسم، عروض اليوم بيجرّ تلقائي مع عدّاد ونقاط، أزرار الفيديو موحّدة على فيسبوك، تابات التوصيل بكروت ملوّنة، توحيد حدود كل الكروت في التطبيق، إصلاح فتح/قفل تنبيهات الإدارة بعد إعادة الرسم، وحلقة تركيز ذهبية وظلال ناعمة وحركة دخول أنيقة للأقسام"};</script>
+  <script>window.GARAK_VER={n:232,date:"01/01/2027",note:"v232: بطاقة النشاط بتنسيق بريميوم وخلفية دافئة وقصّ سطرين للأسماء الطويلة + شارة «موثق» ذهبية + شرائح أقسام 11 لون + أزرار هيدر موحّدة وشارة ذهبية + «شارك جارك» بارز + زر «عرض الكل» وشيت اختصارات ملوّن + أزرار هيرو زجاجية وذهبية + إفصاح الصفوف الأفقية + تثبيت شريط الأسعار + كروت الخطوات + صف الحساب سطر واحد + كروت تحليلات + عدّاد تنزيلات + زر QR شغال"};</script>
   <style>
     /* v226: إلغاء تأخير النقر ٣٠٠ms على الموبايل + منع وميض اللمس */
     a, button, [role="button"], summary, .gk-shop, .gk-item, .gk-dlv-tab, .gk-nav-dot { touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
@@ -624,6 +624,196 @@
     /* كارت التوصيل بيجبر أي رابط/زر على 42px — اللينك الصغير يستثنى */
     #view-delivery .gk-dsign .gk-dlv-videos .gk-fb-reel-link { min-height: 0; height: auto; padding-block: 1px 3px; }
     @media (min-width: 640px) { .gk-dlv-cta { width: auto; min-width: 300px; } }
+  
+    /* ================= v232: رفع مستوى بطاقة النشاط + الشرائح + الهيدر + الشير + الشريط المثبّت ================= */
+    /* 1) بطاقة النشاط */
+    body .listing-card.gk-shop{ border-radius:18px!important; border:1px solid #E2E9F3!important; background:#fff!important;
+      box-shadow:0 1px 2px rgba(15,35,66,.04), 0 10px 24px -22px rgba(15,35,66,.55)!important;
+      transition:transform .18s ease, box-shadow .18s ease, border-color .18s ease; }
+    body .listing-card.gk-shop:hover{ transform:translateY(-2px); border-color:#D7E3F2!important;
+      box-shadow:0 2px 4px rgba(15,35,66,.05), 0 18px 32px -24px rgba(15,35,66,.6)!important; }
+    body .listing-card.gk-shop:active{ transform:scale(.995); }
+    body .gk-shop-body{ padding:14px 14px 12px!important; gap:9px!important; }
+    body .gk-shop-head{ gap:11px!important; align-items:flex-start!important; }
+    body .gk-shop-title{ flex:1!important; min-width:0!important; }
+    body .gk-shop-title h3{ margin:0!important; display:-webkit-box!important; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; }
+    body .gk-shop-name{ font-size:15px!important; line-height:1.45!important; font-weight:800!important; letter-spacing:-.25px!important;
+      display:-webkit-box!important; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; text-align:start; }
+    body .gk-shop-title p{ margin:4px 0 0!important; font-size:11.5px!important; font-weight:700!important; color:#6B7C93!important;
+      white-space:nowrap; overflow:hidden; text-overflow:ellipsis; line-height:1.45!important; }
+    body .gk-chips{ gap:6px!important; flex-wrap:wrap; }
+    body .gk-chip{ font-size:10.5px!important; padding:3px 9px!important; border-radius:8px!important; font-weight:800!important; }
+    body .gk-shop-hours{ font-size:11.5px!important; color:#6B7C93!important; gap:5px!important; margin:0!important; }
+    body .gk-offer{ background:#FFF8E6!important; border:1px solid #F6E3AE!important; border-radius:11px!important;
+      padding:7px 10px!important; font-size:12px!important; font-weight:800!important; color:#8A5A00!important; line-height:1.5!important; margin:0!important; }
+    body .gk-shop-menu{ gap:5px!important; }
+    body .gk-shop-menu li{ font-size:12.5px!important; }
+    body .gk-shop-foot{ padding-top:9px!important; border-top:1px dashed #E6ECF3!important; }
+    body .gk-shop-actions .card-wa-btn, body .gk-shop-actions .card-call-btn, body .gk-shop-actions .gk-shop-more{
+      height:38px!important; border-radius:11px!important; font-size:11.5px!important; font-weight:900!important; }
+    /* 2) شرائح الأقسام */
+    #dir-category-pills .cat-btn{ font-size:11.5px!important; font-weight:800!important; padding:7px 12px!important;
+      border-radius:999px!important; border:1px solid #E2E9F3!important; background:#fff!important; color:#41556E!important;
+      max-width:200px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;
+      transition:transform .15s ease, box-shadow .15s ease, background .15s ease, border-color .15s ease; }
+    #dir-category-pills .cat-btn:hover{ transform:translateY(-1px); box-shadow:0 6px 14px -12px rgba(15,35,66,.6); }
+    #dir-category-pills .cat-btn:active{ transform:scale(.96); }
+    #dir-category-pills .cat-btn[data-cat="صيدليات وعيادات"]{ background:linear-gradient(180deg,#F2FCF7,#E3F6EC)!important; border-color:#BFE9D2!important; color:#12634A!important; }
+    #dir-category-pills .cat-btn[data-cat="مطاعم ومأكولات"]{ background:linear-gradient(180deg,#FFF9F0,#FDEFD9)!important; border-color:#F3DFAE!important; color:#8A5A00!important; }
+    #dir-category-pills .cat-btn[data-cat="مكتبات وقرطاسية وطباعة"]{ background:linear-gradient(180deg,#F5F6FF,#E9EBFD)!important; border-color:#D3D7F6!important; color:#3B3F8F!important; }
+    #dir-category-pills .cat-btn[data-cat="سوبر ماركت وتموين"]{ background:linear-gradient(180deg,#F2FAFF,#E3F3FE)!important; border-color:#C2E4FA!important; color:#0B5C86!important; }
+    #dir-category-pills .cat-btn[data-cat="خدمات حكومية ورسمية"]{ background:linear-gradient(180deg,#F7F8FA,#EDF0F4)!important; border-color:#DCE3EC!important; color:#41556E!important; }
+    #dir-category-pills .cat-btn[data-cat="مخبوزات وحلويات"]{ background:linear-gradient(180deg,#FFF7F2,#FDEADF)!important; border-color:#F6D6C2!important; color:#9A4B1E!important; }
+    #dir-category-pills .cat-btn[data-cat="ملابس جاهزة"]{ background:linear-gradient(180deg,#FFF5FA,#FCE7F2)!important; border-color:#F5CFE2!important; color:#8E2A5E!important; }
+    #dir-category-pills .cat-btn[data-cat="عطارة وأعشاب"]{ background:linear-gradient(180deg,#F6FBF2,#E9F5DF)!important; border-color:#D2E7BF!important; color:#3F6B22!important; }
+    #dir-category-pills .cat-btn[data-cat="حرفيون وصيانة"]{ background:linear-gradient(180deg,#F9F6FF,#EFE9FC)!important; border-color:#DCD2F7!important; color:#5233A0!important; }
+    #dir-category-pills .cat-btn[data-cat="ألبان ومستلزمات زراعية"]{ background:linear-gradient(180deg,#F4FBFA,#E4F4F1)!important; border-color:#C6E7E0!important; color:#11604F!important; }
+    #dir-category-pills .cat-btn[data-cat="برمجه وتصميم المواقع"]{ background:linear-gradient(180deg,#F3F8FF,#E4EEFC)!important; border-color:#C9DBF6!important; color:#1B4C86!important; }
+    #dir-category-pills .cat-btn[data-cat="الكل"]{ background:linear-gradient(180deg,#FBFCFE,#F1F5FA)!important; border-color:#DCE5F0!important; color:#0F2342!important; }
+    #dir-category-pills .cat-btn.bg-zinc-950{ background:linear-gradient(180deg,#1B3A6B,#0F2342)!important; color:#FFD100!important;
+      border-color:#F6C33C!important; box-shadow:0 8px 18px -12px rgba(15,35,66,.9)!important; }
+    /* 3) أزرار الهيدر */
+    #btn-header-reels, #btn-open-guide, #btn-toggle-theme, #btn-open-notifs, #btn-install-app{
+      width:38px!important; height:38px!important; min-width:38px!important; border-radius:12px!important;
+      border:1px solid #E2E9F3!important; background:#fff!important; color:#0F2342!important;
+      box-shadow:0 1px 2px rgba(15,35,66,.05); transition:transform .15s ease, background .15s ease, border-color .15s ease, box-shadow .15s ease; }
+    #btn-header-reels:hover, #btn-open-guide:hover, #btn-toggle-theme:hover, #btn-open-notifs:hover{
+      background:#F7FAFF!important; border-color:#CFDDF0!important; transform:translateY(-1px);
+      box-shadow:0 8px 16px -14px rgba(15,35,66,.8); }
+    #btn-header-reels:active, #btn-open-guide:active, #btn-toggle-theme:active, #btn-open-notifs:active{ transform:scale(.94); }
+    .gk-hdr-reels-badge{ background:linear-gradient(180deg,#FFD100,#F6B21B)!important; color:#0F2342!important;
+      border:2px solid #fff!important; font-weight:900!important; font-size:10px!important; min-width:18px!important; height:18px!important;
+      top:-5px!important; right:-5px!important; box-shadow:0 2px 6px rgba(15,35,66,.28)!important; }
+    .gk-ver-chip{ background:linear-gradient(180deg,#FFF7D9,#FFE9A8)!important; border-color:#F0D07A!important; color:#6B4E00!important; }
+    /* 4) زر «شارك جارك» بارز */
+    .gk-share-pill{ display:inline-flex; align-items:center; gap:6px; height:32px; padding:0 13px; border-radius:999px;
+      background:linear-gradient(180deg,#FFD100,#F5B700); color:#0F2342; font-size:12px; font-weight:900; cursor:pointer;
+      border:1px solid #E9A800; box-shadow:0 6px 14px -8px rgba(233,168,0,.9), inset 0 1px 0 rgba(255,255,255,.5);
+      transition:transform .15s ease, box-shadow .15s ease; }
+    .gk-share-pill:hover{ transform:translateY(-1px); box-shadow:0 10px 18px -10px rgba(233,168,0,.95), inset 0 1px 0 rgba(255,255,255,.55); }
+    .gk-share-pill:active{ transform:scale(.96); }
+    #btn-share-platform{ background:linear-gradient(180deg,#FFD100,#F5B700)!important; color:#0F2342!important;
+      border:1px solid #E9A800!important; box-shadow:0 6px 14px -10px rgba(233,168,0,.9)!important; }
+    /* 5) تثبيت شريط الأسعار (بنفس ارتفاعه الرفيع) */
+    #site-banner-wrap.garak-ticker-shell{ position:sticky!important; top:64px!important; z-index:29!important; }
+
+  
+    /* 6) كروت خطوات الإضافة (الخطوة ١/٢/٣) */
+    #prov-steps{ gap:8px!important; }
+    .prov-step{ position:relative; flex:1 1 30%!important; min-width:100px!important; padding:12px 9px 11px!important;
+      border-radius:16px!important; border:1px solid #E2E9F3!important;
+      background:linear-gradient(180deg,#FFFFFF,#F7FAFF)!important;
+      box-shadow:0 1px 2px rgba(15,35,66,.04), 0 8px 18px -18px rgba(15,35,66,.5)!important;
+      transition:transform .15s ease, box-shadow .15s ease, border-color .15s ease; }
+    .prov-step:hover{ transform:translateY(-2px); border-color:#CFDDF0!important;
+      box-shadow:0 2px 4px rgba(15,35,66,.05), 0 14px 24px -20px rgba(15,35,66,.6)!important; }
+    .prov-step:active{ transform:scale(.98); }
+    .prov-step>div:first-child{ display:inline-block!important; padding:2px 9px!important; border-radius:999px!important;
+      background:linear-gradient(180deg,#1B3A6B,#0F2342)!important; color:#FFD100!important;
+      font-size:9.5px!important; font-weight:900!important; letter-spacing:.2px;
+      box-shadow:0 6px 12px -10px rgba(15,35,66,.9); }
+    .prov-step>div:last-child{ font-size:12.5px!important; margin-top:6px!important; letter-spacing:-.2px; }
+    .prov-step[data-step="2"]>div:first-child{ background:linear-gradient(180deg,#FFD100,#F5B700)!important; color:#0F2342!important; }
+    .prov-step[data-step="3"]>div:first-child{ background:linear-gradient(180deg,#1F7A5A,#12634A)!important; color:#EAFFF5!important; }
+    /* 7) صف الحساب: سطر واحد دايمًا */
+    #garak-auth-bar-inner{ display:flex!important; align-items:center!important; gap:8px!important; flex-wrap:nowrap!important; min-width:0!important; }
+    #garak-auth-bar-inner>span:first-child{ flex:1 1 auto!important; min-width:0!important; }
+    #garak-auth-bar-inner>span:last-child{ flex:0 0 auto!important; display:inline-flex!important; gap:6px!important; }
+    #cl-user-email{ min-width:0!important; overflow:hidden!important; text-overflow:ellipsis!important; white-space:nowrap!important; }
+    #garak-auth-bar-inner>span:first-child>span:not(:first-child){ font-size:10px!important; padding:1px 7px!important;
+      border-radius:999px!important; font-weight:900!important; line-height:1.5; }
+    #cl-pass-change, #cl-out{ font-size:11px!important; padding:3px 9px!important; border-radius:9px!important;
+      font-weight:800!important; white-space:nowrap!important; transition:transform .15s ease, background .15s ease; }
+    #cl-pass-change:hover, #cl-out:hover{ background:#F7FAFF!important; }
+    #cl-pass-change:active, #cl-out:active{ transform:scale(.95); }
+
+  
+    /* 8) خلفية البطاقة + خلفية الصفحة — لمسة دافئة هادية */
+    body .listing-card.gk-shop{ background:linear-gradient(180deg,#FFFFFF 0%,#FCFBF5 100%)!important; border-color:#E7E4DA!important; }
+    body .listing-card.gk-shop:hover{ border-color:#DAD5C6!important; }
+    body .gk-shop-foot{ border-top-color:#EDEAE0!important; }
+
+  
+    /* 9) شارة «موثق» — تبقى مميزة وواضحة في كل مكان */
+    body .gk-chips .gk-chip.is-verified{ background:linear-gradient(180deg,#FFF6D6,#FFE38F)!important; color:#6B4A00!important;
+      border:1px solid #E9BE3E!important; font-weight:900!important; letter-spacing:-.1px;
+      box-shadow:0 4px 10px -8px rgba(214,158,0,.95), inset 0 1px 0 rgba(255,255,255,.7)!important; }
+
+  
+    /* 10) لوحة تحليلات الأداء — كروت أرقام مصقولة */
+    .adm-chart-summary{ display:flex!important; flex-wrap:wrap!important; gap:8px!important; }
+    .adm-chart-chip{ display:inline-flex!important; align-items:baseline!important; gap:5px!important;
+      background:linear-gradient(180deg,#FFFFFF,#FCFBF5)!important; border:1px solid #E7E4DA!important;
+      border-radius:12px!important; padding:8px 12px!important; font-size:11px!important; font-weight:800!important; color:#6B7C93!important;
+      box-shadow:0 1px 2px rgba(15,35,66,.04), 0 8px 16px -18px rgba(15,35,66,.5)!important; }
+    .adm-chart-chip b{ font-size:15px!important; font-weight:900!important; color:#0F2342!important; letter-spacing:-.3px; }
+    .adm-chart-chip.is-good{ background:linear-gradient(180deg,#F2FCF7,#E3F6EC)!important; border-color:#BFE9D2!important; color:#12634A!important; }
+    .adm-chart-chip.is-good b{ color:#0E5B44!important; }
+    .adm-chart-chip.is-warn{ background:linear-gradient(180deg,#FFF9F0,#FDEFD9)!important; border-color:#F3DFAE!important; color:#8A5A00!important; }
+    .adm-chart-chip.is-warn b{ color:#7A4E00!important; }
+    .adm-chart-chip.is-muted{ background:linear-gradient(180deg,#F7F8FA,#EFF2F6)!important; border-color:#DCE3EC!important; color:#5B6B80!important; }
+    .adm-chart-refresh{ background:linear-gradient(180deg,#FFD100,#F5B700)!important; border-color:#E9A800!important;
+      color:#0F2342!important; font-weight:900!important; cursor:pointer; transition:transform .15s ease, box-shadow .15s ease; }
+    .adm-chart-refresh:hover{ transform:translateY(-1px); box-shadow:0 8px 16px -12px rgba(233,168,0,.9)!important; }
+    .adm-chart-refresh:active{ transform:scale(.96); }
+
+  
+    @media print{
+      body *{visibility:hidden!important}
+      #gk-qr-overlay, #gk-qr-overlay *{visibility:visible!important}
+      #gk-qr-overlay{position:absolute!important;inset:0!important;background:#fff!important;backdrop-filter:none!important}
+      .gk-qr-noprint{display:none!important}
+    }
+
+  
+    /* 11) صفوف أفقية: بيّن إن في كروت مخفية (peek + تلاشي) */
+    .gk-quick-chips{ padding-inline-end:24px!important; scroll-snap-type:x proximity;
+      -webkit-mask-image:linear-gradient(to left,#000 calc(100% - 26px),transparent 100%);
+      mask-image:linear-gradient(to left,#000 calc(100% - 26px),transparent 100%); }
+    .gk-quick-chips > .ai-chip{ scroll-snap-align:start; }
+    #dir-category-pills{ padding-inline-end:22px!important; scroll-snap-type:x proximity;
+      -webkit-mask-image:linear-gradient(to left,#000 calc(100% - 24px),transparent 100%);
+      mask-image:linear-gradient(to left,#000 calc(100% - 24px),transparent 100%); }
+    #dir-category-pills .cat-btn{ scroll-snap-align:start; }
+
+  
+    /* 12) أزرار الهيرو — تصميم أرقى: زجاجي على الكحلي + أيقونة في شريحة + الأساسي ذهبي */
+    .gk-quick-chips > .ai-chip{ border-radius:999px!important; height:42px!important; padding:0 14px 0 7px!important; gap:8px!important;
+      font-size:12px!important; font-weight:900!important; background:rgba(255,255,255,.10)!important; color:#FFFFFF!important;
+      border:1px solid rgba(255,255,255,.20)!important; box-shadow:inset 0 1px 0 rgba(255,255,255,.14)!important;
+      transition:transform .15s ease, background .15s ease, border-color .15s ease; }
+    .gk-quick-chips > .ai-chip:hover{ background:rgba(255,255,255,.16)!important; }
+    .gk-quick-chips > .ai-chip:active{ transform:scale(.97); }
+    .gk-quick-chips > .ai-chip .gk-chip-ic{ width:24px!important; height:24px!important; padding:4px!important; border-radius:9px!important;
+      background:rgba(255,255,255,.16)!important; color:#FFFFFF!important; flex:none; }
+    .gk-quick-chips > .ai-chip:first-child{ background:linear-gradient(180deg,#FFD100,#F5B700)!important; color:#0F2342!important;
+      border-color:#E9A800!important; box-shadow:0 10px 20px -14px rgba(233,168,0,.95), inset 0 1px 0 rgba(255,255,255,.55)!important; }
+    .gk-quick-chips > .ai-chip:first-child .gk-chip-ic{ background:rgba(15,35,66,.14)!important; color:#0F2342!important; }
+
+  
+    /* 13) زر «عرض الكل» + شيت كل اختصارات البحث */
+    .gk-chips-more{ flex:0 0 auto; display:inline-flex; align-items:center; gap:6px; height:42px; padding:0 14px;
+      border-radius:999px; border:1px solid rgba(255,209,0,.65); background:rgba(255,209,0,.14); color:#FFD100;
+      font-size:12px; font-weight:900; white-space:nowrap; cursor:pointer; scroll-snap-align:start;
+      transition:transform .15s ease, background .15s ease; }
+    .gk-chips-more:hover{ background:rgba(255,209,0,.22); }
+    .gk-chips-more:active{ transform:scale(.97); }
+    .gk-sheet-cell{ display:flex; flex-direction:column; align-items:center; justify-content:center; gap:7px;
+      padding:12px 8px; border-radius:14px; border:1px solid #E7E4DA; background:linear-gradient(180deg,#FFFFFF,#FCFBF5);
+      color:#0F2342; font-size:11.5px; font-weight:900; line-height:1.3; cursor:pointer; text-align:center;
+      box-shadow:0 1px 2px rgba(15,35,66,.04); transition:transform .15s ease, border-color .15s ease; }
+    .gk-sheet-cell:active{ transform:scale(.97); }
+    .gk-sheet-cell svg{ width:20px; height:20px; padding:4px; box-sizing:content-box; border-radius:10px;
+      background:rgba(15,35,66,.07); color:#0F2342; flex:none; }
+
+  
+    /* 14) «طبّق على الجميع» — نفس عائلة الكروت على باقي الأنواع */
+    body .adm-chart-card, body .adm-cour-card, body .gk-cour-card, body .gk-prov-item-card{
+      background:linear-gradient(180deg,#FFFFFF,#FCFBF5)!important; border:1px solid #E7E4DA!important;
+      border-radius:16px!important; box-shadow:0 1px 2px rgba(15,35,66,.04), 0 10px 22px -22px rgba(15,35,66,.55)!important; }
+    body .deal-card{ background:linear-gradient(180deg,#FFFFFF,#FFFBF2)!important; border:1px solid #F3DFAE!important;
+      border-radius:16px!important; box-shadow:0 1px 2px rgba(15,35,66,.04), 0 10px 22px -22px rgba(120,80,0,.5)!important; }
+
   </style>
 </head>
 <body class="min-h-screen flex flex-col">
@@ -752,6 +942,7 @@
                 <i data-lucide="bot" class="w-3.5 h-3.5 text-amber-600"></i>
                 <span>اسأل المساعد الذكي</span>
               </button>
+              <button type="button" id="btn-share-hero" class="gk-share-pill"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 13.5 6.8 4M15.4 6.5 8.6 10.5"/></svg><span>شارك جارك</span></button>
               <a href="https://www.facebook.com/share/r/18qG1JProi/" target="_blank" rel="noopener noreferrer" class="gk-vid-pill is-hero"><svg class="gk-pill-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><path d="m10 8 6 4-6 4Z" fill="currentColor" stroke="none"></path></svg><span>تعرّف على جارك (جديد)</span></a>
               <a href="https://www.facebook.com/share/r/1AKJEMXG2a/" target="_blank" rel="noopener noreferrer" class="gk-vid-pill is-hero"><svg class="gk-pill-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><path d="m10 8 6 4-6 4Z" fill="currentColor" stroke="none"></path></svg><span>إيه هو جارك؟ (فيديو)</span></a>
               <a href="./reels.html" class="gk-vid-pill is-hero is-reels"><svg class="gk-pill-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="3"></rect><path d="M7 4v16M17 4v16M3 9h4M17 9h4M3 15h4M17 15h4"></path></svg><span>دليل الفيديو (15)</span></a>
@@ -3198,5 +3389,58 @@ ${GARAK_URL}`;
 </script>
   <script src="v3-motion.js" defer></script>
   <script src="v32.js" defer></script>
+<script>document.addEventListener("click",function(e){var b=e.target.closest("#btn-share-hero");if(b){e.preventDefault();var o=document.getElementById("btn-share-platform");if(o)o.click();}});</script>
+
+<script>
+(function(){
+  function closeSheet(){ var el=document.getElementById('gk-chips-sheet'); if(el) el.remove(); }
+  function openSheet(){
+    closeSheet();
+    var chips=Array.prototype.slice.call(document.querySelectorAll('.gk-quick-chips > .ai-chip'));
+    if(!chips.length) return;
+    var wrap=document.createElement('div'); wrap.id='gk-chips-sheet';
+    wrap.style.cssText='position:fixed;inset:0;z-index:99994;background:rgba(15,35,66,.55);-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px);display:flex;align-items:flex-end';
+    var PAL=[['#FFF7DA','#F5B700','#6B4A00'],['#E4F7EE','#14A06E','#0F5B44'],['#EFE9FC','#7C5CE0','#4A2F9E'],
+             ['#E3F3FE','#1E88C7','#0B5C86'],['#E4F4F1','#12907C','#0E5E51'],['#E8EDF7','#2B4B7E','#16305A']];
+    var cells=chips.map(function(c,i){
+      var ic=c.querySelector('svg'); var lbl=(c.textContent||'').trim();
+      var pal=PAL[i%PAL.length];
+      var chipStyle='width:20px;height:20px;padding:5px;box-sizing:content-box;border-radius:11px;background:'+pal[1]+'22;color:'+pal[1]+';flex:none';
+      var icHtml=ic?ic.outerHTML.replace('<svg','<svg style="'+chipStyle+'"'):'';
+      return '<button type="button" data-chip-pick="'+i+'" class="gk-sheet-cell" style="background:'+pal[0]+';border-color:'+pal[1]+'55;color:'+pal[2]+'">'
+        + icHtml + '<span>'+lbl+'</span></button>';
+    }).join('');
+    wrap.innerHTML='<div style="width:100%;background:#fff;border-radius:22px 22px 0 0;padding:16px 14px calc(18px + env(safe-area-inset-bottom));box-shadow:0 -20px 40px -24px rgba(15,35,66,.6)">'
+      +'<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px">'
+      +'<b style="font-size:14px;color:#0F2342">كل اختصارات البحث</b>'
+      +'<button type="button" id="gk-chips-close" aria-label="إغلاق" style="width:32px;height:32px;border-radius:10px;border:1px solid #E2E9F3;background:#fff;color:#0F2342;font-size:18px;line-height:1;cursor:pointer">×</button></div>'
+      +'<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">'+cells+'</div></div>';
+    document.body.appendChild(wrap);
+    wrap.addEventListener('click',function(ev){ if(ev.target===wrap) closeSheet(); });
+    document.getElementById('gk-chips-close').addEventListener('click',function(ev){ ev.preventDefault(); ev.stopPropagation(); closeSheet(); });
+  }
+  function mountMore(){
+    var row=document.querySelector('.gk-quick-chips');
+    if(!row || row.querySelector('#btn-chips-more')) return;
+    var b=document.createElement('button'); b.type='button'; b.id='btn-chips-more'; b.className='gk-chips-more';
+    b.innerHTML='<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/><circle cx="5" cy="12" r="1"/></svg><span>عرض الكل</span>';
+    b.addEventListener('click',function(ev){ ev.preventDefault(); ev.stopPropagation(); openSheet(); });
+    row.appendChild(b);
+  }
+  if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',mountMore); else mountMore();
+})();
+</script>
+
+<script>
+/* v232: ضمان إن أي زر إغلاق (×) يقفل من أول ضغطة — مهما كان مصدر المودال */
+document.addEventListener("click", function (e) {
+  var b = e.target.closest('[aria-label="إغلاق"], [aria-label="إغلاق النافذة"], [data-close], .modal-close, .gk-modal-x');
+  if (!b) return;
+  var m = b.closest('[id^="modal-"], [role="dialog"], .fixed.inset-0');
+  if (!m) return;
+  if (m.id === "gk-qr-overlay" || m.id === "gk-chips-sheet") return; /* دول عندهم هاندلر خاص */
+  if (!m.classList.contains("hidden")) m.classList.add("hidden");
+}, true);
+</script>
 </body>
 </html>

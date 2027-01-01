@@ -1493,7 +1493,38 @@ const IMAGES = {
       }
       return dp[bl];
     }
-    const AI_STOPWORDS = new Set(["في","من","علي","الي","عن","او","مع","هل","عايز","عاوز","محتاج","ابي","فين","احسن","افضل","اقرب","قريب","مكان","محل","رقم","بتاع","دلوقتي","النهارده","ممكن","لو","سمحت","ابحث","دور"]);
+    const AI_STOPWORDS = new Set(["في","من","علي","الي","عن","او","مع","هل","عايز","عاوز","محتاج","محتاجه","عايزه","ابي","فين","احسن","افضل","اقرب","قريب","مكان","محل","رقم","بتاع","دلوقتي","النهارده","ممكن","لو","سمحت","ابحث","دور","بكام","سعر","اسعار","كام","عندكم","عندك","مش","ايه","اكون","تلاقي"]);
+    /* v232: مرادفات عامية → مصطلحات الدليل (كلها بصيغة normAr: ة→ه، ى→ي) */
+    const AI_SYNONYMS = {
+      "دكتور":["عياده","عيادات","طبيب","مستشفي","مركز طبي"],
+      "طبيب":["دكتور","عياده","عيادات"],
+      "عياده":["دكتور","طبيب","مستشفي"],
+      "فرن":["مخبز","مخبوزات","حلويات"],
+      "مخبز":["فرن","مخبوزات"],
+      "سجاير":["بقاله","سوبر ماركت","تموين"],
+      "بقاله":["سوبر ماركت","تموين"],
+      "سوبرماركت":["سوبر ماركت","بقاله","تموين"],
+      "موبايل":["تليفون","صيانه","الكترونيات"],
+      "تليفون":["موبايل","صيانه"],
+      "سباك":["حرفيون","صيانه","ادوات صحيه"],
+      "كهربائي":["حرفيون","صيانه","كهرباء"],
+      "نجار":["حرفيون","صيانه","موبيليات"],
+      "حداد":["حرفيون","صيانه"],
+      "ورق":["مكتبه","قرطاسيه","طباعه"],
+      "طباعه":["مكتبه","قرطاسيه"],
+      "دوا":["صيدليه","صيدليات","علاج"],
+      "علاج":["صيدليه","دوا"],
+      "هدوم":["ملابس","ازياء"],
+      "ملابس":["هدوم","ازياء"],
+      "اكل":["مطعم","مطاعم","مأكولات"],
+      "مطعم":["مطاعم","مأكولات","اكل"],
+      "عيش":["مخبز","فرن","مخبوزات"],
+      "عطاره":["اعشاب","عطاره"],
+      "اعشاب":["عطاره"],
+      "دواجن":["فراخ","البان","زراعيه"],
+      "فراخ":["دواجن"],
+      "علف":["اعلاف","زراعيه","البان"]
+    };
     function searchTokens(q) {
       return normAr(q).split(" ").map(stemAr).filter(t => t.length >= 2 && !AI_STOPWORDS.has(t));
     }
@@ -1527,6 +1558,9 @@ const IMAGES = {
           const maxD = t.length >= 5 ? 2 : 1;
           if (t.length >= 3 && blobWords.some(w => Math.abs(w.length - t.length) <= maxD && editDist(t, w) <= maxD)) {
             score += 18; matchedToks++;
+          } else {
+            const syns = AI_SYNONYMS[t] || [];
+            if (syns.some(sy => blob.includes(sy))) { score += 16; matchedToks++; }
           }
         }
       }
@@ -3181,6 +3215,7 @@ const IMAGES = {
       box.innerHTML = `
         <div class="adm-chart-summary">
           <span class="adm-chart-chip"><b>${fmtNum(d.totals.listings)}</b> نشاط</span>
+          <span class="adm-chart-chip is-good"><b id="adm-installs-count">—</b> تنزيل التطبيق</span>
           <span class="adm-chart-chip"><b>${fmtNum(d.totals.views)}</b> مشاهدة</span>
           <span class="adm-chart-chip"><b>${fmtNum(d.totals.clicks)}</b> نقرة</span>
           <span class="adm-chart-chip is-${conv >= 10 ? "good" : (conv > 0 && conv < 3 ? "warn" : "muted")}">تحويل <b>${conv}%</b></span>
@@ -3192,6 +3227,7 @@ const IMAGES = {
         ${liveChartSection("c", d.cats, admChartCatMetric, "توزيع الأنشطة حسب المجال", "اضغط أي مجال تشوف أنشطته وتوصل للجدول")}
         <p class="text-[10.5px] font-bold text-zinc-400 text-center">أرقام حقيقية من مشاهدات ونقرات الأنشطة المسجّلة — تتحدث مع كل تحديث للصفحة.</p>`;
       bindLiveCharts(box);
+      try { gkFillInstalls(); } catch (e) {}
       if (!liveChartRows && !liveChartBusy) {
         refreshLiveChartsFromServer().then(ok => { if (ok) renderLiveCharts(); });
       }
@@ -5853,6 +5889,12 @@ const IMAGES = {
         openPhoneRequest(l);
         return;
       }
+      const qrBtn = e.target.closest("#btn-det-qr-card, .gk-qr-btn");
+      if (qrBtn) {
+        e.preventDefault(); e.stopPropagation();
+        openQrCard(qrBtn.dataset.qrId || activeDetailId);
+        return;
+      }
       const matchBtn = e.target.closest("[data-open-match]");
       if (matchBtn) {
         e.preventDefault(); e.stopPropagation();
@@ -5860,19 +5902,105 @@ const IMAGES = {
       }
     });
 
+    /* ===== v232: بطاقة QR جاهزة للطباعة ===== */
+    /* ===== v232: عدّاد التنزيلات الفعلي (أجهزة حقيقية فقط، بدون أرقام مزروعة) ===== */
+    function gkFillInstalls() {
+      var el = document.getElementById("adm-installs-count");
+      if (!el) return;
+      var cfg = window.GARAK_CONFIG || {};
+      if (!cfg.url || !cfg.key) return;
+      fetch(cfg.url + "/rest/v1/app_installs?select=device_id&limit=1", {
+        headers: { apikey: cfg.key, Authorization: "Bearer " + cfg.key, Prefer: "count=exact", Range: "0-0" }
+      }).then(function (r) {
+        var cr = r.headers.get("content-range") || "";
+        var n = cr.indexOf("/") >= 0 ? cr.split("/")[1] : "";
+        if (n !== "" && !isNaN(+n)) el.textContent = (+n).toLocaleString("en-US");
+      }).catch(function () {});
+    }
+    function gkInstallId() {
+      try {
+        var d = localStorage.getItem("gk_dev_id");
+        if (!d) { d = "d-" + Math.random().toString(36).slice(2, 10) + Date.now().toString(36); localStorage.setItem("gk_dev_id", d); }
+        return d;
+      } catch (e) { return null; }
+    }
+    function gkTrackInstall() {
+      try {
+        var standalone = (window.matchMedia && window.matchMedia("(display-mode: standalone)").matches) || window.navigator.standalone === true;
+        if (!standalone) return;
+        var dev = gkInstallId(); if (!dev) return;
+        if (localStorage.getItem("gk_install_logged") === dev) return;
+        var cfg = window.GARAK_CONFIG || {};
+        if (!cfg.url || !cfg.key) return;
+        fetch(cfg.url + "/rest/v1/app_installs", {
+          method: "POST",
+          headers: { apikey: cfg.key, Authorization: "Bearer " + cfg.key, "Content-Type": "application/json", Prefer: "resolution=ignore-duplicates,return=minimal" },
+          body: JSON.stringify({ device_id: dev })
+        }).then(function (r) { if (r.ok) { try { localStorage.setItem("gk_install_logged", dev); } catch (e) {} } }).catch(function () {});
+      } catch (e) {}
+    }
+    window.addEventListener("appinstalled", function () { try { localStorage.removeItem("gk_install_logged"); } catch (e) {} gkTrackInstall(); });
+    if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", gkTrackInstall); else gkTrackInstall();
+
+    function openQrCard(id) {
+      const l = (state.listings || []).find(x => x.id === id) || null;
+      const old = document.getElementById("gk-qr-overlay");
+      if (old) old.remove();
+      const url = "https://rawad-store.github.io/garak/?id=" + encodeURIComponent(id || "");
+      const qr = "https://api.qrserver.com/v1/create-qr-code/?size=420x420&margin=8&data=" + encodeURIComponent(url);
+      const box = document.createElement("div");
+      box.id = "gk-qr-overlay";
+      box.style.cssText = "position:fixed;inset:0;z-index:99995;background:rgba(15,35,66,.55);backdrop-filter:blur(4px);display:flex;align-items:center;justify-content:center;padding:16px";
+      box.innerHTML = `
+        <div id="gk-qr-card" style="background:#fff;border-radius:20px;max-width:340px;width:100%;padding:18px;text-align:center;box-shadow:0 24px 60px -24px rgba(15,35,66,.75);border:1px solid #E7E4DA;font-family:inherit">
+          <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px">
+            <b style="font-size:13px;color:#0F2342">بطاقة النشاط</b>
+            <button type="button" id="gk-qr-close" aria-label="إغلاق" style="width:32px;height:32px;border-radius:10px;border:1px solid #E2E9F3;background:#fff;color:#0F2342;font-size:18px;line-height:1;cursor:pointer">×</button>
+          </div>
+          <div style="font-size:16px;font-weight:900;color:#0F2342;line-height:1.4">${l ? l.name.replace(/</g,"&lt;") : "نشاط على جارك"}</div>
+          <div style="font-size:11.5px;font-weight:700;color:#6B7C93;margin-top:2px">${l ? (l.category||"") + (l.village ? " · " + l.village : "") : ""}</div>
+          <div style="margin:14px auto 8px;width:200px;height:200px;border:1px solid #E7E4DA;border-radius:14px;padding:8px;background:#fff">
+            <img src="${qr}" alt="QR" style="width:100%;height:100%;object-fit:contain;display:block">
+          </div>
+          <div style="font-size:10.5px;color:#6B7C93;word-break:break-all;margin-bottom:12px">${url}</div>
+          <div class="gk-qr-noprint" style="display:flex;gap:8px">
+            <button type="button" id="gk-qr-print" style="flex:1;height:40px;border-radius:12px;border:1px solid #E9A800;background:linear-gradient(180deg,#FFD100,#F5B700);color:#0F2342;font-weight:900;font-size:12.5px;cursor:pointer">طباعة البطاقة</button>
+            <button type="button" id="gk-qr-copy" style="height:40px;padding:0 14px;border-radius:12px;border:1px solid #E2E9F3;background:#fff;color:#0F2342;font-weight:900;font-size:12.5px;cursor:pointer">نسخ الرابط</button>
+          </div>
+          <div style="font-size:10px;color:#94A3B8;margin-top:10px">جارك — دليل وخدمات أبوحماد وقراها</div>
+        </div>`;
+      document.body.appendChild(box);
+      const close = () => { const el = document.getElementById("gk-qr-overlay"); if (el) el.remove(); };
+      box.addEventListener("click", (ev) => { if (ev.target === box) close(); });
+      document.getElementById("gk-qr-close").addEventListener("click", (ev) => { ev.preventDefault(); ev.stopPropagation(); close(); });
+      document.getElementById("gk-qr-print").addEventListener("click", (ev) => { ev.preventDefault(); ev.stopPropagation(); window.print(); });
+      document.getElementById("gk-qr-copy").addEventListener("click", (ev) => {
+        ev.preventDefault(); ev.stopPropagation();
+        try { navigator.clipboard.writeText(url); showToast("تم نسخ رابط النشاط ✓"); } catch (err) { showToast(url); }
+      });
+    }
+
     function openPhoneRequest(l) {
       const titleEl = document.getElementById("req-title");
       const catEl = document.getElementById("req-category");
       const villEl = document.getElementById("req-village");
-      if (!titleEl || !catEl) return;
+      if (!titleEl || !catEl) { try { if (typeof switchMode === "function") switchMode("requests"); } catch (e) {} return; }
+      /* v232: صفحة النشاط مودال مفتوح فوق التطبيق — لازم يتقفل الأول قبل ما ننقل لقسم «مين عنده؟» */
+      try {
+        const dm = document.getElementById("modal-detail");
+        if (dm && !dm.classList.contains("hidden")) dm.classList.add("hidden");
+      } catch (e) {}
+      try { if (typeof switchMode === "function") switchMode("requests"); } catch (e) {}
       const modal = document.getElementById("modal-requests") || document.getElementById("modal-req") || document.getElementById("req-form");
       const openers = ["btn-cta-post-request", "btn-jump-req-form", "btn-cta-view-requests"];
       try {
-        if (modal && modal.classList.contains("hidden")) {
+        /* v232: لو مفيش مودال في الصفحة (زي صفحة النشاط) لازم ننقل المستخدم لقسم «مين عنده؟» بالشكل */
+        if (!modal || modal.classList.contains("hidden")) {
           const btn = openers.map(id => document.getElementById(id)).find(b => b);
           if (btn) btn.click();
+          else if (typeof switchMode === "function") switchMode("requests");
         }
-      } catch (e) {}
+      } catch (e) { try { if (typeof switchMode === "function") switchMode("requests"); } catch (e2) {} }
       if (l) {
         titleEl.value = `محتاج رقم تليفون «${l.name}»${l.village ? " — " + l.village : ""}`;
         if (catEl) { catEl.value = l.category; }
