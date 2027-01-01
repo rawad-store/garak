@@ -2316,8 +2316,40 @@ const IMAGES = {
       more.onclick = () => { const first = dirLimit; dirLimit += PAGE_SIZE; paginateDirectory(grid); cards[first]?.querySelector(".gk-shop-name")?.focus({ preventScroll: true }); };
     }
 
+    /* v235: حارس الرسم — بدل ما سكربت منفصل يلفّ Element.prototype.innerHTML كله (طبقة عالمية)،
+       بنلفّ العناصر اللي بتتعاد رسمها كتير بس، وبنفس السلوك: لو المحتوى الجديد نفسه، مانلمسش الـ DOM. */
+    function gkGuardRender(el) {
+      if (!el || el.__gkGuarded) return el;
+      try {
+        const d = Object.getOwnPropertyDescriptor(Element.prototype, "innerHTML");
+        if (!d || !d.set) return el;
+        el.__gkGuarded = 1;
+        Object.defineProperty(el, "innerHTML", {
+          configurable: true,
+          get: function () { return d.get.call(this); },
+          set: function (v) {
+            const s = String(v);
+            try { if (d.get.call(this) === s) return; } catch (e) {}
+            const r = d.set.call(this, s);
+            try {
+              if (this.id === "listings-grid") {
+                const self = this;
+                self.classList.remove("gk-swap"); void self.offsetWidth; self.classList.add("gk-swap");
+                setTimeout(function () { try { self.classList.remove("gk-swap"); } catch (e) {} }, 260);
+              }
+            } catch (e) {}
+            return r;
+          }
+        });
+      } catch (e) {}
+      return el;
+    }
+    window.gkGuardRender = gkGuardRender;
+
     function renderDirectory() {
       try { applyVerifiedContacts(); } catch (e) {}
+      /* v235: تسليح حارس الرسم على العناصر المتكررة (كان باتش عالمي في index.html) */
+      try { ["listings-grid", "dir-category-pills", "deals-row", "gov-grid"].forEach(function (id) { gkGuardRender(document.getElementById(id)); }); } catch (e) {}
       // v227: لو مفيش أي تغيير في البيانات أو الفلاتر، منعيدش بناء الدليل كله (كان ده سبب هزة التنقل)
       try {
         const _grid = document.getElementById("listings-grid");
@@ -2918,6 +2950,7 @@ const IMAGES = {
       /* v234: تحسينات صفحة النشاط (شارة «اختيار أهل البلد» + ربط زر بطاقة QR) في مكانها الأصلي
          بدل ما ملف تاني يلفّ الدالة من برّه — اللفّ كان بيسبق تحميل الدالة فما كانش بيربط الزر */
       try { if (window.GKGrowthEnhance) window.GKGrowthEnhance(id); } catch (e) {}
+      try { if (window.GKFoundEnhance) window.GKFoundEnhance(id); } catch (e) {}
       /* v234: قياس «فتح نشاط» — كان كمان بلفّاف على الدالة، ونقلناه هنا */
       try { if (window.GK_TRACK) window.GK_TRACK("shop_view", String(l.name || id).slice(0, 80)); } catch (e) {}
       /* v234: لو نسخة السيرفر أحدث من المحفوظة على الجهاز، بنجيبها ونعيد الرسم (بدل اللفّاف القديم) */
@@ -4713,6 +4746,7 @@ const IMAGES = {
     }
 
     function renderRequests() {
+      try { gkGuardRender(document.getElementById("requests-list")); } catch (e) {}
       ensurePulseState();
       const rc = document.getElementById("req-category");
       const rv = document.getElementById("req-village");
@@ -4790,6 +4824,7 @@ const IMAGES = {
     };
 
     function renderDeliveryView() {
+      try { gkGuardRender(document.getElementById("my-delivery-orders-list")); } catch (e) {}
       const grid = document.getElementById("couriers-grid");
       const badge = document.getElementById("couriers-online-badge");
       const sel = document.getElementById("deliv-courier-select");
@@ -5429,6 +5464,39 @@ const IMAGES = {
     document.addEventListener("keydown", e => {
       if (e.key === "Escape") document.getElementById("modal-price")?.classList.add("hidden");
     });
+    /* v235: شيت «كل اختصارات البحث» — كان سكربت منفصل بيزرع الزر والشيت، بقى جزء من التطبيق */
+    (function bindChipsSheet() {
+      const sheet = document.getElementById("gk-chips-sheet");
+      const moreBtn = document.getElementById("btn-chips-more");
+      const grid = document.getElementById("gk-chips-grid");
+      if (!sheet || !moreBtn || !grid) return;
+      const PAL = [["#FFF7DA","#F5B700","#6B4A00"],["#E4F7EE","#14A06E","#0F5B44"],["#EFE9FC","#7C5CE0","#4A2F9E"],
+                   ["#E3F3FE","#1E88C7","#0B5C86"],["#E4F4F1","#12907C","#0E5E51"],["#E8EDF7","#2B4B7E","#16305A"]];
+      const close = () => sheet.classList.add("hidden");
+      function open() {
+        const chips = Array.from(document.querySelectorAll(".gk-quick-chips > .ai-chip"));
+        if (!chips.length) return;
+        grid.innerHTML = chips.map(function (c, i) {
+          const pal = PAL[i % PAL.length];
+          const ic = c.querySelector("svg");
+          const icHtml = ic ? ic.outerHTML.replace("<svg", '<svg style="width:20px;height:20px;padding:5px;box-sizing:content-box;border-radius:11px;background:' + pal[1] + '22;color:' + pal[1] + ';flex:none"') : "";
+          return '<button type="button" data-chip-pick="' + i + '" class="gk-sheet-cell" style="background:' + pal[0] + ";border-color:" + pal[1] + "55;color:" + pal[2] + '">' + icHtml + "<span>" + esc((c.textContent || "").trim()) + "</span></button>";
+        }).join("");
+        grid.querySelectorAll("[data-chip-pick]").forEach(function (b) {
+          b.addEventListener("click", function () {
+            const c = chips[Number(b.dataset.chipPick)];
+            close();
+            if (c) c.click();
+          });
+        });
+        sheet.classList.remove("hidden");
+      }
+      moreBtn.addEventListener("click", function (ev) { ev.preventDefault(); ev.stopPropagation(); open(); });
+      const xBtn = document.getElementById("gk-chips-close");
+      if (xBtn) xBtn.addEventListener("click", function (ev) { ev.preventDefault(); ev.stopPropagation(); close(); });
+      sheet.addEventListener("click", function (ev) { if (ev.target === sheet) close(); });
+      document.addEventListener("keydown", function (ev) { if (ev.key === "Escape") close(); });
+    })();
     document.getElementById("btn-open-privacy")?.addEventListener("click", () => document.getElementById("modal-privacy")?.classList.remove("hidden"));
     document.getElementById("btn-close-privacy")?.addEventListener("click", () => document.getElementById("modal-privacy")?.classList.add("hidden"));
     document.getElementById("modal-privacy")?.addEventListener("click", e => {

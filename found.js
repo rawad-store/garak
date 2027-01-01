@@ -519,29 +519,19 @@
     };
   }
 
-  function hookDetailFoundButton() {
-    if (typeof window.openDetail === "function" && !window.openDetail.__gkFoundWrapped) {
-      const orig = window.openDetail;
-      const wrapped = function (id) {
-        const res = orig.apply(this, arguments);
-        setTimeout(() => {
-          const btn = document.getElementById("btn-det-found-here");
-          const l = getListings().find(x => x.id === id);
-          if (btn && l) {
-            btn.onclick = () => jumpToFoundForm({
-              shop: l.name || "",
-              village: l.village || "",
-              phone: l.phone || "",
-              listingId: l.id || ""
-            });
-          }
-        }, 25);
-        return res;
-      };
-      wrapped.__gkFoundWrapped = true;
-      window.openDetail = wrapped;
+  /* v235: بقى التطبيق بينادي الدالة دي من openDetail نفسه بدل ما نلفّ الدالة من برّه */
+  window.GKFoundEnhance = function (id) {
+    const btn = document.getElementById("btn-det-found-here");
+    const l = getListings().find(x => x.id === id);
+    if (btn && l) {
+      btn.onclick = () => jumpToFoundForm({
+        shop: l.name || "",
+        village: l.village || "",
+        phone: l.phone || "",
+        listingId: l.id || ""
+      });
     }
-  }
+  };
 
   function checkDeepLinkFound() {
     try {
@@ -579,12 +569,10 @@
   function init() {
     initForm();
     renderAll();
-    hookDetailFoundButton();
     checkDeepLinkFound();
 
     setTimeout(() => {
-      hookDetailFoundButton();
-      populateShopSelect();
+        populateShopSelect();
     }, 1800);
   }
 

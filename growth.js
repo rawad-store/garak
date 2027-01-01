@@ -676,6 +676,7 @@
 
   async function renderDigestCard() {
     const mount = document.getElementById("gk-digest-card");
+    try { if (window.gkGuardRender) window.gkGuardRender(mount); } catch (e) {}
     if (!mount) return;
     await fetchPrices();
     const note = loadJson(DIGEST_KEY, {});
@@ -747,6 +748,7 @@
   /* === 3) VILLAGE LEADERBOARD === */
   function renderVillagesBoard() {
     const mount = document.getElementById("gk-villages-board");
+    try { if (window.gkGuardRender) window.gkGuardRender(mount); } catch (e) {}
     if (!mount) return;
     const listings = getListings();
     if (!listings.length) {
