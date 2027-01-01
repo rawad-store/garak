@@ -1042,9 +1042,11 @@
 
   // Snapshot ALL existing items so seed listings (ab1..ab18) are NEVER accidentally uploaded by a regular merchant
   state.listings.forEach(l => {
-    if (l._cloud || !String(l.id).startsWith("l-")) {
-      seen.set(l.id, serverSigs.get(l.id) || sig(l));
-    }
+    if (!(l._cloud || !String(l.id).startsWith("l-"))) return;
+    const srv = serverSigs.get(l.id);
+    // v223: كنا بنعلّم كل نشاط محلي كأنه متزامن (seen = sig) حتى لو مش موجود على السيرفر،
+    // فـpush كان بيتخطاه للأبد ومحصلش أي محاولة رفع. نعلّم بس اللي موجود فعلاً على السيرفر.
+    if (srv) seen.set(l.id, srv);
   });
 
   function makeUuid() {
