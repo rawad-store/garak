@@ -1,4 +1,4 @@
-/* === GARAK v167 — شروحات جارك بالفيديو (15 ريلز) ===
+/* === GARAK v167 — شروحات جارك بالفيديو (25 ريلز) ===
    Self-contained, zero-bloat, fast interactive showcase module.
    No external thumbnails (0ms load), strict XSS escaping, native RTL.
 */
@@ -8,8 +8,41 @@
   const REELS = [
     {
       num: "01",
-      cat: "start",
-      catLabel: "ابدأ هنا",
+      cat: "intro",
+      catLabel: "تعريف بجارك",
+      icon: "📲",
+      grad: "linear-gradient(145deg,#0b1e33 0%,#12406b 55%,#1f7bb5 100%)",
+      accent: "#ffd100",
+      title: "ثبّت جارك على شاشتك",
+      desc: "خطوتين وتلاقي أيقونة جارك على شاشتك — تفتح أسرع وتوصلك الإشعارات.",
+      url: "https://www.facebook.com/share/r/1KB9Zim8Qa/"
+    },
+    {
+      num: "02",
+      cat: "intro",
+      catLabel: "تعريف بجارك",
+      icon: "🔔",
+      grad: "linear-gradient(145deg,#0c2036 0%,#14456f 55%,#2280b8 100%)",
+      accent: "#ffd100",
+      title: "فعّل تنبيهات جارك",
+      desc: "خطوتين وتوصلك تنبيهات الطلبات والتسجيلات — حتى والتطبيق مقفول.",
+      url: "https://www.facebook.com/share/r/1EbFkDEaQD/"
+    },
+    {
+      num: "03",
+      cat: "intro",
+      catLabel: "تعريف بجارك",
+      icon: "🤖",
+      grad: "linear-gradient(145deg,#0b1b2e 0%,#133f66 55%,#1f7fae 100%)",
+      accent: "#ffd100",
+      title: "اسأل مساعد جارك الذكي",
+      desc: "اكتب اللي محتاجه بالعامية — المساعد يلاقيلك المحل أو الخدمة في ثانية.",
+      url: "https://www.facebook.com/share/r/1FWPa9DUKP/"
+    },
+    {
+      num: "04",
+      cat: "intro",
+      catLabel: "تعريف بجارك",
       icon: "🧭",
       grad: "linear-gradient(145deg,#0f2942 0%,#164a8a 60%,#1d6ec2 100%)",
       accent: "#ffd100",
@@ -18,11 +51,10 @@
       url: "https://www.facebook.com/share/r/1AKJEMXG2a/"
     },
     {
-      num: "02",
-      cat: "start",
-      catLabel: "ابدأ هنا",
+      num: "05",
+      cat: "intro",
+      catLabel: "تعريف بجارك",
       icon: "🎬",
-      isNew: true,
       grad: "linear-gradient(145deg,#0b1d36 0%,#133d73 52%,#047857 100%)",
       accent: "#ffd100",
       title: "تعرّف على جارك — الدليل الرسمي",
@@ -30,43 +62,31 @@
       url: "https://www.facebook.com/share/r/18qG1JProi/"
     },
     {
-      num: "03",
-      cat: "start",
-      catLabel: "ابدأ هنا",
-      icon: "⏰",
-      grad: "linear-gradient(145deg,#18181b 0%,#27272a 55%,#164a8a 100%)",
-      accent: "#ffd100",
-      title: "اشتغل بوقتك",
-      desc: "سجّل نشاطك أو قدّم للتوصيل وحدّد مواعيدك.",
-      url: "https://www.facebook.com/share/r/1ETZ7WNebg/"
-    },
-    {
-      num: "04",
-      cat: "neighbors",
-      catLabel: "الجيران والطلبات",
-      icon: "📣",
-      grad: "linear-gradient(145deg,#064e3b 0%,#047857 60%,#10b981 100%)",
-      accent: "#d1fae5",
-      title: "مين عنده؟",
-      desc: "بتدور على حاجة أو محتاج خدمة؟ شوف إزاي تكتب طلبك.",
-      url: "https://www.facebook.com/share/r/1FpM29MpnQ/"
-    },
-    {
-      num: "05",
-      cat: "neighbors",
-      catLabel: "الجيران والطلبات",
-      icon: "💬",
-      isNew: true,
-      grad: "linear-gradient(145deg,#054032 0%,#059669 55%,#10b981 100%)",
-      accent: "#fef08a",
-      title: "لأهل البلد: اسأل واتواصل واتساب",
-      desc: "اطلب أي حاجة وتواصل مباشرة مع المحلات والحرفيين بدون عمولة.",
-      url: "https://www.facebook.com/share/r/1L8CoDuauP/"
-    },
-    {
       num: "06",
+      cat: "intro",
+      catLabel: "تعريف بجارك",
+      icon: "📍",
+      grad: "linear-gradient(145deg,#0f2942 0%,#123b66 55%,#2a7fb8 100%)",
+      accent: "#ffd100",
+      title: "نبذة عن فكرة جارك",
+      desc: "الفكرة في دقيقة: دليل أهل البلد، مين عنده، وتوصيل بدون عمولة.",
+      url: "https://www.facebook.com/share/r/1BUBDGCai6/"
+    },
+    {
+      num: "07",
+      cat: "delivery",
+      catLabel: "اطلب توصيل",
+      icon: "🛵",
+      grad: "linear-gradient(145deg,#0b1f38 0%,#153f6e 58%,#1d6ec2 100%)",
+      accent: "#ffd100",
+      title: "طريقة اطلب توصيل",
+      desc: "خطوة بخطوة: اطلب مندوب، تابع الطلب، وأكّد التسليم بكود الاستلام.",
+      url: "https://www.facebook.com/share/r/1RZBrTB9Qg/"
+    },
+    {
+      num: "08",
       cat: "merchants",
-      catLabel: "أصحاب المحلات",
+      catLabel: "للمحلات",
       icon: "🏪",
       grad: "linear-gradient(145deg,#78350f 0%,#b45309 55%,#f59e0b 100%)",
       accent: "#fef3c7",
@@ -75,11 +95,10 @@
       url: "https://www.facebook.com/share/r/1AceusbtUf/"
     },
     {
-      num: "07",
+      num: "09",
       cat: "merchants",
-      catLabel: "أصحاب المحلات",
+      catLabel: "للمحلات",
       icon: "🚀",
-      isNew: true,
       grad: "linear-gradient(145deg,#6b2c0c 0%,#d97706 55%,#f59e0b 100%)",
       accent: "#fef9c3",
       title: "وصّل نشاطك لكل أهل المركز",
@@ -87,20 +106,42 @@
       url: "https://www.facebook.com/share/r/1K2N5kcftV/"
     },
     {
-      num: "08",
-      cat: "couriers",
-      catLabel: "المندوبين",
-      icon: "🛵",
-      grad: "linear-gradient(145deg,#0c4a6e 0%,#0369a1 55%,#0ea5e9 100%)",
-      accent: "#e0f2fe",
-      title: "سجّل كمندوب",
-      desc: "خطوات تقديم طلب التسجيل كمندوب توصيل.",
-      url: "https://www.facebook.com/share/r/18z7VgqCN2/"
+      num: "10",
+      cat: "merchants",
+      catLabel: "للمحلات",
+      icon: "🤖",
+      grad: "linear-gradient(145deg,#0f2342 0%,#164a8a 55%,#2563eb 100%)",
+      accent: "#ffd100",
+      title: "سجّل نشاطك ومنتجاتك بالمساعد الذكي",
+      desc: "اضغط «سجّل نشاطي» أو «أضف منتجاً» وجاوب على الأسئلة فقط.",
+      url: "https://www.facebook.com/share/r/1JfrPgFt6E/"
     },
     {
-      num: "09",
-      cat: "start",
-      catLabel: "ابدأ هنا",
+      num: "11",
+      cat: "merchants",
+      catLabel: "للمحلات",
+      icon: "🔗",
+      grad: "linear-gradient(145deg,#12233b 0%,#1b4a7a 58%,#2b86c5 100%)",
+      accent: "#ffd100",
+      title: "اطلب ربط النشاط",
+      desc: "نشاطك موجود في الدليل؟ اربطه بحسابك في خطوتين وخُد لوحة التحكم كاملة.",
+      url: "https://www.facebook.com/share/r/1AKJ9awBUy/"
+    },
+    {
+      num: "12",
+      cat: "merchants",
+      catLabel: "للمحلات",
+      icon: "✅",
+      grad: "linear-gradient(145deg,#0d2338 0%,#17497a 56%,#1f79b8 100%)",
+      accent: "#ffd100",
+      title: "ربط نشاطك بحسابك",
+      desc: "بعد موافقة الإدارة: صفحتك بقت تحت إيدك — تعدّل، تضيف منتجات، وتتابع الأرقام.",
+      url: "https://www.facebook.com/share/r/1A7v3RKweG/"
+    },
+    {
+      num: "13",
+      cat: "merchants",
+      catLabel: "للمحلات",
       icon: "🖨️",
       grad: "linear-gradient(145deg,#312e81 0%,#4338ca 55%,#6366f1 100%)",
       accent: "#e0e7ff",
@@ -109,53 +150,31 @@
       url: "https://www.facebook.com/share/r/1LKQdA8EyP/"
     },
     {
-      num: "10",
-      cat: "neighbors",
-      catLabel: "الجيران والطلبات",
-      icon: "✅",
-      grad: "linear-gradient(145deg,#14532d 0%,#15803d 55%,#22c55e 100%)",
-      accent: "#dcfce7",
-      title: "لقيناها",
-      desc: "شارك المكان اللي لقيت فيه الحاجة مع جيرانك.",
-      url: "https://www.facebook.com/share/r/1CxarFehKq/"
-    },
-    {
-      num: "11",
-      cat: "merchants",
-      catLabel: "أصحاب المحلات",
-      icon: "🥖",
-      grad: "linear-gradient(145deg,#7c2d12 0%,#c2410c 55%,#fb923c 100%)",
-      accent: "#ffedd5",
-      title: "العروض الخاطفة للمخابز",
-      desc: "إزاي تنشر عرض آخر اليوم وتحدّد مدته.",
-      url: "https://www.facebook.com/share/r/1MuZ3yLQs2/"
-    },
-    {
-      num: "12",
-      cat: "merchants",
-      catLabel: "أصحاب المحلات",
-      icon: "🛒",
-      grad: "linear-gradient(145deg,#134e4a 0%,#0f766e 55%,#14b8a6 100%)",
-      accent: "#ccfbf1",
-      title: "العروض الخاطفة للسوبر ماركت",
-      desc: "مثال لعرض على باقة سلع يومية.",
-      url: "https://www.facebook.com/share/r/19n94v64Cw/"
-    },
-    {
-      num: "13",
-      cat: "merchants",
-      catLabel: "أصحاب المحلات",
-      icon: "🍎",
-      grad: "linear-gradient(145deg,#365314 0%,#4d7c0f 55%,#84cc16 100%)",
-      accent: "#ecfccb",
-      title: "العروض الخاطفة للخضار والفاكهة",
-      desc: "مثال لعرض على فاكهة الموسم.",
-      url: "https://www.facebook.com/share/r/1EUAoWC54W/"
-    },
-    {
       num: "14",
+      cat: "merchants",
+      catLabel: "للمحلات",
+      icon: "🖨️",
+      grad: "linear-gradient(145deg,#102a44 0%,#1a4f7d 56%,#2a8bc4 100%)",
+      accent: "#ffd100",
+      title: "بطاقة QR جاهزة للطباعة",
+      desc: "من صفحة نشاطك → المزيد: نزّل بطاقة QR واطبعها وحطها على المحل.",
+      url: "https://www.facebook.com/share/r/1F6xbT8mXq/"
+    },
+    {
+      num: "15",
       cat: "couriers",
-      catLabel: "المندوبين",
+      catLabel: "للمندوبين",
+      icon: "🛵",
+      grad: "linear-gradient(145deg,#0c4a6e 0%,#0369a1 55%,#0ea5e9 100%)",
+      accent: "#e0f2fe",
+      title: "سجّل كمندوب",
+      desc: "خطوات تقديم طلب التسجيل كمندوب توصيل.",
+      url: "https://www.facebook.com/share/r/18z7VgqCN2/"
+    },
+    {
+      num: "16",
+      cat: "couriers",
+      catLabel: "للمندوبين",
       icon: "⚡",
       grad: "linear-gradient(145deg,#1e3a8a 0%,#1d4ed8 55%,#3b82f6 100%)",
       accent: "#ffd100",
@@ -164,25 +183,113 @@
       url: "https://www.facebook.com/share/r/1ELdtLvi82/"
     },
     {
-      num: "15",
-      cat: "merchants",
-      catLabel: "أصحاب المحلات",
-      icon: "🤖",
-      grad: "linear-gradient(145deg,#0f2342 0%,#164a8a 55%,#2563eb 100%)",
+      num: "17",
+      cat: "couriers",
+      catLabel: "للمندوبين",
+      icon: "⏰",
+      grad: "linear-gradient(145deg,#18181b 0%,#27272a 55%,#164a8a 100%)",
       accent: "#ffd100",
-      title: "سجّل نشاطك ومنتجاتك بالمساعد الذكي",
-      desc: "اضغط «سجّل نشاطي» أو «أضف منتجاً» وجاوب على الأسئلة فقط.",
-      url: "https://www.facebook.com/share/r/1JfrPgFt6E/"
+      title: "اشتغل بوقتك",
+      desc: "سجّل نشاطك أو قدّم للتوصيل وحدّد مواعيدك.",
+      url: "https://www.facebook.com/share/r/1ETZ7WNebg/"
+    },
+    {
+      num: "18",
+      cat: "village",
+      catLabel: "مميزات القرى",
+      icon: "📝",
+      grad: "linear-gradient(145deg,#0f2a3f 0%,#1a5578 56%,#2b8bb0 100%)",
+      accent: "#ffd100",
+      title: "تعرف محل أو حرفي في قريتك؟",
+      desc: "اكتب اسمه في جارك — التسجيل مجاني، وأهل قريتك يوصلوا له على طول.",
+      url: "https://www.facebook.com/share/r/1CVZEfAn39/"
+    },
+    {
+      num: "19",
+      cat: "village",
+      catLabel: "مميزات القرى",
+      icon: "🏘️",
+      grad: "linear-gradient(145deg,#0e2742 0%,#17507f 57%,#2b8fc9 100%)",
+      accent: "#ffd100",
+      title: "فلتر القرى ولوحة الترتيب",
+      desc: "اختار قريتك، شوف أكتر القرى تفاعلًا، وسجّل نشاطك مجانًا في دقيقة.",
+      url: "https://www.facebook.com/share/r/1DYewmB8zT/"
+    },
+    {
+      num: "20",
+      cat: "village",
+      catLabel: "مميزات القرى",
+      icon: "📣",
+      grad: "linear-gradient(145deg,#064e3b 0%,#047857 60%,#10b981 100%)",
+      accent: "#d1fae5",
+      title: "مين عنده؟",
+      desc: "بتدور على حاجة أو محتاج خدمة؟ شوف إزاي تكتب طلبك.",
+      url: "https://www.facebook.com/share/r/1FpM29MpnQ/"
+    },
+    {
+      num: "21",
+      cat: "village",
+      catLabel: "مميزات القرى",
+      icon: "💬",
+      grad: "linear-gradient(145deg,#054032 0%,#059669 55%,#10b981 100%)",
+      accent: "#fef08a",
+      title: "لأهل البلد: اسأل واتواصل واتساب",
+      desc: "اطلب أي حاجة وتواصل مباشرة مع المحلات والحرفيين بدون عمولة.",
+      url: "https://www.facebook.com/share/r/1L8CoDuauP/"
+    },
+    {
+      num: "22",
+      cat: "village",
+      catLabel: "مميزات القرى",
+      icon: "✅",
+      grad: "linear-gradient(145deg,#14532d 0%,#15803d 55%,#22c55e 100%)",
+      accent: "#dcfce7",
+      title: "لقيناها",
+      desc: "شارك المكان اللي لقيت فيه الحاجة مع جيرانك.",
+      url: "https://www.facebook.com/share/r/1CxarFehKq/"
+    },
+    {
+      num: "23",
+      cat: "village",
+      catLabel: "مميزات القرى",
+      icon: "🥖",
+      grad: "linear-gradient(145deg,#7c2d12 0%,#c2410c 55%,#fb923c 100%)",
+      accent: "#ffedd5",
+      title: "العروض الخاطفة للمخابز",
+      desc: "إزاي تنشر عرض آخر اليوم وتحدّد مدته.",
+      url: "https://www.facebook.com/share/r/1MuZ3yLQs2/"
+    },
+    {
+      num: "24",
+      cat: "village",
+      catLabel: "مميزات القرى",
+      icon: "🛒",
+      grad: "linear-gradient(145deg,#134e4a 0%,#0f766e 55%,#14b8a6 100%)",
+      accent: "#ccfbf1",
+      title: "العروض الخاطفة للسوبر ماركت",
+      desc: "مثال لعرض على باقة سلع يومية.",
+      url: "https://www.facebook.com/share/r/19n94v64Cw/"
+    },
+    {
+      num: "25",
+      cat: "village",
+      catLabel: "مميزات القرى",
+      icon: "🍎",
+      grad: "linear-gradient(145deg,#365314 0%,#4d7c0f 55%,#84cc16 100%)",
+      accent: "#ecfccb",
+      title: "العروض الخاطفة للخضار والفاكهة",
+      desc: "مثال لعرض على فاكهة الموسم.",
+      url: "https://www.facebook.com/share/r/1EUAoWC54W/"
     }
-  ];
+  ];;;;
 
   const TABS = [
     { key: "all", label: "الكل", count: REELS.length },
-    { key: "start", label: "ابدأ هنا", count: REELS.filter(r => r.cat === "start").length },
-    { key: "merchants", label: "أصحاب المحلات", count: REELS.filter(r => r.cat === "merchants").length },
-    { key: "flash", label: "عروض خاطفة", count: REELS.filter(r => r.title.includes("العروض الخاطفة")).length },
-    { key: "neighbors", label: "الجيران والطلبات", count: REELS.filter(r => r.cat === "neighbors").length },
-    { key: "couriers", label: "المندوبين", count: REELS.filter(r => r.cat === "couriers").length }
+    { key: "intro", label: "تعريف بجارك", count: REELS.filter(r => r.cat === "intro").length },
+    { key: "delivery", label: "اطلب توصيل", count: REELS.filter(r => r.cat === "delivery").length },
+    { key: "merchants", label: "للمحلات", count: REELS.filter(r => r.cat === "merchants").length },
+    { key: "couriers", label: "للمندوبين", count: REELS.filter(r => r.cat === "couriers").length },
+    { key: "village", label: "مميزات القرى", count: REELS.filter(r => r.cat === "village").length }
   ];
 
   let activeCat = "all";
@@ -244,6 +351,35 @@
       .gk-reels-grid .gk-reel-card{max-width:none;min-width:0;flex:initial;min-height:235px}
       .gk-reel-card::before{content:"";position:absolute;inset:-40% -20% auto auto;width:140px;height:140px;border-radius:50%;background:rgba(255,255,255,.09);pointer-events:none}
       .gk-reel-card:hover{transform:translateY(-3px);box-shadow:0 14px 30px rgba(15,41,66,.24)}
+      /* ===== v229: رفع مستوى كروت المكتبة (بوستر + رقم شبح + دخول متدرج) ===== */
+      .gk-reel-card{isolation:isolate;border:1px solid rgba(255,255,255,.14)}
+      .gk-reel-poster{position:absolute;inset:0;z-index:0;pointer-events:none;border-radius:inherit;
+        background:
+          radial-gradient(120% 70% at 85% -10%, rgba(255,255,255,.20), transparent 60%),
+          radial-gradient(80% 60% at 0% 110%, rgba(0,0,0,.34), transparent 65%),
+          repeating-linear-gradient(135deg, rgba(255,255,255,.05) 0 2px, transparent 2px 9px);}
+      .gk-reel-ghost{position:absolute;z-index:0;inset-inline-start:-6px;bottom:-22px;font-size:88px;font-weight:900;
+        line-height:1;color:rgba(255,255,255,.10);letter-spacing:-4px;pointer-events:none;font-family:system-ui,sans-serif}
+      .gk-reel-card > *:not(.gk-reel-poster):not(.gk-reel-ghost){position:relative;z-index:1}
+      .gk-reel-card{animation:gkReelIn .42s cubic-bezier(.22,.9,.28,1) both;animation-delay:calc(var(--i,0) * 45ms)}
+      @keyframes gkReelIn{from{opacity:0;transform:translateY(10px) scale(.985)}to{opacity:1;transform:none}}
+      @media (prefers-reduced-motion:reduce){.gk-reel-card{animation:none!important}}
+      .gk-reel-card h4{font-size:15.5px;letter-spacing:-.2px;text-shadow:0 1px 2px rgba(0,0,0,.18)}
+      .gk-reel-card p{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;min-height:36px}
+      .gk-reel-play{box-shadow:0 6px 16px rgba(255,209,0,.28)}
+      .gk-reel-num{box-shadow:inset 0 0 0 1px rgba(255,209,0,.35)}
+      .gk-reel-cat{box-shadow:inset 0 0 0 1px rgba(255,255,255,.18)}
+      .gk-reels-tab{display:inline-flex;align-items:center;gap:5px;scroll-snap-align:start;box-shadow:0 1px 2px rgba(15,41,66,.04)}
+      .gk-reels-tab.is-active{background:linear-gradient(135deg,#0f2342 0%,#164a8a 100%);color:#ffd100;border-color:#0f2342;box-shadow:0 6px 16px rgba(15,41,66,.22)}
+      .gk-reels-tabs{scroll-snap-type:x proximity;scroll-padding-inline:2px;
+        -webkit-mask-image:linear-gradient(to left,#000 0,#000 88%,rgba(0,0,0,.15) 100%);
+        mask-image:linear-gradient(to left,#000 0,#000 88%,rgba(0,0,0,.15) 100%)}
+      .gk-reels-track{scroll-snap-type:x mandatory;scroll-padding-inline:2px;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain}
+      .gg-rcard{position:relative;isolation:isolate;border:1px solid rgba(255,255,255,.14)}
+      .gg-rcard::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;z-index:0;
+        background:radial-gradient(120% 70% at 85% -10%, rgba(255,255,255,.18), transparent 60%),radial-gradient(80% 60% at 0% 110%, rgba(0,0,0,.28), transparent 65%)}
+      .gg-rcard > *{position:relative;z-index:1}
+      .gg-reels-tabs{scroll-snap-type:x proximity}
       .gk-reel-top{display:flex;align-items:center;justify-content:space-between;gap:6px;position:relative;z-index:1;flex-wrap:wrap}
       .gk-reel-num{background:rgba(0,0,0,.32);backdrop-filter:blur(4px);color:#ffd100;font-weight:900;font-size:11px;padding:3px 9px;border-radius:999px;letter-spacing:.5px}
       .gk-reel-new{background:#ffd100;color:#0f2342;font-weight:900;font-size:10px;padding:2px 7px;border-radius:999px;box-shadow:0 0 10px rgba(255,209,0,.6)}
@@ -283,8 +419,10 @@
       `<button type="button" class="gk-reels-tab${activeCat === t.key ? " is-active" : ""}" data-reel-cat="${esc(t.key)}">${esc(t.label)} (${t.count})</button>`
     ).join("");
 
-    const cardsHtml = items.map(r => `
-      <article class="gk-reel-card${r.isNew ? " is-new" : ""}" style="background:${esc(r.grad)}">
+    const cardsHtml = items.map((r, i) => `
+      <article class="gk-reel-card${r.isNew ? " is-new" : ""}" style="background:${esc(r.grad)};--i:${i}">
+        <span class="gk-reel-poster" aria-hidden="true"></span>
+        <span class="gk-reel-ghost" aria-hidden="true">${esc(r.num)}</span>
         <div class="gk-reel-top">
           <div style="display:flex;align-items:center;gap:5px">
             <span class="gk-reel-num">ريل ${esc(r.num)}</span>
@@ -379,11 +517,11 @@
 
     const cats = [
       { id: "all", label: `الكل (${REELS.length})` },
-      { id: "start", label: "ابدأ هنا" },
-      { id: "merchants", label: "للمحلات" },
-      { id: "flash", label: "عروض خاطفة" },
-      { id: "couriers", label: "التوصيل" },
-      { id: "neighbors", label: "للجيران" }
+      { id: "intro", label: `تعريف بجارك (${REELS.filter(r => r.cat === "intro").length})` },
+      { id: "delivery", label: `اطلب توصيل (${REELS.filter(r => r.cat === "delivery").length})` },
+      { id: "merchants", label: `للمحلات (${REELS.filter(r => r.cat === "merchants").length})` },
+      { id: "couriers", label: `للمندوبين (${REELS.filter(r => r.cat === "couriers").length})` },
+      { id: "village", label: `مميزات القرى (${REELS.filter(r => r.cat === "village").length})` }
     ];
 
     host.innerHTML = `

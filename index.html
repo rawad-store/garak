@@ -267,6 +267,41 @@
     .gg-reels-tabs{ padding-inline:1px 6px !important;
       -webkit-mask-image:linear-gradient(to left,#000 0,#000 87%,rgba(0,0,0,.1) 100%);
       mask-image:linear-gradient(to left,#000 0,#000 87%,rgba(0,0,0,.1) 100%); }
+    /* ===== v229: كارت المشاركة — هرمية واضحة (أساسي فوق + فيديوهات تحت) ===== */
+    .sx-prov-actions{ display:grid; grid-template-columns:1fr 1fr; gap:8px; }
+    .sx-prov-actions > .sx-btn-wa, .sx-prov-actions > .sx-btn-copy{ width:100%; min-height:44px; display:inline-flex;
+      align-items:center; justify-content:center; border-radius:13px; font-weight:900; font-size:12.5px; box-sizing:border-box; }
+    .sx-prov-videos{ margin-top:12px; padding-top:10px; border-top:1px dashed rgba(15,35,66,.16); }
+    .sx-vid-label{ display:block; font-size:10.5px; font-weight:900; color:#94a3b8; margin-bottom:6px; letter-spacing:.2px; }
+    /* v229: فيديوهات الشرح — اتنين جنب بعض والجديد تحتهما بعرض كامل */
+    .sx-vid-list{ display:grid; grid-template-columns:1fr 1fr; gap:6px; }
+    .sx-vid-list .gk-vid-pill{ display:flex; align-items:center; justify-content:center; text-align:center;
+      width:100%; min-height:46px; font-size:10.5px; line-height:1.35; padding:7px 8px; border-radius:12px; box-sizing:border-box; }
+    .sx-vid-list .gk-vid-pill.is-wide{ grid-column:1 / -1; justify-content:space-between; text-align:right;
+      font-size:11.5px; min-height:44px; padding:9px 12px; }
+    .sx-vid-arrow{ font-size:15px; font-weight:900; color:#94a3b8; line-height:1; }
+    .sx-vid-badge{ background:#F6B21B; color:#0F2342; font-size:9.5px; font-weight:900; padding:1px 7px; border-radius:999px; }
+    /* ===== v229: ترتيب الفوتر — مربعات متساوية وسطر إصدار مرتب ===== */
+    .gk-foot-grid{ display:grid; grid-template-columns:1fr 1fr; gap:8px; }
+    .gk-foot-tile{ min-height:48px; border-radius:14px; display:flex; align-items:center; justify-content:flex-start;
+      gap:8px; padding:8px 11px; box-sizing:border-box; }
+    .gk-foot-social{ display:grid; grid-template-columns:1fr 1fr; gap:8px; }
+    .gk-foot-soc{ width:100%; min-height:42px; border-radius:13px; display:inline-flex; align-items:center; justify-content:center; box-sizing:border-box; }
+    .gk-foot-brand{ text-align:center; }
+    .gk-ver-foot{ margin-top:12px; padding-top:10px; border-top:1px solid rgba(148,163,184,.28);
+      justify-content:center; gap:10px; font-size:11px; }
+    .gk-ver-foot button{ border-radius:10px; padding:6px 12px; font-size:11px; }
+    /* ===== v229: لينك «شوفه على فيسبوك» تحت فيديو الشرح (خفيف، قابل لإعادة الاستخدام) ===== */
+    .gk-vid-cell{ display:flex; flex-direction:column; gap:4px; min-width:0; }
+    .gk-vid-cell > .gk-vid-pill{ width:100%; }
+    .gk-fb-reel-link{ align-self:flex-start; font-size:10.5px; font-weight:800; color:#BFD3EE; text-decoration:none;
+      padding-inline-start:6px; line-height:1.5; }
+    .gk-fb-reel-link:active{ opacity:.65; }
+    /* ===== v229: صف فلاتر المندوبين في شاشة التوصيل — هامش + تلاشي عند الطرف ===== */
+    .gk-dlv-filters{ padding-inline:1px 8px !important; scroll-padding-inline:8px !important;
+      -webkit-mask-image:linear-gradient(to left,#000 0,#000 87%,rgba(0,0,0,.1) 100%);
+      mask-image:linear-gradient(to left,#000 0,#000 87%,rgba(0,0,0,.1) 100%); }
+    .gk-dlv-filters::-webkit-scrollbar{ display:none; }
     /* ===== v228: انتقال أهدى عند تبديل محتوى الدليل (بدل القفزة المفاجئة) ===== */
     #listings-grid.gk-swap{ animation: gk-swap-in .2s ease-out both; }
     @keyframes gk-swap-in{ from{opacity:.6;transform:translateY(3px)} to{opacity:1;transform:none} }
@@ -274,7 +309,7 @@
     /* ===== v227: مسمّى تطبيق واضح للإشعارات ===== */
     .gk-notif-appname{ font-weight:900; }
   </style>
-  <script>window.GARAK_VER={n:228,date:"01/01/2027",note:"الإشعار العايم فوق النافبار والتوست + أرقام مندوبين متصلة + انتقال أهدى عند تبديل المحتوى + شيب «الخريطة» وحلقات التركيز في النوافذ + تلاشي صف فلاتر الإشعارات + رأس شروحات الفيديو في سطر واحد"};</script>
+  <script>window.GARAK_VER={n:229,date:"01/01/2027",note:"إصلاح تعليق الحفظ: إعادة محاولة تلقائية ورفع فوري أول ما النت يرجع + علامة «أضف منتجاتك» بقت من السيرفر مش من نسخة محلية معلّقة + شريط القرية يظهر لحد أول اختيار + شريط تجربة الإشعار انتقل لإعدادات الإشعارات + تلاشي صف فلاتر المندوبين"};</script>
   <style>
     /* v226: إلغاء تأخير النقر ٣٠٠ms على الموبايل + منع وميض اللمس */
     a, button, [role="button"], summary, .gk-shop, .gk-item, .gk-dlv-tab, .gk-nav-dot { touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
@@ -421,7 +456,7 @@
           <i data-lucide="download" class="w-3.5 h-3.5"></i>
           <span class="hidden sm:inline">تثبيت التطبيق</span>
         </button>
-        <button id="btn-header-reels" type="button" title="شروحات جارك بالفيديو (15 ريل)" aria-label="شروحات جارك بالفيديو (15 ريل)" class="gk-hdr-reels relative w-9 h-9 rounded-xl border border-zinc-200 bg-white hover:bg-zinc-50 text-[#0F2342] flex items-center justify-center transition">
+        <button id="btn-header-reels" type="button" title="شروحات جارك بالفيديو (25 ريل)" aria-label="شروحات جارك بالفيديو (25 ريل)" class="gk-hdr-reels relative w-9 h-9 rounded-xl border border-zinc-200 bg-white hover:bg-zinc-50 text-[#0F2342] flex items-center justify-center transition">
           <svg class="w-[18px] h-[18px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <path d="M20.2 6 3 11l-.9-2.4c-.3-1.1.3-2.2 1.3-2.5l13.5-4c1.1-.3 2.2.3 2.5 1.3Z"></path>
             <path d="m6.2 5.3 3.1 3.9"></path>
@@ -429,7 +464,7 @@
             <path d="M3 11h18v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z"></path>
             <path d="m10 13.5 4.5 2.2-4.5 2.3Z" fill="currentColor" stroke="none"></path>
           </svg>
-          <span class="gk-hdr-reels-badge">15</span>
+          <span class="gk-hdr-reels-badge">25</span>
         </button>
         <button id="btn-open-guide" type="button" title="دليل جارك السريع" aria-label="دليل جارك السريع" class="w-9 h-9 rounded-xl border border-zinc-200 bg-white hover:bg-zinc-50 text-[#0F2342] flex items-center justify-center transition" aria-hidden="false">
           <svg class="w-[18px] h-[18px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"></path><path d="M12 17h.01"></path></svg>
@@ -782,9 +817,15 @@
             </div>
             <div class="gk-dlv-videos">
               <span class="gk-dlv-videos-label">فيديوهات توضيحية</span>
-              <a href="videos/garak_vinapp_order_deliv_eg.mp4" target="_blank" rel="noopener noreferrer" class="gk-vid-pill is-glass">▶ طريقة اطلب توصيل</a>
+              <div class="gk-vid-cell">
+                <a href="videos/garak_vinapp_order_deliv_eg.mp4" target="_blank" rel="noopener noreferrer" class="gk-vid-pill is-glass">▶ طريقة اطلب توصيل</a>
+                <a href="https://www.facebook.com/share/r/1RZBrTB9Qg/" target="_blank" rel="noopener noreferrer" class="gk-fb-reel-link">شوفه على فيسبوك ↗</a>
+              </div>
               <a href="https://www.facebook.com/share/r/18z7VgqCN2/" target="_blank" rel="noopener noreferrer" class="gk-vid-pill is-glass">▶ سجّل كمندوب</a>
-              <a href="videos/garak_vinapp_about_garak_eg.mp4" target="_blank" rel="noopener noreferrer" class="gk-vid-pill is-glass">▶ نبذة عن فكرة جارك</a>
+              <div class="gk-vid-cell">
+                <a href="videos/garak_vinapp_about_garak_eg.mp4" target="_blank" rel="noopener noreferrer" class="gk-vid-pill is-glass">▶ نبذة عن فكرة جارك</a>
+                <a href="https://www.facebook.com/share/r/1BUBDGCai6/" target="_blank" rel="noopener noreferrer" class="gk-fb-reel-link">شوفه على فيسبوك ↗</a>
+              </div>
               <a href="https://www.facebook.com/share/r/1ELdtLvi82/" target="_blank" rel="noopener noreferrer" class="gk-vid-pill is-glass">▶ وصّل في وقت فراغك</a>
             </div>
           </div>
@@ -1075,7 +1116,10 @@
           <div class="gk-prov-videos-list">
             <a href="https://www.facebook.com/share/r/1AceusbtUf/" target="_blank" rel="noopener noreferrer" class="gk-vid-pill is-glass">▶ شرح التسجيل</a>
             <a href="https://www.facebook.com/share/r/1K2N5kcftV/" target="_blank" rel="noopener noreferrer" class="gk-vid-pill is-glass">▶ وصّل نشاطك لكل المركز</a>
-            <a href="https://www.facebook.com/share/r/1JfrPgFt6E/" target="_blank" rel="noopener noreferrer" class="gk-vid-pill is-glass">▶ سجّل بالمساعد الذكي</a>
+            <div class="gk-vid-cell">
+              <a href="https://www.facebook.com/share/r/1JfrPgFt6E/" target="_blank" rel="noopener noreferrer" class="gk-vid-pill is-glass">▶ سجّل بالمساعد الذكي</a>
+              <a href="https://www.facebook.com/share/r/1AKJ9awBUy/" target="_blank" rel="noopener noreferrer" class="gk-fb-reel-link">شوفه على فيسبوك ↗ — اطلب ربط النشاط</a>
+            </div>
           </div>
         </details>
       </div>
@@ -1388,9 +1432,14 @@
         <div class="sx-prov-actions">
           <a id="sx-prov-wa" href="#" target="_blank" rel="noopener noreferrer" class="sx-btn-wa">مشاركة واتساب</a>
           <button id="sx-prov-copy" type="button" class="sx-btn-copy">نسخ الرابط</button>
-          <a href="https://www.facebook.com/share/r/1AceusbtUf/" target="_blank" rel="noopener noreferrer" class="gk-vid-pill is-light">▶ شرح التسجيل بالفيديو</a>
-          <a href="https://www.facebook.com/share/r/1K2N5kcftV/" target="_blank" rel="noopener noreferrer" class="gk-vid-pill is-light">▶ وصّل نشاطك لكل المركز (جديد)</a>
-          <a href="https://www.facebook.com/share/r/1JfrPgFt6E/" target="_blank" rel="noopener noreferrer" class="gk-vid-pill is-light">▶ سجّل نشاطك بالمساعد الذكي (فيديو)</a>
+        </div>
+        <div class="sx-prov-videos">
+          <span class="sx-vid-label">فيديوهات الشرح</span>
+          <div class="sx-vid-list">
+            <a href="https://www.facebook.com/share/r/1AceusbtUf/" target="_blank" rel="noopener noreferrer" class="gk-vid-pill is-light"><span>▶ شرح التسجيل بالفيديو</span></a>
+            <a href="https://www.facebook.com/share/r/1JfrPgFt6E/" target="_blank" rel="noopener noreferrer" class="gk-vid-pill is-light"><span>▶ سجّل نشاطك بالمساعد الذكي</span></a>
+            <a href="https://www.facebook.com/share/r/1K2N5kcftV/" target="_blank" rel="noopener noreferrer" class="gk-vid-pill is-light is-wide"><span>▶ وصّل نشاطك لكل المركز</span><span class="sx-vid-badge">جديد</span></a>
+          </div>
         </div>
       </div>
       </section>
@@ -1549,6 +1598,10 @@
                       <span>تنبيه صوتي عند أي تسجيل جديد</span>
                     </label>
                     <button type="button" id="btn-test-notif-cms" class="px-3 py-1 rounded-lg bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs font-black hover:bg-emerald-100 inline-flex items-center gap-1"><i data-lucide="bell" class="w-3.5 h-3.5"></i> تجربة إشعار الآن</button>
+                  </div>
+                  <div class="rounded-xl bg-zinc-50 border border-zinc-200 px-3 py-2 text-[11px] text-zinc-700 flex flex-wrap items-center justify-between gap-2">
+                    <span class="font-bold">تنبيهاتك موجهة إلى: <strong id="notif-owner-target" dir="ltr" class="inline-block">+20 1126630356</strong></span>
+                    <button type="button" id="btn-test-notif-modal" class="px-3 py-1 rounded-lg bg-zinc-950 text-[#FFD100] font-black text-xs">تجربة إشعار + صوت</button>
                   </div>
                 </div>
                 <button type="submit" class="w-full bg-zinc-950 text-[#FFD100] font-black py-2.5 rounded-xl text-xs hover:bg-zinc-800">حفظ وتطبيق إعدادات الموقع فوراً ✓</button>
@@ -1846,10 +1899,6 @@
 
       <div id="notif-list" class="flex-1 overflow-y-auto p-4 space-y-2.5 min-h-[240px]"></div>
 
-      <div class="p-3 bg-amber-50/80 border-t border-amber-200 text-xs text-amber-950 flex flex-wrap items-center justify-between gap-2 shrink-0">
-        <span class="font-bold">تنبيهاتك موجهة إلى: <strong id="notif-owner-target" dir="ltr" class="inline-block">+20 1126630356</strong></span>
-        <button type="button" id="btn-test-notif-modal" class="px-3 py-1.5 rounded-xl bg-zinc-950 text-[#FFD100] font-black text-xs">تجربة إشعار + صوت</button>
-      </div>
     </div>
   </div>
 

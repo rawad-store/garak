@@ -314,7 +314,7 @@
     get user() { return user; },
     // إعادة محاولة حفظ التعديلات اللي فشلت (زرار «حاول تاني» في لوحة النشاط)
     retrySave() {
-      try { failedSigs.clear(); } catch (e) {}
+      try { failedSigs.clear(); retryCount.clear(); } catch (e) {}
       queue = queue.then(push);
       return true;
     },
@@ -1088,8 +1088,16 @@
     const o = l && l._owner;
     return (typeof o === "string" && UUID_RE.test(o)) ? o : user.id;
   }
+  // v229: أول ما النت يرجع، نرفع التعديلات المعلّقة فورًا من غير تدخّل
+  try {
+    window.addEventListener("online", function () {
+      try { failedSigs.clear(); retryCount.clear(); } catch (e) {}
+      try { queue = queue.then(push); } catch (e) {}
+    });
+  } catch (e) {}
   let queue = Promise.resolve();
   const failedSigs = new Map();
+  const retryCount = new Map(); // v229: عدّاد محاولات لكل نشاط (في الذاكرة بس، مش بيتخزن)
   async function push() {
     if (!user) return;
     let dirty = false;
@@ -1149,6 +1157,7 @@
           try { if (typeof renderProvider === "function") renderProvider(); } catch (e) {}
         }
         failedSigs.delete(l.id);
+        retryCount.delete(l.id);
         l._cloud = true;
         if (isInsert) l._owner = payload.owner;
         if (admin) l._approved = payload.approved;
@@ -1159,6 +1168,20 @@
         if (!admin && isNewLocal) showToast("تم الإرسال بنجاح. يظهر المحل الجديد للجميع بعد موافقة الإدارة");
       } catch (e) {
         failedSigs.set(l.id, curSig);
+        // v229: محاولة تلقائية تانية بعد شوية بدل ما التعديل يقعد معلّق لحد ما المستخدم يدوس «حاول تاني»
+        try {
+          const _tries = (retryCount.get(l.id) || 0) + 1;
+          retryCount.set(l.id, _tries);
+          if (_tries <= 5) {
+            setTimeout(function () {
+              try {
+                if (typeof navigator !== "undefined" && navigator.onLine === false) return; // نستنى حدث online
+                failedSigs.delete(l.id);
+                queue = queue.then(push);
+              } catch (er) {}
+            }, 12000 * _tries);
+          }
+        } catch (er) {}
         // الحفظ فشل: التعديل يفضل محلي بس، فلازم يبان للمالك إنه مش منشور
         l._saveFailed = true;
         l._saveFailedAt = Date.now();

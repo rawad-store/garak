@@ -2925,7 +2925,12 @@ const IMAGES = {
       ws.classList.remove("hidden");
       {
         const _sel = state.listings.find(x => x.id === selectedProvId);
-        markProvSteps(_sel && Array.isArray(_sel.items) && _sel.items.length ? 4 : 3);
+        // v229: علامة «أضف منتجاتك» تتحسب من اللي اتأكد على السيرفر، مش من نسخة محلية معلّقة
+        // (كانت بتتعلم ✓ والمنتجات لسه ما اترفعتش، فالشكل بيعلّق غلط)
+        const _cloudOn = !!(window.GARAK_CLOUD && window.GARAK_CLOUD.enabled);
+        const _hasItems = !!(_sel && Array.isArray(_sel.items) && _sel.items.length);
+        const _synced = !_cloudOn || !!(_sel && _sel._cloud && !_sel._pending && !_sel._saveFailed);
+        markProvSteps(_hasItems && _synced ? 4 : 3);
       }
 
       const allowed = ownerSession.isAdmin
@@ -2942,6 +2947,32 @@ const IMAGES = {
       sel.innerHTML = allowed.map(l => `<option value="${l.id}" ${l.id === selectedProvId ? "selected" : ""}>${esc(l.name)} (${esc(l.village)})</option>`).join("");
       sel.parentElement.classList.toggle("hidden", allowed.length <= 1 && !ownerSession.isAdmin);
       const l = allowed.find(x => x.id === selectedProvId);
+      // v229: المالك الجديد اللي لسه مفيش نشاط مربوط بحسابه — حالة فاضية واضحة بدل شاشة فاضية
+      try {
+        const _oldE = document.getElementById("prov-empty-own");
+        if (l) { if (_oldE) _oldE.remove(); }
+        else if (!ownerSession.isAdmin) {
+          const _ws = document.getElementById("prov-authed-workspace");
+          if (_ws) {
+            if (!_oldE) {
+              const e = document.createElement("div");
+              e.id = "prov-empty-own";
+              e.style.cssText = "background:#fff;border:1.5px dashed #cbd5e1;border-radius:18px;padding:22px 16px;text-align:center;margin:0 auto 12px;max-width:560px";
+              e.innerHTML = '<div style="font-size:26px;line-height:1">🏪</div>' +
+                '<p style="font-weight:900;color:#0F2342;margin-top:8px;font-size:14px">لسه مفيش نشاط مربوط بحسابك</p>' +
+                '<p style="font-size:12px;color:#64748b;font-weight:700;margin-top:4px;line-height:1.7">سجّل نشاطك مرة واحدة، وبعدها إحصائياتك ومنتجاتك هتظهر هنا — لوحدك، من غير أنشطة حد تاني.</p>' +
+                '<button type="button" id="prov-empty-add" style="margin-top:12px;background:#F6B21B;color:#0F2342;border:0;border-radius:12px;padding:9px 16px;font-weight:900;font-size:12.5px;font-family:inherit">+ سجّل نشاطًا جديدًا</button>';
+              _ws.insertBefore(e, _ws.firstChild);
+              const b = document.getElementById("prov-empty-add");
+              if (b) b.onclick = function () {
+                const t = document.getElementById("prov-tab-register");
+                if (t) t.click();
+                else { try { if (typeof switchMode === "function") switchMode("add"); } catch (er) {} }
+              };
+            }
+          }
+        }
+      } catch (er) {}
       if (!l) return;
       const target = document.getElementById("item-target");
       if (target) target.textContent = `سيُحفظ هذا الصنف في: ${l.name} (${l.village})`;
@@ -4844,10 +4875,16 @@ const IMAGES = {
       const myWrap = document.getElementById("my-delivery-orders-wrap");
       const myList = document.getElementById("my-delivery-orders-list");
       if (myWrap && myList) {
-        if (deliveryOrdersData.length) {
+        const myUid = window.GARAK_CLOUD?.user?.id || "";
+        const _isAdmOrd = !!window.GARAK_CLOUD?.isAdmin;
+        // v229: «طلباتي» تعرض طلبات المستخدم نفسه بس (كعميل أو كمندوب مسند له) — الأدمن بيشوف الكل
+        const _myOrders = _isAdmOrd ? deliveryOrdersData : deliveryOrdersData.filter(o =>
+          (myUid && o.owner === myUid) ||
+          (o.courier_id && (couriersData || []).some(c => c.id === o.courier_id && c.owner === myUid))
+        );
+        if (_myOrders.length) {
           myWrap.classList.remove("hidden");
-          const myUid = window.GARAK_CLOUD?.user?.id || "";
-          myList.innerHTML = deliveryOrdersData.map(o => {
+          myList.innerHTML = _myOrders.map(o => {
             const st = ORDER_STATUS_AR[o.status] || ORDER_STATUS_AR.new;
             const assigned = o.courier_id ? (couriersData || []).find(c => c.id === o.courier_id) : null;
             const isAssignedCourier = !!(assigned && myUid && assigned.owner === myUid);
@@ -5988,6 +6025,8 @@ try { initRegHoursEditor(); buildHoursEditor("edit-hours-days", "edit-biz-24h", 
   window.addEventListener("garak:village", () => {
     const n = $("gk-village-nudge");
     if (n) { n.remove(); document.body.classList.remove("has-nudge"); }
+    // v229: بمجرد ما المستخدم يختار قريته، الشريط ميتكررش تاني خالص
+    try { localStorage.setItem(KEY_OFF, "1"); } catch (e) {}
   });
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", () => setTimeout(villageNudge, 2200));
   else setTimeout(villageNudge, 2200);
@@ -6196,6 +6235,8 @@ function gkSaveBanner() {
   } catch (e) { bad = []; }
   if (!bad.length) { if (old) old.parentNode && old.parentNode.removeChild(old); return; }
   var names = bad.map(function (l) { return l.name || "نشاطك"; }).slice(0, 2).join("، ");
+  // v229: خطأ شبكة ≠ خطأ حقيقي — الرسالة تتقال بهدوء من غير ما نعرض TypeError خام
+  var isNet = /failed to fetch|networkerror|load failed|network request failed|err_internet|err_network/i.test(String(bad[0]._saveErrMsg || ""));
   if (!old) {
     old = document.createElement("div");
     old.id = "gk-save-banner";
@@ -6206,11 +6247,11 @@ function gkSaveBanner() {
     '<div style="display:flex;gap:7px;align-items:flex-start">' +
       '<span style="font-size:15px;line-height:1">⚠️</span>' +
       '<div style="flex:1">' +
-        '<div style="font-weight:900;margin-bottom:3px">التعديلات دي مش محفوظة على السيرفر' +
+        '<div style="font-weight:900;margin-bottom:3px">' + (isNet ? "التعديلات محفوظة على جهازك — لسه ما وصلتش للسيرفر" : "التعديلات دي مش محفوظة على السيرفر") +
           (bad[0]._saveFailedAt ? '<span style="font-weight:800;font-size:11px;color:#B91C1C"> · آخر محاولة ' + new Date(bad[0]._saveFailedAt).toLocaleTimeString("ar-EG", { hour: "2-digit", minute: "2-digit" }) + '</span>' : '') +
         '</div>' +
         '<div style="color:#B91C1C">' + names + ' — ظاهرة على جهازك بس، ومش ظاهرة لباقي الناس.</div>' +
-        (bad[0]._saveErrMsg ? '<div style="margin-top:5px;font-size:10.5px;color:#7F1D1D;font-weight:700;direction:ltr;text-align:left;word-break:break-word;background:#FEE2E2;border-radius:7px;padding:4px 6px">' + String(bad[0]._saveErrMsg).slice(0,180) + '</div>' : '') +
+        (isNet ? '<div style="margin-top:4px;font-size:11px;color:#991B1B;font-weight:800">هيترفع لوحده أول ما النت يرجع — أو دوس «حاول تاني».</div>' : (bad[0]._saveErrMsg ? '<div style="margin-top:5px;font-size:10.5px;color:#7F1D1D;font-weight:700;direction:ltr;text-align:left;word-break:break-word;background:#FEE2E2;border-radius:7px;padding:4px 6px">' + String(bad[0]._saveErrMsg).slice(0,180) + '</div>' : '')) +
         '<button type="button" id="gk-save-retry" style="margin-top:8px;background:#991B1B;color:#fff;border:0;border-radius:9px;padding:7px 12px;font-weight:900;font-size:12px;font-family:inherit">حاول تاني</button>' +
       '</div>' +
     '</div>';
