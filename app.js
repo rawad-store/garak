@@ -2511,7 +2511,7 @@ const IMAGES = {
                 <span class="card-clicks-count">${clicks > 0 ? `<i data-lucide="message-circle" class="w-3.5 h-3.5"></i> ${clicks} تواصل مباشر` : ''}</span>
                 <div class="gk-shop-actions">
                   ${canWa ? `<a href="${esc(waHref)}" target="_blank" rel="noopener noreferrer" class="card-wa-btn" data-id="${esc(l.id)}"><i data-lucide="message-circle"></i> واتساب</a>` : ""}
-                  ${canCall ? `<a href="tel:${esc(telLink(l.phone))}" class="card-call-btn ${canWa ? '' : 'is-wide'}" data-id="${esc(l.id)}" aria-label="اتصال مباشر"><i data-lucide="phone"></i>${canWa ? '' : ' اتصال'}</a>` : `<button type="button" class="gk-nophone gk-nophone-btn" data-nophone-id="${esc(l.id)}" title="الرقم مش متاح — اطلبه من أهل البلد"><i data-lucide="phone-off"></i> اطلب الرقم</button>`}
+                  ${canCall ? `<a href="tel:${esc(telLink(l.phone))}" class="card-call-btn" data-id="${esc(l.id)}" aria-label="اتصال مباشر"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg><span>اتصال</span></a>` : `<button type="button" class="gk-nophone gk-nophone-btn" data-nophone-id="${esc(l.id)}" title="الرقم مش متاح — اطلبه من أهل البلد"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.68 13.31a16 16 0 0 0 3.41 2.6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7 2 2 0 0 1 1.72 2v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.42 19.42 0 0 1-3.33-2.67m-2.67-3.34a19.79 19.79 0 0 1-3.07-8.63A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91"/><line x1="2" y1="2" x2="22" y2="22"/></svg><span>اطلب الرقم</span></button>`}
                   <button type="button" class="gk-shop-more">التفاصيل</button>
                 </div>
               </div>
@@ -3624,10 +3624,20 @@ const IMAGES = {
       const chip = document.getElementById("adm-role-chip");
       if (chip) {
         chip.classList.remove("hidden");
-        chip.textContent = _ownerMode ? "المالك — صلاحيات كاملة" : "مشرف — تسيير الطلبات والردود";
-        chip.style.cssText = _ownerMode
-          ? "display:inline-flex;align-items:center;gap:5px;padding:3px 10px;border-radius:999px;font-size:10.5px;font-weight:900;background:#0F2342;color:#FFD100;margin-inline-start:auto;white-space:nowrap"
-          : "display:inline-flex;align-items:center;gap:5px;padding:3px 10px;border-radius:999px;font-size:10.5px;font-weight:900;background:#FEF3C7;color:#78350F;margin-inline-start:auto;white-space:nowrap";
+        const paintRole = (own) => {
+          chip.textContent = own ? "المالك — صلاحيات كاملة" : "مشرف — تسيير الطلبات والردود";
+          chip.style.cssText = own
+            ? "display:inline-flex;align-items:center;gap:5px;padding:3px 10px;border-radius:999px;font-size:10.5px;font-weight:900;background:#0F2342;color:#FFD100;margin-inline-start:auto;white-space:nowrap"
+            : "display:inline-flex;align-items:center;gap:5px;padding:3px 10px;border-radius:999px;font-size:10.5px;font-weight:900;background:#FEF3C7;color:#78350F;margin-inline-start:auto;white-space:nowrap";
+          document.querySelectorAll(".adm-tab-btn").forEach(x => {
+            const ownerOnly = OWNER_TABS.includes(x.dataset.atab);
+            x.classList.toggle("hidden", ownerOnly && !own);
+          });
+        };
+        paintRole(_ownerMode);
+        // v230: الدور كان بيتقرأ من السيرفر مرة واحدة عند فتح الصفحة، فأي تغيير في الجدول
+        // (أو تسجيل دخول بعد الفتح) ما كانش بيوصل للشيب. هنا بنعيد القراءة كل مرة تفتح الإدارة.
+        try { window.GARAK_CLOUD?.refreshRole?.().then(() => paintRole(gkIsOwner())).catch(() => {}); } catch (e) {}
       }
       document.querySelectorAll(".adm-tab-btn").forEach(x => x.classList.toggle("is-active", x.dataset.atab === activeAdminTab));
       document.getElementById("adm-listings-toolbar")?.classList.toggle("hidden", activeAdminTab !== "listings");

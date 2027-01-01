@@ -83,12 +83,15 @@
   const panel = card.firstElementChild;
   const b = document.createElement("button");
   b.type = "button"; b.id = "gk-filter-toggle";
+  b.innerHTML = '<svg class="gk-ft-pin" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 10c0 4.993-5.539 10.193-7.399 11.799a1 1 0 0 1-1.202 0C9.539 20.193 4 14.993 4 10a8 8 0 0 1 16 0"/><circle cx="12" cy="10" r="3"/></svg><span class="gk-ft-lbl"></span><svg class="gk-ft-caret" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>';
   card.prepend(b);
   let open = false;
   const paint = () => {
     panel.classList.toggle("gk-away", !open);
     b.setAttribute("aria-expanded", open);
-    b.textContent = `📍 ${sel.selectedOptions[0]?.textContent.trim() || "كل القرى"} — ${open ? "إخفاء الفلاتر ⌃" : "فلترة وترتيب ⌄"}`;
+    b.classList.toggle("is-open", open);
+    const lbl = b.querySelector(".gk-ft-lbl");
+    if (lbl) lbl.textContent = `${sel.selectedOptions[0]?.textContent.trim() || "كل القرى"} — ${open ? "إخفاء الفلاتر" : "فلترة وترتيب"}`;
   };
   b.onclick = () => { open = !open; paint(); };
   sel.addEventListener("change", paint);

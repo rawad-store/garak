@@ -21,6 +21,16 @@
     } catch (e) { adminRole = "owner"; }
   }
   await refreshRole();
+  // v230: الدور كان بيتقرأ مرة واحدة عند فتح الصفحة — لو حصل تسجيل دخول بعد كده
+  // (أو المستخدم بدّل حسابه) بنعيد قراءته، وإلا الشيب والصلاحيات يفضلوا على حالهم القديم.
+  try {
+    db.auth.onAuthStateChange((_evt, session) => {
+      const nextUser = (session && session.user) || null;
+      if ((nextUser && nextUser.id) === (user && user.id)) return;
+      user = nextUser;
+      setTimeout(() => { refreshRole().catch(() => {}); }, 0);
+    });
+  } catch (e) {}
 
   // ==== إعدادات الموقع المشتركة (app_settings) — v3.5.14 ====
   // اللي بيتشترك بين كل الأجهزة: الهوية والأسعار وبيانات المالك + المجالات والقرى.
