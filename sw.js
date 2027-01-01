@@ -1,4 +1,4 @@
-const CACHE_NAME = "garak-pwa-v225";
+const CACHE_NAME = "garak-pwa-v226";
 const NETWORK_TIMEOUT_MS = 3000;
 const APP_SHELL = [
   "./",
@@ -79,6 +79,9 @@ self.addEventListener("fetch", event => {
 
   // Never cache Supabase API or external live requests
   if (url.hostname.includes("supabase.co")) return;
+
+  // Never cache self-hosted video media: large files + Range requests don't belong in the Cache API
+  if (req.destination === "video" || req.headers.has("range") || /\.(mp4|webm|mov|m4v)$/i.test(url.pathname)) return;
 
   // Stale-while-revalidate / cache-first for Google Fonts
   if (url.hostname.startsWith("fonts.g")) {

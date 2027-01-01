@@ -141,7 +141,8 @@
   hero.classList.add("gk-dsign");
   hero.after(tabs);
   if (safety) v.append(safety);
-  hero.querySelectorAll("button").forEach(b => { if (b.textContent.includes("كمندوب")) b.classList.add("gk-away"); }); // مكرر في تبويب «سجّل»
+  // v226: زر «سجّل كمندوب» الرئيسي بقى أساسي (أصفر) جنب «اطلب توصيل الآن» — ما نخفيش غير الأزرار المكرّرة التانية
+  hero.querySelectorAll("button").forEach(b => { if (b.textContent.includes("كمندوب") && b.id !== "btn-deliv-tab-courier") b.classList.add("gk-away"); });
 })();
 
 /* v124: صورة رمزية بنوع المركبة على بطاقة المندوب */

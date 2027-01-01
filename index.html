@@ -50,7 +50,9 @@
   <link rel="preload" as="script" href="./app.js">
   <link rel="preload" as="script" href="./cloud.js">
   <link rel="preload" as="script" href="./data/owner-listings.js">
-  <link rel="stylesheet" href="app-bundle.css" media="print" onload="this.media='all';this.onload=null;window.__gkCSS=1">
+    <link rel="preconnect" href="https://qadpatuwiddjufhpiiog.supabase.co" crossorigin>
+  <link rel="dns-prefetch" href="https://qadpatuwiddjufhpiiog.supabase.co">
+<link rel="stylesheet" href="app-bundle.css" media="print" onload="this.media='all';this.onload=null;window.__gkCSS=1">
   <noscript><link rel="stylesheet" href="app-bundle.css"></noscript>
   <script type="application/ld+json">
   {
@@ -175,7 +177,21 @@
     .gk-ver-foot{margin-top:10px;display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap;font-size:11.5px;font-weight:800;color:#94A3B8}
     .gk-ver-foot button{background:#164A8A;color:#FFD100;border:0;border-radius:8px;padding:4px 9px;font-size:11px;font-weight:900;font-family:inherit;cursor:pointer}
   </style>
-  <script>window.GARAK_VER={n:225,date:"01/01/2027",note:"تحديث في المكان: التطبيق بيعرض من بياناته المحلية فورًا، وتحديثات السيرفر بتعدّل الكارت المتأثر بس — مفيش إعادة رسم للدليل مع كل مشاهدة/نقرة/تعديل، ومفيش اهتزاز"};</script>
+  <script>window.GARAK_VER={n:226,date:"01/01/2027",note:"زر «سجّل كمندوب» أصفر جنب «اطلب توصيل الآن» + تحسين استجابة اللمس (إلغاء تأخير ٣٠٠ms) وتجهيز اتصال مسبق بالسيرفر + تحديث في المكان بدون اهتزاز"};</script>
+  <style>
+    /* v226: إلغاء تأخير النقر ٣٠٠ms على الموبايل + منع وميض اللمس */
+    a, button, [role="button"], summary, .gk-shop, .gk-item, .gk-dlv-tab, .gk-nav-dot { touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+    /* تسريع أول رسم للقوائم الطويلة: الصور بره الشاشة ما تتحملش فورًا */
+    #grid img, #deliv-panel-couriers img { content-visibility: auto; }
+    /* v226: تنسيق كارت التوصيل — صف أساسي متوازن + مجموعة فيديوهات مرتبة */
+    .gk-dlv-cta { display: flex; flex-direction: column; gap: 12px; width: 100%; }
+    .gk-dlv-primary { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .gk-dlv-primary > button { width: 100%; min-height: 44px; display: inline-flex; align-items: center; justify-content: center; white-space: nowrap; }
+    .gk-dlv-videos { display: grid; grid-template-columns: 1fr 1fr; gap: 8px 10px; padding-top: 12px; border-top: 1px solid rgba(255,255,255,.16); }
+    .gk-dlv-videos-label { grid-column: 1 / -1; font-size: 11px; font-weight: 900; color: rgba(255,255,255,.62); letter-spacing: .2px; }
+    .gk-dlv-videos .gk-vid-pill { width: 100%; justify-content: center; min-height: 40px; padding: 9px 8px; font-size: 12px; line-height: 1.35; text-align: center; white-space: normal; }
+    @media (min-width: 640px) { .gk-dlv-cta { width: auto; min-width: 300px; } }
+  </style>
 </head>
 <body class="min-h-screen flex flex-col">
   <div id="gk-boot" aria-hidden="true">
@@ -338,7 +354,7 @@
               <button data-prompt="صيدلية 24 ساعة" class="ai-chip bg-white/95 hover:bg-white text-zinc-900 text-xs font-bold px-3.5 py-2 rounded-full shadow-sm border border-black/5 transition whitespace-nowrap"><svg class="gk-chip-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/></svg><span>صيدلية 24 ساعة</span></button>
               <button data-prompt="كهربائي أو سباك" class="ai-chip bg-white/95 hover:bg-white text-zinc-900 text-xs font-bold px-3.5 py-2 rounded-full shadow-sm border border-black/5 transition whitespace-nowrap"><svg class="gk-chip-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg><span>حرفيون وصيانة</span></button>
               <button data-prompt="السناجرة صفط الحنة" class="ai-chip bg-white/95 hover:bg-white text-zinc-900 text-xs font-bold px-3.5 py-2 rounded-full shadow-sm border border-black/5 transition whitespace-nowrap"><svg class="gk-chip-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 10c0 4.993-5.539 10.193-7.399 11.799a1 1 0 0 1-1.202 0C9.539 20.193 4 14.993 4 10a8 8 0 0 1 16 0"/><circle cx="12" cy="10" r="3"/></svg><span>الصوة</span></button>
-              <button data-prompt="ألبان ومستلزمات زراعية" class="ai-chip bg-white/95 hover:bg-white text-zinc-900 text-xs font-bold px-3.5 py-2 rounded-full shadow-sm border border-black/5 transition whitespace-nowrap"><svg class="gk-chip-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 2h8"/><path d="M9 2v2.789a4 4 0 0 1-.672 2.219l-.656.984A4 4 0 0 0 7 10.212V20a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2v-9.789a4 4 0 0 0-.672-2.219l-.656-.984A4 4 0 0 1 15 4.788V2"/></svg><span>ألبان وزراعة</button>
+              <button data-prompt="ألبان ومستلزمات زراعية" class="ai-chip bg-white/95 hover:bg-white text-zinc-900 text-xs font-bold px-3.5 py-2 rounded-full shadow-sm border border-black/5 transition whitespace-nowrap"><svg class="gk-chip-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 2h8"/><path d="M9 2v2.789a4 4 0 0 1-.672 2.219l-.656.984A4 4 0 0 0 7 10.212V20a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2v-9.789a4 4 0 0 0-.672-2.219l-.656-.984A4 4 0 0 1 15 4.788V2"/></svg><span>ألبان وزراعة</span></button>
               <a href="./reels.html" class="ai-chip gk-chip-reels bg-white/95 hover:bg-white text-zinc-900 text-xs font-bold px-3.5 py-2 rounded-full shadow-sm border border-black/5 transition whitespace-nowrap flex items-center gap-1.5 no-underline"><svg class="gk-chip-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M7 4v16M17 4v16M3 9h4M17 9h4M3 15h4M17 15h4"/></svg><span>دليل الفيديو (15)</span></a>
             </div>
           </div>
@@ -581,12 +597,18 @@
               تواصل مباشرةً مع أقرب مندوب متاح (موتوسيكل، توك توك، تروسكل، أو سيارة) لتوصيل طلبات الصيدلية، السوبر ماركت، المطاعم، أو أي مشوار — الدفع عند الاستلام.
             </p>
           </div>
-          <div class="flex flex-wrap gap-2 shrink-0">
-            <button type="button" id="btn-deliv-tab-order" class="px-4 py-2.5 rounded-xl bg-[#F6B21B] text-[#0F2342] text-xs sm:text-sm font-black shadow">اطلب توصيل الآن</button>
-            <button type="button" id="btn-deliv-tab-courier" class="px-4 py-2.5 rounded-xl bg-white/15 hover:bg-white/25 text-white border border-white/25 text-xs sm:text-sm font-black">سجّل كمندوب</button>
-            <a href="https://www.facebook.com/share/r/1ETZ7WNebg/" target="_blank" rel="noopener noreferrer" class="gk-vid-pill is-glass">▶ اشتغل بوقتك (فيديو)</a>
-            <a href="https://www.facebook.com/share/r/18z7VgqCN2/" target="_blank" rel="noopener noreferrer" class="gk-vid-pill is-glass">▶ سجّل كمندوب (فيديو)</a>
-            <a href="https://www.facebook.com/share/r/1ELdtLvi82/" target="_blank" rel="noopener noreferrer" class="gk-vid-pill is-glass">▶ وصّل في وقت فراغك</a>
+          <div class="gk-dlv-cta">
+            <div class="gk-dlv-primary">
+              <button type="button" id="btn-deliv-tab-order" class="px-4 py-2.5 rounded-xl bg-[#F6B21B] text-[#0F2342] text-xs sm:text-sm font-black shadow">اطلب توصيل الآن</button>
+              <button type="button" id="btn-deliv-tab-courier" class="px-4 py-2.5 rounded-xl bg-[#F6B21B] text-[#0F2342] text-xs sm:text-sm font-black shadow">سجّل كمندوب</button>
+            </div>
+            <div class="gk-dlv-videos">
+              <span class="gk-dlv-videos-label">فيديوهات توضيحية</span>
+              <a href="videos/garak_vinapp_order_deliv_eg.mp4" target="_blank" rel="noopener noreferrer" class="gk-vid-pill is-glass">▶ طريقة اطلب توصيل</a>
+              <a href="https://www.facebook.com/share/r/18z7VgqCN2/" target="_blank" rel="noopener noreferrer" class="gk-vid-pill is-glass">▶ سجّل كمندوب</a>
+              <a href="videos/garak_vinapp_about_garak_eg.mp4" target="_blank" rel="noopener noreferrer" class="gk-vid-pill is-glass">▶ نبذة عن فكرة جارك</a>
+              <a href="https://www.facebook.com/share/r/1ELdtLvi82/" target="_blank" rel="noopener noreferrer" class="gk-vid-pill is-glass">▶ وصّل في وقت فراغك</a>
+            </div>
           </div>
         </div>
       </div>
