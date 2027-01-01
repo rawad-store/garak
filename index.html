@@ -520,7 +520,7 @@
     /* ===== v227: مسمّى تطبيق واضح للإشعارات ===== */
     .gk-notif-appname{ font-weight:900; }
   </style>
-  <script>window.GARAK_VER={n:232,date:"01/01/2027",note:"v232: بطاقة النشاط بتنسيق بريميوم وخلفية دافئة وقصّ سطرين للأسماء الطويلة + شارة «موثق» ذهبية + شرائح أقسام 11 لون + أزرار هيدر موحّدة وشارة ذهبية + «شارك جارك» بارز + زر «عرض الكل» وشيت اختصارات ملوّن + أزرار هيرو زجاجية وذهبية + إفصاح الصفوف الأفقية + تثبيت شريط الأسعار + كروت الخطوات + صف الحساب سطر واحد + كروت تحليلات + عدّاد تنزيلات + زر QR شغال"};</script>
+  <script>window.GARAK_VER={n:233,date:"01/01/2027",note:"v232: بطاقة النشاط بتنسيق بريميوم وخلفية دافئة وقصّ سطرين للأسماء الطويلة + شارة «موثق» ذهبية + شرائح أقسام 11 لون + أزرار هيدر موحّدة وشارة ذهبية + «شارك جارك» بارز + زر «عرض الكل» وشيت اختصارات ملوّن + أزرار هيرو زجاجية وذهبية + إفصاح الصفوف الأفقية + تثبيت شريط الأسعار + كروت الخطوات + صف الحساب سطر واحد + كروت تحليلات + عدّاد تنزيلات + زر QR شغال"};</script>
   <style>
     /* v226: إلغاء تأخير النقر ٣٠٠ms على الموبايل + منع وميض اللمس */
     a, button, [role="button"], summary, .gk-shop, .gk-item, .gk-dlv-tab, .gk-nav-dot { touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
@@ -3441,6 +3441,28 @@ document.addEventListener("click", function (e) {
   if (m.id === "gk-qr-overlay" || m.id === "gk-chips-sheet") return; /* دول عندهم هاندلر خاص */
   if (!m.classList.contains("hidden")) m.classList.add("hidden");
 }, true);
+</script>
+
+
+
+<script>
+/* v233: زر «اطلب الرقم من أهل البلد» يضمن الوصول لقسم «مين عنده؟» (مش بيعمل حاجة لو القسم مفتوح بالفعل) */
+document.addEventListener("click", function (e) {
+  var n = e.target.closest("[data-nophone-id]");
+  if (!n) return;
+  var v = document.getElementById("view-requests");
+  if (!v) return;
+  setTimeout(function () {
+    if (!v.classList.contains("hidden")) return;
+    document.querySelectorAll('section[id^="view-"]').forEach(function (x) { x.classList.add("hidden"); });
+    v.classList.remove("hidden");
+    document.querySelectorAll(".mob-btn[data-mode]").forEach(function (x) {
+      x.classList.toggle("border-b-2", x.dataset.mode === "requests");
+    });
+    var t = document.getElementById("req-title");
+    if (t) setTimeout(function () { try { t.focus(); t.scrollIntoView({ block: "center" }); } catch (err) {} }, 200);
+  }, 60);
+});
 </script>
 </body>
 </html>
