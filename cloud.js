@@ -1086,6 +1086,7 @@
   const failedSigs = new Map();
   async function push() {
     if (!user) return;
+    let dirty = false;
     for (const l of [...state.listings]) {
       const isNewLocal = !l._cloud && String(l.id).startsWith("l-");
       const canPush = admin || isNewLocal || (l._cloud && l._owner === user.id);
@@ -1148,7 +1149,7 @@
         else if (isNewLocal) l._approved = false;
         ids.add(l.id);
         seen.set(l.id, sig(l));
-        localSave();
+        dirty = true; // v224: حفظ واحد بعد الحلقة بدل حفظ لكل نشاط
         if (!admin && isNewLocal) showToast("تم الإرسال بنجاح. يظهر المحل الجديد للجميع بعد موافقة الإدارة");
       } catch (e) {
         failedSigs.set(l.id, curSig);
@@ -1171,6 +1172,7 @@
         }
       }
     }
+    if (dirty) localSave();
     if (admin) {
       for (const id of [...seen.keys()]) {
         if (!state.listings.some(l => l.id === id) && ids.has(id)) {
@@ -1394,6 +1396,22 @@
       }
     } catch (e) {}
 
+    // v224: تجميع إعادات الرسم — الأحداث بتيجي متتابعة (٣٩ إدخال مرة واحدة، وكل مشاهدة/نقرة)
+    // فكانت كل واحدة بتعيد رسم الدليل والعدادات والشريط. رسمة واحدة بعد ٤٥٠ms سكون.
+    let _listingsRefreshTimer = null;
+    function refreshListingsNow() {
+      try { if (typeof renderDirectory === "function") renderDirectory(); } catch (e) {}
+      try { refreshGlobalCounters(); } catch (e) {}
+      try { refreshBadgesNow(); } catch (e) {}
+      try { refreshAdminNow(); } catch (e) {}
+      try { if (typeof renderLiveTicker === "function") renderLiveTicker(); } catch (e) {}
+    }
+    function scheduleListingsRefresh() {
+      if (_listingsRefreshTimer) clearTimeout(_listingsRefreshTimer);
+      _listingsRefreshTimer = setTimeout(() => { _listingsRefreshTimer = null; refreshListingsNow(); }, 450);
+    }
+    window.gkScheduleListingsRefresh = scheduleListingsRefresh;
+
     db.channel("garak-live-listings")
       .on("postgres_changes", { event: "*", schema: "public", table: "listings" }, payload => {
         if (payload.eventType === "DELETE" && payload.old?.id) {
@@ -1430,11 +1448,9 @@
             ids.add(m.id);
           }
         }
-        renderDirectory();
-        refreshGlobalCounters();
-        refreshBadgesNow();
-        refreshAdminNow();
-        if (typeof renderLiveTicker === "function") renderLiveTicker();
+        // v224: كل حدث realtime (حتى تحديث المشاهدات/النقرات) كان بيعيد رسم الدليل كامل → اهتزاز مستمر.
+        // بقى في رسمة واحدة مجمّعة بعد سكون الأحداث.
+        scheduleListingsRefresh();
         if (activeDetailId && payload.new?.id === activeDetailId && !document.getElementById("modal-detail")?.classList.contains("hidden")) openDetail(activeDetailId, true);
       })
       .subscribe();

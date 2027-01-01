@@ -175,7 +175,7 @@
     .gk-ver-foot{margin-top:10px;display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap;font-size:11.5px;font-weight:800;color:#94A3B8}
     .gk-ver-foot button{background:#164A8A;color:#FFD100;border:0;border-radius:8px;padding:4px 9px;font-size:11px;font-weight:900;font-family:inherit;cursor:pointer}
   </style>
-  <script>window.GARAK_VER={n:223,date:"01/01/2027",note:"إصلاح جوهري: الأنشطة اللي مش على السيرفر كانت بتتعلّم غلط كأنها متزامنة، فالرفع كان بيتخطاها من غير أي محاولة. دلوقتي الرفع بيجرّبها تلقائي + إصلاح 22P02 + تحديث بيانات الأنشطة من الملف"};</script>
+  <script>window.GARAK_VER={n:224,date:"01/01/2027",note:"إصلاح الاهتزاز: تحديثات البيانات المباشرة كانت بتعيد رسم الشاشة مع كل حدث (كل مشاهدة/نقرة/تعديل) — بقى رسمة واحدة مجمّعة + حفظ واحد بعد المزامنة + دمج الملف مرة واحدة"};</script>
 </head>
 <body class="min-h-screen flex flex-col">
   <div id="gk-boot" aria-hidden="true">
@@ -2715,9 +2715,9 @@ ${GARAK_URL}`;
       }
     } catch (e) {}
   }
+  // v224: مرة واحدة بس — التكرار بعد ٤ ثواني كان بيعمل إعادة رسم تانية وسط استخدام المستخدم
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", () => setTimeout(merge, 1200));
   else setTimeout(merge, 1200);
-  setTimeout(merge, 4000);
 })();
 </script>
   <script src="v3-motion.js" defer></script>
