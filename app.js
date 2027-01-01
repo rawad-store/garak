@@ -733,11 +733,26 @@ const IMAGES = {
       switchMode("directory");
     }
 
+    // v231: حالة فتح/قفل أكورديونات الإدارة تفضل زي ما هي بعد أي إعادة رسم للوحة.
+    // كان أي renderAdmin() بيعيد بناء الـ<details> من الأول، فـ«إشعارات سابقة» كانت
+    // تتقفل في وش المستخدم أول ما يفتحها (أي تحديث/مزامنة في الخلفية كانت بتقفلها).
+    const admFoldState = window.__admFoldState = window.__admFoldState || {};
+    if (!window.__admFoldBound) {
+      window.__admFoldBound = 1;
+      document.addEventListener("click", (e) => {
+        const sm = (e.target && e.target.closest) ? e.target.closest(".adm-fold > summary") : null;
+        if (!sm) return;
+        const d = sm.parentElement;
+        const k = (d && d.dataset) ? d.dataset.fold : "";
+        if (k) admFoldState[k] = !d.open; // في طور الالتقاط: قبل ما المتصفح يقلب الحالة
+      }, true);
+    }
     // غلاف منسدل موحّد لكل قوائم الإدارة (نفس شكل أكورديون الطلبات)
     function admFoldHtml(o) {
-      const open = o.open !== false;
+      const foldKey = String(o.title || "");
+      const open = (foldKey in admFoldState) ? !!admFoldState[foldKey] : (o.open !== false);
       const n = Number(o.count) || 0;
-      return `<details ${open ? "open" : ""} class="adm-fold" style="background:#fff;border:1px solid #E4E4E7;border-radius:16px;overflow:hidden;margin-bottom:10px">
+      return `<details ${open ? "open" : ""} data-fold="${esc(foldKey)}" class="adm-fold" style="background:#fff;border:1px solid #E4E4E7;border-radius:16px;overflow:hidden;margin-bottom:10px">
         <summary style="cursor:pointer;list-style:none;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 14px;font-size:12.5px;font-weight:900;color:#0F2342">
           <span style="display:inline-flex;align-items:center;gap:7px">${o.icon ? admIco(o.icon, 15) : ""}${esc(o.title || "")}</span>
           <span style="display:inline-flex;align-items:center;gap:7px">
@@ -6301,4 +6316,75 @@ function gkSaveBanner() {
   };
   wrapped.__gkFresh = 1;
   window.openDetail = wrapped;
+})();
+
+
+/* ===== v231: عروض اليوم — مؤشر «فيه عروض تانية» + تمرير تلقائي هادئ =====
+   1) الكارت أضيق فبيبان اللي بعده، وعدّاد «1 من N» + نقط بتتحرك مع التمرير.
+   2) تمرير تلقائي كل 4.5 ثانية، بيقف أول ما المستخدم يلمس/يسحب، وبيرجع لوحده بعد 8 ثواني سكون،
+      وبيقف خالص لو القسم مش ظاهر على الشاشة أو التطبيق في الخلفية، وبيحترم «تقليل الحركة». */
+(function dealsPager() {
+  var sec = document.getElementById('deals-section');
+  var row = document.getElementById('deals-row');
+  if (!sec || !row) return;
+  var bar = sec.querySelector('.gk-deals-pager');
+  if (!bar) { bar = document.createElement('div'); bar.className = 'gk-deals-pager'; sec.appendChild(bar); }
+
+  var reduce = false;
+  try { reduce = matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) {}
+
+  function cards() { return Array.prototype.slice.call(row.querySelectorAll('.deal-card')); }
+  function step() { var c = cards()[0]; return (c ? c.getBoundingClientRect().width : 256) + 12; }
+  function index() {
+    var n = cards().length; if (!n) return 0;
+    return Math.min(n - 1, Math.max(0, Math.round(Math.abs(row.scrollLeft) / step())));
+  }
+  function paint() {
+    var n = cards().length;
+    if (!n) { bar.style.display = 'none'; return; }
+    bar.style.display = 'flex';
+    var i = index();
+    var html = '<span class="gk-deals-count">' + (i + 1) + ' من ' + n + '</span>';
+    for (var k = 0; k < n; k++) html += '<i class="' + (k === i ? 'on' : '') + '"></i>';
+    if (bar.dataset.sig !== html) { bar.innerHTML = html; bar.dataset.sig = html; }
+  }
+  function goTo(i) {
+    var cs = cards(); if (!cs.length) return;
+    var target = cs[Math.max(0, Math.min(cs.length - 1, i))];
+    try { target.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'start' }); }
+    catch (e) { target.scrollIntoView(); }
+  }
+
+  /* ---- التمرير التلقائي ---- */
+  var timer = null, holdUntil = 0, visible = false, running = false;
+  function tick() {
+    if (document.hidden || !visible) return;
+    if (Date.now() < holdUntil) return;
+    if (sec.classList.contains('hidden') || sec.offsetParent === null) return;
+    var cs = cards(); if (cs.length < 2) return;
+    var i = index();
+    goTo(i >= cs.length - 1 ? 0 : i + 1);
+  }
+  function start() {
+    if (running || reduce) return;
+    running = true;
+    timer = setInterval(tick, 4500);
+  }
+  function stop() { running = false; if (timer) { clearInterval(timer); timer = null; } }
+  function hold(ms) { holdUntil = Date.now() + (ms || 8000); }
+
+  ['pointerdown', 'touchstart', 'wheel', 'mouseenter'].forEach(function (ev) {
+    row.addEventListener(ev, function () { hold(8000); }, { passive: true });
+  });
+  row.addEventListener('scroll', function () { clearTimeout(row._t); row._t = setTimeout(paint, 70); }, { passive: true });
+  document.addEventListener('visibilitychange', function () { if (document.hidden) stop(); else if (visible) start(); });
+  try {
+    new IntersectionObserver(function (es) {
+      visible = es[0] && es[0].isIntersecting;
+      if (visible) start(); else stop();
+    }, { threshold: 0.35 }).observe(sec);
+  } catch (e) { visible = true; start(); }
+  try { new MutationObserver(function () { paint(); if (cards().length > 1) start(); }).observe(row, { childList: true }); } catch (e) {}
+  paint();
+  window.addEventListener('resize', paint);
 })();
