@@ -782,7 +782,16 @@
     else setTimeout(boot, 1500);
   }
 
-  window.GARAK_ANALYTICS = { refresh: () => refresh(true), track, flush, insights: (d) => loadInsights(d || lastData || {}, true) };
+  window.GARAK_ANALYTICS = {
+    refresh: () => refresh(true), track, flush,
+    /* v250: أي نداء مباشر بيمرّر البيانات بيحفظها في lastData كمان،
+       عشان زرار «جرّب تاني» يشتغل بدل ما يفضل متعلّق */
+    insights: (d) => {
+      const x = (d && typeof d === "object") ? d : (lastData || {});
+      if (x && Object.keys(x).length) lastData = x;
+      return loadInsights(x, true);
+    }
+  };
 
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", boot);
   else boot();

@@ -4,6 +4,7 @@
 // v155 = v154 + تمييز «فصل النشاط عن الحساب» عن «طلب ربط مرفوض» في إشعار المالك
 // v156 = v155 + صياغة عربية سليمة للأعداد في الملخص اليومي + إضافة «تنزيلات التطبيق النهاردة» من app_installs
 // v157 = v156 + بث «عرض يومي جديد» للمشتركين لما صاحب النشاط يغيّر عرضه (بحد أقصى مرتين لكل نشاط كل 24 ساعة)
+// v158 = v157 + حد البث اليومي بقى متسجل على النشاط نفسه (_offerPushAt) بدل جدول rate_events اللي كان مش بيسجّل
 // Sends signed high-urgency Web Push notifications to:
 //   - Admins: full details for every new submission needing attention or review
 //   - Owners: status / approval updates on their own submissions
@@ -304,26 +305,6 @@ Deno.serve(async (req) => {
     return [...ids];
   }
 
-  // v157: حد أقصى لبث العروض اليومية — لكل نشاط على حدة (مش لكل مالك)
-  async function allowOfferBroadcast(listingId: string, publisher: string): Promise<boolean> {
-    const rateOwner = publisher || "00000000-0000-0000-0000-000000000000";
-    const key = `push_offer_${listingId}`.slice(0, 60);
-    const since = new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString();
-    try {
-      const { count, error } = await supabase
-        .from("rate_events")
-        .select("created_at", { count: "exact", head: true })
-        .eq("owner", rateOwner)
-        .eq("tbl", key)
-        .gte("created_at", since);
-      if (!error && (count ?? 0) >= MAX_DAILY_MERCHANT_BROADCASTS) return false;
-      await supabase.from("rate_events").insert({ owner: rateOwner, tbl: key });
-      return true;
-    } catch (e) {
-      console.error("offer rate limit error:", String(e));
-      return true; // مانمنعش البث بسبب عطل في العدّاد
-    }
-  }
   async function allowMerchantBroadcast(ownerId: string, tbl: string): Promise<boolean> {
     const since = new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString();
     const { count, error } = await supabase
@@ -641,7 +622,16 @@ Deno.serve(async (req) => {
           const listingId = String(rec.id || "");
           const shopName = String(ldata.name || "نشاط").trim();
           const village = String(ldata.village || "").trim();
-          const canBroadcast = await allowOfferBroadcast(listingId, owner);
+          // v158: الحد اليومي متسجل على النشاط نفسه — مرتين كل ٢٤ ساعة
+          const lastPushMs = Date.parse(String(ldata._offerPushAt || "")) || 0;
+          const canBroadcast = !(lastPushMs && Date.now() - lastPushMs < 24 * 60 * 60 * 1000);
+          if (canBroadcast) {
+            try {
+              await supabase.from("listings")
+                .update({ data: { ...ldata, _offerPushAt: new Date().toISOString() } })
+                .eq("id", listingId);
+            } catch (e) { console.error("offer push marker failed:", String(e)); }
+          }
           const adminIds2 = await getAdminIds();
           if (canBroadcast) {
             jobs.push({

@@ -549,6 +549,18 @@
         return { ok: data === "OK" };
       } catch (e) { return { ok: false, error: e?.message || "تعذّر إلغاء الرابط" }; }
     },
+    async restoreOwnerLink(listingId) {
+      try {
+        if (!user || !admin) return { ok: false, error: "للمشرف فقط" };
+        const { data, error } = await db.rpc("admin_restore_owner_link", { p_listing_id: String(listingId) });
+        if (error) {
+          if (String(error.code) === "42883" || String(error.code) === "PGRST202")
+            return { ok: false, error: "استرجاع الرابط محتاج خطوة في Supabase: نفّذ owner-link-restore-setup.sql" };
+          throw error;
+        }
+        return { ok: data === "OK", error: data === "OK" ? "" : "الرابط مش موجود — اعمل رابط جديد" };
+      } catch (e) { return { ok: false, error: e?.message || "تعذّر الاسترجاع" }; }
+    },
     async openOwnerLink(token) {
       try {
         const { data, error } = await db.rpc("owner_link_open", { p_token: String(token) });
@@ -600,6 +612,34 @@
         if (error) throw error;
         return { ok: true };
       } catch (e) { return { ok: false, error: e?.message || "تعذّر الحذف" }; }
+    },
+    // v249: رجوع الحذف — إعادة إدخال صف المندوب/الطلب بنفس الـid
+    async restoreCourier(rec) {
+      try {
+        if (!user || !admin) return { ok: false, error: "للمشرف فقط" };
+        const row = { ...rec };
+        delete row.rating_avg; delete row.rating_count;
+        const { error } = await db.from("couriers").insert(row);
+        if (error) throw error;
+        return { ok: true };
+      } catch (e) { return { ok: false, error: e?.message || "تعذّر الرجوع" }; }
+    },
+    async restoreDeliveryOrder(rec) {
+      try {
+        if (!user || !admin) return { ok: false, error: "للمشرف فقط" };
+        const { error } = await db.from("delivery_orders").insert(rec);
+        if (error) throw error;
+        return { ok: true };
+      } catch (e) { return { ok: false, error: e?.message || "تعذّر الرجوع" }; }
+    },
+    // v249: رجوع تقييم مندوب + رجوع رابط مالك ملغي
+    async restoreCourierReview(rec) {
+      try {
+        if (!user || !admin) return { ok: false, error: "للمشرف فقط" };
+        const { error } = await db.from("courier_reviews").insert(rec);
+        if (error) throw error;
+        return { ok: true };
+      } catch (e) { return { ok: false, error: e?.message || "تعذّر الاسترجاع" }; }
     },
     async addDeliveryOrder(rec) {
       try {

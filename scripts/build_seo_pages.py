@@ -31,6 +31,15 @@ def load_seo_desc():
 SEO_DESC = load_seo_desc()
 import garak_data
 listings, LIVE_DATA = garak_data.load_listings()
+
+# v250: ترتيب ثابت — الملفات والـsitemap بيتولّدوا بنفس الترتيب كل مرة (ab2 قبل ab10 قبل ab29)
+def _id_sort_key(r):
+    m = re.match(r'^([A-Za-z_-]*)(\d*)$', str(r.get('id') or ''))
+    return (m.group(1) if m else '', int(m.group(2)) if (m and m.group(2)) else 0, str(r.get('id') or ''))
+try:
+    listings.sort(key=_id_sort_key)
+except Exception:
+    pass
 print("data source:", "live Supabase" if LIVE_DATA else "repo files")
 
 # حماية: لو البيانات الحيّة مش متاحة وقت البناء على GitHub، منسيبش الموقع يتنشر ناقص.

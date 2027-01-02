@@ -283,8 +283,27 @@ const IMAGES = {
     }
     window.gkDangerConfirm = gkDangerConfirm;
 
-    // شريط تراجع بعد أي حذف — ٢٥ ثانية
-    let gkUndoTimer = null, gkUndoFn = null;
+    // ===== v249: الحذف بقى مرحلتين — «محذوف» قابل للرجوع في أي وقت، وبعده «حذف نهائي» =====
+    const GK_TRASH_KEY = "garak_trash_v1";
+    const GK_RESTORE = {};   // kind -> async(data) => bool
+    function gkTrashList() { try { const a = JSON.parse(localStorage.getItem(GK_TRASH_KEY) || "[]"); return Array.isArray(a) ? a : []; } catch (e) { return []; } }
+    function gkTrashSave(a) { try { localStorage.setItem(GK_TRASH_KEY, JSON.stringify(a.slice(0, 300))); } catch (e) {} }
+    function gkTrashDrop(tid) { gkTrashSave(gkTrashList().filter(x => x.tid !== tid)); }
+    function gkTrashAdd(kind, label, data) {
+      const e = { tid: "tr" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6), kind: kind, label: label, data: (data === undefined ? null : data), ts: Date.now() };
+      const a = gkTrashList(); a.unshift(e); gkTrashSave(a);
+      return e;
+    }
+    async function gkTrashRestore(tid) {
+      const e = gkTrashList().find(x => x.tid === tid);
+      if (!e || typeof GK_RESTORE[e.kind] !== "function") return false;
+      let ok = false;
+      try { ok = (await GK_RESTORE[e.kind](e.data)) !== false; } catch (err) { ok = false; }
+      if (ok) gkTrashDrop(tid);
+      return ok;
+    }
+    // شريط تراجع بعد أي حذف — بيفضل لحد ما يتقفل (مفيش وقت محدد)
+    let gkUndoFn = null;
     function gkUndoShow(label, restore) {
       try { const old = document.getElementById("gk-undo-bar"); if (old) old.remove(); } catch (e) {}
       gkUndoFn = restore;
@@ -295,17 +314,192 @@ const IMAGES = {
         <button type="button" id="gk-undo-btn" style="flex:0 0 auto;background:#FFD100;color:#0F2342;border:0;border-radius:10px;padding:8px 14px;font-size:12.5px;font-weight:900;font-family:inherit">تراجع</button>
         <button type="button" id="gk-undo-x" aria-label="إغلاق" style="flex:0 0 auto;background:transparent;color:#94A3B8;border:0;font-size:18px;font-weight:900;padding:0 2px">×</button>`;
       document.body.appendChild(bar);
-      const close = () => { try { bar.remove(); } catch (e) {} gkUndoFn = null; clearTimeout(gkUndoTimer); };
+      const close = () => { try { bar.remove(); } catch (e) {} gkUndoFn = null; };
       bar.querySelector("#gk-undo-x").onclick = close;
       bar.querySelector("#gk-undo-btn").onclick = async () => {
         const fn = gkUndoFn;
         close();
         try { await fn(); showToast("تم الرجوع ✓ — رجع زي ما كان"); } catch (e) { showToast("تعذّر الرجوع — حاول تاني"); }
       };
-      clearTimeout(gkUndoTimer);
-      gkUndoTimer = setTimeout(close, 25000);
     }
     window.gkUndoShow = gkUndoShow;
+    // سطر «محذوف — استرجاع» في نفس القائمة اللي اتحذف منها (بيفضل للأبد)
+    const GK_TRASH_BTN = "background:#FFD100;color:#0F2342;border:0;border-radius:8px;padding:6px 13px;font-size:11.5px;font-weight:900;font-family:inherit;white-space:nowrap";
+    const GK_PURGE_BTN = "background:#fff;color:#B91C1C;border:1px solid #FCA5A5;border-radius:8px;padding:5px 10px;font-size:11px;font-weight:900;font-family:inherit;white-space:nowrap";
+    function gkDelRow(kind, opts) {
+      const o = opts || {};
+      const rows = gkTrashList().filter(e => e.kind === kind && (typeof o.match === "function" ? o.match(e) : true));
+      if (!rows.length) return "";
+      const tag = o.tag === "li" ? "li" : "div";
+      const pad = o.cls || "px-3 py-2";
+      return rows.map(e => `<${tag} class="${pad} rounded-xl border border-dashed border-zinc-300 bg-zinc-50 text-[11.5px] font-bold text-zinc-500 flex items-center gap-2" data-gk-trash="${esc(e.tid)}">
+        <span style="flex:1 1 110px;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:normal;line-height:1.45">🗑 ${esc(o.text || "محذوف")}: ${esc(String(e.label || "").replace(/^تم حذف\s*/, ""))}</span>
+        <button type="button" data-gk-restore="${esc(e.tid)}" style="${GK_TRASH_BTN}">تراجع</button>
+        <button type="button" data-gk-purge="${esc(e.tid)}" style="${GK_PURGE_BTN}">حذف نهائي</button>
+      </${tag}>`).join("");
+    }
+    function gkDelTr(kind, cols) {
+      const rows = gkTrashList().filter(e => e.kind === kind);
+      if (!rows.length) return "";
+      return rows.map(e => `<tr data-gk-trash="${esc(e.tid)}" style="background:#FAFAFA"><td colspan="${Number(cols) || 10}" style="padding:8px 12px;border-top:1px dashed #D4D4D8"><div style="display:flex;align-items:center;gap:8px;font-size:11.5px;font-weight:800;color:#71717A"><span style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">🗑 محذوف: ${esc(String(e.label || "").replace(/^تم حذف\s*/, ""))}</span><button type="button" data-gk-restore="${esc(e.tid)}" style="${GK_TRASH_BTN}">تراجع</button><button type="button" data-gk-purge="${esc(e.tid)}" style="${GK_PURGE_BTN}">حذف نهائي</button></div></td></tr>`).join("");
+    }
+    function gkBindRestore(root, after) {
+      const rerender = () => { if (typeof after === "function") { try { after(); } catch (e) {} } };
+      (root || document).querySelectorAll("[data-gk-restore]").forEach(b => {
+        if (b.__gkBound) return;
+        b.__gkBound = true;
+        b.onclick = async () => {
+          b.disabled = true;
+          const ok = await gkTrashRestore(b.dataset.gkRestore);
+          showToast(ok ? "تم الاسترجاع ✓ — رجع زي ما كان" : "تعذّر الاسترجاع — حاول تاني");
+          rerender();
+        };
+      });
+      (root || document).querySelectorAll("[data-gk-purge]").forEach(b => {
+        if (b.__gkBound) return;
+        b.__gkBound = true;
+        b.onclick = async () => {
+          const okP = await gkDangerConfirm({ title: "حذف نهائي", body: "هتتشال خلاص ومش هتقدر ترجّعها تاني.", okText: "حذف نهائي" });
+          if (!okP) return;
+          gkTrashDrop(b.dataset.gkPurge);
+          showToast("تم الحذف النهائي");
+          rerender();
+        };
+      });
+    }
+    // حذف واحد: يتسجل في السلة + شريط تراجع من غير وقت + سطر في نفس المكان
+    function gkDel(kind, label, data, after) {
+      const e = gkTrashAdd(kind, label, data);
+      // نودّي الشاشة لمكان الحذف عشان زرار «تراجع» يبان في وشه
+      setTimeout(() => { try { const el = document.querySelector('[data-gk-trash="' + e.tid + '"]'); if (el) el.scrollIntoView({ behavior: "smooth", block: "center" }); } catch (err) {} }, 420);
+      gkUndoShow(label, async () => {
+        const ok = await gkTrashRestore(e.tid);
+        if (!ok) throw new Error("restore-failed");
+        if (typeof after === "function") { try { after(); } catch (err) {} }
+      });
+      return e;
+    }
+    window.gkDel = gkDel;
+    window.gkDelRow = gkDelRow;
+    window.gkDelTr = gkDelTr;
+    window.gkBindRestore = gkBindRestore;
+    window.gkTrashList = gkTrashList;
+    window.gkTrashRestore = gkTrashRestore;
+
+    // ===== معالجات الاسترجاع لكل نوع حذف (بتشتغل من أي مكان وفي أي وقت) =====
+    GK_RESTORE.listing = async d => {
+      if (!d || !d.id) return false;
+      state.deletedSeedIds = (state.deletedSeedIds || []).filter(x => x !== d.id);
+      if (!state.listings.some(x => x.id === d.id)) state.listings.push(d);
+      saveState(); populateDropdowns(); renderAdmin(); renderDirectory();
+      return true;
+    };
+    GK_RESTORE.item = async d => {
+      if (!d || !d.listingId || !d.item) return false;
+      const l = state.listings.find(x => x.id === d.listingId);
+      if (!l) return false;
+      l.items = l.items || [];
+      if (!l.items.some(x => d.item.id && x.id === d.item.id)) l.items.push(d.item);
+      saveState(); renderProvider();
+      return true;
+    };
+    GK_RESTORE.review = async d => {
+      if (!d || !d.listingId || !d.review) return false;
+      const l = state.listings.find(x => x.id === d.listingId);
+      if (!l) return false;
+      l.reviews = l.reviews || [];
+      if (!l.reviews.some(x => d.review.id && x.id === d.review.id)) l.reviews.push(d.review);
+      saveState(); renderAdminContent();
+      return true;
+    };
+    GK_RESTORE.category = async d => {
+      if (!d) return false;
+      state.customCategories = state.customCategories || [];
+      if (!state.customCategories.includes(d)) state.customCategories.push(d);
+      saveState(); populateDropdowns(); renderAdminContent(); pushSharedSettings();
+      return true;
+    };
+    GK_RESTORE.village = async d => {
+      if (!d) return false;
+      state.customVillages = state.customVillages || [];
+      if (!state.customVillages.includes(d)) state.customVillages.push(d);
+      saveState(); populateDropdowns(); renderAdminContent(); pushSharedSettings();
+      return true;
+    };
+    GK_RESTORE.offer = async d => {
+      if (!d || !d.listingId) return false;
+      const l = state.listings.find(x => x.id === d.listingId);
+      if (!l) return false;
+      l.offer = d.offer || "";
+      saveState(); renderProvider();
+      const inp = document.getElementById("prov-deal-input"); if (inp) inp.value = l.offer;
+      return true;
+    };
+    GK_RESTORE.courier = async d => {
+      if (!d || !d.id) return false;
+      const rr = await window.GARAK_CLOUD?.restoreCourier?.(d);
+      if (!rr?.ok) { showToast(rr?.error || "تعذّر الاسترجاع"); return false; }
+      if (!couriersData.some(x => x.id === d.id)) couriersData.push(d);
+      renderAdminCouriers(); renderDeliveryView();
+      return true;
+    };
+    GK_RESTORE.courierReview = async d => {
+      if (!d || !d.id) return false;
+      const rr = await window.GARAK_CLOUD?.restoreCourierReview?.(d);
+      if (!rr?.ok) { showToast(rr?.error || "تعذّر الاسترجاع"); return false; }
+      if (!courierReviewsData.some(x => x.id === d.id)) courierReviewsData.push(d);
+      renderAdminContent(); renderDeliveryView();
+      return true;
+    };
+    GK_RESTORE.order = async d => {
+      if (!d || !d.id) return false;
+      const rr = await window.GARAK_CLOUD?.restoreDeliveryOrder?.(d);
+      if (!rr?.ok) { showToast(rr?.error || "تعذّر الاسترجاع"); return false; }
+      if (!deliveryOrdersData.some(x => x.id === d.id)) deliveryOrdersData.push(d);
+      renderAdminOrders(); renderDeliveryView();
+      return true;
+    };
+    GK_RESTORE.orders = async d => {
+      const list = (d && Array.isArray(d.items)) ? d.items : [];
+      if (!list.length) return false;
+      let any = false;
+      for (const o of list) {
+        const rr = await window.GARAK_CLOUD?.restoreDeliveryOrder?.(o);
+        if (rr?.ok) { any = true; if (!deliveryOrdersData.some(x => x.id === o.id)) deliveryOrdersData.push(o); }
+      }
+      renderAdminOrders(); renderDeliveryView();
+      return any;
+    };
+    GK_RESTORE.ownerLink = async d => {
+      if (!d || !d.listingId) return false;
+      const rr = await window.GARAK_CLOUD?.restoreOwnerLink?.(d.listingId);
+      if (!rr?.ok) { showToast(rr?.error || "تعذّر استرجاع الرابط"); return false; }
+      renderAdmin();
+      return true;
+    };
+    GK_RESTORE.owner = async d => {
+      if (!d || !d.listingId || !d.email) return false;
+      const rr = await window.GARAK_CLOUD?.assignOwner?.(d.listingId, d.email);
+      if (!rr?.ok) return false;
+      const l = state.listings.find(x => x.id === d.listingId);
+      if (l) l.ownerClaimed = true;
+      saveState(); renderAdminContent();
+      return true;
+    };
+    GK_RESTORE.supervisor = async d => {
+      if (!d || !d.email) return false;
+      const rr = await window.GARAK_CLOUD?.addSupervisor?.(d.email);
+      return !!rr?.ok;
+    };
+    GK_RESTORE.found = async d => {
+      if (!d || !d.id) return false;
+      const db = window.GARAK_CLOUD?.db;
+      if (!db) return false;
+      const back = await db.from("found_sightings").insert(d);
+      if (back.error) return false;
+      try { window.gkFoundSync?.(); } catch (e) {}
+      return true;
+    };
 
     function copyText(text, successMsg) {
       if (navigator.clipboard && navigator.clipboard.writeText) {
@@ -3364,6 +3558,14 @@ const IMAGES = {
       document.getElementById("prov-kpi-ctr").textContent = l.views ? `${Math.round((l.clicks / l.views) * 100)}%` : "0%";
       document.getElementById("prov-kpi-items").textContent = (Array.isArray(l.items) ? l.items.length : 0);
       document.getElementById("prov-deal-input").value = l.offer || "";
+      try {
+        const _pdi = document.getElementById("prov-deal-input");
+        if (_pdi && _pdi.parentElement) {
+          _pdi.parentElement.querySelectorAll("[data-gk-trash]").forEach(x => x.remove());
+          _pdi.insertAdjacentHTML("afterend", gkDelRow("offer", { text: "العرض اتحذف", cls: "mt-2 px-3 py-2", match: e => e.data && e.data.listingId === l.id }));
+          gkBindRestore(_pdi.parentElement, () => renderProvider());
+        }
+      } catch (e) {}
       document.getElementById("prov-cover-preview").src = listingPhoto(l);
       document.getElementById("edit-biz-phone").value = l.phone || "";
       document.getElementById("edit-biz-hours").value = l.hours || "";
@@ -3386,6 +3588,14 @@ const IMAGES = {
           </div>
         </li>`;
       }).join("");
+      try {
+        const _pil = document.getElementById("prov-items-list");
+        if (_pil) {
+          _pil.querySelectorAll("[data-gk-trash]").forEach(x => x.remove());
+          _pil.insertAdjacentHTML("afterbegin", gkDelRow("item", { tag: "li", text: "محذوف", match: e => e.data && e.data.listingId === l.id }));
+          gkBindRestore(_pil, () => renderProvider());
+        }
+      } catch (e) {}
 
       document.querySelectorAll(".btn-edit-item").forEach(b => b.addEventListener("click", () => {
         const idx = Number(b.dataset.idx);
@@ -3415,9 +3625,8 @@ const IMAGES = {
         l.items.splice(idx, 1);
         if (editingItemIdx === idx) resetItemForm();
         saveState(); renderProvider();
-        gkUndoShow(`تم حذف «${snapshot ? snapshot.name : "المنتج"}»`, async () => {
-          if (snapshot) { l.items.splice(Math.min(idx, l.items.length), 0, snapshot); saveState(); renderProvider(); }
-        });
+        gkDel("item", `تم حذف «${snapshot ? snapshot.name : "المنتج"}»`, snapshot ? { listingId: l.id, item: snapshot } : null, () => renderProvider());
+        renderProvider();
       }));
       if (window.lucide) lucide.createIcons();
     }
@@ -3800,7 +4009,7 @@ const IMAGES = {
               ${Object.keys(PLAN_PRICES).map(p => `<option value="${p}" ${l.plan === p ? "selected" : ""}>${p}${p === "مجاني" ? "" : ` (${planPriceText(PLAN_PRICES[p])})`}</option>`).join("")}
             </select>` : `<span class="inline-block bg-zinc-100 text-zinc-800 px-2 py-0.5 rounded-lg font-bold">${esc(l.plan || "مجاني")}</span>`}</td>
           <td class="px-4 py-3">${_lstOwner ? `<button class="btn-verify px-2.5 py-1 rounded-lg border text-xs font-bold ${l.verified ? 'bg-blue-50 border-blue-200 text-blue-700' : 'border-zinc-300 text-zinc-500'}" data-id="${l.id}">${l.verified ? "موثق ✓" : "توثيق"}</button>` : (l.verified ? `<span class="text-xs font-bold text-blue-700">موثق ✓</span>` : `<span class="text-xs font-bold text-zinc-400">—</span>`)}</td>
-          <td class="px-4 py-3">${_lstOwner ? (l.ownerClaimed ? `<button class="btn-reset-claim px-2 py-1 rounded-lg bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs font-bold whitespace-nowrap" data-id="${esc(l.id)}" title="اضغط لفك القفل وإعادة ضبط الملكية">مُرتبط ✓ (فك)</button>` : `<button class="btn-assign-owner px-2 py-1 rounded-lg bg-blue-50 border border-blue-200 text-blue-800 text-xs font-bold whitespace-nowrap" data-id="${esc(l.id)}" data-name="${esc(l.name)}">ربط بمالك</button>`) : `<span class="text-xs font-bold ${l.ownerClaimed ? 'text-emerald-700' : 'text-zinc-400'}">${l.ownerClaimed ? 'مُرتبط ✓' : '—'}</span>`}${_lstOwner ? `<div class="flex items-center gap-1 mt-1"><button class="btn-owner-link px-2 py-1 rounded-lg bg-amber-50 border border-amber-300 text-amber-900 text-[11px] font-black whitespace-nowrap" data-id="${esc(l.id)}" data-name="${esc(l.name)}" data-phone="${esc(l.phone || '')}" title="رابط يدير بيه التاجر صفحته من غير حساب">🔗 رابط المالك</button><button class="btn-owner-revoke px-2 py-1 rounded-lg border border-amber-300 bg-amber-50 text-amber-900 text-[11px] font-black whitespace-nowrap" data-id="${esc(l.id)}" title="إلغاء رابط المالك">إلغاء الرابط</button></div>` : ``}</td>
+          <td class="px-4 py-3">${_lstOwner ? (l.ownerClaimed ? `<button class="btn-reset-claim px-2 py-1 rounded-lg bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs font-bold whitespace-nowrap" data-id="${esc(l.id)}" title="اضغط لفك القفل وإعادة ضبط الملكية">مُرتبط ✓ (فك)</button>` : `<button class="btn-assign-owner px-2 py-1 rounded-lg bg-blue-50 border border-blue-200 text-blue-800 text-xs font-bold whitespace-nowrap" data-id="${esc(l.id)}" data-name="${esc(l.name)}">ربط بمالك</button>`) : `<span class="text-xs font-bold ${l.ownerClaimed ? 'text-emerald-700' : 'text-zinc-400'}">${l.ownerClaimed ? 'مُرتبط ✓' : '—'}</span>`}${_lstOwner ? `<div class="flex items-center gap-1 mt-1"><button class="btn-owner-link px-2 py-1 rounded-lg bg-amber-50 border border-amber-300 text-amber-900 text-[11px] font-black whitespace-nowrap" data-id="${esc(l.id)}" data-name="${esc(l.name)}" data-phone="${esc(l.phone || '')}" title="رابط يدير بيه التاجر صفحته من غير حساب">🔗 رابط المالك</button><button class="btn-owner-revoke px-2 py-1 rounded-lg border border-amber-300 bg-amber-50 text-amber-900 text-[11px] font-black whitespace-nowrap" data-id="${esc(l.id)}" title="إلغاء رابط المالك">إلغاء الرابط</button></div>${gkDelRow("ownerLink", { cls: "mt-1 px-2 py-1", text: "رابط ملغي", match: e => e.data && e.data.listingId === l.id })}` : ``}</td>
           <td class="px-4 py-3">${!_lstOwner ? `<span class="text-xs font-bold ${l._approved === false ? "text-amber-800" : (l.active ? "text-emerald-700" : "text-red-700")}">${l._approved === false ? "بانتظار المالك" : (l.active ? "منشور" : "موقوف")}</span>` : `${
             l._cloud && l._approved === false
               ? `<button class="btn-approve px-2.5 py-1 rounded-lg border text-xs font-bold bg-amber-50 border-amber-300 text-amber-900" data-id="${esc(l.id)}">⏳ بانتظار الموافقة</button>`
@@ -3814,6 +4023,11 @@ const IMAGES = {
           </td>
         </tr>
       `).join("");
+
+      try {
+        const _tbL = document.getElementById("tbody-listings");
+        if (_tbL) { _tbL.insertAdjacentHTML("afterbegin", gkDelTr("listing", 10)); gkBindRestore(_tbL, () => renderAdmin()); }
+      } catch (e) {}
 
       document.getElementById("tfoot-listings").innerHTML = `<tr><td colspan="3" class="px-4 py-3">الإجمالي (${list.length} نشاط)</td><td class="px-4 py-3">${list.reduce((a, l) => a + (Number(l.views) || 0), 0)}</td><td class="px-4 py-3 text-emerald-800">${list.reduce((a, l) => a + (Number(l.clicks) || 0), 0)}</td><td colspan="5" class="px-4 py-3 text-amber-800">MRR: ${(() => { const m = list.reduce((a, l) => a + (PLAN_PRICES[l.plan] || 0), 0); return m > 0 ? `${m} ج.م/شهر` : "تُحدّد لاحقاً"; })()}</td></tr>`;
 
@@ -3876,6 +4090,7 @@ const IMAGES = {
         renderAdminContent();
         if (typeof renderAdminClaims === "function") renderAdminClaims();
         showToast(`تم فك ربط «${l.name}» من السيرفر ✓ — يمكن ربطه بمالك جديد`);
+        try { const _mail = String(who || "").replace(/^[\s\S]*?:\s*/, "").trim(); if (_mail) gkDel("owner", `تم فك ربط «${l.name}» عن مالكه`, { listingId: l.id, email: _mail }, () => renderAdminContent()); } catch (e) {}
       }));
       // v246: رابط المالك — إنشاء/تجديد + إلغاء + دعوة واتساب
       function gkOwnerToken() {
@@ -3911,10 +4126,11 @@ const IMAGES = {
         }
       }));
       document.querySelectorAll(".btn-owner-revoke").forEach(b => b.addEventListener("click", async () => {
-        const _okRevoke = await gkDangerConfirm({ title: "إلغاء رابط المالك", body: "أي حد معاه الرابط هيفقد الوصول للصفحة فورًا. تقدر تعمل رابط جديد بعدها.", okText: "إلغاء الرابط" });
+        const _okRevoke = await gkDangerConfirm({ title: "إلغاء رابط المالك", body: "أي حد معاه الرابط هيفقد الوصول للصفحة فورًا. تقدر ترجّعه من نفس المكان في أي وقت.", okText: "إلغاء الرابط" });
         if (!_okRevoke) return;
         const res = await window.GARAK_CLOUD?.revokeOwnerLink?.(b.dataset.id);
         showToast(res?.ok ? "تم إلغاء الرابط ✓" : ("تعذّر الإلغاء: " + (res?.error || "حاول تاني")));
+        if (res?.ok) { gkDel("ownerLink", `تم إلغاء رابط «${b.dataset.name || b.dataset.id}»`, { listingId: b.dataset.id, name: b.dataset.name || "" }, () => renderAdmin()); renderAdmin(); }
       }));
       document.querySelectorAll(".btn-adm-edit-biz").forEach(b => b.addEventListener("click", () => {
         ownerSession = { phoneNorm: "admin", phoneRaw: "الإدارة", listingIds: [], isAdmin: true };
@@ -3927,7 +4143,7 @@ const IMAGES = {
         const victim = state.listings.find(x => x.id === delId);
         const okDel = await gkDangerConfirm({
           title: "حذف النشاط نهائيًا",
-          body: `«${victim ? victim.name : delId}» هيتشال من الدليل ومن السيرفر. تقدر ترجّعه من زرار «تراجع» لمدة ٢٥ ثانية.`,
+          body: `«${victim ? victim.name : delId}» هيتشال من الدليل ومن السيرفر. تقدر ترجّعه من زرار «تراجع» اللي بيفضل مكانه في أي وقت.`,
           okText: "حذف النشاط"
         });
         if (!okDel) return;
@@ -3939,13 +4155,8 @@ const IMAGES = {
         }
         state.listings = state.listings.filter(x => x.id !== delId);
         saveState(); populateDropdowns(); renderAdmin();
-        gkUndoShow(`تم حذف «${snapshot ? snapshot.name : delId}»`, async () => {
-          if (snapshot) {
-            if (Array.isArray(state.deletedSeedIds)) state.deletedSeedIds = state.deletedSeedIds.filter(x => x !== delId);
-            state.listings.push(snapshot);
-            saveState(); populateDropdowns(); renderAdmin(); renderDirectory();
-          }
-        });
+        gkDel("listing", `تم حذف «${snapshot ? snapshot.name : delId}»`, snapshot, () => { renderAdmin(); renderDirectory(); });
+        renderAdmin();
       }));
 
       // Official 9 Local Units Expansion Panel (clickable to filter!)
@@ -4001,7 +4212,7 @@ const IMAGES = {
           }).join("")
         : `<p class="text-xs text-zinc-400 text-center py-4">لا توجد تقييمات مندوبين بعد.</p>`;
       const revPanel = document.getElementById("panel-reviews");
-      revPanel.innerHTML = admAccHtml({
+      revPanel.innerHTML = gkDelRow("review", { text: "تقييم نشاط محذوف", cls: "px-3 py-2 mb-2" }) + gkDelRow("courierReview", { text: "تقييم مندوب محذوف", cls: "px-3 py-2 mb-2" }) + admAccHtml({
         key: "rev-couriers",
         icon: "courier",
         title: "تقييمات المندوبين بانتظار المراجعة",
@@ -4028,10 +4239,12 @@ const IMAGES = {
       revPanel.querySelectorAll("[data-panel-crev-del]").forEach(b => b.onclick = async () => {
         const _okCrev = await gkDangerConfirm({ title: "حذف تقييم مندوب", body: "التقييم هيتشال نهائيًا.", okText: "حذف التقييم" });
         if (!_okCrev) return;
+        const _crevSnap = JSON.parse(JSON.stringify(courierReviewsData.find(x => x.id === b.dataset.panelCrevDel) || null));
         const res = await window.GARAK_CLOUD?.deleteCourierReview?.(b.dataset.panelCrevDel);
         if (!res?.ok) return showToast("تعذّر الحذف: " + (res?.error || ""));
         courierReviewsData = courierReviewsData.filter(x => x.id !== b.dataset.panelCrevDel);
         renderAdminContent(); renderDeliveryView(); showToast("تم حذف التقييم");
+        if (_crevSnap) { gkDel("courierReview", `تم حذف تقييم مندوب «${_crevSnap.author || ""}»`, _crevSnap, () => renderAdminContent()); renderAdminContent(); }
       });
       const moderate = async (b, approve) => {
         const l = state.listings.find(x => x.id === b.dataset.sid);
@@ -4051,7 +4264,8 @@ const IMAGES = {
           const at = Number(b.dataset.ridx);
           l.reviews.splice(at, 1);
           saveState(); renderAdminContent();
-          gkUndoShow("تم حذف تقييم", async () => { l.reviews.splice(Math.min(at, l.reviews.length), 0, snap); saveState(); renderAdminContent(); });
+          gkDel("review", `تم حذف تقييم «${String(snap.text || "").slice(0, 24)}»`, { listingId: l.id, review: snap }, () => renderAdminContent());
+          renderAdminContent();
           return;
         }
         saveState(); renderAdminContent(); showToast("تم اعتماد التقييم");
@@ -4074,23 +4288,27 @@ const IMAGES = {
       document.getElementById("cms-custom-cats").innerHTML = (state.customCategories || []).length
         ? state.customCategories.map((c, i) => `<span class="inline-flex items-center gap-1 bg-amber-50 border border-amber-200 px-2 py-0.5 rounded-full font-bold">${esc(c)} <button class="btn-rm-cat text-red-600" data-i="${i}">×</button></span>`).join("")
         : `<span class="text-zinc-400">لا توجد مجالات مخصصة بعد.</span>`;
+      try { const _cc = document.getElementById("cms-custom-cats"); if (_cc) { _cc.insertAdjacentHTML("beforeend", gkDelRow("category", { text: "مجال محذوف", cls: "px-2 py-1" })); gkBindRestore(_cc, () => renderAdminContent()); } } catch (e) {}
       document.querySelectorAll(".btn-rm-cat").forEach(b => b.addEventListener("click", async () => {
         const i = Number(b.dataset.i), gone = state.customCategories[i];
         const okDel = await gkDangerConfirm({ title: "حذف مجال", body: `«${gone || ""}» هيتشال من قائمة المجالات.`, okText: "حذف المجال" });
         if (!okDel) return;
         state.customCategories.splice(i, 1); saveState(); populateDropdowns(); renderAdminContent(); pushSharedSettings();
-        gkUndoShow(`تم حذف مجال «${gone || ""}»`, async () => { state.customCategories.splice(i, 0, gone); saveState(); populateDropdowns(); renderAdminContent(); pushSharedSettings(); });
+        gkDel("category", `تم حذف مجال «${gone || ""}»`, gone, () => renderAdminContent());
+        renderAdminContent();
       }));
 
       document.getElementById("cms-custom-vills").innerHTML = (state.customVillages || []).length
         ? state.customVillages.map((v, i) => `<span class="inline-flex items-center gap-1 bg-zinc-100 border border-zinc-200 px-2 py-0.5 rounded-full font-bold">${esc(v)} <button class="btn-rm-vill text-red-600" data-i="${i}">×</button></span>`).join("")
         : `<span class="text-zinc-400">لا توجد قرى مخصصة بعد.</span>`;
+      try { const _cv = document.getElementById("cms-custom-vills"); if (_cv) { _cv.insertAdjacentHTML("beforeend", gkDelRow("village", { text: "قرية محذوفة", cls: "px-2 py-1" })); gkBindRestore(_cv, () => renderAdminContent()); } } catch (e) {}
       document.querySelectorAll(".btn-rm-vill").forEach(b => b.addEventListener("click", async () => {
         const i = Number(b.dataset.i), gone = state.customVillages[i];
         const okDel = await gkDangerConfirm({ title: "حذف قرية", body: `«${gone || ""}» هتتشال من قائمة القرى.`, okText: "حذف القرية" });
         if (!okDel) return;
         state.customVillages.splice(i, 1); saveState(); populateDropdowns(); renderAdminContent(); pushSharedSettings();
-        gkUndoShow(`تم حذف قرية «${gone || ""}»`, async () => { state.customVillages.splice(i, 0, gone); saveState(); populateDropdowns(); renderAdminContent(); pushSharedSettings(); });
+        gkDel("village", `تم حذف قرية «${gone || ""}»`, gone, () => renderAdminContent());
+        renderAdminContent();
       }));
 
       if (typeof updateAdmBadges === "function") updateAdmBadges();
@@ -4131,6 +4349,8 @@ const IMAGES = {
       document.getElementById("panel-reviews").classList.toggle("hidden", activeAdminTab !== "reviews");
       document.getElementById("panel-couriers")?.classList.toggle("hidden", activeAdminTab !== "couriers");
       document.getElementById("panel-orders")?.classList.toggle("hidden", activeAdminTab !== "orders");
+      document.getElementById("panel-trash")?.classList.toggle("hidden", activeAdminTab !== "trash");
+      if (activeAdminTab === "trash") renderAdminTrash();
       if (activeAdminTab === "couriers") renderAdminCouriers();
       if (activeAdminTab === "orders") renderAdminOrders();
       document.getElementById("panel-settings").classList.toggle("hidden", activeAdminTab !== "settings");
@@ -4177,16 +4397,18 @@ const IMAGES = {
                   <p class="text-[11px] font-bold ${isOwnerRow ? "text-zinc-700" : "text-amber-700"}">${isOwnerRow ? "مالك — صلاحيات كاملة" : "مشرف — تسيير الطلبات والردود"}</p>
                 </div>
                 ${isOwnerRow ? `<span class="text-[10px] font-black px-2 py-1 rounded-full bg-zinc-950 text-[#FFD100]">مالك</span>`
-                  : `<button type="button" data-del-sup="${esc(r.uid)}" class="text-[11px] font-black px-2.5 py-1.5 rounded-lg bg-red-50 text-red-700 border border-red-200">إزالة</button>`}
+                  : `<button type="button" data-del-sup="${esc(r.uid)}" data-sup-email="${esc(r.email || "")}" class="text-[11px] font-black px-2.5 py-1.5 rounded-lg bg-red-50 text-red-700 border border-red-200">إزالة</button>`}
               </div>`;
             }).join("")
           : `<p class="text-xs text-zinc-400 text-center py-4 font-bold">مفيش مشرفين مضافين بعد.</p>`;
+        try { listBox.insertAdjacentHTML("afterbegin", gkDelRow("supervisor", { text: "مشرف مُزال", cls: "px-3 py-2 mb-2" })); gkBindRestore(listBox, () => paint()); } catch (e) {}
         listBox.querySelectorAll("[data-del-sup]").forEach(b => b.onclick = async () => {
           const _okSup = await gkDangerConfirm({ title: "إزالة مشرف", body: "هيفقد الدخول للوحة الإدارة فورًا.", okText: "إزالة المشرف" });
           if (!_okSup) return;
+          const _supMail = String(b.dataset.supEmail || "");
           const r = await window.GARAK_CLOUD?.removeSupervisor?.(b.dataset.delSup);
           showToast(r?.ok ? "تمت إزالة المشرف" : ("تعذّر: " + (r?.error || "")));
-          if (r?.ok) paint();
+          if (r?.ok) { if (_supMail) gkDel("supervisor", `تمت إزالة مشرف «${_supMail}»`, { email: _supMail }, () => paint()); paint(); }
         });
       };
       await paint();
@@ -4635,11 +4857,8 @@ const IMAGES = {
         if (!okDel) { document.getElementById("prov-deal-input").value = prevOffer; return; }
         l.offer = "";
         saveState(); renderProvider();
-        gkUndoShow("تم حذف العرض اليومي", async () => {
-          l.offer = prevOffer;
-          const inp = document.getElementById("prov-deal-input"); if (inp) inp.value = prevOffer;
-          saveState(); renderProvider();
-        });
+        gkDel("offer", "تم حذف العرض اليومي", { listingId: l.id, offer: prevOffer }, () => renderProvider());
+        renderProvider();
         return;
       }
       l.offer = nextOffer;
@@ -5571,7 +5790,9 @@ const IMAGES = {
         + admAccHtml({ key: "cour-pending", icon: "courier", title: "بانتظار الموافقة", count: pendList.length, tone: "amber", open: true, body: bodyOf(pendList, "pending", "لا يوجد مندوبون بانتظار الموافقة.") })
         + admAccHtml({ key: "cour-approved", icon: "courier", title: "مندوبون معتمدون", count: apprList.length, tone: "muted", open: false, hint: `متاح الآن ${availNow}`, body: bodyOf(apprList, "approved", "لا يوجد مندوبون معتمدون بعد.") })
         + admAccHtml({ key: "cour-suspended", icon: "courier", title: "موقوفون مؤقتاً", count: suspList.length, tone: "red", open: false, body: bodyOf(suspList, "suspended", "لا يوجد مندوبون موقوفون.") });
+      box.innerHTML = gkDelRow("courier", { text: "مندوب محذوف", cls: "px-3 py-2 mb-2" }) + box.innerHTML;
       bindAdmAcc(box);
+      gkBindRestore(box, () => renderAdminCouriers());
 
       document.getElementById("btn-jump-pending-crevs")?.addEventListener("click", () => {
         document.querySelector('.adm-tab-btn[data-atab="reviews"]')?.click();
@@ -5613,19 +5834,52 @@ const IMAGES = {
         const target = couriersData.find(x => x.id === b.dataset.admCourDel);
         const _okCour = await gkDangerConfirm({ title: "حذف مندوب", body: `«${target?.name || ""}» هيتشال نهائيًا.`, okText: "حذف المندوب" });
         if (!_okCour) return;
+        const snap = target ? JSON.parse(JSON.stringify(target)) : null;
         const res = await window.GARAK_CLOUD?.deleteCourier?.(b.dataset.admCourDel);
         if (!res?.ok) return showToast("تعذّر الحذف: " + (res?.error || ""));
         couriersData = couriersData.filter(x => x.id !== b.dataset.admCourDel);
-        renderAdminCouriers(); renderDeliveryView(); if (typeof updateNotifBadges === "function") updateNotifBadges(); showToast("تم حذف المندوب");
+        renderAdminCouriers(); renderDeliveryView(); if (typeof updateNotifBadges === "function") updateNotifBadges();
+        gkDel("courier", `تم حذف المندوب «${snap ? snap.name : ""}»`, snap, () => { renderAdminCouriers(); renderDeliveryView(); });
+        renderAdminCouriers();
       });
     }
+
+    // ===== v249: قسم «المحذوفات» — كل حاجة اتحذفت بتفضل هنا وترجع في أي وقت =====
+    var GK_KIND_AR = { listing: "نشاط", item: "منتج", offer: "عرض يومي", review: "تقييم نشاط", courierReview: "تقييم مندوب", category: "مجال", village: "قرية", courier: "مندوب", order: "طلب توصيل", orders: "طلبات ملغاة", ownerLink: "رابط مالك", owner: "ربط مالك", supervisor: "مشرف", found: "مشاركة لقيناها" };
+    function renderAdminTrash() {
+      const box = document.getElementById("panel-trash");
+      if (!box) return;
+      const rows = gkTrashList();
+      const badge = document.getElementById("adm-trash-count");
+      if (badge) { badge.textContent = String(rows.length); badge.classList.toggle("hidden", !rows.length); }
+      if (!rows.length) {
+        box.innerHTML = `<p class="text-xs text-zinc-400 text-center py-6 font-bold">مفيش حاجة محذوفة. أي حذف بيظهر هنا وتقدر ترجّعه في أي وقت.</p>`;
+        return;
+      }
+      const fmt = (t) => { try { const d = new Date(t); return d.toLocaleDateString("ar-EG", { day: "2-digit", month: "2-digit" }) + " • " + d.toLocaleTimeString("ar-EG", { hour: "2-digit", minute: "2-digit" }); } catch (e) { return ""; } };
+      box.innerHTML = `<p class="text-[11px] font-bold text-zinc-500 mb-1">كل اللي اتحذف بيتخزن هنا على الجهاز ده — «تراجع» بيرجّعه زي ما كان، و«حذف نهائي» بيشيله خلاص.</p>`
+        + rows.map(e => `<div class="p-3 rounded-xl border border-zinc-200 bg-white text-xs flex items-center justify-between gap-2 flex-wrap" data-gk-trash="${esc(e.tid)}">
+            <div class="min-w-0" style="flex:1 1 160px">
+              <p class="font-black text-zinc-900 truncate">${esc(String(e.label || "").replace(/^تم حذف\s*/, ""))}</p>
+              <p class="text-[10.5px] font-bold text-zinc-500">${esc(GK_KIND_AR[e.kind] || e.kind)} • ${esc(fmt(e.ts))}</p>
+            </div>
+            <div class="flex items-center gap-1.5 shrink-0">
+              <button type="button" data-gk-restore="${esc(e.tid)}" style="${GK_TRASH_BTN}">تراجع</button>
+              <button type="button" data-gk-purge="${esc(e.tid)}" style="${GK_PURGE_BTN}">حذف نهائي</button>
+            </div>
+          </div>`).join("");
+      gkBindRestore(box, () => renderAdminTrash());
+    }
+    window.renderAdminTrash = renderAdminTrash;
 
     function renderAdminOrders() {
       const box = document.getElementById("panel-orders");
       if (!box) return;
       if (typeof updateAdmBadges === "function") updateAdmBadges();
+      const _ordPh = gkDelRow("order", { text: "طلب محذوف", cls: "px-3 py-2 mb-2" }) + gkDelRow("orders", { text: "طلبات محذوفة", cls: "px-3 py-2 mb-2" });
       if (!deliveryOrdersData.length) {
-        box.innerHTML = `<p class="text-xs text-zinc-400 text-center py-6">لا توجد طلبات توصيل بعد.</p>`;
+        box.innerHTML = _ordPh + `<p class="text-xs text-zinc-400 text-center py-6">لا توجد طلبات توصيل بعد.</p>`;
+        gkBindRestore(box, () => renderAdminOrders());
         return;
       }
       const byStatus = (...st) => deliveryOrdersData.filter(o => st.includes(o.status));
@@ -5686,26 +5940,33 @@ const IMAGES = {
         + admAccHtml({ key: "ord-way", icon: "courier", title: "في الطريق", count: byStatus("on_the_way").length, tone: "amber", open: false, body: bodyOf(byStatus("on_the_way"), "لا توجد طلبات في الطريق.") })
         + admAccHtml({ key: "ord-done", icon: "star", title: "تم التسليم", count: byStatus("delivered").length, tone: "muted", open: false, body: bodyOf(byStatus("delivered"), "لا توجد طلبات مسلّمة.") })
         + admAccHtml({ key: "ord-cancel", icon: "trash", title: "ملغي", count: cancelledCount, tone: "red", open: false, body: cancelTools + bodyOf(byStatus("cancelled"), "لا توجد طلبات ملغاة.") });
+      box.innerHTML = gkDelRow("order", { text: "طلب محذوف", cls: "px-3 py-2 mb-2" }) + gkDelRow("orders", { text: "طلبات محذوفة", cls: "px-3 py-2 mb-2" }) + box.innerHTML;
       bindAdmAcc(box);
+      gkBindRestore(box, () => renderAdminOrders());
 
       document.getElementById("btn-del-cancelled-orders")?.addEventListener("click", async () => {
         const _okCancelled = await gkDangerConfirm({ title: "حذف الطلبات الملغاة", body: `${cancelledCount} طلب ملغي هيتشالوا نهائيًا.`, okText: "حذف الكل" });
         if (!_okCancelled) return;
+        const cancelledSnap = deliveryOrdersData.filter(o => o.status === "cancelled").map(o => JSON.parse(JSON.stringify(o)));
         const res = await window.GARAK_CLOUD?.deleteCancelledOrders?.();
         if (!res?.ok) return showToast("تعذّر الحذف: " + (res?.error || ""));
         deliveryOrdersData = deliveryOrdersData.filter(o => o.status !== "cancelled");
         renderAdminOrders(); renderDeliveryView(); if (typeof updateNotifBadges === "function") updateNotifBadges();
-        showToast(`تم حذف ${cancelledCount} طلب ملغي بنجاح ✓`);
+        gkDel("orders", `تم حذف ${cancelledCount} طلب ملغي`, { items: cancelledSnap }, () => { renderAdminOrders(); renderDeliveryView(); });
+        renderAdminOrders();
       });
       box.querySelectorAll("[data-ord-del]").forEach(btn => btn.onclick = async () => {
         const oid = btn.dataset.ordDel;
         const _okOrder = await gkDangerConfirm({ title: "حذف طلب توصيل", body: "الطلب هيتشال نهائيًا من السجل.", okText: "حذف الطلب" });
         if (!_okOrder) return;
+        const snapO = deliveryOrdersData.find(o => o.id === oid);
+        const snapOCopy = snapO ? JSON.parse(JSON.stringify(snapO)) : null;
         const res = await window.GARAK_CLOUD?.deleteDeliveryOrder?.(oid);
         if (!res?.ok) return showToast("تعذّر الحذف: " + (res?.error || ""));
         deliveryOrdersData = deliveryOrdersData.filter(o => o.id !== oid);
         renderAdminOrders(); renderDeliveryView(); if (typeof updateNotifBadges === "function") updateNotifBadges();
-        showToast("تم حذف الطلب نهائياً ✓");
+        gkDel("order", `تم حذف طلب «${snapOCopy ? (snapOCopy.customer_name || snapOCopy.id) : ""}»`, snapOCopy, () => { renderAdminOrders(); renderDeliveryView(); });
+        renderAdminOrders();
       });
       box.querySelectorAll("[data-ord-status]").forEach(sel => sel.onchange = async () => {
         const res = await window.GARAK_CLOUD?.updateOrderStatus?.(sel.dataset.ordStatus, sel.value);

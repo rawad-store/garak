@@ -150,6 +150,8 @@
     return lines.join("\n");
   }
 
+  window.gkFoundSync = () => { try { syncFoundFromCloud(); } catch (e) {} };
+
   async function syncFoundFromCloud() {
     renderPending().catch(() => {});
     try {
@@ -494,6 +496,14 @@
     const c = window.GARAK_CLOUD;
     const listEl = document.getElementById("gk-found-list");
     if (!listEl) return;
+    /* v249: المشاركة المحذوفة تفضل في نفس القائمة ومعاها زرار «تراجع» — من غير وقت */
+    try {
+      if (window.gkDelRow) {
+        listEl.querySelectorAll("[data-gk-trash]").forEach(x => x.remove());
+        const _ph = window.gkDelRow("found", { text: "مشاركة محذوفة", cls: "px-3 py-2 mb-2" });
+        if (_ph) { listEl.insertAdjacentHTML("afterbegin", _ph); window.gkBindRestore?.(listEl, () => { renderPending(); }); }
+      }
+    } catch (e) {}
     let box = document.getElementById("gk-found-pending");
     if (!c?.db || !c.isAdmin) { box?.remove(); return; }
     const { data, error } = await c.db.from("found_sightings").select("id,item,shop,village")
@@ -533,8 +543,16 @@
         if (!okDel) return;
       }
       const q = c.db.from("found_sightings");
+      let snap = null;
+      if (!approve) {
+        try { const cur = await c.db.from("found_sightings").select("*").eq("id", id).maybeSingle(); snap = cur && cur.data ? cur.data : null; } catch (e) {}
+      }
       const r = await (approve ? q.update({ approved: true }) : q.delete()).eq("id", id).select("id");
       notify(!r.error && r.data?.length ? (approve ? "تم الاعتماد" : "تم الحذف") : "تعذّر تنفيذ الإجراء");
+      if (!approve && !r.error && snap && window.gkDel) {
+        window.gkDel("found", `تم حذف «${snap.item || "مشاركة"}»`, snap, () => { syncFoundFromCloud(); renderPending(); });
+        renderPending();
+      }
       renderPending();
       syncFoundFromCloud();
     };

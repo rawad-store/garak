@@ -527,7 +527,7 @@
     /* ===== v227: مسمّى تطبيق واضح للإشعارات ===== */
     .gk-notif-appname{ font-weight:900; }
   </style>
-  <script>window.GARAK_VER={n:248,date:"02/01/2027",note:"v248: أي حذف في التطبيق بقى يطلب تأكيد (كتابة كلمة + بصمة/قفل الشاشة) + زرار «تراجع» بعد الحذف + فصل زرار حذف النشاط عن إلغاء رابط المالك"};</script>
+  <script>window.GARAK_VER={n:250,date:"02/01/2027",note:"v250: الدفعة النهائية — تراجع لأي حذف في مكانه + قسم المحذوفات، تحليل أرقام أصلح، sitemap بترتيب ثابت، وحد الإشعارات اليومي"};</script>
   <style>
     /* v226: إلغاء تأخير النقر ٣٠٠ms على الموبايل + منع وميض اللمس */
     a, button, [role="button"], summary, .gk-shop, .gk-item, .gk-dlv-tab, .gk-nav-dot { touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
@@ -1964,6 +1964,7 @@
             <button type="button" data-atab="reviews" class="adm-tab-btn" role="tab">
               <i data-lucide="star" class="w-3.5 h-3.5"></i> التقييمات <span id="adm-reviews-count" class="adm-tab-badge adm-tab-badge-red hidden">0</span>
             </button>
+            <button type="button" data-atab="trash" class="adm-tab-btn" role="tab"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i> المحذوفات <span id="adm-trash-count" class="adm-tab-badge adm-tab-badge-red hidden">0</span></button>
             <button type="button" data-atab="listings" class="adm-tab-btn" role="tab"><i data-lucide="store" class="w-3.5 h-3.5"></i> الأنشطة والباقات</button>
             <button type="button" data-atab="notifs" class="adm-tab-btn" role="tab">
               <i data-lucide="bell" class="w-3.5 h-3.5"></i> الإشعارات <span id="adm-notif-count" class="adm-tab-badge adm-tab-badge-red hidden">0</span>
@@ -2010,6 +2011,7 @@
           </table>
 
           <div id="panel-orders" class="p-3.5 sm:p-4 space-y-2.5"></div>
+          <div id="panel-trash" class="hidden p-3.5 sm:p-4 space-y-2.5"></div>
           <div id="panel-couriers" class="hidden p-3.5 sm:p-4 space-y-2.5"></div>
           <div id="panel-reviews" class="hidden p-3.5 sm:p-4 space-y-4"></div>
           <div id="panel-notifs" class="hidden p-3.5 sm:p-4 space-y-3"></div>
