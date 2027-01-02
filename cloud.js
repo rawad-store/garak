@@ -328,6 +328,27 @@
       queue = queue.then(push);
       return true;
     },
+    // v241: «احتفظ بتعديلي» — يرجّع النسخة المحلية اللي اتعارضت ويرفعها فوق نسخة السيرفر
+    keepMine(id) {
+      const loc = conflictLocal.get(id);
+      const i = state.listings.findIndex((x) => x && x.id === id);
+      if (!loc || i < 0) return false;
+      const srv = state.listings[i];
+      const mine = { ...loc };
+      delete mine._conflict; delete mine._conflictName;
+      mine._cloud = true;
+      mine._owner = srv._owner;
+      mine._approved = srv._approved;
+      mine.views = srv.views; mine.clicks = srv.clicks; mine.reviews = srv.reviews;
+      mine._updatedAt = null;      // يتخطى فحص التعارض مرة واحدة ويرفع نسختي
+      mine._pending = true; mine._saveFailed = false; mine._saveErrMsg = ""; mine._saveFailedAt = 0;
+      state.listings[i] = mine;
+      conflictLocal.delete(id);
+      try { failedSigs.delete(id); retryCount.delete(id); } catch (e) {}
+      try { if (typeof renderProvider === "function") renderProvider(); } catch (e) {}
+      queue = queue.then(push);
+      return true;
+    },
     openOwnerAuth: showOwnerAuth,
     saveSettings: () => saveSharedSettings(),
     reloadSettings: () => loadSharedSettings(),
@@ -923,6 +944,8 @@
     return conflict;
   }
   const seen = new Map();
+  // v241: تعديلات محلية اتعارضت مع نسخة السيرفر — بنحتفظ بيها لحد ما صاحبها يختار «احتفظ بتعديلي»
+  const conflictLocal = new Map();
 
   // Always mount the login/account bar immediately so it never disappears if a DB query fails
   const googleEnabled = !!(window.GARAK_CONFIG && window.GARAK_CONFIG.googleAuth);
@@ -1045,13 +1068,19 @@
       _approved: !!r.approved,
       _updatedAt: r.updated_at
       };
+      // v241: كل صف جاي من السيرفر يتعلّم كمتزامن — قبل كده كان بيتعلّم بس اللي عليه تعديل معلّق،
+      // فكان push بيعمل UPDATE لكل الأنشطة (80 كتابة) عند كل فتحة، ويحرّك updated_at من غير داعي.
+      serverSigs.set(r.id, sig(server));
       const local = pending.get(r.id);
       if (local && (admin || r.owner === user?.id)) {
         if (Date.parse(local._updatedAt) === Date.parse(r.updated_at)) {
           serverSigs.set(r.id, sig(server));
           return { ...local, views: server.views, clicks: server.clicks, reviews: server.reviews, _owner: r.owner, _approved: admin ? local._approved : server._approved };
         }
-        showToast("تعديلك على «" + ((r.data && r.data.name) || r.id) + "» ما اترفعش وتغيّر النشاط بعده؛ راجع بياناته وأعد التعديل");
+        // v241: ما نرميش تعديله — بنحتفظ بالنسخة المحلية ونعرض له زرار «احتفظ بتعديلي»
+        conflictLocal.set(r.id, local);
+        showToast("تعديلك على «" + ((r.data && r.data.name) || r.id) + "» ما اترفعش وتغيّر النشاط بعده — افتح «إحصائياتي ومنتجاتي» واضغط «احتفظ بتعديلي»");
+        return { ...server, _conflict: true, _conflictName: (r.data && r.data.name) || r.id };
       }
       return server;
     }),
