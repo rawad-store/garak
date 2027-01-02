@@ -1,4 +1,5 @@
 // Supabase Edge Function (FREE Tier ready): garak-ai (v137 — دقة الإجابة: مفيش مطابقة = مفيش كروت + حروف عربية + ping + كاش)
+// v138 = v137 + مهمة admin_insights: تحليل أرقام لوحة الإدارة بلغة واضحة (أرقام مقدمة بس، مفيش اختراع)
 // v137 = v136 + دقة قبل الكمية: لو التطبيق بيقول مفيش مطابقة (noMatch) الدالة بتمنع أي ids وترجّع رد صريح،
 //        وبرومبت بيقول للموديل مايرشّحش نشاط لمجرد إنه في نفس القرية أو قسم قريب.
 // v136 = v135 + توحيد الحروف العربية في اقتراح البحث (ی→ي · ک→ك · شيل التشكيل والتطويل) في البرومبت وفي التنظيف
@@ -16,7 +17,7 @@
 // Secret required: GEMINI_API_KEY (free tier from Google AI Studio).
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.120.0";
 
-const VERSION = "v137";
+const VERSION = "v138";
 const SUPABASE_URL = Deno.env.get("SUPABASE_URL") || "";
 const SERVICE_KEY = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") || "";
 const GEMINI_API_KEY = Deno.env.get("GEMINI_API_KEY") || "";
@@ -167,6 +168,30 @@ const AI_TASKS: Record<string, { max: number; prompt: (q: string, body: { catego
       const arr = Array.isArray(o.terms) ? o.terms : [];
       const terms = arr.map((t) => normAr(cleanText(t, 30))).filter((t) => t.length >= 2 && t.length <= 30).slice(0, 3);
       return terms.length ? { terms } : null;
+    },
+  },
+  admin_insights: {
+    max: 700,
+    prompt: (_q, body) => {
+      let facts = "";
+      try { facts = JSON.stringify((body as { facts?: unknown })?.facts ?? {}).slice(0, 1800); } catch { facts = "{}"; }
+      return `أنت محلل بيانات لمنصة «جارك» — دليل محلات وخدمات لمركز أبوحماد وقراه (مصر).
+هتوصلك أرقام ملخصة في <data>. اكتب تحليل عملي لصاحب المنصة باللهجة المصرية.
+قواعد صارمة:
+- استخدم الأرقام اللي في <data> بس. ممنوع تخترع أو تستنتج رقم مش موجود. لو حقل ناقص متتكلمش عنه.
+- ممنوع أي كلام عام أو تحفيزي فاضي. كل ملاحظة لازم يكون وراها رقم.
+<data>${facts}</data>
+رد بـJSON فقط بالشكل:
+{"summary":"جملتين عن الوضع والاتجاه مقارنة بالأسبوع اللي فات","bullets":["ملاحظة فيها رقم","ملاحظة فيها رقم"],"actions":["خطوة عملية النهاردة"]}
+bullets من 2 لـ4، actions من 1 لـ3. ممنوع أي كلام خارج JSON.`;
+    },
+    clean: (o) => {
+      const arr = (v: unknown, n: number) => Array.isArray(v) ? v.map((x) => cleanText(x, 160)).filter(Boolean).slice(0, n) : [];
+      const summary = cleanText(o?.summary, 400);
+      const bullets = arr(o?.bullets, 4);
+      const actions = arr(o?.actions, 3);
+      if (!summary && !bullets.length) return null;
+      return { summary, bullets, actions };
     },
   },
   req_classify: {

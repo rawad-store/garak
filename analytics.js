@@ -254,6 +254,81 @@
     </div>`;
   }
 
+  /* ===== v243: تحليل ذكي بالذكاء الاصطناعي — تفسير الأرقام مش عرضها ===== */
+  let aiInsight = null, aiBusy = false, aiAt = 0;
+  function factsOf(d) {
+    const t = todayStr();
+    const days = daysBack(7);
+    const visits = days.map(x => totalOf(d.events, "visit", x));
+    const searches = days.map(x => totalOf(d.events, "search", x) + totalOf(d.events, "search_none", x));
+    const byV = {}, byC = {};
+    (d.listings || []).forEach(l => {
+      const v = (l.data && l.data.village) || "", c = (l.data && l.data.category) || "";
+      if (v) byV[v] = (byV[v] || 0) + 1;
+      if (c) byC[c] = (byC[c] || 0) + 1;
+    });
+    const top = (o, n) => Object.entries(o).sort((a, b) => b[1] - a[1]).slice(0, n);
+    const orders = d.orders || [];
+    return {
+      today: t,
+      visits7: visits, searches7: searches,
+      visitsToday: visits[6] || 0, visitsYest: visits[5] || 0,
+      searchNoneToday: totalOf(d.events, "search_none", t),
+      searchNoneTop: topOf(d.events, "search_none", t, 4).map(x => [x.key, x.n]),
+      ordersToday: orders.filter(o => String(o.created_at || "").slice(0, 10) === t).length,
+      ordersOpen: orders.filter(o => ["new", "accepted", "on_the_way"].includes(o.status)).length,
+      pendingListings: (d.listings || []).filter(l => l.approved !== true).length,
+      pendingClaims: (d.claims || []).filter(c => c.status === "pending").length,
+      pendingReviews: (d.reviews || []).filter(r => r.approved === false).length,
+      dealsActive: (d.flash || []).filter(f => Date.parse(f.expires_at) > Date.now()).length,
+      topVillages: top(byV, 3), topCats: top(byC, 3),
+      villagesCount: Object.keys(byV).length, catsCount: Object.keys(byC).length,
+      listingsTotal: (d.listings || []).length
+    };
+  }
+  async function loadInsights(d, force) {
+    if (aiBusy) return;
+    if (!force && aiInsight && Date.now() - aiAt < 30 * 60000) return;
+    const cfg = window.GARAK_CONFIG || {};
+    if (!cfg.url || !cfg.key) return;
+    aiBusy = true;
+    renderAiBlock(true);
+    try {
+      const res = await fetch(cfg.url.replace(/\/+$/, "") + "/functions/v1/garak-ai", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", "apikey": cfg.key, "Authorization": "Bearer " + cfg.key },
+        body: JSON.stringify({ task: "admin_insights", q: "analytics", facts: factsOf(d) })
+      });
+      const j = await res.json().catch(() => null);
+      if (j && j.ok && j.result) { aiInsight = j.result; aiAt = Date.now(); }
+    } catch (e) {}
+    aiBusy = false;
+    renderAiBlock(false);
+  }
+  function renderAiBlock(busy) {
+    const host = document.getElementById("gk-an-ai");
+    if (!host) return;
+    if (!aiInsight && !busy) { host.innerHTML = ""; return; }
+    if (busy && !aiInsight) {
+      host.innerHTML = `<div style="background:linear-gradient(135deg,#0F2342,#164A8A);border-radius:16px;padding:13px;color:#fff;font-size:12px;font-weight:900">🧠 بحلّل أرقامك… ثانية</div>`;
+      return;
+    }
+    const r = aiInsight || {};
+    const li = (arr, icon) => (arr || []).map(x => `<div style="display:flex;gap:6px;align-items:flex-start;margin-top:5px"><span>${icon}</span><span style="flex:1">${esc(x)}</span></div>`).join("");
+    host.innerHTML = `<div style="background:linear-gradient(135deg,#0F2342,#164A8A);border-radius:16px;padding:13px;color:#fff">
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:8px">
+        <strong style="font-size:12.5px">🧠 تحليل ذكي</strong>
+        <button type="button" id="gk-an-ai-re" style="background:rgba(255,255,255,.15);color:#FFD100;border:0;border-radius:9px;padding:4px 9px;font-size:10.5px;font-weight:900;font-family:inherit">${busy ? "بيحلّل…" : "حلّل تاني"}</button>
+      </div>
+      ${r.summary ? `<div style="font-size:12px;font-weight:800;line-height:1.7;margin-top:7px;color:#E6EEF8">${esc(r.summary)}</div>` : ""}
+      ${(r.bullets || []).length ? `<div style="font-size:11.5px;font-weight:700;margin-top:8px;color:#fff">${li(r.bullets, "•")}</div>` : ""}
+      ${(r.actions || []).length ? `<div style="margin-top:9px;padding-top:8px;border-top:1px solid rgba(255,255,255,.15);font-size:11.5px;font-weight:800">${li(r.actions, "✅")}</div>` : ""}
+      <div style="margin-top:7px;font-size:9.5px;font-weight:700;color:#9FB3CC">أرقامك بس — بدون أي تقديرات مخترعة</div>
+    </div>`;
+    const re = document.getElementById("gk-an-ai-re");
+    if (re) re.onclick = () => { if (lastData) loadInsights(lastData, true); };
+  }
+
   /* ===== v242: زرارَي «تحديث الآن» و«انسخ ملخص النهاردة» — تفويض + رد فعل واضح ===== */
   let lastDigest = "";
   function anToast(msg) {
@@ -416,7 +491,8 @@
           </div>
         </div>
 
-        <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;font-size:10.5px;font-weight:800;color:#94A3B8">
+        <div id="gk-an-ai" style="margin-bottom:10px"></div>
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;font-size:10.5px;font-weight:800;color:#94A3B8">
           <span>آخر تحديث: ${new Date().toLocaleTimeString("ar-EG", { hour: "numeric", minute: "2-digit" })}</span>
           <div style="display:flex;gap:6px">
             <button type="button" id="garak-an-copy" style="border:1px solid #E4E4E7;background:#fff;border-radius:10px;padding:5px 11px;font-size:11px;font-weight:900;color:#0F2342;cursor:pointer">انسخ ملخص النهاردة</button>
@@ -443,6 +519,7 @@
       lastDigest = _lines.join("\n");
     } catch (e) {}
     bindDigestButtons();
+    try { loadInsights(d, false); } catch (e) {}
     mount.querySelectorAll("[data-an-idx]").forEach(el => {
       const item = insights[Number(el.dataset.anIdx)];
       if (!item || !item.target) return;

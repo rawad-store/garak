@@ -7,7 +7,7 @@
     .replace(/([\u0621-\u064A])\1{2,}/g, "$1")
     .replace(/[^\u0621-\u064Aa-z0-9.\s]/g, " ").replace(/\s+/g, " ").trim();
   const bare = w => w.replace(/^(وال|بال|فال|كال|لل|ال)(?=..)/, "");
-  const STOP = new Set("في من علي عن ايه اي كم بكام كام عايز عاوز محتاج ممكن فين هل اليوم دلوقتي النهارده سعر اسعار محل محلات رقم رقمه رقمهم تليفون تليفونه عنوان عنوانه مكانه مواعيد مواعيده موجود عندكم بتاع لو سمحت يا اللي ده دي اقرب احسن افضل شغال فاتح فاتحه مفتوح مفتوحه بيفتح بيقفل امتي طب طيب و او مع عند انا هو هي ارخص كيلو لتر كرتونه نص ربع عرض عروض خصم واتساب واتس كلمه ابعت هات وريني دلني عليه".split(" "));
+  const STOP = new Set("في من علي عن ايه اي كم بكام كام عايز عاوز عايزه محتاج محتاجه ممكن فين هل اليوم دلوقتي النهارده بكره بكرة سعر اسعار محل محلات رقم رقمه رقمهم تليفون تليفونه تليفونهم عنوان عنوانه مكانه مواعيد مواعيده موجود عندكم بتاع لو سمحت يا اللي ده دي دا اقرب احسن افضل شغال فاتح فاتحه مفتوح مفتوحه بيفتح بيقفل امتي امتى طب طيب و او مع عند انا هو هي ارخص كيلو لتر كرتونه نص ربع عرض عروض خصم واتساب واتس كلمه ابعت هات وريني دلني عليه فينو حضرتك حضرتك اكون تكون بقى كده كدا برضو برضه تاني تانيه كمان ايوه لا مش عارف عاوزة عايزة محتاجة حد حاجة حاجه ممكن تساعدني تساعدنى مساعده مساعدة محتاجين فيه فيها فيهم يوجد بتاعكم عندكو ياريت عاوزين نفسي برجاء فضلك عاوزين حضرتك".split(" "));
   const tokens = q => norm(q).split(" ").map(bare).filter(t => t.length > 1 && !STOP.has(t) && !/^[\d.]+$/.test(t));
 
   function near(a, b) { // edit distance <= 1 (2 for long words)
@@ -24,21 +24,60 @@
   const has = (words, t) => words.some(w => w === t || (t.length >= 3 && w.startsWith(t))) ? 1 : words.some(w => near(t, w)) ? 0.5 : 0;
   const words = s => norm(s).split(" ").map(bare);
 
+  /* v243: قاموس أوسع بالمصري الدارج — كل قسم ومرادفاته الشائعة */
   const CATS = [
-    ["مكتبات", "مكتبه قرطاسيه طباعه تصوير ملازم كتب كشاكيل اقلام"],
-    ["صيدليات", "صيدليه دوا دواء علاج دكتور دكتوره طبيب عياده كشف تحاليل صداع مسكن برد سخونيه"],
-    ["حرفيون", "سباك كهربايي نجار صيانه تكييف فني غساله تلاجه دش موتور حداد نقاش عطلان بايظ مواسير حنفيه"],
-    ["مطاعم", "مطعم اكل جعان غدا عشا فطار شاورما مشويات كباب بيتزا كشري كريب فول طعميه ساندوتش"],
-    ["ألبان", "البان لبن جبنه زبده سمنه علف زراعه فلاح تقاوي سماد"],
-    ["مخبوزات", "مخبز فرن عيش فطير حلويات حلواني تورته كيك جاتوه بقلاوه"],
-    ["مواد", "بناء تشطيب دهانات بويات جبس اسمنت سيراميك حديد حدايد سباكه"],
-    ["ملابس", "ملابس هدوم احذيه جزم شنط ترزي"],
-    ["سوبر", "سوبر ماركت بقال بقاله تموين"]
+    ["مكتبات", "مكتبه مكتبات قرطاسيه قرطاسية طباعه طباعة تصوير ملازم كتب كتاب كشاكيل كشكول اقلام قلم ورق دفتر دفاتر مسطر حبر مكتبة"],
+    ["صيدليات", "صيدليه صيدلية صيدليات اجزخانه دوا دواء ادويه علاج روشته روشتة برشام حبوب كبسولات حقن فيتامين مكملات مسكن صداع سخونيه سخونة برد كحه زكام ضغط سكر انسولين حساسيه مضاد حيوي دكتور دكتوره طبيب عياده عيادة كشف تحاليل اشعه مستشفى مستشفي"],
+    ["حرفيون", "سباك سباكه كهربايي كهربائي كهربا نجار نجاره حداد نقاش نقاشه فني صنايعي تكييف تكييفات غساله غسالة تلاجه تلاجة دش رسيفر موتور مواسير حنفيه حنفية عطلان بايظ صيانه صيانة تصليح يصلح ميكانيكي سمكري زجاج الوميتال محاره بلاط"],
+    ["مطاعم", "مطعم مطاعم اكل ماكولات جعان غدا غداء عشا عشاء فطار فطور شاورما مشويات كباب كفته كفتة بيتزا كشري كريب فول طعميه طعمية ساندوتش سندوتش برجر فرايد تشيكن فراخ مشويه سمك جمبري مكرونه مكرونة كافيه قهوه قهوة عصير مشروب حلويات"],
+    ["ألبان", "البان ألبان لبن جبنه جبنة زبده زبدة سمنه سمنة قشطه قشطة بيض علف اعلاف زراعه زراعة فلاح تقاوي سماد مبيد"],
+    ["مخبوزات", "مخبز مخبزات فرن عيش فطير حلويات حلواني تورته كيك جاتوه جاتو بقلاوه بقلاوة بسكوت بسكويت كرواسون"],
+    ["مواد", "بناء تشطيب دهانات بويات دهان بوهيه جبس اسمنت سيراميك بورسلين حديد حدايد سباكه رمل رملة طوب زلط محاره"],
+    ["ملابس", "ملابس هدوم هدومي احذيه حزاء جزم جزمة شنط شنطه ترزي خياط قميص بنطلون فستان عبايه عباية طرحه طرحة جلبيه جلابية"],
+    ["سوبر", "سوبر ماركت بقال بقاله بقالة تموين سوبرماركت مناديل منظفات صابون مسحوق شامبو حاجات البيت"],
+    ["عطارة", "عطاره عطارة اعشاب أعشاب عسل زيوت حجامه حجامة مكسرات ينسون كراويه كراوية"],
+    ["خدمات", "بريد مكتب بريد تموين سجل مدني شهر عقاري محكمه محكمة نيابه نيابة شهر مدارس مدرسه مدرسة وحده صحيه وحدة صحية مستشفى حكومي رخصه رخصة"]
   ].map(([c, w]) => [norm(c), w.split(" ").map(norm)]);
   const PRICE_ALIAS = { "فراخ": "chicken poultry", "دجاج": "chicken poultry", "دواجن": "chicken poultry", "لحمه": "beef", "لحم": "beef", "بيض": "egg", "سكر": "sugar", "زيت": "oil", "رز": "rice", "ارز": "rice", "مكرونه": "pasta", "دقيق": "flour", "فول": "fava", "عدس": "lentils", "جبنه": "cheese", "لبن": "milk", "سمنه": "ghee", "انبوبه": "gas", "بوتاجاز": "gas" };
 
   const CHIPS = ["مين فاتح دلوقتي؟", "عروض النهارده", "سعر البيض", "مندوب توصيل"];
   const out = (text, matches = [], chips = [], final = false) => ({ text, matches: matches.slice(0, 3), chips, final });
+
+  /* ===== v243: مساعدات محلية (تقييم، اسم، أقل سعر، عدّ) ===== */
+  const ratingOf = l => {
+    const rs = (l && l.reviews) || [];
+    if (!rs.length) return null;
+    const s = rs.reduce((a, r) => a + (Number(r.stars) || 0), 0);
+    return s / rs.length;
+  };
+  const minPriceOf = l => {
+    const nums = (l && l.items || []).map(i => Number(String(i.price || "").replace(/[^\d.]/g, ""))).filter(n => n > 0);
+    return nums.length ? Math.min(...nums) : null;
+  };
+  const priceLabel = p => (p == null ? "" : `${p} ج`);
+  const GENERIC_NAME = new Set(["مكتبه", "مكتب", "صيدليه", "مطعم", "مخبز", "سوبر", "ماركت", "مركز", "محل", "شركه", "مؤسسه", "مدرسه", "مستشفي", "عياده", "كافيه", "عطاره", "بريد", "تموين", "محلات", "مطاعم", "صيدليات"]);
+  function findByName(q, listings, placeWords) {
+    const qn = norm(q);
+    let best = null, bestScore = 0;
+    for (const l of listings) {
+      const nm = norm(l.name || "");
+      if (!nm) continue;
+      if (nm.length > 3 && qn.includes(nm)) return l;                       // الاسم كامل
+      const w = words(l.name).filter(x => x.length > 3 && !GENERIC_NAME.has(x) && !(placeWords && placeWords.has(x)));
+      if (!w.length) continue;
+      const hit = w.filter(x => qn.includes(x)).length;
+      const score = hit / w.length;
+      if (hit && score > bestScore) { bestScore = score; best = l; }
+    }
+    return bestScore >= 0.6 ? best : null;
+  }
+  function hoursLine(l) {
+    return `🕒 ${l.hours || "المواعيد مش مسجلة"}${(l.open24h ? " • **24 ساعة**" : "")}`;
+  }
+  function contactLine(l) {
+    const place = Array.from(new Set([l.village, l.address].map(x => String(x || "").trim()).filter(Boolean)));
+    return `📍 ${place.join(" — ") || "العنوان مش مسجل"}\n${hoursLine(l)}\nللتواصل اضغط البطاقة أو زر الاتصال/واتساب.`;
+  }
 
   /* v240: نفس محرك الترتيب، مكشوف عشان المساعد يبعت أفضل المرشحين للسحابة بدل كل الأنشطة */
   function rankListings(listings, ctx) {
@@ -49,7 +88,9 @@
       let text = 0;
       for (const x of terms) text += Math.max(...f.map(([w, weight]) => has(w, x) * weight));
       const inCat = cat && norm(l.category).includes(cat[0]);
-      const relevant = cat ? inCat || specific.some(x => has(f[0][0], x) || has(f[1][0], x)) : !terms.length || text > 0;
+      /* v243: لو السؤال فيه حاجة محددة مش موجودة في أي نشاط، مانرجعش لمجرد «نفس القسم» */
+      const specHit = specific.some(x => has(f[0][0], x) || has(f[1][0], x) || has(f[2][0], x));
+      const relevant = cat ? (specific.length === 0 ? inCat : specHit) : (!terms.length || text > 0);
       return { l, s: relevant ? 1 + text + (inCat ? 8 : 0) + (isOpen(l) ? 2 : 0) + Math.min(3, (l.clicks || 0) / 20) : 0 };
     }).filter(x => x.s > 0).sort((a, b) => b.s - a.s).map(x => x.l);
     if (rx(/صيدلي|صيدليات|اجزخان/)) {
@@ -128,12 +169,73 @@
 
     // Follow-up about the last result: "رقمه؟" "بيفتح امتى؟" "فين؟"
     const last = memory.last;
-    if (last && !cat && !village && !t.length && rx(/رقم|تليفون|واتس|كلم|عنوان|فين|مكان|مواعيد|بيفتح|بيقفل|فاتح/)) {
+    const infoOnly = t.length > 0 && t.every(x => /رقم|تليفون|واتس|كلم|عنوان|فين|مكان|مواعيد|بيفتح|بيقفل|فاتح|مفتوح|يقفل|تقييم|نجوم|كام/.test(x));
+    if (last && !cat && !village && (!t.length || infoOnly) && rx(/رقم|تليفون|واتس|كلم|عنوان|فين|مكان|مواعيد|بيفتح|بيقفل|فاتح|مفتوح|يقفل|تقييم|نجوم/)) {
       return out(`**${last.name}**\n📍 ${[last.village, last.address].filter(Boolean).join(" — ") || "العنوان مش مسجل"}\n🕒 ${last.hours || "المواعيد مش مسجلة"}${isOpen(last) ? " • **فاتح دلوقتي**" : ""}\nللتواصل اضغط الزر على البطاقة.`, [last]);
     }
     // "طب في الصوة؟" repeats the last search in another village
     const effective = village && !cat && memory.query && t.every(x => vWords.includes(x)) ? memory.query : null;
     if (effective) return answer(effective.replace(memory.village || "\u0000", "") + " في " + village, data, { village: memory.village });
+
+    /* ===================== v243: نوايا محلية أوسع ===================== */
+    // (1) المساعد بيعرف يعمل إيه
+    if (rx(/بتعرف (تعمل )?ايه|بتعمل ايه|تعمل ايه|ايه اللي عندك|الخدمات المتاحه|اسال عن ايه|ساعدني في ايه/)) {
+      return out("أقدر أساعدك في: 🔎 أدور لك على نشاط أو حرفة في قريتك · 💰 أسعار اليوم وحساب الكمية · 🔥 عروض وخصومات · 🛵 مندوب توصيل متاح · 🕒 مواعيد ورقم وعنوان أي نشاط · ⭐ الأعلى تقييم · 💵 الأرخص · 📊 عدد الأنشطة في كل قرية وقسم.\nولو مفيش حاجة مطابقة هقولك بصراحة وتنشر طلبك في «مين عنده؟».", [], CHIPS);
+    }
+    // (2) عدّ: «كام صيدلية في الصوة»
+    if (rx(/(^| )(كام|كم|عدد|كام واحد)( |$)/) && !rx(/بكام/) && (cat || village)) {
+      const pool = listings.filter(l => (!cat || norm(l.category).includes(cat[0])) && (!village || l.village === village));
+      if (pool.length) {
+        const label = cat ? cat[0] : "نشاط";
+        return out(`في **${pool.length}** ${label}${village ? " في **" + village + "**" : " في الدليل"}.${pool.length <= 3 ? "\n" + pool.map(l => `• ${l.name}`).join("\n") : ""}`, pool.slice(0, 3));
+      }
+      return out(`مفيش ${cat ? cat[0] : "نشاط"} مسجل${village ? " في " + village : ""} لحد دلوقتي — تقدر تنشر طلبك في **«مين عنده؟»**.`);
+    }
+    // (3) الأقسام المتاحة
+    if (rx(/الاقسام|اقسام|التصنيفات|انواع الانشطه|ايه المتاح/)) {
+      const byCat = {};
+      listings.forEach(l => { const c = l.category || "غير مصنف"; byCat[c] = (byCat[c] || 0) + 1; });
+      const rows = Object.entries(byCat).sort((a, b) => b[1] - a[1]).slice(0, 12);
+      return out(`الأقسام المتاحة:\n${rows.map(([c, n]) => `• **${c}** (${n})`).join("\n")}\nقولّي القسم أو الحاجة اللي محتاجها.`);
+    }
+    // (4) القرى
+    if (rx(/القري|قري المركز|البلاد|المناطق|اكتر قري|ايه القري/)) {
+      const byV = {};
+      listings.forEach(l => { const v = l.village || ""; if (v) byV[v] = (byV[v] || 0) + 1; });
+      const rows = Object.entries(byV).sort((a, b) => b[1] - a[1]).slice(0, 10);
+      return out(`أكتر القرى فيها أنشطة:\n${rows.map(([v, n]) => `• **${v}** (${n})`).join("\n")}\nاكتب «صيدلية في الصوة» وأنا أدور لك.`);
+    }
+    // (5) محل بالاسم + سؤال عن معلوماته
+    const placeWordsAll = new Set();
+    (data.villages || []).forEach(v => words(v).forEach(w => { if (w.length > 2) placeWordsAll.add(w); }));
+    const named = findByName(query, listings, placeWordsAll);
+    const asksInfo = rx(/مواعيد|بيفتح|بيقفل|فاتح|مفتوح|يقفل|رقم|تليفون|واتس|عنوان|فين|مكان|تقييم|نجوم|نجمه|كام نجمة/);
+    if (named && asksInfo) {
+      const rt = ratingOf(named);
+      const extra = rt ? `\n⭐ ${rt.toFixed(1)} من 5 (${(named.reviews || []).length} تقييم)` : "";
+      return out(`**${named.name}**\n${contactLine(named)}${extra}${isOpen(named) ? "\n✅ **فاتح دلوقتي**" : ""}`, [named]);
+    }
+    // (6) الأعلى تقييم
+    if (rx(/احسن|افضل|اعلي تقييم|الاعلي|احسنهم/)) {
+      const pool = listings.filter(l => (!cat || norm(l.category).includes(cat[0])) && (!village || l.village === village) && ratingOf(l));
+      if (pool.length) {
+        const top = pool.sort((a, b) => ratingOf(b) - ratingOf(a)).slice(0, 3);
+        return out(`الأعلى تقييم${cat ? " في " + cat[0] : ""}${village ? " في " + village : ""}:\n${top.map(l => `⭐ **${l.name}** — ${ratingOf(l).toFixed(1)} من 5 (${(l.reviews || []).length} تقييم)`).join("\n")}`, top);
+      }
+      const byEngage = listings.filter(l => (!cat || norm(l.category).includes(cat[0])) && (!village || l.village === village))
+        .sort((x, y) => ((y.clicks || 0) * 3 + (y.views || 0)) - ((x.clicks || 0) * 3 + (x.views || 0))).slice(0, 3);
+      if (byEngage.length) return out(`مفيش تقييمات مسجلة${cat ? " لـ" + cat[0] : ""}${village ? " في " + village : ""} لحد دلوقتي — دي الأكثر تفاعل:\n${byEngage.map(l => `• **${l.name}** — ${l.views || 0} مشاهدة`).join("\n")}`, byEngage);
+      return out(`مفيش تقييمات مسجلة${cat ? " لـ" + cat[0] : ""}${village ? " في " + village : ""} لحد دلوقتي.`);
+    }
+    // (7) الأرخص
+    if (rx(/ارخص|اقل سعر|رخيص|على قد الايد/)) {
+      const pool = listings.filter(l => (!cat || norm(l.category).includes(cat[0])) && (!village || l.village === village) && minPriceOf(l) != null);
+      if (pool.length) {
+        const top = pool.sort((a, b) => minPriceOf(a) - minPriceOf(b)).slice(0, 3);
+        return out(`الأرخص${cat ? " في " + cat[0] : ""}${village ? " في " + village : ""}:\n${top.map(l => `💵 **${l.name}** — يبدأ من ${priceLabel(minPriceOf(l))}`).join("\n")}`, top);
+      }
+      return out(`مفيش أسعار مسجلة${cat ? " لـ" + cat[0] : ""}${village ? " في " + village : ""} أقدر أقارن بيها.`);
+    }
 
     if (rx(/توصيل|دليفري|مندوب|موتوسيكل|توكتوك|مشوار/)) {
       const c = (data.couriers || []).filter(x => x.approved && x.is_available && (!village || norm(x.village) === norm(village)));
