@@ -6747,3 +6747,9 @@ body #gk-prices-fold>summary{border-radius:var(--r-md)}
   z-index:6!important;
 }
 #gk-qr-modal .gk-qr-dialog{ padding-top:52px!important; }
+
+/* v238: تداخل أيقونة البحث، ومساحة لمس كافية للأزرار الصغيرة */
+#ai-search-input{padding-right:40px!important}
+#gk-qj-close,#garak-live-alert-close,#garak-live-alert-act,#gk-qj-btn,body .gk-shop-name{min-width:32px;min-height:32px}
+html body #gk-qj-close{width:32px!important;height:32px!important;min-width:32px!important;min-height:32px!important}
+html body #gk-qj-btn{min-height:32px!important}

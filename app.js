@@ -155,24 +155,7 @@ const IMAGES = {
       return clean;
     }
 
-    async function hashPin(pin, salt) {
-      const data = new TextEncoder().encode(`${salt}:${pin}`);
-      if (window.crypto && crypto.subtle) {
-        const buf = await crypto.subtle.digest("SHA-256", data);
-        return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, "0")).join("");
-      }
-      let h = 2166136261;
-      for (const byte of data) { h ^= byte; h = Math.imul(h, 16777619); }
-      return (h >>> 0).toString(16);
-    }
-
-    function genSalt() { return Math.random().toString(36).slice(2) + Date.now().toString(36); }
-    function genOTP() { return String(Math.floor(100000 + Math.random() * 900000)); }
-
     let ownerSession = null;
-    let pendingAuthPhoneNorm = null;
-    let pendingAuthListingIds = [];
-    let pendingAuthOTP = null;
     let pendingAuthOTPExpires = 0;
     const authAttempts = {};
 
@@ -1580,7 +1563,7 @@ const IMAGES = {
       try {
         const next = [t, ...getRecentSearches().filter(x => normAr(x) !== normAr(t))].slice(0, 5);
         localStorage.setItem("garak_recent_searches", JSON.stringify(next));
-      } catch {}
+      } catch (e) {}
     }
 
     // Smart Arabic AI Intent Matcher (reused by both Hero Search & Conversational Concierge!)
@@ -2217,8 +2200,9 @@ const IMAGES = {
 
     function switchMode(m) {
       try { document.body.classList.toggle("is-provider", m === "provider"); } catch (e) {}
-      mode = m;
       const hideAdmin = !!(window.GARAK_CLOUD?.enabled && !window.GARAK_CLOUD.isAdmin);
+      if (hideAdmin && m === "admin") m = "directory";
+      mode = m;
       document.querySelectorAll(".mode-btn").forEach(b => {
         const isHid = hideAdmin && b.dataset.mode === "admin";
         b.className = (b.dataset.mode === m
@@ -3393,7 +3377,7 @@ const IMAGES = {
       return s.replace("<svg ", `<svg width="${size}" height="${size}" style="flex:0 0 auto" `);
     }
     function admAccState() { try { return JSON.parse(localStorage.getItem(ADM_ACC_KEY) || "{}") || {}; } catch { return {}; } }
-    function admAccSave(key, open) { const s = admAccState(); s[key] = !!open; try { localStorage.setItem(ADM_ACC_KEY, JSON.stringify(s)); } catch {} }
+    function admAccSave(key, open) { const s = admAccState(); s[key] = !!open; try { localStorage.setItem(ADM_ACC_KEY, JSON.stringify(s)); } catch (e) {} }
     function admAccIsOpen(key, count, defOpen) { const s = admAccState(); if (typeof s[key] === "boolean") return s[key]; return typeof defOpen === "boolean" ? defOpen : Number(count) > 0; }
     function admAccHtml(o) {
       const key = String(o.key || "");
@@ -5410,7 +5394,7 @@ const IMAGES = {
           formEl.parentNode.insertBefore(bar, formEl.nextSibling);
           bar.scrollIntoView({ behavior: "smooth", block: "center" });
         }
-        try { window.open(href, "_blank", "noopener,noreferrer"); } catch {}
+        try { window.open(href, "_blank", "noopener,noreferrer"); } catch (e) {}
       }
     });
 
@@ -6213,6 +6197,9 @@ try { initRegHoursEditor(); buildHoursEditor("edit-hours-days", "edit-biz-24h", 
     };
     const mount = () => {
       if (userVillage || $("gk-village-nudge")) return;
+      // لا نكرر السؤال ما دام زر «قريتك» ظاهراً على الشاشة
+      const r = $("gk-village-chip")?.getBoundingClientRect();
+      if (r && r.height && r.bottom > 0 && r.top < window.innerHeight - 90) return;
       const n = document.createElement("div");
       n.id = "gk-village-nudge";
       n.setAttribute("role", "status");

@@ -151,6 +151,7 @@
   }
 
   async function syncFoundFromCloud() {
+    renderPending().catch(() => {});
     try {
       const cfg = window.GARAK_CONFIG || {};
       if (!cfg.url || !cfg.key) return;
@@ -203,7 +204,11 @@
       };
       if (payload.item.length < 2 || payload.shop.length < 2) return false;
       const { error } = await c.db.from("found_sightings").insert(payload);
-      return !error;
+      if (error) return false;
+      // لو القاعدة علّقت الكارت للمراجعة نبلّغ صاحبه (ونتجاهل القاعدة القديمة بلا عمود approved)
+      const { data } = await c.db.from("found_sightings").select("approved").eq("id", safeId).maybeSingle();
+      if (data && data.approved === false) notify("تم الإرسال — الكارت هيظهر للناس بعد مراجعة المشرف.");
+      return true;
     } catch (_) {
       return false;
     }
@@ -481,6 +486,41 @@
         if (s) askAgain(s.item, s.village);
       };
     });
+  }
+
+  async function renderPending() {
+    const c = window.GARAK_CLOUD;
+    const listEl = document.getElementById("gk-found-list");
+    if (!listEl) return;
+    let box = document.getElementById("gk-found-pending");
+    if (!c?.db || !c.isAdmin) { box?.remove(); return; }
+    const { data, error } = await c.db.from("found_sightings").select("id,item,shop,village")
+      .eq("approved", false).order("created_at", { ascending: false }).limit(40);
+    box = document.getElementById("gk-found-pending");
+    if (error || !data?.length) { box?.remove(); return; }
+    if (!box) {
+      box = document.createElement("div");
+      box.id = "gk-found-pending";
+      listEl.before(box);
+    }
+    box.innerHTML = `<p class="gk-muted-note">بانتظار المراجعة (${data.length})</p>` + data.map(s => `
+      <article class="gk-fn-card">
+        <h4>${esc(s.item)}</h4>
+        <p class="gk-fn-card-shop">🏪 ${esc(s.shop)}${s.village ? " • " + esc(s.village) : ""}</p>
+        <div class="gk-fn-card-btns">
+          <button type="button" class="gk-btn-mini is-wa" data-fn-approve="${esc(s.id)}">اعتماد</button>
+          <button type="button" class="gk-btn-mini is-del" data-fn-reject="${esc(s.id)}">حذف</button>
+        </div>
+      </article>`).join("");
+    const act = async (id, approve) => {
+      const q = c.db.from("found_sightings");
+      const r = await (approve ? q.update({ approved: true }) : q.delete()).eq("id", id).select("id");
+      notify(!r.error && r.data?.length ? (approve ? "تم الاعتماد" : "تم الحذف") : "تعذّر تنفيذ الإجراء");
+      renderPending();
+      syncFoundFromCloud();
+    };
+    box.querySelectorAll("[data-fn-approve]").forEach(b => { b.onclick = () => act(b.dataset.fnApprove, true); });
+    box.querySelectorAll("[data-fn-reject]").forEach(b => { b.onclick = () => act(b.dataset.fnReject, false); });
   }
 
   function populateShopSelect() {

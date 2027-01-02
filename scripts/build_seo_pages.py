@@ -29,6 +29,11 @@ BASE = 'https://rawad-store.github.io/garak'
 def esc(x):
     return html.escape(str(x or ''), quote=True)
 
+def ld_json(obj):
+    # JSON داخل <script>: نهرّب < > & حتى لا يغلق نص المستخدم الوسم
+    return (json.dumps(obj, ensure_ascii=False)
+            .replace('<', '\\u003c').replace('>', '\\u003e').replace('&', '\\u0026'))
+
 def clean_digits(p):
     d = re.sub(r'\D', '', str(p or ''))
     return d
@@ -80,6 +85,7 @@ PAGE = """<!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
   <meta charset="UTF-8">
+  <meta http-equiv="Content-Security-Policy" content="script-src 'none'; object-src 'none'; base-uri 'none'">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>{title}</title>
   <meta name="description" content="{desc}">
@@ -287,14 +293,14 @@ for row in listings:
             for r in rel) + '</ul></div></div>'
 
     page = PAGE.format(
-        title=f'{name} — {village} | جارك | Garak' if village else f'{name} | جارك | Garak',
-        ogtitle=f'{name} — {village} | جارك' if village else f'{name} | جارك',
+        title=esc(f'{name} — {village} | جارك | Garak' if village else f'{name} | جارك | Garak'),
+        ogtitle=esc(f'{name} — {village} | جارك' if village else f'{name} | جارك'),
         desc=esc(desc),
         url=url,
         image=esc(image),
         hero_src=esc(hero_src),
-        jsonld=json.dumps(ld, ensure_ascii=False),
-        crumbs=json.dumps(crumbs, ensure_ascii=False),
+        jsonld=ld_json(ld),
+        crumbs=ld_json(crumbs),
         name=esc(name),
         village=esc(village or 'مركز أبوحماد'),
         category=esc(cat),

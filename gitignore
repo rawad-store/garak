@@ -1,0 +1,8 @@
+*.zip
+outreach*
+scripts/build_outreach.py
+data/contact-candidates.json
+*.sql
+!supabase/**/*.sql
+__pycache__/
+.env*
