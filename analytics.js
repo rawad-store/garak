@@ -254,8 +254,18 @@
     </div>`;
   }
 
-  /* ===== v243: تحليل ذكي بالذكاء الاصطناعي — تفسير الأرقام مش عرضها ===== */
-  let aiInsight = null, aiBusy = false, aiAt = 0;
+  /* ===== v244: تحليل ذكي بالذكاء الاصطناعي — مايختفيش أبدًا عند أي فشل ===== */
+  let aiInsight = null, aiBusy = false, aiAt = 0, aiErr = false, aiTried = 0;
+  const AI_KEY = "gk-an-ai-cache";
+  function aiCacheLoad() {
+    try {
+      const c = JSON.parse(localStorage.getItem(AI_KEY) || "null");
+      if (c && c.at && Date.now() - c.at < 30 * 60000 && c.data) { aiInsight = c.data; aiAt = c.at; }
+    } catch (e) {}
+  }
+  function aiCacheSave() {
+    try { localStorage.setItem(AI_KEY, JSON.stringify({ at: aiAt, data: aiInsight })); } catch (e) {}
+  }
   function factsOf(d) {
     const t = todayStr();
     const days = daysBack(7);
@@ -286,31 +296,66 @@
       listingsTotal: (d.listings || []).length
     };
   }
+  function aiWatch() {
+    const panel = document.getElementById("panel-analytics");
+    if (!panel || panel.__aiWatch) return;
+    panel.__aiWatch = 1;
+    try {
+      new MutationObserver(() => {
+        if (aiInsight && !document.getElementById("gk-an-ai")) { try { renderAiBlock(false); } catch (e) {} }
+      }).observe(panel, { childList: true });
+    } catch (e) {}
+  }
+  function aiHost() {
+    let host = document.getElementById("gk-an-ai");
+    if (host) return host;
+    const panel = document.getElementById("panel-analytics");
+    if (!panel) return null;
+    host = document.createElement("div");
+    host.id = "gk-an-ai";
+    host.style.marginBottom = "10px";
+    panel.insertBefore(host, panel.firstChild);
+    return host;
+  }
   async function loadInsights(d, force) {
     if (aiBusy) return;
     if (!force && aiInsight && Date.now() - aiAt < 30 * 60000) return;
     const cfg = window.GARAK_CONFIG || {};
-    if (!cfg.url || !cfg.key) return;
-    aiBusy = true;
+    if (!cfg.url || !cfg.key) { aiErr = true; renderAiBlock(false); return; }
+    aiBusy = true; aiErr = false;
     renderAiBlock(true);
-    try {
-      const res = await fetch(cfg.url.replace(/\/+$/, "") + "/functions/v1/garak-ai", {
-        method: "POST",
-        headers: { "Content-Type": "application/json", "apikey": cfg.key, "Authorization": "Bearer " + cfg.key },
-        body: JSON.stringify({ task: "admin_insights", q: "analytics", facts: factsOf(d) })
-      });
-      const j = await res.json().catch(() => null);
-      if (j && j.ok && j.result) { aiInsight = j.result; aiAt = Date.now(); }
-    } catch (e) {}
+    let ok = false;
+    for (let attempt = 0; attempt < 2 && !ok; attempt++) {
+      try {
+        const res = await fetch(cfg.url.replace(/\/+$/, "") + "/functions/v1/garak-ai", {
+          method: "POST",
+          headers: { "Content-Type": "application/json", "apikey": cfg.key, "Authorization": "Bearer " + cfg.key },
+          body: JSON.stringify({ task: "admin_insights", q: "analytics", facts: factsOf(d) })
+        });
+        const j = await res.json().catch(() => null);
+        if (j && j.ok && j.result) { aiInsight = j.result; aiAt = Date.now(); aiCacheSave(); ok = true; }
+      } catch (e) {}
+      if (!ok && attempt === 0) await new Promise(r => setTimeout(r, 1400));
+    }
     aiBusy = false;
+    if (!ok) aiErr = true;
     renderAiBlock(false);
   }
   function renderAiBlock(busy) {
-    const host = document.getElementById("gk-an-ai");
+    const host = aiHost();
     if (!host) return;
-    if (!aiInsight && !busy) { host.innerHTML = ""; return; }
-    if (busy && !aiInsight) {
+    if (!aiInsight && !busy && !aiErr) { host.innerHTML = ""; return; }
+    if (!aiInsight && busy) {
       host.innerHTML = `<div style="background:linear-gradient(135deg,#0F2342,#164A8A);border-radius:16px;padding:13px;color:#fff;font-size:12px;font-weight:900">🧠 بحلّل أرقامك… ثانية</div>`;
+      return;
+    }
+    if (!aiInsight && aiErr) {
+      host.innerHTML = `<div style="background:#FFFBEB;border:1px solid #FDE68A;border-radius:16px;padding:12px;color:#92400E;font-size:11.5px;font-weight:900;display:flex;align-items:center;justify-content:space-between;gap:8px">
+        <span>🧠 التحليل الذكي مش متاح دلوقتي — الأرقام تحت زي ما هي</span>
+        <button type="button" id="gk-an-ai-re" style="background:#0F2342;color:#FFD100;border:0;border-radius:9px;padding:5px 10px;font-size:11px;font-weight:900;font-family:inherit">جرّب تاني</button>
+      </div>`;
+      const b = document.getElementById("gk-an-ai-re");
+      if (b) b.onclick = () => { if (lastData) loadInsights(lastData, true); };
       return;
     }
     const r = aiInsight || {};
@@ -519,6 +564,7 @@
       lastDigest = _lines.join("\n");
     } catch (e) {}
     bindDigestButtons();
+    try { aiWatch(); } catch (e) {}
     try { loadInsights(d, false); } catch (e) {}
     mount.querySelectorAll("[data-an-idx]").forEach(el => {
       const item = insights[Number(el.dataset.anIdx)];
@@ -720,11 +766,12 @@
     hookTracking();
     // v242: نربط أزرار اللوحة مرة واحدة من أول التشغيل — مش وقت الرسم بس
     try { bindDigestButtons(); } catch (e) {}
+    try { aiCacheLoad(); } catch (e) {}
     if (buildTab()) setTimeout(() => refresh(true), 1200);
     else setTimeout(boot, 1500);
   }
 
-  window.GARAK_ANALYTICS = { refresh: () => refresh(true), track, flush };
+  window.GARAK_ANALYTICS = { refresh: () => refresh(true), track, flush, insights: (d) => loadInsights(d || lastData || {}, true) };
 
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", boot);
   else boot();
