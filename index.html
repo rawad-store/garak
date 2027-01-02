@@ -526,7 +526,7 @@
     /* ===== v227: مسمّى تطبيق واضح للإشعارات ===== */
     .gk-notif-appname{ font-weight:900; }
   </style>
-  <script>window.GARAK_VER={n:238,date:"02/01/2027",note:"v238: مراجعة «لقيناها»، تقييم واحد لكل حساب، وإصلاحات أمنية. v237: إغلاق كارت «لقيناها» من أول ضغطة (الإغلاق مفوّض على المودال) + رأس الكارت اتظبط فزر × مش فوق العنوان + مراجعة كل أزرار الإغلاق بلمسة حقيقية"};</script>
+  <script>window.GARAK_VER={n:240,date:"02/01/2027",note:"v240: المساعد الذكي بقى الواجهة الأساسية — زر عائم في كل الشاشات، ردود بكروت أنشطة وأزرار تواصل، ذاكرة محادثة، تصفية المرشحين قبل السحابة، أقسام الإدارة المخصصة، وردود الطوارئ محلية ومضمونة"};</script>
   <style>
     /* v226: إلغاء تأخير النقر ٣٠٠ms على الموبايل + منع وميض اللمس */
     a, button, [role="button"], summary, .gk-shop, .gk-item, .gk-dlv-tab, .gk-nav-dot { touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
@@ -1508,6 +1508,11 @@
           </div>
         </div>
 
+        <!-- v239: النشاط اللي جاي منه الطلب يظهر صريح فوق الفورم -->
+        <div id="req-from-listing" class="hidden mb-3 rounded-xl border border-emerald-200 bg-emerald-50 px-3 py-2.5 text-[11.5px] font-bold text-emerald-900 flex items-center justify-between gap-2" aria-live="polite">
+          <span id="req-from-listing-txt"></span>
+          <button type="button" id="req-from-listing-clear" class="shrink-0 px-2 py-1 rounded-lg bg-white border border-emerald-200 text-emerald-800 text-[11px] font-black">إلغاء الربط</button>
+        </div>
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div class="sm:col-span-2">
             <label class="block text-xs font-bold text-zinc-700 mb-1">إيه اللي محتاجه؟ *</label>
@@ -2097,7 +2102,7 @@
       </div>
 
       <!-- Collapsible Performance Analytics (below daily operations) -->
-      <details id="adm-charts-details" class="adm-charts-details bg-white rounded-2xl border border-zinc-200 shadow-sm overflow-hidden">
+      <details id="adm-charts-details" data-fold="charts" class="adm-charts-details bg-white rounded-2xl border border-zinc-200 shadow-sm overflow-hidden">
         <summary class="px-4 py-3.5 flex items-center justify-between gap-2 hover:bg-zinc-50">
           <div class="flex items-center gap-2">
             <i data-lucide="chart-column" class="w-4 h-4 text-zinc-500"></i>
@@ -2151,6 +2156,22 @@
       </div>
     </div>
   </div>
+
+  <!-- v240: زر المساعد العائم — المساعد الذكي بقى الواجهة الأساسية للذكاء في التطبيق -->
+  <style>
+    #gk-ai-fab{position:fixed;inset-inline-start:14px;bottom:88px;z-index:45;display:inline-flex;align-items:center;gap:6px;
+      padding:11px 15px;border-radius:999px;background:linear-gradient(135deg,#FFD100,#F6B21B);color:#0F2342;font-weight:900;
+      font-size:12.5px;border:0;box-shadow:0 10px 22px -10px rgba(15,35,66,.65),0 2px 6px rgba(15,35,66,.18);
+      font-family:inherit;cursor:pointer;transition:transform .15s ease,box-shadow .15s ease}
+    #gk-ai-fab:active{transform:scale(.95)}
+    #gk-ai-fab svg{width:18px;height:18px}
+    @media (min-width:1024px){#gk-ai-fab{bottom:24px}}
+    body.is-provider #gk-ai-fab{display:none}
+  </style>
+  <button id="gk-ai-fab" type="button" aria-label="اسأل مساعد جارك الذكي">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 8V4H8"/><rect width="16" height="12" x="4" y="8" rx="2"/><path d="M2 14h2"/><path d="M20 14h2"/><path d="M15 13v2"/><path d="M9 13v2"/></svg>
+    <span>اسأل</span>
+  </button>
 
   <!-- Business Details Modal -->
   <!-- Modal: Update Daily Price -->

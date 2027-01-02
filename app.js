@@ -138,6 +138,50 @@ const IMAGES = {
       return w || l.phone || "";
     }
 
+    /* v239: رقم التواصل الفعلي = phone وإلا whatsapp (بعض الأنشطة عندها واتساب بس) */
+    function contactPhone(l) {
+      if (!l) return "";
+      const p = String(l.phone || "").trim();
+      if (p) return p;
+      return String(l.whatsapp || "").trim();
+    }
+
+    /* v239: قوائم قسم/قرية الطلب بتتملي مرة واحدة بس في renderRequests — بنضمن إنها مليانة قبل أي اختيار */
+    function fillReqSelects() {
+      try {
+        const cat = document.getElementById("req-category");
+        const vil = document.getElementById("req-village");
+        if (cat && !cat.options.length) cat.innerHTML = getAllCategories().map(c => `<option value="${esc(c)}">${esc(c)}</option>`).join("");
+        if (vil && !vil.options.length) vil.innerHTML = getAllVillages().map(v => `<option value="${esc(v)}">${esc(v)}</option>`).join("");
+      } catch (e) {}
+    }
+
+    /* ===== v239: ذكاء خفيف — مهام JSON قصيرة من garak-ai (بتفشل بصمت وبتتكاش) ===== */
+    const _aiTaskCache = new Map();
+    async function gkAiTask(task, q, extra) {
+      try {
+        const cfg = window.GARAK_CONFIG || {};
+        const text = String(q || "").trim();
+        if (!cfg.url || !cfg.key || !text || !navigator.onLine) return null;
+        const key = task + "|" + text.toLowerCase();
+        if (_aiTaskCache.has(key)) return _aiTaskCache.get(key);
+        const ctrl = new AbortController();
+        const tm = setTimeout(() => ctrl.abort(), 7000);
+        const res = await fetch(`${String(cfg.url).replace(/\/+$/, "")}/functions/v1/garak-ai`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json", apikey: cfg.key, Authorization: `Bearer ${cfg.key}` },
+          body: JSON.stringify(Object.assign({ task, q: text.slice(0, 400) }, extra || {})),
+          signal: ctrl.signal
+        });
+        clearTimeout(tm);
+        if (!res.ok) return null;
+        const d = await res.json().catch(() => null);
+        const out = (d && d.ok && d.result) ? d.result : null;
+        if (out && _aiTaskCache.size < 60) _aiTaskCache.set(key, out);
+        return out;
+      } catch (e) { return null; }
+    }
+
     function waLink(phone, text) {
       if (!isEgyptianMobile(phone)) return "";
       let c = cleanDigits(phone);
@@ -723,7 +767,7 @@ const IMAGES = {
     if (!window.__admFoldBound) {
       window.__admFoldBound = 1;
       document.addEventListener("click", (e) => {
-        const sm = (e.target && e.target.closest) ? e.target.closest(".adm-fold > summary") : null;
+        const sm = (e.target && e.target.closest) ? e.target.closest(".adm-fold > summary, #adm-charts-details > summary") : null;
         if (!sm) return;
         const d = sm.parentElement;
         const k = (d && d.dataset) ? d.dataset.fold : "";
@@ -1666,6 +1710,54 @@ const IMAGES = {
       });
     }
 
+    /* v239: البحث الفاضي — اقتراح كلمات بديلة بالذكاء (بتتكاش في الذاكرة لكل كلمة) */
+    let _srBusy = "";
+    async function gkSearchRescue(q) {
+      try {
+        const empty = document.getElementById("listings-empty");
+        const text = String(q || "").trim();
+        if (!empty || text.length < 3 || _srBusy === text) return;
+        _srBusy = text;
+        const r = await gkAiTask("search_rescue", text, { categories: getAllCategories().slice(0, 30) });
+        const terms = (r && Array.isArray(r.terms)) ? r.terms.slice(0, 3) : [];
+        if (!terms.length || !empty.isConnected) return;
+        const old = document.getElementById("gk-sr");
+        if (old) old.remove();
+        const el = document.createElement("div");
+        el.id = "gk-sr";
+        el.className = "mt-3 flex flex-wrap items-center justify-center gap-2";
+        el.innerHTML = `<span class="text-xs font-black text-zinc-500">جرّب:</span>` +
+          terms.map(t => `<button type="button" class="px-3 py-1.5 rounded-xl bg-white border border-amber-200 text-amber-900 text-xs font-black" data-sr="${esc(t)}">${esc(t)}</button>`).join("");
+        el.querySelectorAll("[data-sr]").forEach(b => b.addEventListener("click", () => {
+          const inp = document.getElementById("ai-search-input");
+          if (inp) inp.value = b.dataset.sr;
+          runAISearch(b.dataset.sr);
+        }));
+        empty.appendChild(el);
+      } catch (e) {}
+    }
+
+    /* v239: تعبئة قسم/قرية الطلب من نصه — بس لو المستخدم مااختارش بنفسه */
+    let _reqAiTimer = null, _reqAiLast = "";
+    function gkReqAutofill(text) {
+      const t = String(text || "").trim();
+      if (t.length < 8) return;
+      clearTimeout(_reqAiTimer);
+      _reqAiTimer = setTimeout(async () => {
+        if (t === _reqAiLast) return;
+        _reqAiLast = t;
+        const r = await gkAiTask("req_classify", t, { categories: getAllCategories().slice(0, 30), villages: getAllVillages().slice(0, 60) });
+        if (!r) return;
+        if ((document.getElementById("req-title")?.value || "").trim() !== t) return;
+        fillReqSelects();
+        const cat = document.getElementById("req-category");
+        const vil = document.getElementById("req-village");
+        if (r.category && cat && cat.selectedIndex <= 0) cat.value = r.category;
+        if (r.village && vil && vil.selectedIndex <= 0) vil.value = r.village;
+        try { updateReqMatchHint(); } catch (e) {}
+      }, 900);
+    }
+
     function runAISearch(query) {
       hideSearchSuggest();
       const raw = String(query || "").trim();
@@ -1695,6 +1787,8 @@ const IMAGES = {
     }
 
     // Build Conversational AI Concierge Reply grounded in live state
+    const _aiQCache = new Map(); // v240: كاش أسئلة الجلسة — نفس السؤال مايستهلكش نداء تاني
+
     function openAIConcierge() {
       if (aiChatHistory.length === 0) {
         aiChatHistory.push({
@@ -2109,61 +2203,99 @@ const IMAGES = {
 
       const pricesData = await loadCachedPricesAI();
       const fallbackReply = relaxedNote ? `${relaxedNote}` : buildSmartLocalReply(clean, matches, intent, pricesData, matchedProductNote);
-      const shouldAutoCloud = forceCloud; // local engine is primary, cloud only on request
-      const legacyAutoCloud = forceCloud || (!metaKind && matches.length === 0 && !isPriceQuery);
+      /* v240: المحلي بيرد فورًا، والسحابة بتشتغل تلقائيًا لو المحلي ما لقاش حاجة.
+         ردود الطوارئ (final) ما تتبعتش للسحابة خالص. */
+      const localR = (!forceCloud && window.GarakBrain)
+        ? window.GarakBrain.answer(clean, {
+            listings: state.listings, villages: getAllVillages(), isOpen: isLiveNow,
+            couriers: typeof couriersData !== "undefined" ? couriersData : [],
+            deals: getLocalFlashDealsAI(), prices: pricesData, categories: getAllCategories()
+          }, garakMemory)
+        : null;
+      const localFinal = !!(localR && localR.final);
+      const localMatches = localR ? (localR.matches || []) : matches;
+      /* v240: السحابة بتشتغل كمان لو السؤال محتاج رأي/مقارنة — الحاجات اللي المحرك المحلي مش بيعملها */
+      const _nq = (window.GarakBrain && window.GarakBrain.norm) ? window.GarakBrain.norm(clean) : String(clean).toLowerCase();
+      const adviceAsk = /افضل|احسن|ارخص|اقرب|تنصح|مقارن|ليه|ازاي|هل |مين افضل|ايه رايك/.test(_nq);
+      const shouldAutoCloud = canUseCloudAI && !localFinal && (forceCloud || adviceAsk || (localMatches.length === 0 && !isPriceQuery && !metaKind));
 
       // Show instant local reply immediately (0ms!) — never block the user behind a 14s spinner
       const pendingMsg = {
         role: "ai",
-        text: forceCloud ? "" : fallbackReply,
-        pending: forceCloud,
+        text: forceCloud ? "" : (localR ? localR.text : fallbackReply),
+        pending: forceCloud || (shouldAutoCloud && !localR),
         source: forceCloud ? "" : (isOnline ? "local" : "offline"),
         retryQuestion: (!forceCloud && isOnline && !metaKind) ? clean : "",
-        matches: metaKind ? [] : matches
+        matches: metaKind ? [] : (localR ? localR.matches : matches),
+        chips: (localR && localR.chips) || []
       };
       aiChatHistory.push(pendingMsg);
       renderAIChat();
       if (window.lucide) lucide.createIcons();
 
-      // Primary answer: on-device engine (the old rules remain as a fallback if it fails to load)
-      if (!forceCloud && window.GarakBrain) {
-        const r = window.GarakBrain.answer(clean, {
-          listings: state.listings, villages: getAllVillages(), isOpen: isLiveNow,
-          couriers: typeof couriersData !== "undefined" ? couriersData : [],
-          deals: getLocalFlashDealsAI(), prices: await loadCachedPricesAI()
-        }, garakMemory);
-        Object.assign(pendingMsg, { text: r.text, matches: r.matches, chips: r.chips, pending: false,
-          source: isOnline ? "local" : "offline", retryQuestion: clean });
-      }
-
       if (canUseCloudAI && shouldAutoCloud) {
+        pendingMsg.pending = true;
+        renderAIChat();
         const ctrl = new AbortController();
         const timer = setTimeout(() => ctrl.abort(), 9000);
         let cloudErrorNote = "";
         try {
-          const res = await fetch(`${cfg.url.replace(/\/+$/, "")}/functions/v1/garak-ai`, {
-            method: "POST",
-            headers: {
-              "Content-Type": "application/json",
-              "apikey": cfg.key,
-              "Authorization": `Bearer ${cfg.key}`
-            },
-            body: JSON.stringify({ question: clean }),
-            signal: ctrl.signal
-          });
-          if (res.ok) {
-            const data = await res.json().catch(() => null);
-            if (data && data.ok && typeof data.answer === "string" && data.answer.trim()) {
-              pendingMsg.text = data.answer.trim();
-              pendingMsg.source = "cloud";
-              pendingMsg.retryQuestion = "";
-            } else {
-              cloudErrorNote = "تعذّر توليد رد من الذكاء الاصطناعي حالياً.";
+          /* v240: بنبعت أفضل 15 مرشح من المحرك المحلي بدل كل الأنشطة، ومعاهم آخر دورين من المحادثة */
+          let candidates = [];
+          try {
+            if (window.GarakBrain && window.GarakBrain.rank) {
+              const rr = window.GarakBrain.rank(clean, {
+                listings: state.listings, villages: getAllVillages(), isOpen: isLiveNow, categories: getAllCategories()
+              }, 15);
+              let pool = rr.found;
+              // لو مفيش مرشح مطابق بس السؤال فيه قرية أو قسم، نبعت أنشطة القسم/القرية عشان الموديل يبقى عنده سياق
+              if (!pool.length && (rr.village || rr.cat)) {
+                pool = (state.listings || []).filter(l => l && l.active !== false &&
+                  (!rr.cat || String(l.category || "").includes(rr.cat)) &&
+                  (!rr.village || l.village === rr.village)).slice(0, 15);
+              }
+              candidates = pool.map(l => ({ id: l.id, name: l.name, category: l.category, village: l.village, offer: l.offer || "", hours: l.hours || "" }));
             }
-          } else if (res.status === 429) {
-            cloudErrorNote = "تم تجاوز حد الأسئلة المؤقت، جرّب بعد دقائق قليلة.";
-          } else {
-            cloudErrorNote = `تعذّر الاتصال بالذكاء الاصطناعي مؤقتاً (${res.status}).`;
+          } catch (e) {}
+          const hist = [];
+          for (let i = 0; i < aiChatHistory.length - 1; i++) {
+            const a = aiChatHistory[i], b = aiChatHistory[i + 1];
+            if (a.role === "user" && b.role === "ai" && b.text && !b.pending) hist.push({ q: String(a.text).slice(0, 160), a: String(b.text).slice(0, 240) });
+          }
+          const history = hist.slice(-2);
+          const ck = "q:" + clean.toLowerCase();
+          let data = _aiQCache.get(ck) || null;
+          if (!data) {
+            const res = await fetch(`${cfg.url.replace(/\/+$/, "")}/functions/v1/garak-ai`, {
+              method: "POST",
+              headers: {
+                "Content-Type": "application/json",
+                "apikey": cfg.key,
+                "Authorization": `Bearer ${cfg.key}`
+              },
+              body: JSON.stringify({ question: clean, candidates, history }),
+              signal: ctrl.signal
+            });
+            if (res.ok) {
+              data = await res.json().catch(() => null);
+              if (data && data.ok) { try { if (_aiQCache.size < 40) _aiQCache.set(ck, data); } catch (e) {} }
+            } else if (res.status === 429) {
+              cloudErrorNote = "المساعد مشغول دلوقتي — دي أقرب نتائج من دليل جارك، جرّب تاني بعد شوية.";
+            } else {
+              cloudErrorNote = `تعذّر الاتصال بالذكاء الاصطناعي مؤقتاً (${res.status}).`;
+            }
+          }
+          if (data && data.ok && typeof data.answer === "string" && data.answer.trim()) {
+            pendingMsg.text = data.answer.trim().slice(0, 1200);
+            pendingMsg.source = "cloud";
+            pendingMsg.retryQuestion = "";
+            if (Array.isArray(data.ids) && data.ids.length) {
+              const found = data.ids.map(id => (state.listings || []).find(l => l.id === id)).filter(Boolean).slice(0, 3);
+              if (found.length) pendingMsg.matches = found;
+            }
+            if (Array.isArray(data.chips) && data.chips.length) pendingMsg.chips = data.chips.map(String).slice(0, 3);
+          } else if (!cloudErrorNote) {
+            cloudErrorNote = "تعذّر توليد رد من الذكاء الاصطناعي حالياً.";
           }
         } catch {
           cloudErrorNote = navigator.onLine === false
@@ -2173,7 +2305,7 @@ const IMAGES = {
           clearTimeout(timer);
         }
         // Never leave an empty white bubble if cloud call fails or returns non-OK
-        if (forceCloud && !pendingMsg.text) {
+        if (!pendingMsg.text) {
           pendingMsg.text = cloudErrorNote
             ? `${cloudErrorNote}\n\n${fallbackReply}`
             : fallbackReply;
@@ -2489,13 +2621,24 @@ const IMAGES = {
         if (relaxed.length) {
           grid.innerHTML = `<div class="col-span-full rounded-2xl border border-amber-200 bg-amber-50 p-3.5 text-xs font-bold text-amber-950 flex flex-wrap items-center justify-between gap-2">
             <span>لم نجد تطابقاً حرفياً بكل الفلاتر، هذه أقرب النتائج الذكية لبحثك «${esc(rawQ)}»:</span>
-            <button type="button" id="btn-ask-balad-from-search" class="px-3 py-1.5 rounded-xl bg-[#0F2342] text-[#F6B21B] font-black">انشر طلبك في «مين عنده؟»</button>
+            <span class="flex flex-wrap items-center gap-1.5">
+              <button type="button" id="btn-ask-ai-from-search" class="px-3 py-1.5 rounded-xl bg-[#FFD100] text-[#0F2342] font-black">✨ اسأل المساعد</button>
+              <button type="button" id="btn-ask-balad-from-search" class="px-3 py-1.5 rounded-xl bg-[#0F2342] text-[#F6B21B] font-black">انشر طلبك في «مين عنده؟»</button>
+            </span>
           </div>` + relaxed.map(({ l }) => `
             <div class="listing-card bg-white rounded-2xl border border-zinc-200 p-3.5 flex items-center justify-between gap-2 cursor-pointer" data-rel-id="${esc(l.id)}">
               <div class="min-w-0"><p class="font-black text-sm text-zinc-950 truncate">${esc(l.name)}</p><p class="text-xs text-zinc-500 font-bold truncate">${esc(l.category)} • ${esc(l.village)}</p></div>
               <span class="shrink-0 px-2.5 py-1 rounded-xl bg-amber-100 text-amber-950 text-xs font-black">عرض ←</span>
             </div>`).join("");
           grid.querySelectorAll("[data-rel-id]").forEach(c => c.onclick = () => openDetail(c.dataset.relId));
+          grid.querySelector("#btn-ask-ai-from-search")?.addEventListener("click", () => {
+            try {
+              openAIConcierge();
+              const inp = document.getElementById("ai-chat-input");
+              if (inp) inp.value = rawQ;
+              sendAIChat(rawQ);
+            } catch (e) {}
+          });
           grid.querySelector("#btn-ask-balad-from-search")?.addEventListener("click", () => {
             switchMode("requests");
             const inp = document.getElementById("req-title");
@@ -2505,6 +2648,7 @@ const IMAGES = {
         } else {
           grid.innerHTML = "";
           empty.classList.remove("hidden");
+          gkSearchRescue(rawQ);
         }
         return;
       }
@@ -2533,7 +2677,7 @@ const IMAGES = {
       grid.innerHTML = mainItems.map(l => {
         const isFav = state.favorites.includes(l.id);
         const avg = avgRating(l);
-        const canCall = hasValidPhone(l.phone);
+        const canCall = hasValidPhone(contactPhone(l));
         const canWa = supportsWhatsApp(listingWaPhone(l));
         const waHref = canWa ? waLink(listingWaPhone(l), (window.GKShare && window.GKShare.contact)
           ? window.GKShare.contact({ about: l.name, brand: state.settings.brandName })
@@ -2576,7 +2720,7 @@ const IMAGES = {
                 <span class="card-clicks-count">${clicks > 0 ? `<i data-lucide="message-circle" class="w-3.5 h-3.5"></i> ${clicks} تواصل مباشر` : ''}</span>
                 <div class="gk-shop-actions">
                   ${canWa ? `<a href="${esc(waHref)}" target="_blank" rel="noopener noreferrer" class="card-wa-btn" data-id="${esc(l.id)}"><i data-lucide="message-circle"></i> واتساب</a>` : ""}
-                  ${canCall ? `<a href="tel:${esc(telLink(l.phone))}" class="card-call-btn" data-id="${esc(l.id)}" aria-label="اتصال مباشر"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg><span>اتصال</span></a>` : `<button type="button" class="gk-nophone gk-nophone-btn" data-nophone-id="${esc(l.id)}" title="الرقم مش متاح — اطلبه من أهل البلد"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.68 13.31a16 16 0 0 0 3.41 2.6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7 2 2 0 0 1 1.72 2v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.42 19.42 0 0 1-3.33-2.67m-2.67-3.34a19.79 19.79 0 0 1-3.07-8.63A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91"/><line x1="2" y1="2" x2="22" y2="22"/></svg><span>اطلب الرقم</span></button>`}
+                  ${canCall ? `<a href="tel:${esc(telLink(contactPhone(l)))}" class="card-call-btn" data-id="${esc(l.id)}" aria-label="اتصال مباشر"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg><span>اتصال</span></a>` : `<button type="button" class="gk-nophone gk-nophone-btn" data-nophone-id="${esc(l.id)}" title="الرقم مش متاح — اطلبه من أهل البلد"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.68 13.31a16 16 0 0 0 3.41 2.6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7 2 2 0 0 1 1.72 2v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.42 19.42 0 0 1-3.33-2.67m-2.67-3.34a19.79 19.79 0 0 1-3.07-8.63A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91"/><line x1="2" y1="2" x2="22" y2="22"/></svg><span>اطلب الرقم</span></button>`}
                   <button type="button" class="gk-shop-more">التفاصيل</button>
                 </div>
               </div>
@@ -2707,7 +2851,17 @@ const IMAGES = {
       const asGrid = withPhotos >= 2 && withPhotos * 2 >= all.length;
       const box = document.getElementById("det-items");
       box.className = asGrid ? "gk-menu is-grid" : "gk-menu";
-      box.innerHTML = items.length
+      /* v239: لو كل أصناف النشاط من غير سعر، الزر «اسأل» بيتكرر على كل صنف وبيبقى شكلهم عطل.
+         بنعرض زر واحد فوق القائمة، والأصناف نفسها تفضل ب«حسب الطلب». */
+      const _priceless = items.filter(it => !String(it.price ?? "").trim()).length;
+      const _askOnce = items.length >= 3 && _priceless === items.length && supportsWhatsApp(listingWaPhone(l));
+      const _askTop = _askOnce
+        ? `<div class="gk-muted" style="display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 10px;margin-bottom:6px;background:#ECFDF5;border:1px solid #A7F3D0;border-radius:12px">
+             <span style="font-size:11.5px;font-weight:900;color:#065F46">أسعار الأصناف دي حسب الطلب</span>
+             <a href="${esc(waLink(listingWaPhone(l), (window.GKShare && window.GKShare.itemAsk) ? window.GKShare.itemAsk(l, { name: items[0].name, price: "حسب الطلب" }, { brand: state.settings.brandName }) : `مرحباً، أستفسر عبر ${state.settings.brandName || "جارك"} عن أسعار أصناف ${l.name}`))}" target="_blank" rel="noopener noreferrer" class="det-item-wa" style="padding:6px 12px;border-radius:10px;background:#059669;color:#fff;font-size:11.5px;font-weight:900">اسأل عن الأسعار</a>
+           </div>`
+        : "";
+      box.innerHTML = _askTop + (items.length
         ? items.map(it => {
             const pTxt = fmtItemPrice(it.price);
             const media = it.image
@@ -2722,11 +2876,11 @@ const IMAGES = {
             </div>
             <div class="gk-item-buy">
               <b class="gk-item-price">${esc(pTxt)}</b>
-              ${supportsWhatsApp(listingWaPhone(l)) ? `<a href="${esc(waLink(listingWaPhone(l), (window.GKShare && window.GKShare.itemAsk) ? window.GKShare.itemAsk(l, { name: it.name, price: pTxt }, { brand: state.settings.brandName }) : `مرحباً، أستفسر عبر ${state.settings.brandName || "جارك"} عن: ${it.name} (${pTxt}) لدى ${l.name}`))}" target="_blank" rel="noopener noreferrer" class="det-item-wa" aria-label="اسأل عن ${esc(it.name)} على واتساب"><i data-lucide="message-circle"></i> اسأل</a>` : ""}
+              ${(!_askOnce && supportsWhatsApp(listingWaPhone(l))) ? `<a href="${esc(waLink(listingWaPhone(l), (window.GKShare && window.GKShare.itemAsk) ? window.GKShare.itemAsk(l, { name: it.name, price: pTxt }, { brand: state.settings.brandName }) : `مرحباً، أستفسر عبر ${state.settings.brandName || "جارك"} عن: ${it.name} (${pTxt}) لدى ${l.name}`))}" target="_blank" rel="noopener noreferrer" class="det-item-wa" aria-label="اسأل عن ${esc(it.name)} على واتساب"><i data-lucide="message-circle"></i> اسأل</a>` : ""}
             </div>
           </article>`;
           }).join("")
-        : `<p class="gk-muted">${all.length ? "لا توجد أصناف بهذا الاسم. تواصل مع المحل للاستفسار." : "لم يضف صاحب النشاط أصنافه بعد. تواصل معه للاستفسار."}</p>`;
+        : `<p class="gk-muted">${all.length ? "لا توجد أصناف بهذا الاسم. تواصل مع المحل للاستفسار." : "لم يضف صاحب النشاط أصنافه بعد. تواصل معه للاستفسار."}</p>`);
       box.querySelectorAll(".det-item-wa").forEach(x => x.addEventListener("click", () => {
         l.clicks = (Number(l.clicks) || 0) + 1;
         if (window.GARAK_CLOUD?.bumpMetric) window.GARAK_CLOUD.bumpMetric(l.id, "click");
@@ -2794,8 +2948,10 @@ const IMAGES = {
       document.getElementById("det-map").href = Array.isArray(fixedCoords)
         ? `https://www.google.com/maps?q=${fixedCoords[0]},${fixedCoords[1]}`
         : `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent([l.name, l.address || l.village].filter(Boolean).join("، "))}`;
-      document.getElementById("det-hours").textContent = l.hours || "";
-      document.getElementById("det-hours-row").hidden = !l.hours;
+      // v239: لو المواعيد مش مسجلة بنقولها صريحة بدل ما السطر يختفي ويبان النشاط ناقص
+      const _hrs = String(l.hours || "").trim();
+      document.getElementById("det-hours").textContent = _hrs || "مش مسجلة — اسألهم";
+      document.getElementById("det-hours-row").hidden = !_hrs && !!l.open24h;
 
       renderDetailStats(l);
       const rating = avgRating(l);
@@ -2812,7 +2968,7 @@ const IMAGES = {
       const wa = document.getElementById("det-wa-btn");
       const call = document.getElementById("det-call-btn");
       const canWaDet = supportsWhatsApp(listingWaPhone(l));
-      const canCallDet = hasValidPhone(l.phone);
+      const canCallDet = hasValidPhone(contactPhone(l));
       wa.classList.toggle("hidden", !canWaDet);
       call.classList.toggle("hidden", !canCallDet);
       try {
@@ -2834,7 +2990,7 @@ const IMAGES = {
       wa.href = canWaDet ? waLink(listingWaPhone(l), (window.GKShare && window.GKShare.contact)
         ? window.GKShare.contact({ about: l.name, brand: state.settings.brandName || "جارك" })
         : `مرحباً، وصلت لكم عبر منصة ${state.settings.brandName || "جارك"} بخصوص: ${l.name}`) : "#";
-      call.href = canCallDet ? `tel:${telLink(l.phone)}` : "#";
+      call.href = canCallDet ? `tel:${telLink(contactPhone(l))}` : "#";
       wa.onclick = () => { l.clicks = (Number(l.clicks) || 0) + 1; if (window.GARAK_CLOUD?.bumpMetric) window.GARAK_CLOUD.bumpMetric(l.id, "click"); saveState(); document.getElementById("det-stat-clicks").textContent = l.clicks; };
       call.onclick = () => { l.clicks = (Number(l.clicks) || 0) + 1; if (window.GARAK_CLOUD?.bumpMetric) window.GARAK_CLOUD.bumpMetric(l.id, "click"); saveState(); document.getElementById("det-stat-clicks").textContent = l.clicks; };
 
@@ -3339,6 +3495,12 @@ const IMAGES = {
 
       renderAdminContent();
       renderAdminClaims();
+      // v239: «تحليلات الأداء والرسوم البيانية» ترجع مفتوحة زي ما المستخدم سابها (كانت بتتقفل في وشّه)
+      try {
+        const cd = document.getElementById("adm-charts-details");
+        const st = window.__admFoldState || {};
+        if (cd && ("charts" in st)) cd.open = !!st.charts;
+      } catch (e) {}
     }
 
     function updateAdmBadges() {
@@ -3894,6 +4056,7 @@ const IMAGES = {
     document.getElementById("btn-open-ai-concierge-desk").addEventListener("click", openAIConcierge);
     document.getElementById("btn-open-ai-concierge-mob").addEventListener("click", openAIConcierge);
     document.getElementById("btn-close-ai-concierge").addEventListener("click", () => document.getElementById("modal-ai-concierge").classList.add("hidden"));
+    document.getElementById("gk-ai-fab")?.addEventListener("click", () => { try { openAIConcierge(); } catch (e) {} });
     document.getElementById("form-ai-chat").addEventListener("submit", e => {
       e.preventDefault();
       const inp = document.getElementById("ai-chat-input");
@@ -4276,7 +4439,16 @@ const IMAGES = {
       b.scrollIntoView({ behavior: "smooth", block: "nearest", inline: "center" });
       renderAdminContent();
     }));
+    // v239: تاب «التحليل الذكي» بيتضاف من analytics.js بعد التحميل، فمش بياخد المعالج اللي فوق.
+    // من غير الدالة دي كان أي renderAdminContent بيرجّع is-active للتاب القديم ويقفل لوحة التحليل،
+    // فالصفحة كانت «ترجع تاني» لتاب طلبات التوصيل في وش المستخدم.
+    window.GKSetAdminTab = function (t) {
+      if (!t) return;
+      activeAdminTab = String(t);
+    };
     document.getElementById("adm-charts-details")?.addEventListener("toggle", ev => {
+      // v239: نحفظ حالة الفتح عشان ما ترجعش مقفولة بعد أي إعادة رسم
+      try { window.__admFoldState = window.__admFoldState || {}; window.__admFoldState.charts = !!ev.target.open; } catch (e) {}
       if (ev.target.open) {
         setTimeout(() => { chartVillages?.resize?.(); chartCats?.resize?.(); }, 80);
       }
@@ -5521,8 +5693,13 @@ const IMAGES = {
 
     document.getElementById("btn-cta-post-request")?.addEventListener("click", () => { switchMode("requests"); document.getElementById("req-title")?.focus(); });
     document.getElementById("btn-cta-view-requests")?.addEventListener("click", () => switchMode("requests"));
+    document.getElementById("req-from-listing-clear")?.addEventListener("click", () => {
+      try { document.getElementById("req-from-listing")?.classList.add("hidden"); } catch (e) {}
+    });
+    document.getElementById("req-title")?.addEventListener("input", e => { try { gkReqAutofill(e.target.value); } catch (_) {} });
     document.querySelectorAll(".req-quick-chip").forEach(chip => {
       chip.addEventListener("click", () => {
+        try { document.getElementById("req-from-listing")?.classList.add("hidden"); } catch (e) {}
         document.getElementById("req-title").value = chip.dataset.title || "";
         const rc = document.getElementById("req-category");
         if (rc && chip.dataset.cat) rc.value = chip.dataset.cat;
@@ -5545,6 +5722,18 @@ const IMAGES = {
       const village = document.getElementById("pr-village").value;
       const updated_at = new Date().toISOString();
       if (!price || price <= 0) return;
+      /* v239: فحص سعر المشرف — تنبيه لو السعر بعيد جدًا عن سعر السوق الرسمي */
+      try {
+        const entry = buildPriceEntries().find(x => x.key === id || (x.local && x.local.id === id));
+        const off = entry && entry.official ? Number(entry.official.price) : 0;
+        if (off > 0 && price > 0) {
+          const ratio = price / off;
+          if (ratio >= 2.5 || ratio <= 0.4) {
+            const ok = confirm(`السعر اللي كتبته ${price} ج، وسعر السوق المسجّل ${off} ج — الفرق كبير. متأكد إنه صح؟`);
+            if (!ok) return;
+          }
+        }
+      } catch (_) {}
       const rec = { id, item, unit, price, source_shop, village, updated_at };
       if (window.GARAK_CLOUD?.enabled) {
         const res = await window.GARAK_CLOUD.savePrice(rec);
@@ -5600,6 +5789,7 @@ const IMAGES = {
       updateOpenRequestsBadge();
       renderLiveTicker();
       if (typeof showReqDispatchPanel === "function") showReqDispatchPanel(rec);
+      try { document.getElementById("req-from-listing")?.classList.add("hidden"); } catch (e) {}
       showToast("تم نشر طلبك! اختر الأنشطة المطابقة وأرسل لها عبر واتساب الآن.");
     });
 
@@ -6038,6 +6228,20 @@ const IMAGES = {
     window.addEventListener("appinstalled", function () { try { localStorage.removeItem("gk_install_logged"); } catch (e) {} gkTrackInstall(); });
     if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", gkTrackInstall); else gkTrackInstall();
 
+    /* v239: شريط «الطلب مربوط بنشاط» فوق فورم «انشر طلبك» */
+    function showReqFromListing(l) {
+      try {
+        const box = document.getElementById("req-from-listing");
+        const txt = document.getElementById("req-from-listing-txt");
+        if (!box || !txt || !l) return;
+        txt.innerHTML = `الطلب على نشاط: <b>${esc(l.name)}</b>${l.village ? ` — ${esc(l.village)}` : ""} · رقمه مش متاح، فالطلب هيوصل لأهل البلد`;
+        box.classList.remove("hidden");
+      } catch (e) {}
+    }
+    function hideReqFromListing() {
+      try { document.getElementById("req-from-listing")?.classList.add("hidden"); } catch (e) {}
+    }
+
     function openPhoneRequest(l) {
       const titleEl = document.getElementById("req-title");
       const catEl = document.getElementById("req-category");
@@ -6060,11 +6264,27 @@ const IMAGES = {
         }
       } catch (e) { try { if (typeof switchMode === "function") switchMode("requests"); } catch (e2) {} }
       if (l) {
+        /* v239: النشاط بيظهر تلقائي في الطلب — العنوان + القسم + القرية + شريط فوق الفورم.
+           ولو قسم النشاط أو قريته مضافة يدويًا ومش موجودة في ليستة الاختيار، بنضيفها
+           عشان الاختيار ما يقعش على الفاضي ويظهر المكان فاضي للمستخدم. */
+        // القوائم بتتملي مرة واحدة في renderRequests؛ لو الطلب اتفتح قبلها بتبقى فاضية، فبنملاها هنا
+        fillReqSelects();
+        const ensureOpt = (sel, val) => {
+          if (!sel || !val) return;
+          if (!Array.from(sel.options).some(o => o.value === val)) {
+            const op = document.createElement("option");
+            op.value = val; op.textContent = val; sel.appendChild(op);
+          }
+        };
+        ensureOpt(catEl, l.category);
+        ensureOpt(villEl, l.village);
         titleEl.value = `محتاج رقم تليفون «${l.name}»${l.village ? " — " + l.village : ""}`;
         if (catEl) { catEl.value = l.category; }
         if (villEl && l.village) { villEl.value = l.village; }
+        showReqFromListing(l);
       } else {
         titleEl.value = "محتاج رقم تليفون نشاط من الدليل";
+        hideReqFromListing();
       }
       try { updateReqMatchHint(); } catch (e) {}
       setTimeout(() => { try { titleEl.focus(); titleEl.scrollIntoView({ behavior: "smooth", block: "center" }); } catch (e) {} }, 350);

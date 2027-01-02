@@ -896,6 +896,8 @@
 
   const clean = l => {
     const { _cloud, _owner, _approved, ownerPinHash, ownerSalt, views, clicks, reviews, _updatedAt, _pending, ...d } = l;
+    // v239: أي مفتاح داخلي بيبدأ بـ_ مايتخزنش في السحابة (كان _saveFailed/_saveErrMsg بيتحفظوا مع النشاط)
+    for (const k in d) if (k.charAt(0) === "_") delete d[k];
     return d;
   };
   const sig = l => JSON.stringify(admin ? { d: clean(l), _approved: l._approved !== false } : clean(l));

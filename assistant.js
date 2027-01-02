@@ -38,19 +38,70 @@
   const PRICE_ALIAS = { "فراخ": "chicken poultry", "دجاج": "chicken poultry", "دواجن": "chicken poultry", "لحمه": "beef", "لحم": "beef", "بيض": "egg", "سكر": "sugar", "زيت": "oil", "رز": "rice", "ارز": "rice", "مكرونه": "pasta", "دقيق": "flour", "فول": "fava", "عدس": "lentils", "جبنه": "cheese", "لبن": "milk", "سمنه": "ghee", "انبوبه": "gas", "بوتاجاز": "gas" };
 
   const CHIPS = ["مين فاتح دلوقتي؟", "عروض النهارده", "سعر البيض", "مندوب توصيل"];
-  const out = (text, matches = [], chips = []) => ({ text, matches: matches.slice(0, 3), chips });
+  const out = (text, matches = [], chips = [], final = false) => ({ text, matches: matches.slice(0, 3), chips, final });
+
+  /* v240: نفس محرك الترتيب، مكشوف عشان المساعد يبعت أفضل المرشحين للسحابة بدل كل الأنشطة */
+  function rankListings(listings, ctx) {
+    const { terms, specific, cat, village, wantsOpen, isOpen, rx } = ctx;
+    let found = listings.map(l => {
+      const f = [[words(l.name), 10], [words((l.items || []).map(i => `${i.name} ${i.desc || ""}`).join(" ")), 8], [words(l.offer), 5], [words(l.category), 4], [words(l.address), 2]];
+      let text = 0;
+      for (const x of terms) text += Math.max(...f.map(([w, weight]) => has(w, x) * weight));
+      const inCat = cat && norm(l.category).includes(cat[0]);
+      const relevant = cat ? inCat || specific.some(x => has(f[0][0], x) || has(f[1][0], x)) : !terms.length || text > 0;
+      return { l, s: relevant ? 1 + text + (inCat ? 8 : 0) + (isOpen(l) ? 2 : 0) + Math.min(3, (l.clicks || 0) / 20) : 0 };
+    }).filter(x => x.s > 0).sort((a, b) => b.s - a.s).map(x => x.l);
+    if (rx(/صيدلي|صيدليات|اجزخان/)) {
+      const onlyPharm = found.filter(l => /صيدلي|اجزخان/i.test(String(l.name || "") + " " + String(l.desc || "")));
+      if (onlyPharm.length) found = onlyPharm;
+    }
+    const notes = [];
+    if (village) { const v = found.filter(l => l.village === village); if (v.length) found = v; else if (found.length) notes.push(`مفيش في **${village}**، دي أقرب اختيارات من قرى تانية.`); }
+    if (wantsOpen) { const o = found.filter(isOpen); if (o.length) found = o; else if (found.length) notes.push("مفيش حد منهم فاتح دلوقتي، راجع المواعيد."); }
+    return { found, notes };
+  }
+
+  /* v240: أقسام الإدارة المخصصة تدخل قاموس المساعد (كانت مكتوبة بثابت) */
+  function extendCats(names) {
+    (names || []).forEach(n => {
+      const k = norm(n);
+      if (!k || CATS.some(c => c[0] === k)) return;
+      const ws = words(n).filter(w => w.length > 2);
+      if (ws.length) CATS.push([k, ws]);
+    });
+  }
+
+  /* v240: ترتيب مرشحين لأي سؤال — يستخدمه المساعد قبل ما يبعت للسحابة */
+  function rank(query, data, limit = 15) {
+    const q = norm(query), t = tokens(query);
+    const listings = (data.listings || []).filter(l => l && l.active !== false);
+    extendCats(data.categories);
+    const _baseOpen = data.isOpen || (l => !!l.open24h);
+    const isOpen = l => !!l.open24h || /(24|٢٤)\s*ساع/.test(String(l && l.hours || "")) || _baseOpen(l);
+    const rx = r => r.test(q);
+    const village = (data.villages || []).find(v => (" " + q + " ").includes(" " + norm(v) + " ") || q.includes("في " + norm(v)));
+    const vWords = village ? words(village) : [];
+    const cat = CATS.find(([, w]) => t.some(x => w.includes(x) || w.some(y => near(x, y))));
+    const wantsOpen = rx(/فاتح|مفتوح|شغال|دلوقتي|24|بالليل|سهران/);
+    const catWords = cat ? cat[1] : [];
+    const terms = t.filter(x => !vWords.includes(x));
+    const specific = terms.filter(x => !catWords.includes(x));
+    const r = rankListings(listings, { terms, specific, cat, village, wantsOpen, isOpen, rx });
+    return { found: r.found.slice(0, Math.max(1, limit)), notes: r.notes, village: village || "", cat: cat ? cat[0] : "" };
+  }
 
   function answer(query, data, memory = {}) {
     const q = norm(query), t = tokens(query);
     const listings = (data.listings || []).filter(l => l && l.active !== false);
+    extendCats(data.categories);
     const _baseOpen = data.isOpen || (l => !!l.open24h);
     const isOpen = l => !!l.open24h || /(24|٢٤)\s*ساع/.test(String(l && l.hours || "")) || _baseOpen(l);
     const rx = r => r.test(q);
 
-    if (rx(/تسريب (ال)?غاز|ريحه (ال)?غاز/)) return out("**اخرج من المكان فوراً.** متشغلش ولا تطفي أي مفتاح كهربا ومتولعش نار. لو المحبس في طريقك اقفله وافتح الشبابيك.\nطوارئ الغاز **129** — المطافي **180**");
-    if (rx(/اسعاف|نزيف|مغمي|مش بيتنفس|تسمم|حادثه/)) return out("اتصل بالإسعاف حالاً على **123**. خليك مع المصاب ومتحركوش لو فيه إصابة في الرقبة أو الضهر.");
-    if (rx(/حريق|مطافي|ماس كهرب/)) return out("المطافي **180** — طوارئ الكهرباء **121**. ابعد عن المكان ومتستخدمش مية على حريق كهربا.");
-    if (rx(/بوليس|النجده|سرقه|حرامي/)) return out("اتصل بشرطة النجدة على **122**.");
+    if (rx(/تسريب (ال)?غاز|ريحه (ال)?غاز/)) return out("**اخرج من المكان فوراً.** متشغلش ولا تطفي أي مفتاح كهربا ومتولعش نار. لو المحبس في طريقك اقفله وافتح الشبابيك.\nطوارئ الغاز **129** — المطافي **180**", [], [], true);
+    if (rx(/اسعاف|نزيف|مغمي|مش بيتنفس|تسمم|حادثه/)) return out("اتصل بالإسعاف حالاً على **123**. خليك مع المصاب ومتحركوش لو فيه إصابة في الرقبة أو الضهر.", [], [], true);
+    if (rx(/حريق|مطافي|ماس كهرب/)) return out("المطافي **180** — طوارئ الكهرباء **121**. ابعد عن المكان ومتستخدمش مية على حريق كهربا.", [], [], true);
+    if (rx(/بوليس|النجده|سرقه|حرامي/)) return out("اتصل بشرطة النجدة على **122**.", [], [], true);
     if (rx(/^(السلام عليكم|سلام|اهلا|مرحبا|هاي|صباح|مساء|ازيك|hi|hello)/) && t.length <= 3) return out("أهلاً بيك في **جارك** 👋 بتدور على إيه؟ محل، سعر، عرض، ولا توصيل؟", [], CHIPS);
     if (rx(/^(شكرا|تسلم|متشكر|جزاك|تمام|ماشي)/)) return out("العفو، في خدمتك 💛");
     if (rx(/(سجل|اضيف|اضف).*(محل|نشاط|منتج|خدمه)/)) return out("اضغط **«🏪 سجّل نشاطي»** أو **«📦 أضف منتجاً»** فوق خانة الكتابة، وهمشي معاك خطوة بخطوة.");
@@ -99,22 +150,8 @@
     const specific = terms.filter(x => !catWords.includes(x));
     if (!terms.length && !cat && !village && !wantsOpen) return out("قولّي محتاج إيه، مثلاً: «سباك في الصوة» أو «صيدلية فاتحة».", [], CHIPS);
 
-    let found = listings.map(l => {
-      const f = [[words(l.name), 10], [words((l.items || []).map(i => `${i.name} ${i.desc || ""}`).join(" ")), 8], [words(l.offer), 5], [words(l.category), 4], [words(l.address), 2]];
-      let text = 0;
-      for (const x of terms) text += Math.max(...f.map(([w, weight]) => has(w, x) * weight));
-      const inCat = cat && norm(l.category).includes(cat[0]);
-      const relevant = cat ? inCat || specific.some(x => has(f[0][0], x) || has(f[1][0], x)) : !terms.length || text > 0;
-      return { l, s: relevant ? 1 + text + (inCat ? 8 : 0) + (isOpen(l) ? 2 : 0) + Math.min(3, (l.clicks || 0) / 20) : 0 };
-    }).filter(x => x.s > 0).sort((a, b) => b.s - a.s).map(x => x.l);
-    if (rx(/صيدلي|صيدليات|اجزخان/)) {
-      const onlyPharm = found.filter(l => /صيدلي|اجزخان/i.test(String(l.name || "") + " " + String(l.desc || "")));
-      if (onlyPharm.length) found = onlyPharm;
-    }
-
-    const notes = [];
-    if (village) { const v = found.filter(l => l.village === village); if (v.length) found = v; else if (found.length) notes.push(`مفيش في **${village}**، دي أقرب اختيارات من قرى تانية.`); }
-    if (wantsOpen) { const o = found.filter(isOpen); if (o.length) found = o; else if (found.length) notes.push("مفيش حد منهم فاتح دلوقتي، راجع المواعيد."); }
+    const { found: foundRanked, notes } = rankListings(listings, { terms, specific, cat, village, wantsOpen, isOpen, rx });
+    let found = foundRanked;
     if (rx(/دوا|علاج|صداع|سخونيه|تعبان|وجع|عندي/) && cat && cat[0] === norm("صيدليات")) notes.push("أنا مش بوصف أدوية، اسأل الصيدلي أو الدكتور. ولو الحالة شديدة اتصل بـ **123**.");
     if (!found.length) return out(`ملقتش حاجة مطابقة. تقدر تنشر طلبك في **«مين عنده؟»** وأهل البلد يردوا عليك.`, [], CHIPS);
 
@@ -123,6 +160,6 @@
     const head = item ? `**${item.name}**${item.price ? ` (${item.price}${/^[\d.]+$/.test(item.price) ? " ج" : ""})` : ""} موجود عند **${found[0].name}**.` : `لقيت ${found.length > 3 ? "أفضل 3 من " + found.length : found.length} ${found.length === 1 ? "اختيار" : "اختيارات"}${village && !notes.length ? " في " + village : ""}:`;
     return out([head, ...notes].join("\n"), found, wantsOpen ? [] : ["مين فاتح دلوقتي؟"]);
   }
-  const api = { answer, norm };
+  const api = { answer, rank, norm };
   if (typeof module !== "undefined") module.exports = api; else root.GarakBrain = api;
 })(this);

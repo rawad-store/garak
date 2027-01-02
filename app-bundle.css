@@ -5689,7 +5689,7 @@ body .listing-card.gk-shop.is-featured{border-color:color-mix(in srgb,var(--bran
 #modal-detail-card #det-topbar button{height:40px;padding:0 14px;background:var(--surface-2);color:var(--ink);box-shadow:none}
 .gk-det-scroll{flex:1;min-height:0;overscroll-behavior:contain}
 
-.gk-det-hero{position:relative;background:color-mix(in srgb,var(--cat) 12%,var(--surface))}
+.gk-det-hero{position:relative;background:linear-gradient(160deg,color-mix(in srgb,var(--cat) 30%,var(--surface)) 0%,color-mix(in srgb,var(--cat) 10%,var(--surface)) 100%)}
 .gk-det-hero>img{display:none}
 .gk-det-hero.has-photo>img{display:block;width:100%;aspect-ratio:16/9;max-height:300px;object-fit:cover;cursor:zoom-in}
 #modal-detail .gk-det-hero.has-photo>#det-img{height:auto;object-fit:cover}

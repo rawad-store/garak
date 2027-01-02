@@ -203,7 +203,8 @@
         status: item.status === "out" ? "out" : "ok"
       };
       if (payload.item.length < 2 || payload.shop.length < 2) return false;
-      const { error } = await c.db.from("found_sightings").insert(payload);
+      // v239: تحديث نفس الصف بدل إضافة صف جديد (كان كل «خلص/تأكيد» بيعمل كارت مكرر ويستهلك سقف البث)
+      const { error } = await c.db.from("found_sightings").upsert(payload);
       if (error) return false;
       // لو القاعدة علّقت الكارت للمراجعة نبلّغ صاحبه (ونتجاهل القاعدة القديمة بلا عمود approved)
       const { data } = await c.db.from("found_sightings").select("approved").eq("id", safeId).maybeSingle();
@@ -216,7 +217,8 @@
 
   function upsertSighting(s, localOnly) {
     const arr = loadSightings();
-    const keep = !!(localOnly && s.shared && s.id); // كارت قادم من السحابة يحتفظ بمعرّفه
+    // v239: الكارت المتشارَك بيحتفظ بمعرّفه في كل الحالات (تأكيد التوفر / خلص) — بدل ما يتولّد صف جديد في القاعدة
+    const keep = !!(s.shared && s.id);
     const id = keep ? s.id : `fn_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`;
     const nextItem = {
       id,
@@ -503,9 +505,20 @@
       box.id = "gk-found-pending";
       listEl.before(box);
     }
-    box.innerHTML = `<p class="gk-muted-note">بانتظار المراجعة (${data.length})</p>` + data.map(s => `
-      <article class="gk-fn-card">
-        <h4>${esc(s.item)}</h4>
+    /* v239: فرز سريع للمشرف — الكارت اللي نفس السلعة ونفس المحل اتنشر قبل كده بيتعلّم «مكرر؟» وبيتزحزح لتحت */
+    const _nk = (x) => String(x || "").replace(/\s+/g, " ").trim();
+    const _key = (x) => _nk(x.item) + "|" + _nk(x.shop);
+    const _existing = new Set((loadSightings() || []).map(_key).filter(k => k !== "|"));
+    const _seen = new Set();
+    const _rows = data.map(s => {
+      const k = _key(s);
+      const dup = _existing.has(k) || _seen.has(k);
+      _seen.add(k);
+      return { s, dup };
+    }).sort((a, b) => (a.dup === b.dup ? 0 : (a.dup ? 1 : -1)));
+    box.innerHTML = `<p class="gk-muted-note">بانتظار المراجعة (${data.length}${_rows.some(r => r.dup) ? ` · ${_rows.filter(r => r.dup).length} مكرر؟` : ""})</p>` + _rows.map(({ s, dup }) => `
+      <article class="gk-fn-card"${dup ? ' style="opacity:.75"' : ''}>
+        <h4>${esc(s.item)}${dup ? ' <span style="font-size:10px;font-weight:900;background:#FEF3C7;color:#92400E;border:1px solid #FDE68A;border-radius:999px;padding:1px 7px">مكرر؟</span>' : ''}</h4>
         <p class="gk-fn-card-shop">🏪 ${esc(s.shop)}${s.village ? " • " + esc(s.village) : ""}</p>
         <div class="gk-fn-card-btns">
           <button type="button" class="gk-btn-mini is-wa" data-fn-approve="${esc(s.id)}">اعتماد</button>
@@ -547,8 +560,15 @@
     const form = document.getElementById("gk-found-form");
     if (!form) return;
     populateShopSelect();
+    let _lastSubmit = 0;
     form.onsubmit = e => {
       e.preventDefault();
+      // v239: قفل ضد الإرسال المكرر (دبل تاب أو شبكة بطيئة) — كان بيطلع كارتين ويستهلك سقف بث المحل
+      const _now = Date.now();
+      if (_now - _lastSubmit < 4000) { notify("الكارت اتبعت بالفعل — استنى لحظة قبل ما تبعته تاني"); return; }
+      _lastSubmit = _now;
+      const _btn = form.querySelector('button[type="submit"]');
+      if (_btn) { _btn.disabled = true; setTimeout(() => { _btn.disabled = false; }, 3000); }
       const item = (document.getElementById("gk-found-item")?.value || "").trim();
       const shop = (document.getElementById("gk-found-shop")?.value || "").trim();
       const village = (document.getElementById("gk-found-village")?.value || "").trim();

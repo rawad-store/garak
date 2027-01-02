@@ -554,6 +554,8 @@
     else strip.parentElement.appendChild(panel);
 
     btn.onclick = () => {
+      // v239: نبلّغ التطبيق إن التاب النشط بقى «التحليل الذكي» عشان أي إعادة رسم ما ترجّعش التاب القديم
+      try { if (window.GKSetAdminTab) window.GKSetAdminTab("analytics"); } catch (e) {}
       document.querySelectorAll(".adm-tab-btn").forEach(x => x.classList.toggle("is-active", x === btn));
       document.querySelectorAll('[id^="panel-"], #tbl-listings, #adm-listings-toolbar, #adm-table-scroll-hint').forEach(p => p.classList.add("hidden"));
       panel.classList.remove("hidden");

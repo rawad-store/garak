@@ -15,6 +15,20 @@ def load_place_coords():
             for m in re.finditer(r'"(\w[\w-]*)":\s*\[(-?[\d.]+),\s*(-?[\d.]+)\]', txt)}
 
 PLACE_COORDS = load_place_coords()
+
+def load_seo_desc():
+    # v239: أوصاف جاهزة (من scripts/gen_seo_desc.py) — لو مفيش ملف بنكمّل بالوصف المولّد من البيانات
+    path = os.path.join(ROOT, 'data', 'seo-desc.json')
+    if not os.path.exists(path):
+        return {}
+    try:
+        with open(path, encoding='utf-8') as f:
+            d = json.load(f)
+        return d if isinstance(d, dict) else {}
+    except Exception:
+        return {}
+
+SEO_DESC = load_seo_desc()
 import garak_data
 listings, LIVE_DATA = garak_data.load_listings()
 print("data source:", "live Supabase" if LIVE_DATA else "repo files")
@@ -185,7 +199,8 @@ for row in listings:
     village = (l.get('village') or '').strip()
     addr = (l.get('address') or '').strip()
     hours = hours_text(l)
-    phone = (l.get('phone') or '').strip()
+    # v239: لو مفيش phone نستخدم whatsapp — كان الموقع بيقول «الرقم مش متاح» والتطبيق بيدي واتساب شغال
+    phone = (l.get('phone') or '').strip() or (l.get('whatsapp') or '').strip()
     items = items_of(l)
     try:
         import garak_media as _gm
@@ -215,6 +230,9 @@ for row in listings:
     if items:
         bits.append('أصناف: ' + '، '.join(i['name'] for i in items[:4]))
     desc = ' — '.join(bits)
+    ai_desc = (SEO_DESC.get(str(lid)) or SEO_DESC.get(name) or '').strip()
+    if ai_desc:
+        desc = ai_desc + ' — ' + desc
     if len(desc) > 300:
         desc = desc[:297] + '…'
 
