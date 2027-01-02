@@ -527,7 +527,7 @@
     /* ===== v227: مسمّى تطبيق واضح للإشعارات ===== */
     .gk-notif-appname{ font-weight:900; }
   </style>
-  <script>window.GARAK_VER={n:241,date:"02/01/2027",note:"v241: المساعد بقى نافذة عائمة مايحجبش الشاشة · زر اسأل أيقونة صغيرة تنسحب وتلزق على الحافة وبتفتكر مكانها · شريط الأسعار المتحرك في كل التابات · زر اسأل ظاهر في وضع صاحب النشاط · إصلاح الكتابة الجماعية للأنشطة (80 كتابة كل فتحة) · زرار «احتفظ بتعديلي» عند تعارض التعديل · حروف عربية في اقتراح البحث"};</script>
+  <script>window.GARAK_VER={n:242,date:"02/01/2027",note:"v242: إجابات المساعد بدقة — مفيش نتيجة مطابقة يقولها بصراحة وبيقدم «انشر طلبك في مين عنده؟» بدل أقرب نتائج · زر اسأل ثابت بدون سحب (مايتعارضش مع السحب لأسفل) · المساعد نافذة عائمة · شريط الأسعار وزر اسأل في كل التابات · إصلاح زرّي «تحديث الآن» و«انسخ ملخص النهاردة» في التحليل الذكي"};</script>
   <style>
     /* v226: إلغاء تأخير النقر ٣٠٠ms على الموبايل + منع وميض اللمس */
     a, button, [role="button"], summary, .gk-shop, .gk-item, .gk-dlv-tab, .gk-nav-dot { touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
@@ -2174,95 +2174,13 @@
     <span>اسأل</span>
   </button>
   <script>
-  /* v241: زر «اسأل» العائم — أيقونة صغيرة، تنسحب وتتلزق على الحافة، وبتفتكر مكانها، وما بتحجبش المحتوى ولا شريط التنقل */
+  /* v242: زر «اسأل» ثابت في مكانه (مفيش سحب — كان بيعمل تعارض مع pull-to-refresh)، وبيختفي وقت ما المساعد مفتوح */
   (function () {
-    var KEY = "gk-ai-fab-pos", fab = document.getElementById("gk-ai-fab");
-    if (!fab) return;
-    var navBar = null;
-    try { var mb = document.querySelector(".mob-btn"); navBar = mb ? mb.parentElement : null; } catch (e) {}
-    function navTop() {
-      if (!navBar) return window.innerHeight;
-      var r = navBar.getBoundingClientRect();
-      return r.height ? r.top : window.innerHeight;
-    }
-    function size() { return { w: fab.offsetWidth || 52, h: fab.offsetHeight || 52 }; }
-    function bounds() {
-      var s = size(), nt = navTop();
-      return { minX: 8, maxX: Math.max(8, window.innerWidth - s.w - 8), minY: 68, maxY: Math.max(68, nt - s.h - 12) };
-    }
-    function place(side, y) {
-      var s = size(), b = bounds();
-      y = Math.min(b.maxY, Math.max(b.minY, y));
-      var x = side === "left" ? 10 : Math.max(10, window.innerWidth - s.w - 10);
-      fab.style.left = x + "px"; fab.style.right = "auto";
-      fab.style.top = y + "px"; fab.style.bottom = "auto";
-      fab.dataset.side = side === "left" ? "left" : "right";
-      return { side: side, y: y };
-    }
-    function restore() {
-      var saved = null;
-      try { saved = JSON.parse(localStorage.getItem(KEY) || "null"); } catch (e) {}
-      var b = bounds();
-      if (saved && typeof saved.yPct === "number" && isFinite(saved.yPct)) {
-        place(saved.side === "left" ? "left" : "right", b.minY + saved.yPct * Math.max(1, b.maxY - b.minY));
-      } else {
-        place("left", b.maxY);
-      }
-    }
-    var drag = null, moved = false, swallow = false;
-    fab.addEventListener("pointerdown", function (e) {
-      var r = fab.getBoundingClientRect();
-      drag = { id: e.pointerId, dx: e.clientX - r.left, dy: e.clientY - r.top, x: r.left, y: r.top, t: Date.now() };
-      moved = false;
-      fab.classList.add("gk-dragging");
-      fab.style.transition = "none";
-      try { fab.setPointerCapture(e.pointerId); } catch (err) {}
-    });
-    fab.addEventListener("pointermove", function (e) {
-      if (!drag || e.pointerId !== drag.id) return;
-      var nx = e.clientX - drag.dx, ny = e.clientY - drag.dy;
-      if (Math.abs(nx - drag.x) > 5 || Math.abs(ny - drag.y) > 5) moved = true;
-      if (!moved) return;
-      var b = bounds();
-      fab.style.left = Math.min(b.maxX, Math.max(b.minX, nx)) + "px";
-      fab.style.top = Math.min(b.maxY, Math.max(b.minY, ny)) + "px";
-      fab.style.right = "auto"; fab.style.bottom = "auto";
-    });
-    function end(e) {
-      if (!drag || (e && e.pointerId !== drag.id)) return;
-      drag = null;
-      fab.classList.remove("gk-dragging");
-      fab.style.transition = "";
-      if (!moved) return;                       /* نقرة قصيرة = يفتح المساعد زي العادي */
-      swallow = true;                            /* سحبة = مانفتحش المساعد */
-      var r = fab.getBoundingClientRect(), b = bounds();
-      var side = (r.left + r.width / 2) < window.innerWidth / 2 ? "left" : "right";
-      var res = place(side, r.top);
-      try {
-        localStorage.setItem(KEY, JSON.stringify({
-          side: res.side, yPct: (res.y - b.minY) / Math.max(1, b.maxY - b.minY)
-        }));
-      } catch (err) {}
-    }
-    fab.addEventListener("pointerup", end);
-    fab.addEventListener("pointercancel", function () { drag = null; fab.classList.remove("gk-dragging"); fab.style.transition = ""; });
-    fab.addEventListener("click", function (e) {
-      if (swallow) { swallow = false; e.stopPropagation(); e.preventDefault(); }
-    }, true);
-    window.addEventListener("resize", restore);
-    window.addEventListener("orientationchange", function () { setTimeout(restore, 260); });
-    /* يختفي وهو مفتوح عشان مايحجبش النافذة العائمة */
-    try {
-      var modal = document.getElementById("modal-ai-concierge");
-      if (modal && window.MutationObserver) {
-        new MutationObserver(function () {
-          document.body.classList.toggle("gk-ai-open", !modal.classList.contains("hidden"));
-        }).observe(modal, { attributes: true, attributeFilter: ["class"] });
-      }
-    } catch (e) {}
-    if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", restore);
-    else restore();
-    setTimeout(restore, 600);
+    var modal = document.getElementById("modal-ai-concierge");
+    if (!modal || !window.MutationObserver) return;
+    function sync() { document.body.classList.toggle("gk-ai-open", !modal.classList.contains("hidden")); }
+    new MutationObserver(sync).observe(modal, { attributes: true, attributeFilter: ["class"] });
+    sync();
   })();
   </script>
   <!-- v241: المساعد عائم — مايحجبش الهيدر ولا شريط التنقل السفلي -->
@@ -2285,13 +2203,15 @@
     }
     /* أهداف التلامس: 44×44 على الأقل */
     body>header button{min-width:44px;min-height:44px}
-    /* v241: زر اسأل أيقونة صغيرة قابلة للسحب والتثبيت على الحافة */
+    /* v242: زر اسأل أيقونة صغيرة ثابتة في مكان واحد — بدون سحب (السحب كان بيفعّل pull-to-refresh في المتصفح) */
     #gk-ai-fab{width:52px!important;height:52px!important;padding:0!important;border-radius:50%!important;
-      align-items:center!important;justify-content:center!important;touch-action:none;
-      -webkit-user-select:none;user-select:none;
-      transition:transform .15s ease,box-shadow .15s ease,left .18s ease,top .18s ease,opacity .18s ease}
+      align-items:center!important;justify-content:center!important;
+      inset-inline-start:12px!important;inset-inline-end:auto!important;
+      bottom:calc(78px + env(safe-area-inset-bottom,0px))!important;top:auto!important;
+      touch-action:manipulation;-webkit-user-select:none;user-select:none;
+      transition:transform .15s ease,box-shadow .15s ease,opacity .18s ease}
     #gk-ai-fab>span{display:none!important}
-    #gk-ai-fab.gk-dragging{transform:scale(1.06);box-shadow:0 14px 26px -10px rgba(15,35,66,.75),0 3px 8px rgba(15,35,66,.22)}
+    #gk-ai-fab:active{transform:scale(.94)}
     body.gk-ai-open #gk-ai-fab{opacity:0;pointer-events:none;transform:scale(.86)}
   </style>
 

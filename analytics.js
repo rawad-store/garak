@@ -254,6 +254,77 @@
     </div>`;
   }
 
+  /* ===== v242: زرارَي «تحديث الآن» و«انسخ ملخص النهاردة» — تفويض + رد فعل واضح ===== */
+  let lastDigest = "";
+  function anToast(msg) {
+    try {
+      const el = document.getElementById("toast"), m = document.getElementById("toast-msg");
+      if (!el || !m) return;
+      m.textContent = msg;
+      el.classList.remove("hidden");
+      clearTimeout(window.__gkAnToastT);
+      window.__gkAnToastT = setTimeout(() => { try { el.classList.add("hidden"); } catch (e) {} }, 2600);
+    } catch (e) {}
+  }
+  function copyText(txt) {
+    return new Promise(resolve => {
+      const fallback = () => {
+        try {
+          const ta = document.createElement("textarea");
+          ta.value = txt;
+          ta.setAttribute("readonly", "");
+          ta.style.cssText = "position:fixed;top:-1000px;opacity:0";
+          document.body.appendChild(ta);
+          ta.select(); ta.setSelectionRange(0, ta.value.length);
+          const ok = document.execCommand("copy");
+          document.body.removeChild(ta);
+          resolve(!!ok);
+        } catch (e) { resolve(false); }
+      };
+      try {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(txt).then(() => resolve(true)).catch(fallback);
+        } else fallback();
+      } catch (e) { fallback(); }
+    });
+  }
+  function bindDigestButtons() {
+    if (window.__gkAnDigestBound) return;
+    window.__gkAnDigestBound = 1;
+    document.addEventListener("click", async (e) => {
+      const t = e.target;
+      if (!t || !t.closest) return;
+      const rb = t.closest("#garak-an-refresh");
+      if (rb) {
+        e.preventDefault();
+        if (rb.dataset.busy) return;
+        rb.dataset.busy = "1";
+        const old = rb.textContent;
+        rb.textContent = "بنحدّث…"; rb.disabled = true;
+        let ok = false;
+        try { ok = await refresh(true); } catch (er) { ok = false; }
+        delete rb.dataset.busy;
+        rb.disabled = false; rb.textContent = old;
+        anToast(ok ? "تم تحديث الأرقام ✓" : "تعذّر التحديث دلوقتي — جرّب تاني");
+        return;
+      }
+      const cb = t.closest("#garak-an-copy");
+      if (cb) {
+        e.preventDefault();
+        const txt = lastDigest || "ملخص جارك — " + todayStr();
+        const ok = await copyText(txt);
+        if (ok) {
+          const old = cb.textContent;
+          cb.textContent = "اتنسخ ✓";
+          setTimeout(() => { try { cb.textContent = old; } catch (er) {} }, 1800);
+          anToast("تم نسخ ملخص النهاردة ✓");
+        } else {
+          anToast("تعذّر النسخ التلقائي — جرّب من متصفح تاني");
+        }
+      }
+    }, true);
+  }
+
   function renderPanel(d) {
     const mount = document.getElementById("panel-analytics");
     if (!mount) return;
@@ -354,30 +425,24 @@
         </div>
         ${d.eventsOk ? "" : `<p style="font-size:10.5px;font-weight:800;color:#92400E;background:#FFFBEB;border:1px solid #FDE68A;border-radius:12px;padding:9px">التتبّع التفصيلي (زيارات/بحث) محتاج تشغيل <b>analytics-setup.sql</b> مرة واحدة في Supabase. الأرقام التانية (طلبات، ربط، عروض، أسعار) شغالة من بياناتك الحالية.</p>`}
       </div>`;
-    const btn = document.getElementById("garak-an-refresh");
-    if (btn) btn.onclick = () => refresh(true);
-    const copyBtn = document.getElementById("garak-an-copy");
-    if (copyBtn) copyBtn.onclick = () => {
-      const t = todayStr();
-      const lines = [
-        "ملخص جارك — " + t,
+    /* v242: الأزرار كانت بتتربط وقت الرسم بس، فأي إعادة رسم كانت بتسيبلها من غير مستمع وتبان «ميتة».
+       دلوقتي: بنحفظ نص الملخص هنا، والمستمع واحد مفوّض على document — بيفضل شغال مهما اتعاد الرسم. */
+    try {
+      const _t = todayStr();
+      const _lines = [
+        "ملخص جارك — " + _t,
         "زيارات: " + fmt(visits[6]) + " (أمس " + fmt(visits[5]) + ")",
-        "بحث: " + fmt(searches[6]) + " — بدون نتيجة: " + fmt(totalOf(d.events, "search_none", t)),
+        "بحث: " + fmt(searches[6]) + " — بدون نتيجة: " + fmt(totalOf(d.events, "search_none", _t)),
         "طلبات توصيل النهاردة: " + fmt(todayOrders) + " • مفتوح: " + orders.filter(o => ["new", "accepted", "on_the_way"].includes(o.status)).length,
         "طلبات ربط بانتظار المراجعة: " + fmt(pendClaims),
         "أنشطة معتمدة: " + fmt(approved) + " • بانتظار الاعتماد: " + fmt(pendingListings),
         "عروض خاطفة شغالة: " + fmt(activeFlash)
       ];
-      const topNone = topOf(d.events, "search_none", t, 3);
-      if (topNone.length) lines.push("أكتر بحث بدون نتيجة: " + topNone.map(x => x.key + " (" + x.n + ")").join("، "));
-      const txt = lines.join("\n");
-      try {
-        navigator.clipboard.writeText(txt).then(() => {
-          copyBtn.textContent = "اتنسخ ✓";
-          setTimeout(() => { copyBtn.textContent = "انسخ ملخص النهاردة"; }, 1800);
-        }).catch(() => {});
-      } catch (e) {}
-    };
+      const _topNone = topOf(d.events, "search_none", _t, 3);
+      if (_topNone.length) _lines.push("أكتر بحث بدون نتيجة: " + _topNone.map(x => x.key + " (" + x.n + ")").join("، "));
+      lastDigest = _lines.join("\n");
+    } catch (e) {}
+    bindDigestButtons();
     mount.querySelectorAll("[data-an-idx]").forEach(el => {
       const item = insights[Number(el.dataset.anIdx)];
       if (!item || !item.target) return;
@@ -400,8 +465,8 @@
   }
 
   async function refresh(force) {
-    if (!(window.GARAK_CLOUD && window.GARAK_CLOUD.isAdmin)) return;
-    if (!force && lastData && Date.now() - (lastData._at || 0) < 60000) return;
+    if (!(window.GARAK_CLOUD && window.GARAK_CLOUD.isAdmin)) return false;
+    if (!force && lastData && Date.now() - (lastData._at || 0) < 60000) return true;
     const mount = document.getElementById("panel-analytics");
     if (mount && !mount.dataset.loading) {
       mount.dataset.loading = "1";
@@ -412,13 +477,14 @@
     if (mount) delete mount.dataset.loading;
     if (!d) {
       if (mount && !lastData) mount.innerHTML = `<p style="font-size:12px;font-weight:800;color:#92400E;background:#FFFBEB;border:1px solid #FDE68A;border-radius:12px;padding:12px;text-align:center">تعذّر تحميل الأرقام دلوقتي — تأكد من الاتصال واضغط «تحديث الآن».</p>`;
-      return;
+      return false;
     }
     d._at = Date.now();
     lastData = d;
     renderPanel(d);
     updateBadge(buildInsights(d));
     maybeShowDigest(d);
+    return true;
   }
 
 
@@ -575,6 +641,8 @@
 
   function boot() {
     hookTracking();
+    // v242: نربط أزرار اللوحة مرة واحدة من أول التشغيل — مش وقت الرسم بس
+    try { bindDigestButtons(); } catch (e) {}
     if (buildTab()) setTimeout(() => refresh(true), 1200);
     else setTimeout(boot, 1500);
   }

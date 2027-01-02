@@ -1843,6 +1843,7 @@ const IMAGES = {
               ${cards ? `<div class="space-y-1.5 pt-1">${cards}</div>` : ""}
               ${retryBtn}
               ${(msg.chips || []).length ? `<div class="flex flex-wrap gap-1.5">${msg.chips.map(c => `<button type="button" class="ai-chip text-[11px] font-black bg-zinc-100 border border-zinc-200 rounded-full px-2.5 py-1" data-q="${esc(c)}">${esc(c)}</button>`).join("")}</div>` : ""}
+              ${msg.noMatch && msg.postQ ? `<button type="button" class="ai-post-request inline-flex items-center gap-1 text-[11px] font-black text-white bg-[#0F2342] rounded-lg px-3 py-1.5" data-q="${esc(msg.postQ)}">📣 انشر طلبك في «مين عنده؟»</button>` : ""}
             </div>
           </div>`;
       }).join("");
@@ -1857,6 +1858,18 @@ const IMAGES = {
         if (q) sendAIChat(q, { forceCloud: true });
       }));
       box.querySelectorAll(".ai-chip").forEach(b => b.addEventListener("click", () => sendAIChat(b.getAttribute("data-q"))));
+      // v242: «انشر طلبك في مين عنده؟» — يقفل المساعد، يفتح تاب الطلبات، ويعبّي العنوان بالسؤال (والتعبئة التلقائية تشتغل)
+      box.querySelectorAll(".ai-post-request").forEach(btn => btn.addEventListener("click", () => {
+        const q = btn.getAttribute("data-q") || "";
+        document.getElementById("modal-ai-concierge").classList.add("hidden");
+        switchMode("requests");
+        const inp = document.getElementById("req-title");
+        if (inp) {
+          inp.value = q;
+          inp.dispatchEvent(new Event("input", { bubbles: true }));
+          setTimeout(() => { try { inp.focus(); } catch (e) {} }, 420);
+        }
+      }));
       box.scrollTop = box.scrollHeight;
     }
 
@@ -2247,13 +2260,8 @@ const IMAGES = {
               const rr = window.GarakBrain.rank(clean, {
                 listings: state.listings, villages: getAllVillages(), isOpen: isLiveNow, categories: getAllCategories()
               }, 15);
+              // v242: مفيش «مرشحين بدلاء» من نفس القرية/القسم — لو مفيش مطابقة حقيقية بنقولها بصراحة
               let pool = rr.found;
-              // لو مفيش مرشح مطابق بس السؤال فيه قرية أو قسم، نبعت أنشطة القسم/القرية عشان الموديل يبقى عنده سياق
-              if (!pool.length && (rr.village || rr.cat)) {
-                pool = (state.listings || []).filter(l => l && l.active !== false &&
-                  (!rr.cat || String(l.category || "").includes(rr.cat)) &&
-                  (!rr.village || l.village === rr.village)).slice(0, 15);
-              }
               candidates = pool.map(l => ({ id: l.id, name: l.name, category: l.category, village: l.village, offer: l.offer || "", hours: l.hours || "" }));
             }
           } catch (e) {}
@@ -2273,7 +2281,7 @@ const IMAGES = {
                 "apikey": cfg.key,
                 "Authorization": `Bearer ${cfg.key}`
               },
-              body: JSON.stringify({ question: clean, candidates, history }),
+              body: JSON.stringify({ question: clean, candidates, history, noMatch: candidates.length === 0 }),
               signal: ctrl.signal
             });
             if (res.ok) {
@@ -2318,6 +2326,9 @@ const IMAGES = {
         pendingMsg.retryQuestion = clean;
       }
 
+      // v242: مفيش نتيجة مطابقة → زرار «انشر طلبك في مين عنده؟» بدل ما نسيب المستخدم تايه
+      pendingMsg.noMatch = !((pendingMsg.matches || []).length);
+      if (pendingMsg.noMatch && /(محتاج|عاوز|عايز|مطلوب|فين|مين|دور|ابحث|عندك|ممكن)/.test(clean)) pendingMsg.postQ = clean;
       pendingMsg.pending = false;
       _aiChatInFlight = false;
       renderAIChat();

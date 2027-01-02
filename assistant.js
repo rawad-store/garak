@@ -44,7 +44,8 @@
   function rankListings(listings, ctx) {
     const { terms, specific, cat, village, wantsOpen, isOpen, rx } = ctx;
     let found = listings.map(l => {
-      const f = [[words(l.name), 10], [words((l.items || []).map(i => `${i.name} ${i.desc || ""}`).join(" ")), 8], [words(l.offer), 5], [words(l.category), 4], [words(l.address), 2]];
+      /* v242: العنوان اتشال من المطابقة — كان بيخلي «عايز مطعم» يجيب صيدلية عنوانها «أمام مطعم …» */
+      const f = [[words(l.name), 10], [words((l.items || []).map(i => `${i.name} ${i.desc || ""}`).join(" ")), 8], [words(l.offer), 5], [words(l.category), 4]];
       let text = 0;
       for (const x of terms) text += Math.max(...f.map(([w, weight]) => has(w, x) * weight));
       const inCat = cat && norm(l.category).includes(cat[0]);
@@ -54,6 +55,16 @@
     if (rx(/صيدلي|صيدليات|اجزخان/)) {
       const onlyPharm = found.filter(l => /صيدلي|اجزخان/i.test(String(l.name || "") + " " + String(l.desc || "")));
       if (onlyPharm.length) found = onlyPharm;
+    }
+    /* v242: دقة قبل الكمية — لو الطلب فيه حرفة/تخصص بالاسم، لازم النشاط نفسه يذكرها في اسمه أو منتجاته أو عرضه.
+       قبل كده كان أي نشاط في قسم «حرفيون» بيتعدّ مطابق لسؤال «محتاج سباك» حتى لو مركز صيانة موبايلات. */
+    const SKILL_RX = /سباك|كهرباي|نجار|حداد|نقاش|فني|تكييف|غساله|تلاجه|موتور|مواسير|حنفيه|ترزي|صنايعي|دش|عامل/;
+    const skillTerms = terms.filter(x => SKILL_RX.test(x));
+    if (skillTerms.length) {
+      found = found.filter(l => {
+        const own = words(String(l.name || "") + " " + (l.items || []).map(i => `${i.name || ""} ${i.desc || ""}`).join(" ") + " " + String(l.offer || ""));
+        return skillTerms.some(x => has(own, x) > 0);
+      });
     }
     const notes = [];
     if (village) { const v = found.filter(l => l.village === village); if (v.length) found = v; else if (found.length) notes.push(`مفيش في **${village}**، دي أقرب اختيارات من قرى تانية.`); }
@@ -85,7 +96,11 @@
     const wantsOpen = rx(/فاتح|مفتوح|شغال|دلوقتي|24|بالليل|سهران/);
     const catWords = cat ? cat[1] : [];
     const terms = t.filter(x => !vWords.includes(x));
-    const specific = terms.filter(x => !catWords.includes(x));
+    /* v242: أسماء القرى/المناطق مش «حاجة محددة» — قبل كده «مطعم في أبوحماد» كانت تجيب أي نشاط اسمه فيه «أبوحماد» */
+    const placeWords = new Set();
+    (data.villages || []).forEach(v => words(v).forEach(w => { if (w.length > 2) placeWords.add(w); }));
+    const isPlace = x => placeWords.has(x) || Array.from(placeWords).some(w => near(x, w));
+    const specific = terms.filter(x => !catWords.includes(x) && !isPlace(x));
     const r = rankListings(listings, { terms, specific, cat, village, wantsOpen, isOpen, rx });
     return { found: r.found.slice(0, Math.max(1, limit)), notes: r.notes, village: village || "", cat: cat ? cat[0] : "" };
   }
