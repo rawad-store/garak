@@ -1329,6 +1329,8 @@ const IMAGES = {
       } catch (e) {}
     });
     function markProvSteps(current) {
+      // v246: في وضع رابط المالك مفيش «سجّل حسابك» — الخطوة ١ بتبقى «دخلت برابط مالك»
+      const _linkMode = !!(ownerSession && ownerSession.linkToken);
       document.querySelectorAll(".prov-step").forEach(el => {
         const n = Number(el.getAttribute("data-step") || 0);
         const done = n < current;
@@ -1339,6 +1341,7 @@ const IMAGES = {
         if (t[0]) t[0].style.color = now ? "#F6B21B" : (done ? "#059669" : "#94a3b8");
         if (t[1]) {
           if (!t[1].dataset.base) t[1].dataset.base = t[1].textContent.replace(/^✓\s*/, "");
+          if (_linkMode && n === 1) t[1].dataset.base = "دخلت برابط مالك";
           t[1].style.color = now ? "#F6B21B" : (done ? "#065f46" : "#0F2342");
           t[1].textContent = (done ? "✓ " : "") + t[1].dataset.base;
         }
@@ -3177,6 +3180,26 @@ const IMAGES = {
       }
       gate.classList.add("hidden");
       ws.classList.remove("hidden");
+      // v246: وضع رابط المالك — رفع الصور محتاج حساب، فبنخفيه ونقول له بصراحة
+      try {
+        const _lk = !!(ownerSession && ownerSession.linkToken);
+        const _cv = document.getElementById("prov-cover-input");
+        const _ip = document.getElementById("item-photo-input");
+        if (_cv) { _cv.disabled = _lk; const lb = _cv.closest("label"); if (lb) lb.style.display = _lk ? "none" : ""; }
+        if (_ip) { _ip.disabled = _lk; const lb2 = _ip.closest("label"); if (lb2) lb2.style.display = _lk ? "none" : ""; }
+        const _lo = document.getElementById("btn-owner-logout");
+        if (_lo) _lo.textContent = _lk ? "خروج من وضع المالك" : "تسجيل الخروج";
+        let _note = document.getElementById("gk-link-note");
+        if (_lk && !_note) {
+          _note = document.createElement("div");
+          _note.id = "gk-link-note";
+          _note.style.cssText = "background:#FFFBEB;border:1px solid #FDE68A;border-radius:14px;padding:10px 12px;font-size:11.5px;font-weight:800;color:#92400E;line-height:1.7";
+          _note.textContent = "إنت داخل برابط مالك: بتعدّل بيانات نشاطك ومنتجاتك وعروضك وتقدر تحفظ عادي. تغيير الصور بيتعمل من إدارة جارك — ابعتلهم الصورة على واتساب.";
+          const _sb = document.getElementById("prov-session-bar");
+          if (_sb && _sb.parentElement) _sb.parentElement.insertBefore(_note, _sb.nextSibling);
+        } else if (!_lk && _note) { _note.remove(); }
+      } catch (e) {}
+
       {
         const _sel = state.listings.find(x => x.id === selectedProvId);
         // v229: علامة «أضف منتجاتك» تتحسب من اللي اتأكد على السيرفر، مش من نسخة محلية معلّقة
@@ -3662,7 +3685,7 @@ const IMAGES = {
               ${Object.keys(PLAN_PRICES).map(p => `<option value="${p}" ${l.plan === p ? "selected" : ""}>${p}${p === "مجاني" ? "" : ` (${planPriceText(PLAN_PRICES[p])})`}</option>`).join("")}
             </select>` : `<span class="inline-block bg-zinc-100 text-zinc-800 px-2 py-0.5 rounded-lg font-bold">${esc(l.plan || "مجاني")}</span>`}</td>
           <td class="px-4 py-3">${_lstOwner ? `<button class="btn-verify px-2.5 py-1 rounded-lg border text-xs font-bold ${l.verified ? 'bg-blue-50 border-blue-200 text-blue-700' : 'border-zinc-300 text-zinc-500'}" data-id="${l.id}">${l.verified ? "موثق ✓" : "توثيق"}</button>` : (l.verified ? `<span class="text-xs font-bold text-blue-700">موثق ✓</span>` : `<span class="text-xs font-bold text-zinc-400">—</span>`)}</td>
-          <td class="px-4 py-3">${_lstOwner ? (l.ownerClaimed ? `<button class="btn-reset-claim px-2 py-1 rounded-lg bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs font-bold whitespace-nowrap" data-id="${esc(l.id)}" title="اضغط لفك القفل وإعادة ضبط الملكية">مُرتبط ✓ (فك)</button>` : `<button class="btn-assign-owner px-2 py-1 rounded-lg bg-blue-50 border border-blue-200 text-blue-800 text-xs font-bold whitespace-nowrap" data-id="${esc(l.id)}" data-name="${esc(l.name)}">ربط بمالك</button>`) : `<span class="text-xs font-bold ${l.ownerClaimed ? 'text-emerald-700' : 'text-zinc-400'}">${l.ownerClaimed ? 'مُرتبط ✓' : '—'}</span>`}</td>
+          <td class="px-4 py-3">${_lstOwner ? (l.ownerClaimed ? `<button class="btn-reset-claim px-2 py-1 rounded-lg bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs font-bold whitespace-nowrap" data-id="${esc(l.id)}" title="اضغط لفك القفل وإعادة ضبط الملكية">مُرتبط ✓ (فك)</button>` : `<button class="btn-assign-owner px-2 py-1 rounded-lg bg-blue-50 border border-blue-200 text-blue-800 text-xs font-bold whitespace-nowrap" data-id="${esc(l.id)}" data-name="${esc(l.name)}">ربط بمالك</button>`) : `<span class="text-xs font-bold ${l.ownerClaimed ? 'text-emerald-700' : 'text-zinc-400'}">${l.ownerClaimed ? 'مُرتبط ✓' : '—'}</span>`}${_lstOwner ? `<div class="flex items-center gap-1 mt-1"><button class="btn-owner-link px-2 py-1 rounded-lg bg-amber-50 border border-amber-300 text-amber-900 text-[11px] font-black whitespace-nowrap" data-id="${esc(l.id)}" data-name="${esc(l.name)}" data-phone="${esc(l.phone || '')}" title="رابط يدير بيه التاجر صفحته من غير حساب">🔗 رابط المالك</button><button class="btn-owner-revoke px-1.5 py-1 rounded-lg border border-zinc-300 text-zinc-500 text-[11px] font-black" data-id="${esc(l.id)}" title="إلغاء رابط المالك">✕</button></div>` : ``}</td>
           <td class="px-4 py-3">${!_lstOwner ? `<span class="text-xs font-bold ${l._approved === false ? "text-amber-800" : (l.active ? "text-emerald-700" : "text-red-700")}">${l._approved === false ? "بانتظار المالك" : (l.active ? "منشور" : "موقوف")}</span>` : `${
             l._cloud && l._approved === false
               ? `<button class="btn-approve px-2.5 py-1 rounded-lg border text-xs font-bold bg-amber-50 border-amber-300 text-amber-900" data-id="${esc(l.id)}">⏳ بانتظار الموافقة</button>`
@@ -3737,6 +3760,44 @@ const IMAGES = {
         renderAdminContent();
         if (typeof renderAdminClaims === "function") renderAdminClaims();
         showToast(`تم فك ربط «${l.name}» من السيرفر ✓ — يمكن ربطه بمالك جديد`);
+      }));
+      // v246: رابط المالك — إنشاء/تجديد + إلغاء + دعوة واتساب
+      function gkOwnerToken() {
+        try {
+          const a = new Uint8Array(24);
+          (window.crypto || window.msCrypto).getRandomValues(a);
+          return Array.from(a).map(x => x.toString(16).padStart(2, "0")).join("");
+        } catch (e) { return String(Date.now()) + Math.random().toString(16).slice(2) + Math.random().toString(16).slice(2); }
+      }
+      function gkOwnerLinkUrl(tok) {
+        const base = (location.origin && location.origin !== "null")
+          ? location.origin + location.pathname.replace(/index\.html?$/i, "")
+          : "https://rawad-store.github.io/garak/";
+        return base.replace(/\/?$/, "/") + "?own=" + encodeURIComponent(tok);
+      }
+      document.querySelectorAll(".btn-owner-link").forEach(b => b.addEventListener("click", async () => {
+        if (!window.GARAK_CLOUD?.createOwnerLink) return showToast("روابط المالك محتاجة الاتصال بالسحابة");
+        b.disabled = true; const old = b.textContent; b.textContent = "بنعمل الرابط…";
+        const tok = gkOwnerToken();
+        const res = await window.GARAK_CLOUD.createOwnerLink(b.dataset.id, tok);
+        b.disabled = false; b.textContent = old;
+        if (!res?.ok) return showToast("تعذّر إنشاء الرابط: " + (res?.error || "حاول تاني"));
+        const url = gkOwnerLinkUrl(tok);
+        try { await copyText(url, ""); } catch (e) {}
+        showToast("تم نسخ رابط المالك ✓");
+        try { prompt("رابط المالك — انسخه وابعته لصاحب «" + b.dataset.name + "»:", url); } catch (e) {}
+        const phone = String(b.dataset.phone || "").replace(/\D/g, "");
+        if (phone.length >= 8 && confirm("تبعتله الدعوة على واتساب كمان؟")) {
+          const msg = "مساء الخير 🌿\nصفحة نشاطك «" + b.dataset.name + "» جاهزة على جارك — دليل خدمات مركز أبوحماد.\n"
+            + "من الرابط ده تدير صفحتك بنفسك من غير أي تسجيل:\n" + url + "\n\n"
+            + "تقدر تغيّر بياناتك، تضيف منتجاتك، وتنشر عروضك. وأي مساعدة أنا معاك.";
+          try { window.open("https://wa.me/?text=" + encodeURIComponent(msg), "_blank"); } catch (e) {}
+        }
+      }));
+      document.querySelectorAll(".btn-owner-revoke").forEach(b => b.addEventListener("click", async () => {
+        if (!confirm("إلغاء رابط المالك؟ أي حد معاه الرابط هيفقد الوصول للصفحة.")) return;
+        const res = await window.GARAK_CLOUD?.revokeOwnerLink?.(b.dataset.id);
+        showToast(res?.ok ? "تم إلغاء الرابط ✓" : ("تعذّر الإلغاء: " + (res?.error || "حاول تاني")));
       }));
       document.querySelectorAll(".btn-adm-edit-biz").forEach(b => b.addEventListener("click", () => {
         ownerSession = { phoneNorm: "admin", phoneRaw: "الإدارة", listingIds: [], isAdmin: true };
@@ -4001,6 +4062,14 @@ const IMAGES = {
     document.getElementById("btn-clear-ai").addEventListener("click", () => { document.getElementById("ai-search-input").value = ""; runAISearch(""); });
     document.getElementById("btn-reset-dir-filters").addEventListener("click", () => { selVillage = "all"; selCategory = "الكل"; favsOnly = false; only24hBtn = false; sortMode = "featured"; document.getElementById("dir-sort-select").value = "featured"; document.getElementById("ai-search-input").value = ""; runAISearch(""); });
     document.getElementById("btn-empty-add-biz").addEventListener("click", () => { switchMode("provider"); document.getElementById("prov-tab-register").click(); });
+    // v246: صفر نتائج = احتياج حقيقي — نحوّله لطلب «مين عنده؟» بضغطة
+    document.getElementById("btn-empty-ask-neighbors")?.addEventListener("click", () => {
+      const q = (document.getElementById("ai-search-input")?.value || "").trim();
+      switchMode("requests");
+      const inp = document.getElementById("req-title");
+      if (inp) { if (q) inp.value = q; try { inp.focus({ preventScroll: true }); } catch (e) {} }
+      showToast("اكتب طلبك وابعته — أهل البلد والتجار هيشوفوه");
+    });
     document.getElementById("btn-cta-register-now").addEventListener("click", () => { switchMode("provider"); document.getElementById("prov-tab-register").click(); });
     document.getElementById("btn-cta-ask-ai").addEventListener("click", openAIConcierge);
     document.getElementById("dir-village-filter").addEventListener("change", e => { selVillage = e.target.value; renderDirectory(); });
@@ -4616,6 +4685,7 @@ const IMAGES = {
 
 
     document.getElementById("btn-owner-logout").addEventListener("click", () => {
+      try { if (window.GARAK_CLOUD?.closeOwnerLink) window.GARAK_CLOUD.closeOwnerLink(); } catch (e) {}
       ownerSession = null;
       
       renderProvider();
@@ -6477,9 +6547,35 @@ try { initRegHoursEditor(); buildHoursEditor("edit-hours-days", "edit-biz-24h", 
   else setTimeout(villageNudge, 2200);
 
   // v3.5.25: روابط الإشعارات (?go=…) توجّه صح — بنحاول لحد ما الشاشة المطلوبة تظهر فعلاً
+  // v246: فتح رابط المالك (?own=TOKEN) — يدخل وضع المالك لصفحة واحدة من غير أي حساب
+  async function tryOpenOwnerLink(tok) {
+    const cloud = window.GARAK_CLOUD;
+    if (!cloud || typeof cloud.openOwnerLink !== "function") { setTimeout(() => tryOpenOwnerLink(tok), 600); return; }
+    let r = null;
+    try { r = await cloud.openOwnerLink(tok); } catch (e) { r = null; }
+    if (!r || !r.ok) {
+      showToast((r && r.error) ? r.error : "رابط المالك غير صالح أو اتلغى");
+      return;
+    }
+    ownerSession = { isAdmin: false, phoneNorm: "link", phoneRaw: "رابط مالك", listingIds: [r.listing_id], linkToken: tok };
+    selectedProvId = r.listing_id; provPicked = true;
+    const go = (n) => {
+      const l = (state.listings || []).find(x => x && x.id === r.listing_id);
+      if (l || n <= 0) {
+        try { switchMode("provider"); } catch (e) {}
+        if (window.lucide) lucide.createIcons();
+        showToast("أهلاً بيك — دي صفحة نشاطك، عدّل اللي تحبه واضغط حفظ");
+        return;
+      }
+      setTimeout(() => go(n - 1), 500);
+    };
+    go(20);
+  }
   function routeFromQuery() {
     try {
       const params = new URLSearchParams(location.search || "");
+      const _ownTok = String(params.get("own") || "").trim();
+      if (_ownTok) { tryOpenOwnerLink(_ownTok); return; }
       const go = String(params.get("go") || "").toLowerCase();
       // إشعار «تم اعتماد نشاطك» و«الفصل» بيجوا بمعرّف النشاط مباشرة: نفتح صفحته
       const _idTarget = String(params.get("id") || "").trim();

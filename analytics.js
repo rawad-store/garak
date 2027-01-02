@@ -254,7 +254,7 @@
     </div>`;
   }
 
-  /* ===== v244: تحليل ذكي بالذكاء الاصطناعي — مايختفيش أبدًا عند أي فشل ===== */
+  /* ===== v244/v245: تحليل ذكي بالذكاء الاصطناعي — مايختفيش أبدًا، ويترسم تاني بعد أي إعادة رسم ===== */
   let aiInsight = null, aiBusy = false, aiAt = 0, aiErr = false, aiTried = 0;
   const AI_KEY = "gk-an-ai-cache";
   function aiCacheLoad() {
@@ -301,8 +301,12 @@
     if (!panel || panel.__aiWatch) return;
     panel.__aiWatch = 1;
     try {
+      // v245: أي إعادة رسم للوحة بتعمل #gk-an-ai جديد فاضي — لازم البلوك يترسم تاني مش يفضل فاضي
       new MutationObserver(() => {
-        if (aiInsight && !document.getElementById("gk-an-ai")) { try { renderAiBlock(false); } catch (e) {} }
+        const h = document.getElementById("gk-an-ai");
+        if (h && h.firstChild) return;
+        if (!aiInsight && !aiErr && !aiBusy) return;
+        try { renderAiBlock(aiBusy); } catch (e) {}
       }).observe(panel, { childList: true });
     } catch (e) {}
   }
@@ -319,7 +323,8 @@
   }
   async function loadInsights(d, force) {
     if (aiBusy) return;
-    if (!force && aiInsight && Date.now() - aiAt < 30 * 60000) return;
+    // v245: لو التحليل موجود في الكاش، ارسمه فورًا بدل ما تخرج وتسيبه فاضي
+    if (!force && aiInsight && Date.now() - aiAt < 30 * 60000) { renderAiBlock(false); return; }
     const cfg = window.GARAK_CONFIG || {};
     if (!cfg.url || !cfg.key) { aiErr = true; renderAiBlock(false); return; }
     aiBusy = true; aiErr = false;
@@ -484,6 +489,12 @@
             ${kpi("زيارات النهاردة", fmt(visits[6]), visits[5] ? `أمس ${fmt(visits[5])} (${visits[6] >= visits[5] ? "▲" : "▼"} ${Math.abs(Math.round(((visits[6] - visits[5]) / Math.max(1, visits[5])) * 100))}%)` : "أول يوم مسجّل")}
             ${kpi("بحث النهاردة", fmt(searches[6]), `${fmt(totalOf(d.events, "search_none", t))} بدون نتيجة`)}
             ${kpi("طلبات توصيل النهاردة", fmt(todayOrders), `مفتوح ${orders.filter(o => ["new", "accepted", "on_the_way"].includes(o.status)).length}`)}
+            ${(() => {
+              const reqsToday = (d.reqs || []).filter(r => String(r.created_at || "").slice(0, 10) === t).length;
+              const srch = searches[6] || 0;
+              const pct = srch ? Math.round((reqsToday / srch) * 100) : 0;
+              return kpi("احتياجات اتحولت لطلب", srch ? pct + "%" : "—", srch ? `من ${fmt(srch)} بحث • ${fmt(reqsToday)} طلب «مين عنده؟»` : "لسه مفيش بحث متسجل النهاردة", "#7C3AED");
+            })()}
           </div>
         </div>
 

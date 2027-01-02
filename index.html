@@ -527,7 +527,7 @@
     /* ===== v227: مسمّى تطبيق واضح للإشعارات ===== */
     .gk-notif-appname{ font-weight:900; }
   </style>
-  <script>window.GARAK_VER={n:244,date:"02/01/2027",note:"v244: إصلاح بلوك التحليل الذكي — بيظهر دايمًا (كاش محلي + إعادة محاولة + رسالة بدل ما يختفي)، ومحرك المساعد المحلي الموسّع من v243"};</script>
+  <script>window.GARAK_VER={n:246,date:"02/01/2027",note:"v246: روابط المالك (التاجر يدير صفحته من غير حساب) + مؤشر الاحتياجات اللي اتحولت لطلب + زرار «مين عنده؟» في صفر نتائج + سطر التموضع"};</script>
   <style>
     /* v226: إلغاء تأخير النقر ٣٠٠ms على الموبايل + منع وميض اللمس */
     a, button, [role="button"], summary, .gk-shop, .gk-item, .gk-dlv-tab, .gk-nav-dot { touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
@@ -1007,7 +1007,7 @@
             <div class="space-y-2">
               <h1 id="site-hero-title" class="text-[25px] sm:text-4xl lg:text-[42px] font-black leading-[1.3] tracking-tight" style="text-wrap: balance;">كل محلات وخدمات منطقتك في مكان واحد</h1>
               <p class="text-xs sm:text-sm opacity-90 font-semibold max-w-2xl leading-relaxed mx-auto sm:mx-0">
-                اكتب أو تكلّم بما تحتاجه بالعامية أو الفصحى — مساعد <strong>جارك الذكي</strong> يفهم طلبك ويعرض لك أقرب المتاحين للتواصل المباشر عبر واتساب أو الاتصال بدون عمولة.
+                <strong>مجتمعك المحلي في منصة واحدة</strong> — اكتب أو تكلّم بما تحتاجه بالعامية، ومساعد <strong>جارك الذكي</strong> يوصلك بأقرب المتاحين للتواصل المباشر عبر واتساب أو الاتصال بدون عمولة.
               </p>
             </div>
 
@@ -1015,7 +1015,7 @@
             <div class="hero-search-dock bg-white rounded-2xl p-1.5 border border-black/5 flex flex-col sm:flex-row gap-1.5">
               <div class="relative flex-1 flex items-center">
                 <i data-lucide="sparkles" class="w-4 h-4 text-amber-500 absolute right-3.5 pointer-events-none"></i>
-                <input id="ai-search-input" type="text" placeholder="ابحث عن نشاط أو خدمة" class="w-full bg-transparent rounded-xl pr-9 pl-10 py-3 text-[11.5px] sm:text-sm font-bold text-zinc-900 placeholder:text-zinc-400 focus:outline-none" aria-label="بحث ذكي في الأنشطة والخدمات">
+                <input id="ai-search-input" type="text" placeholder="بتدور على إيه في بلدك؟" class="w-full bg-transparent rounded-xl pr-9 pl-10 py-3 text-[11.5px] sm:text-sm font-bold text-zinc-900 placeholder:text-zinc-400 focus:outline-none" aria-label="بحث ذكي في الأنشطة والخدمات">
                 <button id="btn-voice-search" type="button" title="بحث بالصوت" aria-label="بحث بالصوت" class="absolute left-2 w-8 h-8 rounded-xl bg-zinc-100 hover:bg-zinc-200 text-zinc-700 flex items-center justify-center transition">
                   <i data-lucide="mic" class="w-4 h-4"></i>
                 </button>
@@ -1226,6 +1226,7 @@
         <div class="flex flex-wrap items-center justify-center gap-2 pt-1">
           <button id="btn-reset-dir-filters" class="px-4 py-2.5 rounded-xl bg-zinc-950 text-[#FFD100] text-xs font-black">عرض كل الأنشطة</button>
           <button id="btn-empty-add-biz" type="button" class="px-4 py-2.5 rounded-xl border border-zinc-300 bg-white hover:bg-zinc-50 text-zinc-800 text-xs font-black">➕ أضف هذا النشاط مجاناً</button>
+          <button id="btn-empty-ask-neighbors" type="button" class="px-4 py-2.5 rounded-xl bg-[#0F2342] text-[#F6B21B] text-xs font-black">🙋 انشر طلبك في «مين عنده؟»</button>
         </div>
       </div>
 
@@ -1628,6 +1629,7 @@
 
           <button type="button" id="btn-owner-cloud-login" class="block mx-auto px-5 py-3.5 rounded-xl bg-[#0F2342] text-[#F6B21B] text-sm font-black min-h-[46px]">ادخل أو اعمل حساب</button>
 <p id="prov-gate-help" class="text-xs text-zinc-500 text-center leading-relaxed">لو نشاطك موجود في الدليل بالفعل، اربطه بحسابك. ولو مش موجود، سجّله من تاب «سجّل نشاطاً جديداً».</p>
+          <p class="text-xs text-zinc-600 text-center leading-relaxed font-bold">خلّي أهل بلدك يلاقوك — سجّل نشاطك مجانًا، اعرض منتجاتك وعروضك، واستقبل تواصل مباشر على واتساب بدون أي عمولة.</p>
         </div>
 
         <div id="prov-authed-workspace" class="hidden space-y-5">

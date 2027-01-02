@@ -10,6 +10,8 @@
   // لو ملف supervisor-role-setup.sql لسه ما اتنفذش، الدالة مش موجودة وبنفترض owner
   // عشان محدش يفقد صلاحية بالغلط قبل تنفيذ الملف.
   let adminRole = null;
+  // v246: جلسة رابط مالك (بدون حساب) — { token, listingId }
+  let ownerLink = null;
   async function refreshRole() {
     admin = false; adminRole = null;
     if (!user) return;
@@ -526,6 +528,42 @@
         return { ok: false, error: e?.message || "تعذّر ربط الملكية" };
       }
     },
+    // ===== v246: روابط المالك (التاجر يدير صفحته من غير حساب) =====
+    async createOwnerLink(listingId, token) {
+      try {
+        if (!user || !admin) return { ok: false, error: "متاح للمشرف فقط" };
+        const { data, error } = await db.rpc("admin_create_owner_link", { p_listing_id: String(listingId), p_token: String(token) });
+        if (error) {
+          if (String(error.code) === "42883" || String(error.code) === "PGRST202")
+            return { ok: false, error: "محتاج تنفيذ owner-links-setup.sql في Supabase مرة واحدة" };
+          throw error;
+        }
+        return { ok: data === "OK", error: data === "OK" ? "" : String(data || "تعذّر إنشاء الرابط") };
+      } catch (e) { return { ok: false, error: e?.message || "تعذّر إنشاء الرابط" }; }
+    },
+    async revokeOwnerLink(listingId) {
+      try {
+        if (!user || !admin) return { ok: false, error: "متاح للمشرف فقط" };
+        const { data, error } = await db.rpc("admin_revoke_owner_link", { p_listing_id: String(listingId) });
+        if (error) throw error;
+        return { ok: data === "OK" };
+      } catch (e) { return { ok: false, error: e?.message || "تعذّر إلغاء الرابط" }; }
+    },
+    async openOwnerLink(token) {
+      try {
+        const { data, error } = await db.rpc("owner_link_open", { p_token: String(token) });
+        if (error) {
+          if (String(error.code) === "42883" || String(error.code) === "PGRST202")
+            return { ok: false, error: "روابط المالك مش مفعّلة على السيرفر بعد" };
+          throw error;
+        }
+        if (!data || data.ok !== true) return { ok: false, error: "الرابط غير صالح أو اتلغى" };
+        ownerLink = { token: String(token), listingId: String(data.listing_id) };
+        return { ok: true, listing_id: String(data.listing_id), name: data.name || "", village: data.village || "" };
+      } catch (e) { return { ok: false, error: e?.message || "تعذّر فتح الرابط" }; }
+    },
+    get ownerLinkListingId() { return ownerLink ? ownerLink.listingId : ""; },
+    closeOwnerLink() { ownerLink = null; return true; },
     async registerCourier(rec) {
       try {
         if (!user) return { ok: false, error: "سجّل الدخول أولاً" };
@@ -1139,7 +1177,33 @@
   let queue = Promise.resolve();
   const failedSigs = new Map();
   const retryCount = new Map(); // v229: عدّاد محاولات لكل نشاط (في الذاكرة بس، مش بيتخزن)
+  // v246: رفع تعديلات صاحب رابط المالك (بدون حساب) — دالة واحدة على السيرفر بتحفظ الحقول المسموحة بس
+  async function pushOwnerLink() {
+    if (!ownerLink) return;
+    const l = state.listings.find(x => x && x.id === ownerLink.listingId);
+    if (!l) return;
+    const curSig = sig(l);
+    if (seen.get(l.id) === curSig) return;
+    if (failedSigs.get(l.id) === curSig) return;
+    try {
+      const { data, error } = await db.rpc("owner_link_save", { p_token: ownerLink.token, p_patch: clean(l) });
+      if (error) throw error;
+      if (data !== "OK") throw new Error(String(data || "تعذّر الحفظ"));
+      l._pending = false;
+      l._saveFailed = false; l._saveErrMsg = ""; l._saveFailedAt = 0;
+      failedSigs.delete(l.id); retryCount.delete(l.id);
+      seen.set(l.id, curSig);
+      localSave();
+    } catch (e) {
+      failedSigs.set(l.id, curSig);
+      l._pending = false; l._saveFailed = true; l._saveErrMsg = (e && e.message) ? String(e.message).slice(0, 120) : "تعذّر الحفظ";
+      try { localSave(); } catch (e2) {}
+      try { if (typeof renderProvider === "function") renderProvider(); } catch (e3) {}
+      try { if (typeof showToast === "function") showToast("مقدرناش نحفظ تعديلك — اتأكد إن الرابط لسه شغال وحاول تاني"); } catch (e4) {}
+    }
+  }
   async function push() {
+    if (!user && ownerLink) return pushOwnerLink();
     if (!user) return;
     let dirty = false;
     for (const l of [...state.listings]) {
