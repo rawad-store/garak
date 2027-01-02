@@ -526,6 +526,12 @@
         </div>
       </article>`).join("");
     const act = async (id, approve) => {
+      if (!approve) {
+        const okDel = window.gkDangerConfirm
+          ? await window.gkDangerConfirm({ title: "حذف مشاركة «لقيناها»", body: "المشاركة هتتشال نهائيًا من المنصة.", okText: "حذف المشاركة" })
+          : window.confirm("حذف المشاركة نهائيًا؟");
+        if (!okDel) return;
+      }
       const q = c.db.from("found_sightings");
       const r = await (approve ? q.update({ approved: true }) : q.delete()).eq("id", id).select("id");
       notify(!r.error && r.data?.length ? (approve ? "تم الاعتماد" : "تم الحذف") : "تعذّر تنفيذ الإجراء");
